@@ -1,7 +1,102 @@
 {
   "variants": {
-    "": {
+    "facing=north,roll=north": {
       "model": "bsp_mobile:block/mobile_jet_engine"
+    },
+    "facing=north,roll=east": {
+      "model": "bsp_mobile:block/mobile_jet_engine"
+    },
+    "facing=north,roll=south": {
+      "model": "bsp_mobile:block/mobile_jet_engine"
+    },
+    "facing=north,roll=west": {
+      "model": "bsp_mobile:block/mobile_jet_engine"
+    },
+    "facing=east,roll=north": {
+      "model": "bsp_mobile:block/mobile_jet_engine",
+      "y": 90
+    },
+    "facing=east,roll=east": {
+      "model": "bsp_mobile:block/mobile_jet_engine",
+      "y": 90
+    },
+    "facing=east,roll=south": {
+      "model": "bsp_mobile:block/mobile_jet_engine",
+      "y": 90
+    },
+    "facing=east,roll=west": {
+      "model": "bsp_mobile:block/mobile_jet_engine",
+      "y": 90
+    },
+    "facing=south,roll=north": {
+      "model": "bsp_mobile:block/mobile_jet_engine",
+      "y": 180
+    },
+    "facing=south,roll=east": {
+      "model": "bsp_mobile:block/mobile_jet_engine",
+      "y": 180
+    },
+    "facing=south,roll=south": {
+      "model": "bsp_mobile:block/mobile_jet_engine",
+      "y": 180
+    },
+    "facing=south,roll=west": {
+      "model": "bsp_mobile:block/mobile_jet_engine",
+      "y": 180
+    },
+    "facing=west,roll=north": {
+      "model": "bsp_mobile:block/mobile_jet_engine",
+      "y": 270
+    },
+    "facing=west,roll=east": {
+      "model": "bsp_mobile:block/mobile_jet_engine",
+      "y": 270
+    },
+    "facing=west,roll=south": {
+      "model": "bsp_mobile:block/mobile_jet_engine",
+      "y": 270
+    },
+    "facing=west,roll=west": {
+      "model": "bsp_mobile:block/mobile_jet_engine",
+      "y": 270
+    },
+    "facing=up,roll=north": {
+      "model": "bsp_mobile:block/mobile_jet_engine",
+      "x": 270,
+      "y": 180
+    },
+    "facing=up,roll=east": {
+      "model": "bsp_mobile:block/mobile_jet_engine",
+      "x": 270,
+      "y": 270
+    },
+    "facing=up,roll=south": {
+      "model": "bsp_mobile:block/mobile_jet_engine",
+      "x": 270
+    },
+    "facing=up,roll=west": {
+      "model": "bsp_mobile:block/mobile_jet_engine",
+      "x": 270,
+      "y": 90
+    },
+    "facing=down,roll=north": {
+      "model": "bsp_mobile:block/mobile_jet_engine",
+      "x": 90
+    },
+    "facing=down,roll=east": {
+      "model": "bsp_mobile:block/mobile_jet_engine",
+      "x": 90,
+      "y": 90
+    },
+    "facing=down,roll=south": {
+      "model": "bsp_mobile:block/mobile_jet_engine",
+      "x": 90,
+      "y": 180
+    },
+    "facing=down,roll=west": {
+      "model": "bsp_mobile:block/mobile_jet_engine",
+      "x": 90,
+      "y": 270
     }
   }
 }

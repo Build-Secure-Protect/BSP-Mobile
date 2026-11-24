@@ -16,6 +16,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -48,8 +50,8 @@ public class CoreGameTests {
             h.fail("expected 10 blocks, no refusals: got " + r.count() + ", tooMany " + r.tooMany() + ", refused " + r.refused().size());
             return;
         }
-        if (r.kinds().getOrDefault(ResourceLocation.fromNamespaceAndPath("minecraft", "oak_planks"), 0) != 9
-                || r.kinds().getOrDefault(ResourceLocation.fromNamespaceAndPath(BSPMobile.MODID, "mobile_core"), 0) != 1) {
+        if (r.kinds().getOrDefault(new ResourceLocation("minecraft", "oak_planks"), 0) != 9
+                || r.kinds().getOrDefault(new ResourceLocation(BSPMobile.MODID, "mobile_core"), 0) != 1) {
             h.fail("the kinds are wrong: " + r.kinds());
             return;
         }
@@ -66,7 +68,7 @@ public class CoreGameTests {
         h.setBlock(new BlockPos(11, 2, 10), Blocks.OAK_PLANKS);
         h.setBlock(new BlockPos(12, 2, 10), Blocks.BEDROCK);
         h.setBlock(new BlockPos(10, 2, 11), ModBlocks.MOBILE_CORE.get());
-        Block antiTotem = ForgeRegistries.BLOCKS.getValue(ResourceLocation.fromNamespaceAndPath("bsp_core", "anti_totem"));
+        Block antiTotem = ForgeRegistries.BLOCKS.getValue(new ResourceLocation("bsp_core", "anti_totem"));
         boolean withAdmin = antiTotem != null && antiTotem != Blocks.AIR;
         if (withAdmin) {
             h.setBlock(new BlockPos(10, 2, 9), antiTotem);
@@ -238,6 +240,40 @@ public class CoreGameTests {
         CompoundTag tag = drops.get(0).getTagElement("BlockEntityTag");
         if (tag == null || !tag.getString("Name").equals("Harbour Lantern") || tag.getInt("Tier") != 3) {
             h.fail("the item does not carry the name and tier: " + drops.get(0).getTag());
+            return;
+        }
+        h.succeed();
+    }
+
+    /**
+     * MB-22a (audit A3): every core action's reach check looks at the distance and the chunk before the block, so a
+     * position sent from far away loads no chunk. A player beside a core reaches it; the same player far off does not;
+     * a core position a million blocks away is refused and its chunk is never loaded.
+     */
+    @GameTest(template = SetupGameTests.EMPTY)
+    public void a_core_action_from_far_away_loads_no_chunk(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        core(h, new BlockPos(10, 2, 10));
+        BlockPos at = h.absolutePos(new BlockPos(10, 2, 10));
+        var player = MockPlayers.serverPlayer(h, GameType.SURVIVAL);
+        player.setPos(at.getX() + 2.5, at.getY(), at.getZ() + 0.5);
+        if (!CoreService.canReach(player, level, at)) {
+            h.fail("a player two blocks from a core reaches it");
+            return;
+        }
+        player.setPos(at.getX() + 40.5, at.getY(), at.getZ() + 0.5);
+        if (CoreService.canReach(player, level, at)) {
+            h.fail("a player 40 blocks from a core does not reach it");
+            return;
+        }
+        BlockPos far = at.offset(1_000_000, 0, 0);
+        ChunkPos chunk = new ChunkPos(far);
+        if (level.hasChunk(chunk.x, chunk.z)) {
+            h.fail("the far chunk is not loaded before the test");
+            return;
+        }
+        if (CoreService.canReach(player, level, far) || level.hasChunk(chunk.x, chunk.z)) {
+            h.fail("a core position a million blocks away is refused, and its chunk is not loaded");
             return;
         }
         h.succeed();

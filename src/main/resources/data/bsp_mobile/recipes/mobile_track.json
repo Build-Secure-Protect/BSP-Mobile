@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "III",
+    "WTW"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "W": {
+      "item": "bsp_mobile:mobile_wheel"
+    },
+    "T": {
+      "item": "bsp_core:tetrium_ingot"
+    }
+  },
+  "result": {
+    "item": "bsp_mobile:mobile_track",
+    "count": 2
+  }
+}

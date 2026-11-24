@@ -58,9 +58,75 @@ public final class ValkyrienSkiesBridge {
     /**
      * A construct as the rest of the mod sees it. {@code shipyardMin} and {@code shipyardMax} are the blocks' box in
      * shipyard coordinates (null when the construct has no blocks); the far corner is one past the last block, as
-     * Valkyrien Skies reports it. {@code speed} is in blocks a second. {@code mass} is known on the server only.
+     * Valkyrien Skies reports it. {@code speed} is in blocks a second. {@code mass} (kilograms, the engine's) and
+     * {@code massCentre} (shipyard coordinates) are known on the server only.
      */
-    public record Construct(long id, Vec3 positionInWorld, @Nullable BlockPos shipyardMin, @Nullable BlockPos shipyardMax, double mass, double speed, boolean parked) {}
+    public record Construct(long id, Vec3 positionInWorld, @Nullable BlockPos shipyardMin, @Nullable BlockPos shipyardMax, double mass, double speed, boolean parked,
+                            @Nullable Vec3 massCentre) {}
+
+    // ------------------------------------------------------------------ the world's gravity and air (MB-15a, D84)
+
+    /**
+     * A world's gravity (blocks a second each second), sea level and the top of its air, as the engine has them in its
+     * datapack folder {@code vs_dimension_parameters} (one file per world, the highest {@code priority} winning).
+     */
+    public record Air(double gravity, double seaLevel, double maxY) {
+        public static final Air DEFAULT = new Air(10, 62, 2000);
+    }
+
+    private static volatile Map<String, Air> AIR = Map.of();
+
+    /** The engine's figures for the world this level is, or the overworld's defaults. */
+    public static Air air(Level level) {
+        if (!isPresent()) {
+            return Air.DEFAULT;
+        }
+        try {
+            return AIR.getOrDefault(ValkyrienSkies.getDimensionId(level), Air.DEFAULT);
+        } catch (LinkageError | RuntimeException e) {
+            return Air.DEFAULT;
+        }
+    }
+
+    /** Reads the engine's world parameters: each file's dimensionId, gravity (a vector), seaLevel and maxYPos; the highest priority wins. */
+    public static Map<String, Air> parseAir(java.util.Collection<com.google.gson.JsonElement> files) {
+        Map<String, Air> out = new HashMap<>();
+        Map<String, Double> priority = new HashMap<>();
+        for (com.google.gson.JsonElement e : files) {
+            try {
+                com.google.gson.JsonObject o = e.getAsJsonObject();
+                String dim = o.get("dimensionId").getAsString();
+                double prio = o.has("priority") ? o.get("priority").getAsDouble() : 0;
+                if (priority.containsKey(dim) && priority.get(dim) > prio) {
+                    continue;
+                }
+                double g = Air.DEFAULT.gravity();
+                if (o.has("gravity")) {
+                    com.google.gson.JsonArray v = o.getAsJsonArray("gravity");
+                    double gx = v.get(0).getAsDouble(), gy = v.get(1).getAsDouble(), gz = v.get(2).getAsDouble();
+                    g = Math.sqrt(gx * gx + gy * gy + gz * gz);
+                }
+                double sea = o.has("seaLevel") ? o.get("seaLevel").getAsDouble() : Air.DEFAULT.seaLevel();
+                double top = o.has("maxYPos") ? o.get("maxYPos").getAsDouble() : Air.DEFAULT.maxY();
+                out.put(dim, new Air(g, sea, top));
+                priority.put(dim, prio);
+            } catch (RuntimeException ignored) {
+                // a malformed file: the engine reports it; the default stands
+            }
+        }
+        return out;
+    }
+
+    /** Registers the reader of the engine's world parameters with the server's data reload. */
+    public static void onAddReloadListeners(net.minecraftforge.event.AddReloadListenerEvent event) {
+        event.addListener(new net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener(new com.google.gson.Gson(), "vs_dimension_parameters") {
+            @Override
+            protected void apply(Map<net.minecraft.resources.ResourceLocation, com.google.gson.JsonElement> files,
+                                 net.minecraft.server.packs.resources.ResourceManager manager, net.minecraft.util.profiling.ProfilerFiller profiler) {
+                AIR = Map.copyOf(parseAir(files.values()));
+            }
+        });
+    }
 
     /** What a release did: the blocks' old shipyard position to their new world position, or why it did nothing. */
     public record Release(boolean ok, String reason, Map<BlockPos, BlockPos> moved) {
@@ -81,13 +147,41 @@ public final class ValkyrienSkiesBridge {
     }
 
     /** The commands the helms set, read on the physics thread by {@link Control}; one per construct. */
-    private static final java.util.concurrent.ConcurrentHashMap<Long, com.mrgregles.bsp_mobile.construct.Drive.Command> COMMANDS = new java.util.concurrent.ConcurrentHashMap<>();
+    private record Stamped(com.mrgregles.bsp_mobile.construct.Drive.Command cmd, long tick) {}
+
+    /**
+     * A command more than this many server ticks old is stale and dropped by the physics hook (MB-16c): whoever sent it
+     * stopped ticking. Counted in server ticks, so a stalled server (an autosave) never drops a hover (MB-16e).
+     */
+    public static final long STALE_TICKS = 40;
+    private static volatile long serverTick;
+
+    /** The server's tick count, published each tick for the physics thread. */
+    public static void serverTick(long tick) {
+        serverTick = tick;
+    }
+
+    public static boolean stale(long stamped, long now) {
+        return now - stamped > STALE_TICKS;
+    }
+    private static final java.util.concurrent.ConcurrentHashMap<Long, Stamped> COMMANDS = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** The constructs with a command or stats (the sweep). */
+    public static java.util.Set<Long> drivenIds() {
+        java.util.Set<Long> out = new java.util.HashSet<>(COMMANDS.keySet());
+        out.addAll(STATS.keySet());
+        return out;
+    }
     /** What the hook last did per construct, for admin tools and tests. */
     private static final java.util.concurrent.ConcurrentHashMap<Long, DriveStats> STATS = new java.util.concurrent.ConcurrentHashMap<>();
 
-    /** The physics hook's last tick for a construct: how many ticks it has run, the force it applied, the speed it saw. */
-    public record DriveStats(long ticks, double force, double speed, boolean sleeping, boolean parked) {
-        public static final DriveStats NONE = new DriveStats(0, 0, 0, false, false);
+    /**
+     * The physics hook's last tick for a construct: how many ticks it has run, the force it applied, the speed it saw,
+     * and the world-up force the flight computer wanted from the helm's lifters against what they could give (newtons).
+     */
+    public record DriveStats(long ticks, double force, double speed, boolean sleeping, boolean parked, double liftNeeded, double liftAvailable,
+                             float[] channelUse, double[] throttles) {
+        public static final DriveStats NONE = new DriveStats(0, 0, 0, false, false, 0, 0, new float[16], new double[0]);
     }
 
     public static DriveStats driveStats(long id) {
@@ -113,7 +207,13 @@ public final class ValkyrienSkiesBridge {
 
     private static void onPhysTick(PhysLevel level) {
         PHYS_TICKS.incrementAndGet();
+        long now = serverTick;
         for (var e : COMMANDS.entrySet()) {
+            if (stale(e.getValue().tick(), now)) {
+                COMMANDS.remove(e.getKey(), e.getValue());
+                STATS.remove(e.getKey());
+                continue;
+            }
             PhysShip ship;
             try {
                 ship = level.getShipById(e.getKey());
@@ -122,7 +222,11 @@ public final class ValkyrienSkiesBridge {
                 continue; // another dimension's physics level
             }
             if (ship != null) {
-                Control.physTick(ship, e.getValue());
+                Control.physTick(ship, e.getValue().cmd());
+                if (COMMANDS.get(e.getKey()) != e.getValue()) {
+                    // the server thread stopped (or changed) the command while this tick ran: no stats put back for it (MB-22d, audit E1)
+                    STATS.remove(e.getKey());
+                }
             }
         }
     }
@@ -135,24 +239,28 @@ public final class ValkyrienSkiesBridge {
             ship.setBuoyantFactor(cmd.buoyancy());
             ship.setDoFluidDrag(true);
             if (ship.isStatic()) {
-                STATS.put(ship.getId(), new DriveStats(last.ticks() + 1, 0, 0, ship.isSleeping(), true));
+                STATS.put(ship.getId(), new DriveStats(last.ticks() + 1, 0, 0, ship.isSleeping(), true, 0, 0, DriveStats.NONE.channelUse(), DriveStats.NONE.throttles()));
                 return;
             }
+            // the body in its own frame: every part's force at its place is summed by the maths into one force at the
+            // centre of mass and one torque about it (MB-15a); both go to the engine in the construct's frame
             ShipTransform t = ship.getTransform();
-            Vector3d vShip = t.transformDirectionNoScalingFromWorldToShip(ship.getVelocity(), new Vector3d());
-            Vector3d omegaShip = t.transformDirectionNoScalingFromWorldToShip(ship.getOmega(), new Vector3d());
-            double inertiaY = ship.getMomentOfInertia().m11();
-            com.mrgregles.bsp_mobile.construct.Drive.Forces f = com.mrgregles.bsp_mobile.construct.Drive.forces(ship.getMass(), inertiaY, vShip.x, ship.getVelocity().y(), vShip.z, omegaShip.y, cmd);
-            if (f.fx() != 0 || f.fz() != 0) {
-                ship.applyRotDependentForce(new Vector3d(f.fx(), 0, f.fz()));
+            Vector3d v = t.transformDirectionNoScalingFromWorldToShip(ship.getVelocity(), new Vector3d());
+            Vector3d w = t.transformDirectionNoScalingFromWorldToShip(ship.getOmega(), new Vector3d());
+            Vector3d up = t.transformDirectionNoScalingFromWorldToShip(new Vector3d(0, 1, 0), new Vector3d());
+            Vector3dc centre = t.getPositionInShip();
+            org.joml.Matrix3dc inertia = ship.getMomentOfInertia();
+            com.mrgregles.bsp_mobile.construct.Drive.Body body = new com.mrgregles.bsp_mobile.construct.Drive.Body(ship.getMass(), inertia.m00(), inertia.m11(), inertia.m22(),
+                    v.x, v.y, v.z, w.x, w.y, w.z, up.x, up.y, up.z, centre.x(), centre.y(), centre.z(), t.getPositionInWorld().y());
+            com.mrgregles.bsp_mobile.construct.Drive.Forces f = com.mrgregles.bsp_mobile.construct.Drive.forces(body, cmd);
+            if (f.fx() != 0 || f.fy() != 0 || f.fz() != 0) {
+                ship.applyRotDependentForce(new Vector3d(f.fx(), f.fy(), f.fz()));
             }
-            if (f.fy() != 0) {
-                ship.applyInvariantForce(new Vector3d(0, f.fy(), 0)); // lift works against gravity in the world, whatever the tilt
+            if (f.tx() != 0 || f.ty() != 0 || f.tz() != 0) {
+                ship.applyRotDependentTorque(new Vector3d(f.tx(), f.ty(), f.tz()));
             }
-            if (f.torqueY() != 0) {
-                ship.applyRotDependentTorque(new Vector3d(0, f.torqueY(), 0));
-            }
-            STATS.put(ship.getId(), new DriveStats(last.ticks() + 1, Math.sqrt(f.fx() * f.fx() + f.fz() * f.fz()), ship.getVelocity().length(), ship.isSleeping(), false));
+            STATS.put(ship.getId(), new DriveStats(last.ticks() + 1, Math.sqrt(f.fx() * f.fx() + f.fy() * f.fy() + f.fz() * f.fz()), ship.getVelocity().length(),
+                    ship.isSleeping(), false, f.liftNeeded(), f.liftAvailable(), f.channelUse(), f.throttles()));
         }
     }
 
@@ -167,6 +275,14 @@ public final class ValkyrienSkiesBridge {
 
     public static boolean isBusy(long id) {
         return BUSY.contains(id);
+    }
+
+    /** How many assemblies, releases and removals by this mod are under way (nested); blocks vanishing meanwhile are moving, not breaking. */
+    private static final java.util.concurrent.atomic.AtomicInteger MOVING = new java.util.concurrent.atomic.AtomicInteger();
+
+    /** True while this mod is moving blocks into or out of a construct (MB-22b): a block's removal then is not a break. */
+    public static boolean movingBlocks() {
+        return MOVING.get() > 0;
     }
 
     /** The impacts since the last call (the server thread drains them every tick). */
@@ -270,6 +386,9 @@ public final class ValkyrienSkiesBridge {
                 return Optional.empty();
             }
             ship.setAttachment(SeatedControllingPlayer.class, new SeatedControllingPlayer(facing));
+            // the seat's yaw is not the player's: turn the driver to face the way the helm faces (B7)
+            player.connection.teleport(0, 0, 0, facing.toYRot(), 0, java.util.EnumSet.of(net.minecraft.world.entity.RelativeMovement.X,
+                    net.minecraft.world.entity.RelativeMovement.Y, net.minecraft.world.entity.RelativeMovement.Z, net.minecraft.world.entity.RelativeMovement.X_ROT));
             return Optional.of(seat.getUUID());
         } catch (LinkageError | RuntimeException e) {
             BSPMobile.LOGGER.error("BSP-Mobile: Valkyrien Skies could not seat a driver on construct {}", id, e);
@@ -361,12 +480,18 @@ public final class ValkyrienSkiesBridge {
                 COMMANDS.remove(id);
                 return false;
             }
-            COMMANDS.put(id, cmd);
+            COMMANDS.put(id, new Stamped(cmd, serverTick));
             return true;
         } catch (LinkageError | RuntimeException e) {
             BSPMobile.LOGGER.error("BSP-Mobile: Valkyrien Skies refused the drive command for construct {}", id, e);
             return false;
         }
+    }
+
+    /** The command a construct is being driven with, if any (the tests). */
+    public static Optional<com.mrgregles.bsp_mobile.construct.Drive.Command> commandOf(long id) {
+        Stamped s = COMMANDS.get(id);
+        return Optional.ofNullable(s == null ? null : s.cmd());
     }
 
     /** Stops driving the construct: no more forces from this mod (the engine's own physics go on). */
@@ -380,6 +505,15 @@ public final class ValkyrienSkiesBridge {
      * no longer in the list lose their wing. The engine's aerodynamics do the rest. Needs the construct loaded.
      */
     public static boolean setWings(ServerLevel level, long id, java.util.Collection<BlockPos> wings, java.util.Collection<BlockPos> gone, double lift, double drag) {
+        return setWings(level, id, wings, gone, lift, drag, 0);
+    }
+
+    /**
+     * As below, each wing lifting along its own direction in the construct's frame (MB-17d): up for a flat wing, across
+     * for a fin, which has no camber (it lifts only when the air meets it at an angle).
+     */
+    public static boolean setWings(ServerLevel level, long id, java.util.Map<BlockPos, Direction> wings, java.util.Collection<BlockPos> gone, double lift, double drag,
+                                   double camber) {
         if (!isPresent()) {
             return false;
         }
@@ -393,7 +527,41 @@ public final class ValkyrienSkiesBridge {
             if (group < 0) {
                 group = wm.createWingGroup(true);
             }
-            org.valkyrienskies.core.api.ships.Wing wing = new org.valkyrienskies.core.api.ships.Wing(new Vector3d(0, 1, 0), lift, drag, null, 0.0);
+            org.valkyrienskies.core.api.ships.Wing none = new org.valkyrienskies.core.api.ships.Wing(new Vector3d(0, 1, 0), 0.0, 0.0, null, 0.0);
+            java.util.Map<Direction, org.valkyrienskies.core.api.ships.Wing> kinds = new java.util.EnumMap<>(Direction.class);
+            for (BlockPos p : gone) {
+                wm.setWing(group, p.getX(), p.getY(), p.getZ(), none);
+            }
+            for (var w : wings.entrySet()) {
+                Direction d = w.getValue();
+                org.valkyrienskies.core.api.ships.Wing wing = kinds.computeIfAbsent(d, k -> new org.valkyrienskies.core.api.ships.Wing(
+                        new Vector3d(k.getStepX(), k.getStepY(), k.getStepZ()), lift, drag, null, k == Direction.UP ? camber : 0.0));
+                wm.setWing(group, w.getKey().getX(), w.getKey().getY(), w.getKey().getZ(), wing);
+            }
+            return true;
+        } catch (LinkageError | RuntimeException e) {
+            BSPMobile.LOGGER.error("BSP-Mobile: Valkyrien Skies refused the wings of construct {}", id, e);
+            return false;
+        }
+    }
+
+    /** As above with a camber (radians): the angle of attack at which a level wing lifts (MB-15c). */
+    public static boolean setWings(ServerLevel level, long id, java.util.Collection<BlockPos> wings, java.util.Collection<BlockPos> gone, double lift, double drag,
+                                   double camber) {
+        if (!isPresent()) {
+            return false;
+        }
+        try {
+            LoadedServerShip ship = loadedShip(level.getServer(), id);
+            if (ship == null) {
+                return false;
+            }
+            org.valkyrienskies.core.api.ships.WingManager wm = ship.getWingManager();
+            int group = wm.getFirstWingGroupId();
+            if (group < 0) {
+                group = wm.createWingGroup(true);
+            }
+            org.valkyrienskies.core.api.ships.Wing wing = new org.valkyrienskies.core.api.ships.Wing(new Vector3d(0, 1, 0), lift, drag, null, camber);
             org.valkyrienskies.core.api.ships.Wing none = new org.valkyrienskies.core.api.ships.Wing(new Vector3d(0, 1, 0), 0.0, 0.0, null, 0.0);
             for (BlockPos p : gone) {
                 wm.setWing(group, p.getX(), p.getY(), p.getZ(), none);
@@ -440,12 +608,15 @@ public final class ValkyrienSkiesBridge {
         if (!isPresent() || blocks.isEmpty()) {
             return Optional.empty();
         }
+        MOVING.incrementAndGet();
         try {
             ServerShip ship = ShipAssembler.assembleToShip(level, blocks, 1.0);
             return Optional.of(ship.getId());
         } catch (LinkageError | RuntimeException e) {
             BSPMobile.LOGGER.error("BSP-Mobile: Valkyrien Skies could not assemble {} blocks", blocks.size(), e);
             return Optional.empty();
+        } finally {
+            MOVING.decrementAndGet();
         }
     }
 
@@ -466,6 +637,125 @@ public final class ValkyrienSkiesBridge {
             BSPMobile.LOGGER.error("BSP-Mobile: Valkyrien Skies could not list its ships", e);
         }
         return out;
+    }
+
+    /** The construct's velocity in the world, blocks a second (zero when it is gone). */
+    public static Vec3 velocity(MinecraftServer server, long id) {
+        if (!isPresent()) {
+            return Vec3.ZERO;
+        }
+        try {
+            ServerShip ship = serverShip(server, id);
+            if (ship == null) {
+                return Vec3.ZERO;
+            }
+            Vector3dc v = ship.getVelocity();
+            return new Vec3(v.x(), v.y(), v.z());
+        } catch (LinkageError | RuntimeException e) {
+            return Vec3.ZERO;
+        }
+    }
+
+    /**
+     * The highest top of any other construct in the world column at {@code x, z} below {@code fromY} (MB-15d), or the
+     * bottom of the world when there is none.
+     */
+    public static double constructTopBelow(Level level, double x, double z, double fromY, long self) {
+        double best = level.getMinBuildHeight();
+        if (!isPresent()) {
+            return best;
+        }
+        try {
+            org.joml.primitives.AABBd column = new org.joml.primitives.AABBd(x - 0.5, level.getMinBuildHeight(), z - 0.5, x + 0.5, fromY, z + 0.5);
+            for (Ship ship : ValkyrienSkies.getShipsIntersecting(level, column)) {
+                if (ship.getId() == self) {
+                    continue;
+                }
+                double top = ship.getWorldAABB().maxY();
+                if (top <= fromY) {
+                    best = Math.max(best, top);
+                }
+            }
+        } catch (LinkageError | RuntimeException e) {
+            // no constructs then
+        }
+        return best;
+    }
+
+    /** The constructs whose world boxes come within {@code radius} of a world position (MB-15f). */
+    public static List<Long> constructsNear(Level level, Vec3 centre, double radius) {
+        List<Long> out = new ArrayList<>();
+        if (!isPresent()) {
+            return out;
+        }
+        try {
+            org.joml.primitives.AABBd box = new org.joml.primitives.AABBd(centre.x - radius, centre.y - radius, centre.z - radius,
+                    centre.x + radius, centre.y + radius, centre.z + radius);
+            for (Ship ship : ValkyrienSkies.getShipsIntersecting(level, box)) {
+                out.add(ship.getId());
+            }
+        } catch (LinkageError | RuntimeException e) {
+            // none then
+        }
+        return out;
+    }
+
+    /** A world direction turned into the construct's own frame (MB-15g). */
+    public static Optional<Vec3> directionToShip(MinecraftServer server, long id, Vec3 dir) {
+        if (!isPresent()) {
+            return Optional.empty();
+        }
+        try {
+            ServerShip ship = serverShip(server, id);
+            if (ship == null) {
+                return Optional.empty();
+            }
+            Vector3d d = ship.getTransform().transformDirectionNoScalingFromWorldToShip(new Vector3d(dir.x, dir.y, dir.z), new Vector3d());
+            return Optional.of(new Vec3(d.x, d.y, d.z));
+        } catch (LinkageError | RuntimeException e) {
+            return Optional.empty();
+        }
+    }
+
+    /** Client: the matrix that draws a construct's shipyard block where it is drawn in the world (MB-15g's plating), in doubles. */
+    public static Optional<org.joml.Matrix4d> renderMatrix(Level level, BlockPos pos) {
+        if (!isPresent()) {
+            return Optional.empty();
+        }
+        try {
+            if (ValkyrienSkies.getShipManagingBlock(level, pos) instanceof org.valkyrienskies.core.api.ships.ClientShip ship) {
+                return Optional.of(new org.joml.Matrix4d(ship.getRenderTransform().getShipToWorld()));
+            }
+        } catch (LinkageError | RuntimeException e) {
+            // not a construct
+        }
+        return Optional.empty();
+    }
+
+    /** The engine's mass of a construct (kilograms), 0 when it is gone; cheaper than {@link #construct}. */
+    public static double massOf(MinecraftServer server, long id) {
+        if (!isPresent() || id == 0) {
+            return 0;
+        }
+        try {
+            ServerShip ship = serverShip(server, id);
+            return ship == null ? 0 : ship.getInertiaData().getMass();
+        } catch (LinkageError | RuntimeException e) {
+            return 0;
+        }
+    }
+
+    /** True when the construct's chunks lie in this level's world (MB-16e: look for its core only there). */
+    public static boolean isInLevel(ServerLevel level, long id) {
+        if (!isPresent()) {
+            return false;
+        }
+        try {
+            ServerShip ship = serverShip(level.getServer(), id);
+            return ship != null && ValkyrienSkies.getDimensionId(level).equals(ship.getChunkClaimDimension());
+        } catch (LinkageError | RuntimeException e) {
+            return false;
+        }
     }
 
     /** The construct with this id, if it still exists. */
@@ -507,6 +797,26 @@ public final class ValkyrienSkiesBridge {
         }
     }
 
+    /**
+     * Client or server: the world velocity (blocks a second) of the construct whose shipyard holds this block, from its
+     * last two ticks' positions (MB-21b: particles leave a part moving with it); zero for a block of the world.
+     */
+    public static Vec3 velocityAt(Level level, BlockPos pos) {
+        if (!isPresent()) {
+            return Vec3.ZERO;
+        }
+        try {
+            Ship ship = ValkyrienSkies.getShipManagingBlock(level, pos);
+            if (ship == null) {
+                return Vec3.ZERO;
+            }
+            Vector3dc now = ship.getTransform().getPositionInWorld(), before = ship.getPrevTickTransform().getPositionInWorld();
+            return new Vec3((now.x() - before.x()) * 20, (now.y() - before.y()) * 20, (now.z() - before.z()) * 20);
+        } catch (LinkageError | RuntimeException e) {
+            return Vec3.ZERO;
+        }
+    }
+
     /** A position that may lie in a construct's shipyard, turned into the place it is drawn in the world. */
     public static Vec3 toWorld(Level level, Vec3 pos) {
         if (!isPresent()) {
@@ -543,9 +853,11 @@ public final class ValkyrienSkiesBridge {
      */
     public static boolean remove(ServerLevel level, long id, boolean removeBlocks) {
         BUSY.add(id);
+        MOVING.incrementAndGet();
         try {
             return removeNow(level, id, removeBlocks);
         } finally {
+            MOVING.decrementAndGet();
             BUSY.remove(id);
         }
     }
@@ -573,9 +885,11 @@ public final class ValkyrienSkiesBridge {
      */
     public static Release release(ServerLevel level, long id) {
         BUSY.add(id);
+        MOVING.incrementAndGet();
         try {
             return releaseNow(level, id);
         } finally {
+            MOVING.decrementAndGet();
             BUSY.remove(id);
         }
     }
@@ -700,7 +1014,12 @@ public final class ValkyrienSkiesBridge {
         BlockPos max = box == null ? null : new BlockPos(box.maxX(), box.maxY(), box.maxZ());
         double mass = ship instanceof ServerShip s ? s.getInertiaData().getMass() : 0;
         boolean parked = ship instanceof ServerShip s && s.isStatic();
+        Vec3 centre = null;
+        if (ship instanceof ServerShip s) {
+            Vector3dc c = s.getInertiaData().getCenterOfMass();
+            centre = new Vec3(c.x(), c.y(), c.z());
+        }
         Vector3dc v = ship.getVelocity();
-        return new Construct(ship.getId(), new Vec3(p.x(), p.y(), p.z()), min, max, mass, v.length(), parked);
+        return new Construct(ship.getId(), new Vec3(p.x(), p.y(), p.z()), min, max, mass, v.length(), parked, centre);
     }
 }

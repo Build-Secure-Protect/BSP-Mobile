@@ -1,0 +1,339 @@
+<title>Lift Rotor Concepts</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* MD-2, B1.7 for BSP-Mobile: the Lift Rotor (T3; the roster: Rotor, four blades five wide on a 2x2 base; Coaxial Rotor,
+   two rotors on one mast turning opposite ways; Ducted Fan 5x5 in a ring, T4), in three looks: A Utility (a yellow
+   transmission housing with grilles and oil pipes, dark blades with yellow tips, grips with weights), B Heavy Lift (a
+   finned gearbox, wide graphite blades, dampers), C Faired (a stepped faired housing with a glow strip, white tapered
+   blades with swept tips, a domed hub; its ducted ring with a glowing rim matches the picked lift fan, DS32). The base
+   and the ring are baked; the mast, swashplate, pitch links, heads, blades and blur disc are the renderer's. */
+:root{
+  --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --fg:#e8eaf0; --muted:#9aa3b5; --acc:#19d3b0; --stage:#0b0d11; --stage-hi:#262b36;
+  --display:"Oswald","Arial Narrow",system-ui,sans-serif; --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace; color-scheme:dark;
+}
+@media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){ --bg:#f3f1ea; --panel:#ffffff; --line:#d9d4c7; --fg:#1a1b20; --muted:#5f6472; --acc:#0c8f78; --stage:#1a1d24; --stage-hi:#343a47; color-scheme:light; } }
+:root[data-theme="light"]{ --bg:#f3f1ea; --panel:#ffffff; --line:#d9d4c7; --fg:#1a1b20; --muted:#5f6472; --acc:#0c8f78; --stage:#1a1d24; --stage-hi:#343a47; color-scheme:light; }
+:root[data-theme="dark"]{ --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --fg:#e8eaf0; --muted:#9aa3b5; --acc:#19d3b0; --stage:#0b0d11; --stage-hi:#262b36; color-scheme:dark; }
+body{ background:var(--bg); color:var(--fg); font-family:var(--body); font-size:14px; line-height:1.5; }
+.wrap{ max-width:1100px; margin:0 auto; padding-block:28px 56px; padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px)); display:flex; flex-direction:column; gap:22px; }
+h1{ font-family:var(--display); font-weight:600; letter-spacing:.02em; font-size:clamp(22px,3.4vw,30px); margin:0; text-wrap:balance; }
+h2{ font-family:var(--display); font-weight:400; letter-spacing:.03em; font-size:19px; margin:0; }
+h2 small{ font-family:var(--body); font-size:13px; color:var(--acc); margin-left:6px; }
+.lede{ color:var(--muted); margin:0; max-width:80ch; }
+.card{ background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:14px; display:flex; flex-direction:column; gap:12px; min-width:0; }
+.card p{ margin:0; color:var(--muted); font-size:13px; max-width:92ch; }
+.card p b{ color:var(--fg); font-weight:500; }
+.controls{ display:flex; flex-wrap:wrap; gap:10px 20px; align-items:center; font-size:13px; color:var(--muted); }
+.controls label{ display:flex; align-items:center; gap:8px; }
+.controls select{ font:inherit; background:var(--panel); color:var(--fg); border:1px solid var(--line); border-radius:4px; padding:3px 6px; }
+.controls input[type=range]{ width:140px; accent-color:var(--acc); }
+.controls output{ color:var(--fg); font-family:var(--mono); min-width:4ch; font-variant-numeric:tabular-nums; }
+:focus-visible{ outline:2px solid var(--acc); outline-offset:2px; }
+.view3d{ width:100%; max-width:100%; aspect-ratio:2.3/1; display:block; border-radius:4px; background:radial-gradient(ellipse at 50% 85%, var(--stage-hi) 0%, var(--stage) 70%); touch-action:none; cursor:grab; }
+.labels{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; text-align:center; font-size:12px; color:var(--muted); }
+.labels b{ display:block; color:var(--fg); font-family:var(--display); font-weight:400; letter-spacing:.04em; font-size:14px; }
+.looks{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+.looks .card{ gap:8px; }
+.faces{ display:flex; flex-wrap:wrap; gap:12px; }
+.faces figure{ margin:0; text-align:center; font-size:11px; color:var(--muted); }
+.faces canvas{ width:56px; height:56px; image-rendering:pixelated; border:1px solid var(--line); display:block; }
+.tablewrap{ overflow-x:auto; }
+table{ border-collapse:collapse; font-size:13px; width:100%; min-width:760px; }
+th,td{ border:1px solid var(--line); padding:6px 9px; text-align:left; vertical-align:top; }
+th{ color:var(--muted); font-weight:500; } td:first-child{ color:var(--fg); }
+ol{ margin:0; padding-left:22px; } ol li{ margin-bottom:6px; max-width:92ch; } ol b{ color:var(--fg); }
+@media (max-width:760px){ .looks{ grid-template-columns:1fr; } .labels{ font-size:11px; } .view3d{ aspect-ratio:1.5/1; } }
+</style>
+
+<div class="wrap">
+<header>
+  <h1>The Lift Rotor: three looks, rotor, coaxial and ducted</h1>
+  <p class="lede">MD-2, B1.7. A helicopter rotor for vertical lift: it pushes along its own axis, so tilting the construct moves it sideways. The roster's three: the <b>Rotor</b> (four blades, five blocks wide, on a 2 × 2 base), the <b>Coaxial Rotor</b> (two rotors on one mast turning opposite ways, for heavy lift with no twist) and the <b>Ducted Fan</b> (T4, inside a 5 × 5 ring). Blades <b>droop when stopped</b> and lift flat as they spin up; past half speed they blur into a disc. The <b>downwash</b> throws dust and leaves out along the ground, stronger the lower you fly. Drag to turn.</p>
+</header>
+
+<section class="card">
+  <div class="controls">
+    <label for="variant">Variant <select id="variant"><option value="rotor" selected>Rotor, 4 blades, 5 wide (T3)</option><option value="coax">Coaxial Rotor (T3)</option><option value="duct">Ducted Fan, 5 × 5 (T4)</option></select></label>
+    <label for="state">State <select id="state"><option value="off">Off (blades droop)</option><option value="idle">Idle</option><option value="run" selected>Running</option><option value="starve">Starving (winds down over 3 s)</option><option value="b1">Damaged, below 75 %</option><option value="b2">Damaged, below 50 %</option><option value="b3">Damaged, below 25 % (wobbles)</option><option value="dead">Destroyed (blades fly off)</option></select></label>
+    <label for="throttle">Collective <input id="throttle" type="range" min="0" max="100" value="70"><output id="throttleOut">70 %</output></label>
+    <label for="tilt">Cyclic (tilt) <input id="tilt" type="range" min="-10" max="10" value="4"><output id="tiltOut">4°</output></label>
+    <label for="height">Height above ground <input id="height" type="range" min="1" max="14" value="3"><output id="heightOut">3 blocks</output></label>
+  </div>
+  <canvas class="view3d" id="stage" aria-label="Three Lift Rotor looks"></canvas>
+  <div class="labels"><span><b>A · Utility</b>default</span><span><b>B · Heavy Lift</b></span><span><b>C · Faired</b></span></div>
+</section>
+
+<div class="looks">
+  <section class="card"><h2>A · Utility <small>default</small></h2>
+    <p>The working helicopter: a <b>safety-yellow transmission housing</b> with a hazard band, grilles on its sides and <b>oil pipes</b> to the mast; <b>dark blades with yellow tips</b>, galvanised grips with balance weights, a swashplate with its pitch links. Plain and readable at T3.</p></section>
+  <section class="card"><h2>B · Heavy Lift</h2>
+    <p>The crane helicopter: a <b>finned gearbox</b> in galvanised steel with bolted corners and copper oil lines, a tall finned mast housing, <b>wide graphite blades</b> and lead-lag <b>dampers</b> on the head. Looks like it lifts the heaviest loads.</p></section>
+  <section class="card"><h2>C · Faired</h2>
+    <p>The sleek rotor that leads into T4: a <b>stepped, faired housing</b> with glow strips, a <b>domed hub</b>, <b>white tapered blades with swept tips</b>. Its Ducted Fan has an armoured ring with a <b>glowing rim</b>, matching the lift fans you picked (DS32).</p></section>
+</div>
+
+<section class="card">
+  <h2>How each is built</h2>
+  <ol>
+    <li><b>Baked</b>: the base on its 2 × 2 footprint (12 px tall: housing, grilles or fins, oil pipes, the mast collar), and the Ducted Fan's ring (eight panels, a rim, four struts) sliced across the 5 × 5 around it (DS9). The damage overlay covers them.</li>
+    <li><b>The renderer's</b>: the mast, the swashplate (it tilts with the cyclic), the pitch links, the rotor heads and blades (each blade on a flapping hinge, drooping when stopped), the blur disc. The blades sweep a 5 × 5 area above the base, so the space must be clear (a rule for the physics conversation, like the propeller's).</li>
+    <li><b>Coaxial</b>: two heads on one mast, the upper one turning the other way, so the pair cancels its own twist.</li>
+    <li><b>Effects</b> (MD-1d): <code>downwash_dust</code> with leaves from grass, fading out by about 12 blocks up; the <code>rotor.loop</code> thump, its rate tied to rotor speed; blades flying off when destroyed.</li>
+  </ol>
+  <div class="faces" id="faces"></div>
+</section>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+  'use strict';
+  // ---- 16 px faces in the T1 style (the tier sheet's painters) --------------------------------------------------
+  function rng(seed){ let a = seed >>> 0; return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function px(ctx, x, y, c, a){ if (x < 0 || y < 0 || x > 15 || y > 15) return; ctx.globalAlpha = a === undefined ? 1 : Math.max(0, Math.min(1, a)); ctx.fillStyle = c; ctx.fillRect(x, y, 1, 1); ctx.globalAlpha = 1; }
+  function field(r, cells){ const g = []; for (let i=0;i<=cells;i++){ g.push([]); for (let j=0;j<=cells;j++) g[i].push(r()*2-1); }
+    return (x, y) => { const fx = x/16*cells, fy = y/16*cells, ix = Math.floor(fx), iy = Math.floor(fy), tx = fx-ix, ty = fy-iy;
+      return (g[iy][ix]*(1-tx) + g[iy][ix+1]*tx)*(1-ty) + (g[iy+1][ix]*(1-tx) + g[iy+1][ix+1]*tx)*ty; }; }
+  function mottle(ctx, r, ramp, mid, spread){ const f = field(r, 4); for (let y=0;y<16;y++) for (let x=0;x<16;x++){ let v = mid + f(x,y)*spread + (r()-.5)*1.1; v = Math.max(0, Math.min(ramp.length-1, Math.round(v))); px(ctx, x, y, ramp[v]); } }
+  function bevel(ctx, ramp){ for (let i=0;i<16;i++){ px(ctx, i, 0, ramp[4], .6); px(ctx, 0, i, ramp[3], .45); px(ctx, i, 15, ramp[0], .75); px(ctx, 15, i, ramp[0], .55); } }
+  function rivet(ctx, x, y, ramp){ px(ctx, x, y, ramp[0]); px(ctx, x-1, y-1, ramp[4], .7); px(ctx, x+1, y+1, ramp[0], .35); }
+  function streaks(ctx, r, n, col, a, y0){ for (let i=0;i<n;i++){ const x = Math.floor(r()*16), s = y0, len = 3 + Math.floor(r()*5); for (let k=0;k<len;k++) px(ctx, x, s+k, col, a*(1 - k/len)); } }
+  function c16(draw, seed){ const c = document.createElement('canvas'); c.width = c.height = 16; draw(c.getContext('2d'), rng(seed)); return c; }
+  const R = { spruce:['#3b2614','#4f331b','#634124','#77502e','#8a6038'], iron:['#2a2b2f','#3a3b40','#4c4e54','#606269','#777a82'],
+    brass:['#5e4415','#80601f','#a5802c','#c9a145','#e8c96e'], copper:['#4b2412','#6d3519','#8f4a22','#b0622f','#cf8148'], steel:['#5a5f66','#70767e','#878d95','#9ea4ac','#b8bdc4'] };
+  const FACES = {
+    spruce: c16((ctx, r) => { const f = field(r, 4); for (let k=0;k<4;k++){ const off = (r()-.5)*1.6, joint = 2 + Math.floor(r()*12);
+        for (let y=4*k;y<4*k+4;y++) for (let x=0;x<16;x++){ let v = 2 + off + f(x,y)*.7 + (r()-.5)*.9; if ((x*3 + k*5 + y) % 9 === 0 && r() < .7) v -= 1.2; v = Math.max(0, Math.min(4, Math.round(v))); px(ctx, x, y, R.spruce[v]); }
+        for (let x=0;x<16;x++) px(ctx, x, 4*k+3, R.spruce[0], .85); px(ctx, joint, 4*k, R.spruce[0]); px(ctx, joint, 4*k+1, R.spruce[0]); }
+      for (const sx of [3, 11]){ for (let y=0;y<16;y++){ px(ctx, sx, y, R.iron[2]); px(ctx, sx+1, y, R.iron[1]); px(ctx, sx-1, y, R.iron[0], .5); } for (let y=1;y<16;y+=4) rivet(ctx, sx, y, R.iron); }
+      for (let y=12;y<16;y++) for (let x=0;x<16;x++) if (r() < .5) px(ctx, x, y, '#141210', .1*(y-11)); }, 11),
+    brass: c16((ctx, r) => { mottle(ctx, r, R.brass, 2.4, .9); for (let y=0;y<16;y++){ px(ctx, 5, y, R.brass[4], .55); px(ctx, 12, y, R.brass[1], .4); }
+      for (let x=0;x<16;x++){ px(ctx, x, 2, R.brass[4], .6); px(ctx, x, 13, R.brass[0], .5); } bevel(ctx, R.brass); for (let i=0;i<3;i++) px(ctx, Math.floor(r()*16), 12 + Math.floor(r()*4), '#4f9a7f', .85); }, 12),
+    copper: c16((ctx, r) => { mottle(ctx, r, R.copper, 2.2, 1); for (let x=0;x<16;x++){ px(ctx, x, 3, R.copper[4], .55); px(ctx, x, 4, R.copper[0], .45); px(ctx, x, 12, R.copper[4], .5); px(ctx, x, 13, R.copper[0], .45); }
+      for (let x=2;x<16;x+=4){ rivet(ctx, x, 8, R.copper); } bevel(ctx, R.copper); streaks(ctx, r, 3, '#5fa58a', .55, 9); for (let i=0;i<5;i++) px(ctx, Math.floor(r()*16), Math.floor(r()*16), '#4f9a7f', .6); }, 13),
+    iron: c16((ctx, r) => { mottle(ctx, r, R.iron, 2, 1.1); for (let x=0;x<16;x++){ px(ctx, x, 7, R.iron[0]); px(ctx, x, 8, R.iron[4], .5); } for (let x=2;x<16;x+=4){ rivet(ctx, x, 5, R.iron); rivet(ctx, x, 11, R.iron); }
+      bevel(ctx, R.iron); streaks(ctx, r, 2, '#6a3a1c', .5, 9); }, 14),
+    soot: c16((ctx, r) => { mottle(ctx, r, ['#121214','#1a1a1d','#232326','#2d2d31','#38383c'], 2, 1); bevel(ctx, ['#0c0c0e','#151517','#1e1e21','#28282c','#38383c']); }, 15),
+    steel: c16((ctx, r) => { mottle(ctx, r, R.steel, 2.4, .8); for (let y=0;y<16;y++){ px(ctx, 4, y, R.steel[4], .5); px(ctx, 11, y, R.steel[0], .4); } }, 16),
+    glow: c16((ctx, r) => { for (let y=0;y<16;y++) for (let x=0;x<16;x++){ const d = Math.hypot(x-7.5, y-9); const k = Math.max(0, 1 - d/10); const v = Math.round(90 + 165*k*(.8 + r()*.2)); px(ctx, x, y, `rgb(${v},${v},${v})`); }
+      for (let x=1;x<15;x+=3) for (let y=10;y<15;y++) px(ctx, x, y, '#2a2a2a', .6); }, 17)
+  };
+  // DS26 overlays: A's cracks and soot on band 1; A with C's edge wear on bands 2 and 3
+  function walk(r, x, y, n, d, wob){ const p = []; for (let i=0;i<n;i++){ p.push([x, y]); x += d[0] + (r() < wob ? (r() < .5 ? -1 : 1) : 0); y += d[1] + (r() < wob*.5 ? (r() < .5 ? -1 : 1) : 0); } return p; }
+  function crack(ctx, pts, a){ for (const [x,y] of pts){ px(ctx, x, y, '#0e0c0b', a); px(ctx, x+1, y, '#d9c7a8', .3*a); } }
+  function sootP(ctx, r, cx, cy, rad, a){ for (let y=0;y<16;y++) for (let x=0;x<16;x++){ const d = Math.hypot(x-cx, y-cy)/rad; if (d < 1 && r() < .8) px(ctx, x, y, '#141210', a*(1-d)); } }
+  function corner(ctx, cx, cy, n){ const sx = cx === 0 ? 1 : -1, sy = cy === 0 ? 1 : -1; for (let i=0;i<n;i++) for (let j=0;j<n-i;j++) px(ctx, cx + sx*i, cy + sy*j, '#070707', .9); for (let i=0;i<=n;i++) px(ctx, cx + sx*i, cy + sy*(n-i), '#d9c7a8', .4); }
+  const OVER = [
+    c16((ctx, r) => { crack(ctx, walk(r, 11, 3, 5, [0,1], .5), .85); sootP(ctx, r, 1, 15, 4, .3); }, 31),
+    c16((ctx, r) => { const m = walk(r, 9, 1, 10, [0,1], .6); crack(ctx, m, .95); crack(ctx, walk(r, m[4][0], m[4][1], 5, [1,0], .5), .9); sootP(ctx, r, 0, 16, 7, .45);
+      for (const [x,y] of [[0,0],[15,0],[0,15],[15,15]]) corner(ctx, x, y, 3); crack(ctx, walk(r, 0, 7, 4, [1,0], .4), .85); }, 32),
+    c16((ctx, r) => { for (const [x,y,d] of [[8,0,[0,1]],[0,6,[1,0]],[15,9,[-1,0]],[5,15,[0,-1]]]) crack(ctx, walk(r, x, y, 9, d, .55), .95); sootP(ctx, r, 3, 13, 8, .6); sootP(ctx, r, 13, 3, 6, .45);
+      for (const [x,y] of [[0,0],[15,0],[0,15],[15,15]]) corner(ctx, x, y, 4); }, 33)
+  ];
+  const facesEl = document.getElementById('faces');
+  for (const [k, label] of [['spruce','spruce on straps'],['brass','brass'],['copper','copper'],['iron','iron'],['soot','sooted iron'],['steel','rods'],['glow','firebox (glow layer)']]){
+    const f = document.createElement('figure'), c = document.createElement('canvas'); c.width = c.height = 16; const g = c.getContext('2d'); g.drawImage(FACES[k], 0, 0);
+    if (k === 'glow'){ g.globalCompositeOperation = 'multiply'; g.fillStyle = '#ff8a2a'; g.fillRect(0, 0, 16, 16); }
+    f.appendChild(c); f.appendChild(document.createTextNode(label)); facesEl.appendChild(f);
+  }
+  if (typeof THREE === 'undefined') return;
+
+  // ---- three.js helpers in pixels (16 to the block) --------------------------------------------------------------
+  const P = 1/16, TAN = Math.tan(Math.PI/8);
+  function tex(c){ const t = new THREE.CanvasTexture(c); t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; }
+  const M = {}; for (const k of ['spruce','brass','copper','iron','soot','steel']) M[k] = new THREE.MeshStandardMaterial({ map:tex(FACES[k]), roughness:k === 'brass' || k === 'steel' ? .45 : .75, metalness:k === 'spruce' ? 0 : .35 });
+  const OM = OVER.map(c => new THREE.MeshBasicMaterial({ map:tex(c), transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-2 }));
+  // a box whose faces keep 16 texels to the block, as a block model's faces do
+  function uvBox(w, h, d){ const g = new THREE.BoxGeometry(w*P, h*P, d*P); const uv = g.attributes.uv; const dims = [[d,h],[d,h],[w,d],[w,d],[w,h],[w,h]];
+    for (let f=0;f<6;f++) for (let i=0;i<4;i++){ const j = f*4 + i; uv.setXY(j, uv.getX(j)*dims[f][0]/16, uv.getY(j)*dims[f][1]/16); } return g; }
+
+  // ---- the jets (B1.6): built jets of any box (DS21, DS23, DS25), the lift fan (DS24), the vectoring nozzle --------
+  const RJ = { yellow:['#8f6d0a','#b38b0f','#d2a514','#e8bb22','#f5cf45'], galv:['#7d848b','#959ca3','#a9b0b6','#bcc2c8','#ced3d8'], white:['#a9afb8','#c3c8cf','#d8dce2','#e8ebef','#f5f7f9'],
+    tetrium:['#37275F','#543D86','#7F64B6','#a189d4','#C0ABEC'], graphite:['#16181d','#1f2228','#292d34','#343942','#40464f'], black:['#141517','#1b1c1f','#222427','#2a2c30','#33363b'],
+    blued:['#2a2a3e','#3a3a55','#4d4a6e','#655c86','#7d6f9a'], ti:['#5a6170','#6b7280','#7f8693','#9aa3b1','#b4bcc8'] };
+  function paint(ramp, seed, opts){ return c16((ctx, r) => { mottle(ctx, r, ramp, opts && opts.mid || 2.2, 1);
+    if (!opts || opts.seam !== false){ for (let x=0;x<16;x++){ px(ctx, x, 7, ramp[0]); px(ctx, x, 8, ramp[4], .5); } for (let x=2;x<16;x+=4) rivet(ctx, x, 10, ramp); }
+    bevel(ctx, ramp); if (opts && opts.chips) for (let i=0;i<6;i++){ const x = Math.floor(r()*16), y = r() < .5 ? Math.floor(r()*2) : 14 + Math.floor(r()*2); px(ctx, x, y, opts.chips); }
+    if (opts && opts.soot) for (let y=10;y<16;y++) for (let x=0;x<16;x++) if (r() < .5) px(ctx, x, y, '#141210', .07*(y-9)); }, seed); }
+  const FJ = {
+    yellow: paint(RJ.yellow, 81, { chips:'#9ea3a8', soot:true }), galv: paint(RJ.galv, 82, {}), white: c16((ctx, r) => { mottle(ctx, r, RJ.white, 3.2, .55); for (let x=0;x<16;x++) px(ctx, x, 5, '#7d848f'); for (let y=5;y<16;y++) px(ctx, 10, y, '#7d848f'); bevel(ctx, RJ.white); for (let y=11;y<16;y++) for (let x=0;x<16;x++) if (r() < .5) px(ctx, x, y, '#5b5e66', .06*(y-10)); }, 83),
+    tetrium: paint(RJ.tetrium, 84, {}), graphite: c16((ctx, r) => { mottle(ctx, r, RJ.graphite, 1.6, .6); for (let y=2;y<14;y++) for (let x=2;x<14;x++){ const m = (y-2) % 3; px(ctx, x, y, m === 0 ? RJ.graphite[3] : m === 1 ? RJ.graphite[1] : '#08090b'); } bevel(ctx, RJ.graphite); }, 85),
+    hazard: c16((ctx, r) => { for (let y=0;y<16;y++) for (let x=0;x<16;x++){ const yel = ((x + y) >> 2) % 2 === 0; const ramp = yel ? RJ.yellow : RJ.black; px(ctx, x, y, ramp[Math.max(0, Math.min(4, Math.round(2 + (r()-.5)*1.4)))]); } bevel(ctx, RJ.yellow); }, 86),
+    lip: paint(RJ.black, 87, { seam:false }), soot: c16((ctx, r) => { mottle(ctx, r, ['#121214','#1a1a1d','#232326','#2d2d31','#38383c'], 2, 1); for (let i=0;i<8;i++) px(ctx, Math.floor(r()*16), Math.floor(r()*16), '#4a3a2e', .6); }, 88),
+    blued: c16((ctx, r) => { for (let y=0;y<16;y++){ const ramp = y < 6 ? RJ.ti : y < 11 ? RJ.blued : ['#3a2a1e','#4a3426','#5a3e2c','#6a4a34','#7a563c']; for (let x=0;x<16;x++) px(ctx, x, y, ramp[Math.max(0, Math.min(4, Math.round(2 + (r()-.5)*1.4)))]); } bevel(ctx, RJ.ti); }, 89),
+    ti: paint(RJ.ti, 90, { seam:false })
+  };
+  const MJ = {}; for (const k in FJ) MJ[k] = new THREE.MeshStandardMaterial({ map:tex(FJ[k]), roughness:k === 'white' ? .55 : .45, metalness:k === 'white' || k === 'hazard' ? .1 : .4 });
+  const TIERS = { 3:{ body:MJ.yellow, trim:MJ.galv, detail:MJ.hazard, vent:MJ.graphite, glow:0xff9f1a, core:0xfff0c0 }, 4:{ body:MJ.white, trim:MJ.tetrium, detail:MJ.tetrium, vent:MJ.graphite, glow:0x19d3b0, core:0xe8fffb } };
+
+  // rocket-nozzle cooling tubes: vertical tubes, hot toward the exit
+  FJ.tubes = c16((ctx, r) => { for (let y=0;y<16;y++){ const ramp = y < 5 ? RJ.ti : y < 11 ? RJ.blued : ['#3a2a1e','#4a3426','#5a3e2c','#6a4a34','#7a563c'];
+      for (let x=0;x<16;x++){ const edge = x % 2 === 0; px(ctx, x, y, edge ? ramp[0] : ramp[Math.max(1, Math.min(4, Math.round(3 + (r()-.5)*1.2)))]); } } }, 93);
+  MJ.tubes = new THREE.MeshStandardMaterial({ map:tex(FJ.tubes), roughness:.45, metalness:.5 });
+  MJ.copperPipe = M.copper;
+
+  // an axis-aligned pipe run through the points (px), with flanged joints; every piece is a plain box (one-axis rule)
+  function pipeRun(bk, pts, mat, r, joint){ r = r || .6; for (let i=0;i<pts.length-1;i++){ const [a, b] = [pts[i], pts[i+1]]; const d = [b[0]-a[0], b[1]-a[1], b[2]-a[2]], L = Math.abs(d[0]) + Math.abs(d[1]) + Math.abs(d[2]);
+      bk(Math.abs(d[0]) || 2*r, Math.abs(d[1]) || 2*r, Math.abs(d[2]) || 2*r, mat, (a[0]+b[0])/2, (a[1]+b[1])/2, (a[2]+b[2])/2); if (i > 0 && joint) bk(2*r + .6, 2*r + .6, 2*r + .6, joint, a[0], a[1], a[2]); } }
+
+  // ---- the Lift Rotor (B1.7): Rotor (four blades, 5 wide, on a 2 x 2 base), Coaxial Rotor, Ducted Fan (T4) -------------
+  function blurTex(col){ const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
+    for (let rr=31;rr>3;rr-=1){ const k = rr/31; x.beginPath(); x.arc(32, 32, rr, 0, Math.PI*2); x.strokeStyle = col; x.globalAlpha = (rr % 3 === 0 ? .5 : .25)*(.35 + .65*k); x.lineWidth = 1; x.stroke(); }
+    x.globalAlpha = 1; return new THREE.CanvasTexture(c); }
+  const BLADE = { A:MJ.lip, B:MJ.graphite, C:MJ.white };
+
+  function buildRotor(look, vKey){
+    const tier = vKey === 'duct' ? 4 : 3, K = TIERS[tier], g = new THREE.Group(), baked = [], glows = [];
+    function bk(w, h, d, mat, x, y, z, ry, rz){ const m = new THREE.Mesh(uvBox(w, h, d), mat); m.position.set(x*P, y*P, z*P); if (ry) m.rotation.y = ry; if (rz) m.rotation.z = rz; g.add(m); baked.push(m); return m; }
+    const bkg = (w, h, d, mat, x, y, z) => bk(w, h, d, mat, x, y, z);
+    function octY(r, y0, y1, mat){ for (const a of [0, Math.PI/4, Math.PI/2, 3*Math.PI/4]) bk(2*r, y1 - y0, 2*r*TAN, mat, 0, (y0 + y1)/2, 0, a); }
+    // ---- the base (baked): the transmission housing on the 2 x 2 footprint, 12 px tall, by look
+    const BH = 12;
+    if (look === 'A'){ bk(30, BH - 2, 30, K.body, 0, (BH - 2)/2, 0); bk(31, 2, 31, K.detail, 0, BH - 1, 0);
+      for (const s of [-1, 1]){ bk(.6, 5, 16, K.vent, s*15.3, 5, 0); bk(16, 5, .6, K.vent, 0, 5, s*15.3); }
+      octY(6.5, BH, BH + 4, K.trim); pipeRun(bkg, [[10, BH + .6, -10], [10, BH + .6, 6], [4, BH + .6, 6]], MJ.galv, .6, K.trim); pipeRun(bkg, [[-10, BH + .6, 10], [-10, BH + .6, -6], [-4, BH + .6, -6]], MJ.galv, .6, K.trim); }
+    if (look === 'B'){ bk(30, BH, 30, K.trim, 0, BH/2, 0); for (const y of [3, 6, 9]) bk(31.4, 1, 31.4, K.vent, 0, y, 0);
+      octY(8, BH, BH + 6, K.body); for (const y of [BH + 2, BH + 4]) octY(8.8, y, y + .8, K.vent);
+      for (const [sx, sz] of [[1,1],[-1,1],[1,-1],[-1,-1]]) bk(2.4, 2.4, 2.4, K.trim, sx*13, BH + 1.2, sz*13);
+      pipeRun(bkg, [[-13, BH + .7, 0], [-9, BH + .7, 0], [-9, BH + 3, 0]], M.copper, .6, MJ.galv); pipeRun(bkg, [[13, BH + .7, 0], [9, BH + .7, 0], [9, BH + 3, 0]], M.copper, .6, MJ.galv); }
+    if (look === 'C'){ bk(30, 6, 30, K.trim, 0, 3, 0); bk(26, 4, 26, K.body, 0, 8, 0); bk(20, 3, 20, K.body, 0, 11.5, 0); octY(6, BH + 1, BH + 5, K.body);
+      const strip = new THREE.MeshBasicMaterial({ color:K.glow }); glows.push(strip); for (const s of [-1, 1]){ const m = new THREE.Mesh(uvBox(20, .5, .5), strip); m.position.set(0, 6.2*P, s*15.1*P); g.add(m); } }
+    // ---- the T4 ducted fan's ring (baked across the 5 x 5): eight panels on four struts, with the look's rim
+    const ducted = vKey === 'duct', R = ducted ? 33 : 40, headY = ducted ? 26 : 30;
+    if (ducted){ const Rr = 37, side = 2*Rr*TAN;
+      for (let i=0;i<8;i++){ const a = i*Math.PI/4; bk(side + .4, 10, 2, look === 'B' ? K.trim : K.body, Math.sin(a)*Rr, headY - 1, Math.cos(a)*Rr, a);
+        bk(side + 1.4, 1.4, 3, look === 'C' ? K.trim : K.vent, Math.sin(a)*(Rr + .4), headY + 4.6, Math.cos(a)*(Rr + .4), a); }
+      for (let i=0;i<4;i++){ const a = Math.PI/4 + i*Math.PI/2; bk(1.6, 1.6, Rr - 8, K.trim, Math.sin(a)*(Rr + 8)/2, headY - 5, Math.cos(a)*(Rr + 8)/2, a); }
+      if (look === 'C'){ const ring = new THREE.MeshBasicMaterial({ color:K.glow }); glows.push(ring); for (let i=0;i<8;i++){ const a = i*Math.PI/4 + Math.PI/8; const m = new THREE.Mesh(uvBox(2*(Rr - 1.3)*TAN, .5, .5), ring); m.position.set(Math.sin(a)*(Rr - 1.3)*P, (headY + 3.5)*P, Math.cos(a)*(Rr - 1.3)*P); m.rotation.y = a; g.add(m); } } }
+    // ---- the moving parts (the renderer's): mast, swashplate and pitch links, the rotor heads and blades, the blur disc
+    const rotorGroups = [], swash = new THREE.Group(), mast = new THREE.Group(); g.add(mast); g.add(swash);
+    const mastTop = headY + (vKey === 'coax' ? 2 : 0);
+    for (const a of [0, Math.PI/4, Math.PI/2, 3*Math.PI/4]){ const m = new THREE.Mesh(uvBox(3, mastTop - BH, 3*TAN), M.steel); m.position.y = (BH + mastTop)/2*P; m.rotation.y = a; mast.add(m); }
+    swash.position.y = (BH + 6)*P; for (let i=0;i<8;i++){ const a = i*Math.PI/4; const m = new THREE.Mesh(uvBox(2*4.4*TAN + .3, 1.2, 1.2), MJ.galv); m.position.set(Math.sin(a)*4.4*P, 0, Math.cos(a)*4.4*P); m.rotation.y = a; swash.add(m); }
+    const heads = vKey === 'coax' ? [[headY - 4, 1], [headY + 4, -1]] : [[headY, 1]];
+    const bladeMat = BLADE[look].clone(); bladeMat.transparent = true;
+    const tipMat = (look === 'C' ? K.trim : MJ.yellow).clone(); tipMat.transparent = true;
+    for (const [hy, dir] of heads){
+      const head = new THREE.Group(); head.position.y = hy*P; g.add(head); const blades = [];
+      // the hub: plates and a cap by look (A grips and weights, B dampers, C a faired dome)
+      if (look === 'C'){ for (const [r, y] of [[5, 0], [3.8, 1.5], [2.2, 2.8]]) for (const a of [0, Math.PI/4, Math.PI/2, 3*Math.PI/4]){ const m = new THREE.Mesh(uvBox(2*r, 1.4, 2*r*TAN), K.body); m.position.y = y*P; m.rotation.y = a; head.add(m); } }
+      else { for (const a of [0, Math.PI/4, Math.PI/2, 3*Math.PI/4]){ const m = new THREE.Mesh(uvBox(9, 2.2, 9*TAN), look === 'B' ? K.trim : MJ.galv); m.rotation.y = a; head.add(m); } }
+      const n = 4;
+      for (let i=0;i<n;i++){ const arm = new THREE.Group(); arm.rotation.y = i*2*Math.PI/n + (dir < 0 ? Math.PI/4 : 0); head.add(arm);
+        const grip = new THREE.Mesh(uvBox(5, 2.4, 3), look === 'C' ? K.body : K.trim); grip.position.x = 6.5*P; arm.add(grip);
+        if (look === 'A'){ const w = new THREE.Mesh(uvBox(1.4, 1.4, 1.4), M.steel); w.position.set(7*P, 0, 2.6*P); arm.add(w); }
+        if (look === 'B'){ const d = new THREE.Mesh(uvBox(4, 1.1, 1.1), M.steel); d.position.set(5, 0, -2.4); d.position.multiplyScalar(P); arm.add(d); }
+        const link = new THREE.Mesh(uvBox(.6, hy - (BH + 6), .6), M.steel); link.position.set(4.4*P, -(hy - (BH + 6))/2*P, 1.6*P); arm.add(link);
+        const flap = new THREE.Group(); flap.position.x = 8*P; arm.add(flap);
+        const segs = 6, len = R - 8;
+        for (let k=0;k<segs;k++){ const t = (k + .5)/segs, r0 = len*k/segs, r1 = len*(k + 1)/segs;
+          let chord = look === 'B' ? 6.5 : look === 'C' ? 5.2 - 2*t : 4.2; const sweep = look === 'C' && k === segs - 1 ? -1.6 : 0;
+          const m = new THREE.Mesh(uvBox(r1 - r0 + .05, .8, chord), k === segs - 1 ? tipMat : bladeMat); m.position.set((r0 + r1)/2*P, 0, sweep*P); m.rotation.x = .12; flap.add(m); }
+        blades.push({ flap, arm });
+      }
+      const disc = new THREE.Mesh(new THREE.CircleGeometry(R*P, 48), new THREE.MeshBasicMaterial({ map:blurTex(look === 'C' ? '#d8dce2' : '#2a2c30'), transparent:true, opacity:0, depthWrite:false, side:THREE.DoubleSide }));
+      disc.rotation.x = -Math.PI/2; disc.position.y = hy*P; g.add(disc);
+      rotorGroups.push({ head, blades, dir, disc });
+    }
+    const overlays = [[], [], []];
+    for (const m of baked){ m.updateMatrix(); const geo = m.geometry.clone(); geo.applyMatrix4(m.matrix);
+      const pos = geo.attributes.position, nor = geo.attributes.normal, uv = geo.attributes.uv;
+      for (let i=0;i<pos.count;i++){ const nx = Math.abs(nor.getX(i)), ny = Math.abs(nor.getY(i)), nz = Math.abs(nor.getZ(i));
+        pos.setXYZ(i, pos.getX(i) + nor.getX(i)*.004, pos.getY(i) + nor.getY(i)*.004, pos.getZ(i) + nor.getZ(i)*.004);
+        const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+        if (nx >= ny && nx >= nz) uv.setXY(i, z, y); else if (ny >= nz) uv.setXY(i, x, z); else uv.setXY(i, x, y); }
+      for (let b=0;b<3;b++){ const o = new THREE.Mesh(geo, OM[b]); o.visible = false; g.add(o); overlays[b].push(o); } }
+    function update(angle, speed, tilt, wob){
+      // blades droop when stopped and lift flat (coning slightly up) as they spin; the swashplate tilts with the cyclic
+      const droop = ducted ? 0 : .13*(1 - Math.min(1, speed*1.6)) - .03*Math.min(1, speed);
+      const blurK = Math.max(0, Math.min(1, (speed - .45)/.3));
+      for (const r of rotorGroups){ r.head.rotation.y = angle*r.dir; r.head.rotation.x = tilt*.5 + wob; for (const b of r.blades) b.flap.rotation.z = -droop; r.disc.material.opacity = .55*blurK; r.disc.rotation.z = angle*r.dir; }
+      mast.rotation.y = angle; swash.rotation.x = tilt; swash.rotation.y = angle;
+      bladeMat.opacity = 1 - .8*blurK; tipMat.opacity = 1 - .8*blurK;
+    }
+    return { g, baked, overlays, glows, update, R, K, tier, rotorGroups };
+  }
+
+  // ---- the stage: three rotors on stand-in decks, raised to the height you set --------------------------------------
+  const cv = document.getElementById('stage');
+  const renderer = new THREE.WebGLRenderer({ canvas:cv, antialias:true, alpha:true }); renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, 2.3, .1, 400);
+  scene.add(new THREE.AmbientLight(0xffffff, .6)); const sun = new THREE.DirectionalLight(0xffffff, .85); sun.position.set(-5, 10, 7); scene.add(sun);
+  const back = new THREE.DirectionalLight(0x9fb4ff, .3); back.position.set(6, 3, -7); scene.add(back);
+  const grassC = c16((ctx, r) => { mottle(ctx, r, ['#3d5a2a','#46672f','#507436','#5b823d','#678f45'], 2, 1.2); for (let i=0;i<10;i++) px(ctx, Math.floor(r()*16), Math.floor(r()*16), '#7a9a52'); }, 94);
+  const gt = tex(grassC); gt.repeat.set(80, 80); const ground = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.MeshStandardMaterial({ map:gt, roughness:1 })); ground.rotation.x = -Math.PI/2; scene.add(ground);
+  const deckM = new THREE.MeshStandardMaterial({ map:tex(c16((ctx, r) => { mottle(ctx, r, ['#2b2f35','#373c43','#454b53','#555c65','#666e78'], 2, 1); for (let x=0;x<16;x++){ px(ctx, x, 0, '#1f2227'); } for (let x=2;x<16;x+=4) rivet(ctx, x, 3, ['#1f2227','#2b2f35','#373c43','#454b53','#555c65']); }, 95)), roughness:.7, metalness:.3 });
+  const puffT = new THREE.CanvasTexture((() => { const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'); const gr = x.createRadialGradient(16,16,2,16,16,15); gr.addColorStop(0,'rgba(255,255,255,1)'); gr.addColorStop(1,'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0,0,32,32); return c; })());
+  const ui = { v:document.getElementById('variant'), state:document.getElementById('state'), th:document.getElementById('throttle'), out:document.getElementById('throttleOut'),
+    tilt:document.getElementById('tilt'), tiltOut:document.getElementById('tiltOut'), height:document.getElementById('height'), heightOut:document.getElementById('heightOut') };
+  const sprites = [], bits = [], flyers = [], leaves = [];
+  function puff(x, y, z, col, size, life, v, op, grow){ const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map:puffT, color:col, transparent:true, depthWrite:false, opacity:op })); sp.position.set(x, y, z); sp.scale.set(size, size, 1); scene.add(sp); sprites.push({ sp, age:0, life, v, size, op, grow }); }
+  function bit(x, y, z, col, size, vx, vy, vz, life){ const b = new THREE.Mesh(new THREE.BoxGeometry(size, size, size), new THREE.MeshStandardMaterial({ color:col, roughness:.8 })); b.position.set(x, y, z); scene.add(b); bits.push({ b, v:new THREE.Vector3(vx, vy, vz), age:0, life }); }
+  const world = new THREE.Group(); scene.add(world);
+  let rigs = [], yaw = -.4, drag = null, H = 3;
+
+  function rebuild(){
+    for (const r of rigs) world.remove(r.outer); rigs = [];
+    const vKey = ui.v.value; H = +ui.height.value; ui.heightOut.textContent = H + ' blocks';
+    ['A','B','C'].forEach((look, i) => {
+      const outer = new THREE.Group(); outer.position.set((i - 1)*6.6, 0, 0); world.add(outer);
+      // a stand-in deck: a 4 x 4 plate of hull blocks on a column, the rotor's 2 x 2 base in the middle
+      const deck = new THREE.Mesh(uvBox(64, 16, 64), deckM); deck.position.y = H - .5; outer.add(deck);
+      const col = new THREE.Mesh(uvBox(16, (H - 1)*16, 16), deckM); col.position.y = (H - 1)/2; if (H > 1) outer.add(col);
+      const rot = buildRotor(look, vKey); rot.g.position.y = H; outer.add(rot.g);
+      rigs.push({ outer, rot, angle:i*.5 });
+    });
+  }
+  cv.addEventListener('pointerdown', e => { drag = { x:e.clientX, yaw }; cv.setPointerCapture(e.pointerId); cv.style.cursor = 'grabbing'; });
+  cv.addEventListener('pointermove', e => { if (drag) yaw = drag.yaw + (e.clientX - drag.x)*.01; });
+  const endDrag = () => { drag = null; cv.style.cursor = 'grab'; }; cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', endDrag);
+  for (const el of [ui.v, ui.height]) el.addEventListener('input', rebuild);
+  ui.th.addEventListener('input', () => ui.out.textContent = ui.th.value + ' %'); ui.tilt.addEventListener('input', () => ui.tiltOut.textContent = ui.tilt.value + '°');
+  function size(){ const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); camera.aspect = w/h; camera.fov = w/h < 1.8 ? 44 : 30; camera.updateProjectionMatrix(); }
+  window.addEventListener('resize', size); size(); rebuild();
+
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let last = performance.now(), T = 0;
+  function frame(now){
+    const dt = Math.min(.05, (now - last)/1000); last = now; T += dt;
+    const st = ui.state.value, th = ui.th.value/100;
+    let speed = 0;
+    if (st === 'idle') speed = .15;
+    if (st === 'run' || st === 'b1' || st === 'b2' || st === 'b3') speed = .15 + .85*th;
+    if (st === 'starve'){ const p = (T % 4.5)/3; speed = (.15 + .85*th)*Math.max(0, 1 - p); }
+    const dead = st === 'dead', broken = dead && (T % 4) > 2.2; if (dead && !broken) speed = .15 + .85*th;
+    const band = st === 'b1' ? 1 : st === 'b2' ? 2 : st === 'b3' ? 3 : 0;
+    if (!drag && !reduce) yaw += Math.sin(T*.25)*dt*.05;
+    world.rotation.y = yaw;
+    const tilt = ui.tilt.value*Math.PI/180;
+    for (const r of rigs){
+      r.rot.g.visible = !broken;
+      r.angle += speed*18*dt*(reduce ? .25 : 1);
+      r.rot.update(r.angle, speed, tilt, band === 3 ? Math.sin(T*speed*25)*.03 : 0);
+      for (const m of r.rot.glows){ const c = new THREE.Color(r.rot.K.glow); m.color.copy(c).multiplyScalar(Math.max(.1, speed)); }
+      for (let b=0;b<3;b++) for (const o of r.rot.overlays[b]) o.visible = band === b + 1;
+      const c = new THREE.Vector3(); r.rot.g.getWorldPosition(c);
+      // downwash: dust and leaves blown out in a ring on the ground, stronger the lower the rotor (gone past about 12 blocks)
+      const k = Math.max(0, 1 - H/12)*speed;
+      if (!broken && k > .05 && Math.random() < dt*45*k){ const a = Math.random()*Math.PI*2, rr = 1.5 + Math.random()*1.5; puff(c.x + Math.cos(a)*rr, .15, c.z + Math.sin(a)*rr, Math.random() < .25 ? 0x6f8f45 : 0xa89a80, .35, 1.3, new THREE.Vector3(Math.cos(a)*4*k, .15, Math.sin(a)*4*k), .55, 1.8); }
+      if (!broken && band === 1 && Math.random() < dt*.8) for (let i=0;i<5;i++) bit(c.x, c.y + .9, c.z, 0xfff2c0, .03, (Math.random()-.5)*2, 1 + Math.random(), (Math.random()-.5)*2, .5);
+      if (!broken && band >= 2 && Math.random() < dt*(band === 2 ? 6 : 9)) puff(c.x + (Math.random()-.5)*.8, c.y + .9, c.z + (Math.random()-.5)*.8, band === 2 ? 0x8d9199 : 0x18181a, .35, 2.2, new THREE.Vector3((Math.random()-.5)*1.5*speed, -.2 + .8*(1 - speed), (Math.random()-.5)*1.5*speed), .7, 1.8);
+      if (!broken && band === 3 && Math.random() < dt*10) puff(c.x - .4, c.y + .6, c.z + .3, Math.random() < .5 ? 0xff7a1a : 0xffc04a, .15, .35, new THREE.Vector3(0, .9, 0), .9, .4);
+      if (dead){ if (broken && !r.burst){ r.burst = true;
+          for (const rg of r.rot.rotorGroups) for (const b of rg.blades){ const wp = new THREE.Vector3(); b.flap.getWorldPosition(wp); const q = new THREE.Quaternion(); b.flap.getWorldQuaternion(q); const cl = b.flap.clone(true); cl.position.copy(wp); cl.quaternion.copy(q); scene.add(cl);
+            const out = new THREE.Vector3(1, 0, 0).applyQuaternion(q); flyers.push({ o:cl, v:out.multiplyScalar(6).add(new THREE.Vector3(0, 2, 0)), w:(Math.random()-.5)*10, age:0, life:1.8 }); }
+          for (let i=0;i<24;i++) bit(c.x, c.y + .6, c.z, [0xd2a514, 0xa9b0b6, 0x292d34, 0xe8ebef][i%4], .07 + Math.random()*.05, (Math.random()-.5)*3, 1 + Math.random()*2.5, (Math.random()-.5)*3, 1.6); }
+        if (!broken) r.burst = false; }
+    }
+    for (let i=sprites.length-1;i>=0;i--){ const p = sprites[i]; p.age += dt; const kk = p.age/p.life; p.sp.position.addScaledVector(p.v, dt); p.v.multiplyScalar(.98); const sc = p.size*(1 + kk*p.grow); p.sp.scale.set(sc, sc, 1); p.sp.material.opacity = p.op*(1 - kk);
+      if (kk >= 1){ scene.remove(p.sp); p.sp.material.dispose(); sprites.splice(i, 1); } }
+    for (let i=bits.length-1;i>=0;i--){ const p = bits[i]; p.age += dt; p.v.y -= 9*dt; p.b.position.addScaledVector(p.v, dt); if (p.b.position.y < .03){ p.b.position.y = .03; p.v.multiplyScalar(.3); p.v.y = Math.abs(p.v.y)*.3; }
+      if (p.age >= p.life){ scene.remove(p.b); p.b.geometry.dispose(); p.b.material.dispose(); bits.splice(i, 1); } }
+    for (let i=flyers.length-1;i>=0;i--){ const f = flyers[i]; f.age += dt; f.v.y -= 9*dt; f.o.position.addScaledVector(f.v, dt); f.o.rotation.y += f.w*dt; if (f.age >= f.life){ scene.remove(f.o); flyers.splice(i, 1); } }
+    const halfW = 6.6 + 2.8, tH = Math.tan(camera.fov*Math.PI/360), dist = Math.max(halfW/(tH*camera.aspect), (H + 3)/tH*.55) + 1.5;
+    camera.position.set(0, H + 2 + dist*.42, dist); camera.lookAt(0, H*.75 + .6, 0);
+    renderer.render(scene, camera); requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>

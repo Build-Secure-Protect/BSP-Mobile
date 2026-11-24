@@ -1,0 +1,117 @@
+<title>Engineer's Wrench Concepts</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* MD-7, the Engineer's Wrench for BSP-Mobile: the item that binds a part to a channel, steering, reversed and its look
+   (DS52's pop-up), sold beside the dyes (Q2). A tiered spanner, T1 to T5 in the DS22 ladder, with a small lit screen from
+   T3 up. Three shapes: A Spanner, B Adjustable, C Gauge. Each is a 16 x 16 item texture, shown as the inventory icon at
+   every tier and as the extruded in-hand model (as item/generated builds it), turning. */
+:root{ --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --fg:#e8eaf0; --muted:#9aa3b5; --acc:#19d3b0; --body:"IBM Plex Sans",system-ui,sans-serif; color-scheme:dark; }
+@media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){ --bg:#f3f1ea; --panel:#fff; --line:#d9d4c7; --fg:#1a1b20; --muted:#5f6472; --acc:#0c8f78; color-scheme:light; } }
+:root[data-theme="light"]{ --bg:#f3f1ea; --panel:#fff; --line:#d9d4c7; --fg:#1a1b20; --muted:#5f6472; --acc:#0c8f78; color-scheme:light; }
+:root[data-theme="dark"]{ --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --fg:#e8eaf0; --muted:#9aa3b5; --acc:#19d3b0; color-scheme:dark; }
+body{ background:var(--bg); color:var(--fg); font-family:var(--body); font-size:14px; line-height:1.5; }
+.wrap{ max-width:1100px; margin:0 auto; padding-block:28px 56px; padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px)); display:flex; flex-direction:column; gap:20px; }
+h1{ font-family:Oswald,Arial Narrow,sans-serif; font-weight:600; font-size:clamp(22px,3.4vw,30px); margin:0; } h2{ font-family:Oswald,Arial Narrow,sans-serif; font-weight:400; font-size:19px; margin:0; } h2 small{ font-family:var(--body); font-size:13px; color:var(--acc); margin-left:6px; }
+.lede{ color:var(--muted); margin:0; max-width:80ch; } .card{ background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:14px; display:flex; flex-direction:column; gap:10px; min-width:0; }
+.card p{ margin:0; color:var(--muted); font-size:13px; max-width:92ch; } .card p b{ color:var(--fg); font-weight:500; }
+.controls{ display:flex; flex-wrap:wrap; gap:10px 20px; align-items:center; font-size:13px; color:var(--muted); } .controls label{ display:flex; gap:6px; align-items:center; } .controls input{ accent-color:var(--acc); }
+#view{ width:100%; aspect-ratio:2.3/1; display:block; border-radius:4px; border:1px solid var(--line); background:#0b0d11; }
+.names{ display:grid; grid-template-columns:repeat(3,1fr); text-align:center; font-family:Oswald,Arial Narrow,sans-serif; color:var(--muted); font-size:15px; margin-top:-4px; }
+canvas.icons{ width:100%; max-width:600px; image-rendering:pixelated; display:block; }
+</style>
+<div class="wrap">
+<header><h1>The Engineer's Wrench: three shapes</h1>
+<p class="lede">MD-7. The wrench opens the binding pop-up (DS52) and sits beside the dyes as the other way to set a channel (Q2). It comes in the <b>five tiers</b> of the style ladder (DS22). From <b>T3 up it has a small lit screen</b> showing the channel it last set (the dye colour) in steady light, never animated, so the hotbar stays calm (DS54). Below are the three shapes turning as the in-hand model, and under each its <b>inventory icon at every tier</b>. Pick a tier to show on the models.</p></header>
+<div class="controls" id="tiers"></div>
+<section class="card"><canvas id="view"></canvas><div class="names"><span>A · Spanner</span><span>B · Adjustable</span><span>C · Gauge</span></div></section>
+<section class="card"><h2>A · Spanner <small>picked (DS54)</small></h2><p>A classic <b>open-ended spanner</b> with a ring at the far end and a wrapped grip (brass bands on T1 and T2). T1 has a leather-and-spruce wrap, T2 olive drab and T3 a safety-yellow grip, with T4 Tetrium and T5 graphite. From T3 a <b>two-pixel screen</b> is set into the grip. It reads as a wrench at once.</p><canvas class="icons" id="iA" width="600" height="130"></canvas></section>
+<section class="card"><h2>B · Adjustable</h2><p>An <b>adjustable wrench</b>: a big head whose fixed jaw is longer than the moving one, a brass worm screw behind the jaw, a rubber grip and a brass end cap. From T3 the back of the head carries the <b>screen</b>. Heavier and more "engineer", with a bigger head.</p><canvas class="icons" id="iB" width="600" height="130"></canvas></section>
+<section class="card"><h2>C · Gauge</h2><p>A <b>small spanner head on a thick instrument body</b>. T1 and T2 carry a round <b>brass dial</b> with a needle; from T3 it is a <b>lit strip screen</b> that shows the channel colour and a scrolling bar. The most gadget-like; the screen is largest here.</p><canvas class="icons" id="iC" width="600" height="130"></canvas></section>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+  'use strict';
+  function rng(seed){ let a = seed >>> 0; return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  // the DS22 ladder, as item ramps (dark to light): head metal, grip, accent; the screen's colour
+  const TIER = {
+    1:{ m:['#2a2b2f','#4c4e54','#6b6e75','#8f9299','#b6b9bf'], g:['#3b2614','#4f331b','#634124','#77502e','#8a6038'], a:['#5e4415','#80601f','#a5802c','#c9a145','#e8c96e'], s:'#ffb347' },
+    2:{ m:['#25292c','#3d4246','#53595e','#6c7378','#8a9196'], g:['#2f3318','#3f4520','#555c2c','#6b7338','#838c48'], a:['#4a1a12','#6a2618','#8a3420','#a8452c','#c45a3a'], s:'#ffc46b' },
+    3:{ m:['#6a7178','#8a9198','#a9b0b6','#bcc2c8','#d7dbdf'], g:['#8f6d0a','#b38b0f','#d2a514','#e8bb22','#f5cf45'], a:['#141414','#1f1f1f','#2b2b2b','#3a3a3a','#4a4a4a'], s:'#ffa01a' },
+    4:{ m:['#9aa0a9','#c3c8cf','#d8dce2','#e8ebef','#f8f9fb'], g:['#4f3b80','#6a52a0','#7F64B6','#a08ad0','#C0ABEC'], a:['#1d2026','#2a2e36','#383d47','#4a505c','#5f6673'], s:'#19D3B0' },
+    5:{ m:['#262c38','#434D5E','#55617a','#647BA1','#7FB3FF'], g:['#121418','#1c1f24','#272b31','#33383f','#40464f'], a:['#7a2e08','#a8400b','#d4540f','#ff6a1a','#ff9a5c'], s:'#ff6a1a' } };
+  const DYES = ['#F9801D','#3AB3DA','#80C71F','#C74EBD','#FED83D','#169C9C','#B02E26','#F9FFFE'];
+  // ---- the three shapes as 16 x 16 key maps: m head metal, g grip, a accent, s screen, n needle, . empty --------
+  function seg(X, Y, ax, ay, bx, by){ const dx = bx-ax, dy = by-ay; const t = Math.max(0, Math.min(1, ((X-ax)*dx + (Y-ay)*dy)/(dx*dx + dy*dy))); return [Math.hypot(X-ax-t*dx, Y-ay-t*dy), t]; }
+  function rot(X, Y, cx, cy){ const u = X-cx, v = Y-cy; return [(u - v)/Math.SQRT2, (u + v)/Math.SQRT2]; } // a: along toward the top right, b: across
+  function map(f){ const K = []; for (let y=0;y<16;y++){ K.push([]); for (let x=0;x<16;x++) K[y].push(f(x + .5, y + .5)); } return K; }
+  const SHAPES = {
+    A: tier => map((X, Y) => { let k = '.'; const [a, b] = rot(X, Y, 11.3, 4.7);
+      if (Math.hypot(X-11.3, Y-4.7) < 4.1 && !(a > -.2 && Math.abs(b) < 1.05) && !(Math.hypot(a+.2, b) < 1.25)) k = 'm';
+      const dr = Math.hypot(X-3.6, Y-12.4); if (dr < 2.9 && dr > 1.2) k = 'm';
+      const [d, t] = seg(X, Y, 5.4, 10.6, 8.6, 7.4); if (d < 1.15) k = t > .1 && t < .9 ? 'g' : 'm';
+      const ix = Math.floor(X), iy = Math.floor(Y);
+      if (k === 'g' && tier >= 3 && ((ix === 7 && iy === 8) || (ix === 6 && iy === 9))) k = 's';
+      if (k === 'g' && tier < 3 && (ix + iy) === 16 && ix % 2 === 0) k = 'a';
+      return k; }),
+    B: tier => map((X, Y) => { let k = '.'; const [a, b] = rot(X, Y, 10.6, 5.4);
+      // a square head across the handle: the fixed jaw (b < 0) longer than the moving jaw (b > 0), the worm behind it
+      const fixed = b < -1.0 && b > -3.9 && a > -2.6 && a < 4.6, moving = b > 1.0 && b < 3.4 && a > -.6 && a < 3.4, body = Math.abs(b) <= 1.0 && a > -2.6 && a < .8, worm = b > 1.0 && b < 3.4 && a > -2.6 && a <= -.6;
+      if (fixed || moving || body) k = 'm'; if (worm) k = 'a';
+      if (tier >= 3 && b < -1.6 && b > -3.6 && a > -2.4 && a < -.4) k = 's';
+      const [d, t] = seg(X, Y, 8.6, 7.4, 2.3, 13.7); if (d < 1.25 && a < -2.6) k = t > .93 ? 'a' : t > .28 ? 'g' : 'm';
+      return k; }),
+    C: tier => map((X, Y) => { let k = '.'; const [a, b] = rot(X, Y, 12.4, 3.6);
+      if (Math.hypot(X-12.4, Y-3.6) < 3.0 && !(a > -.2 && Math.abs(b) < .9)) k = 'm';
+      const [d, t] = seg(X, Y, 10.2, 5.8, 4.6, 11.4); if (d < 2.3) k = 'm';
+      if (tier >= 3){ if (d < 1.2 && t > .12 && t < .82) k = 's'; }
+      else { const dd = Math.hypot(X-7.4, Y-8.6); if (dd < 2.2) k = 'a'; if (dd < 1.0) k = 'n'; }
+      const [d2] = seg(X, Y, 4.6, 11.4, 2.0, 14.0); if (d2 < 1.3) k = 'g';
+      return k; }) };
+  // ---- paint: shade each pixel by its open neighbours (light from the top left), add wear and grime ------------
+  function paint(K, tier, seed){ const T = TIER[tier], r = rng(seed), P = [];
+    const open = (x, y) => x < 0 || y < 0 || x > 15 || y > 15 || K[y][x] === '.';
+    for (let y=0;y<16;y++){ P.push([]); for (let x=0;x<16;x++){ const k = K[y][x]; if (k === '.'){ P[y].push(null); continue; }
+      if (k === 's'){ P[y].push({ k, c:T.s }); continue; } if (k === 'n'){ P[y].push({ k, c:'#16120c' }); continue; }
+      let i = 2; if (open(x-1, y) || open(x, y-1)) i = 3; if (open(x-1, y-1) && (open(x-1, y) || open(x, y-1))) i = 4; if (open(x+1, y) || open(x, y+1)) i = 1; if (open(x+1, y+1) && open(x+1, y) && open(x, y+1)) i = 0;
+      const ramp = k === 'g' ? T.g : k === 'a' ? T.a : T.m; const n = r();
+      if (k === 'm' && n < .12) i = Math.min(4, i + 1); if (k === 'g' && n < .18) i = Math.max(0, i - 1); if (k === 'm' && n > .93 && tier <= 2) i = Math.max(0, i - 1);
+      P[y].push({ k, c:ramp[i] }); } } return P; }
+  // the screen's colours, held still (DS54: no animation in the hotbar or the hand): the first lit pixel shows the dye of
+  // the channel last set (stored on the item), the rest the tier's screen colour
+  function screenCol(P, x, y, T, tier, list){ const i = list.findIndex(q => q[0] === x && q[1] === y); return i === 0 ? DYES[0] : TIER[tier].s; }
+  const ORDER = ['A', 'B', 'C']; const cache = {};
+  function get(s, tier){ const key = s + tier; if (!cache[key]){ const K = SHAPES[s](tier); const P = paint(K, tier, 40 + tier*7 + s.charCodeAt(0)); const L = [];
+      for (let y=0;y<16;y++) for (let x=0;x<16;x++) if (P[y][x] && P[y][x].k === 's') L.push([x, y]); L.sort((p, q) => (p[0] - p[1]) - (q[0] - q[1])); cache[key] = { P, L }; } return cache[key]; }
+  // ---- icons: a vanilla slot per tier at 6x --------------------------------------------------------------------
+  let tierSel = 3; const icons = { A:document.getElementById('iA'), B:document.getElementById('iB'), C:document.getElementById('iC') };
+  function drawIcons(T){ for (const s of ORDER){ const x = icons[s].getContext('2d'); x.imageSmoothingEnabled = false; x.clearRect(0, 0, 600, 130);
+      for (let t=1;t<=5;t++){ const ox = (t-1)*120 + 6, sc = 6; x.fillStyle = '#8b8b8b'; x.fillRect(ox, 0, 108, 108); x.fillStyle = '#373737'; x.fillRect(ox, 0, 108, 6); x.fillRect(ox, 0, 6, 108); x.fillStyle = '#ffffff'; x.fillRect(ox + 6, 102, 102, 6); x.fillRect(ox + 102, 6, 6, 102);
+        if (t === tierSel){ x.strokeStyle = '#19D3B0'; x.lineWidth = 3; x.strokeRect(ox + 1.5, 1.5, 105, 105); x.lineWidth = 1; }
+        const { P, L } = get(s, t); for (let y=0;y<16;y++) for (let xx=0;xx<16;xx++){ const p = P[y][xx]; if (!p) continue; x.fillStyle = p.k === 's' ? screenCol(P, xx, y, T, t, L) : p.c; x.fillRect(ox + 6 + xx*sc, 6 + y*sc, sc, sc); }
+        x.fillStyle = getComputedStyle(document.body).color; x.font = '600 13px Oswald, Arial Narrow, sans-serif'; x.textAlign = 'center'; x.fillText('T' + t, ox + 54, 125); } } }
+  const tiersEl = document.getElementById('tiers'); tiersEl.appendChild(document.createTextNode('Tier on the models:'));
+  for (let t=1;t<=5;t++){ const l = document.createElement('label'); l.htmlFor = 't' + t; l.innerHTML = `<input type="radio" name="tier" id="t${t}" ${t === 3 ? 'checked' : ''}> T${t}`; tiersEl.appendChild(l); l.querySelector('input').addEventListener('input', () => { tierSel = t; build(); }); }
+  // ---- the in-hand model: every pixel extruded one pixel deep, as item/generated does ---------------------------
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let T = 0, last = performance.now(), build = () => {}, render3d = () => {};
+  if (typeof THREE !== 'undefined'){
+    const cv = document.getElementById('view'); const renderer = new THREE.WebGLRenderer({ canvas:cv, antialias:true }); renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); renderer.setClearColor(0x0b0d11);
+    const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, 2.3, .1, 100); camera.position.set(0, .4, 9.2); camera.lookAt(0, 0, 0);
+    scene.add(new THREE.AmbientLight(0xffffff, .55)); const sun = new THREE.DirectionalLight(0xffffff, .9); sun.position.set(-4, 6, 6); scene.add(sun); const back = new THREE.DirectionalLight(0x9fb4ff, .35); back.position.set(5, 2, -6); scene.add(back);
+    const S = 2.6/16, geo = new THREE.BoxGeometry(S, S, S), mats = {}; const mat = c => mats[c] || (mats[c] = new THREE.MeshStandardMaterial({ color:c, roughness:.55, metalness:.25 }));
+    let groups = [], screens = [];
+    build = function(){ for (const g of groups) scene.remove(g); groups = []; screens = [];
+      ORDER.forEach((s, i) => { const { P, L } = get(s, tierSel); const g = new THREE.Group(), inner = new THREE.Group();
+        for (let y=0;y<16;y++) for (let x=0;x<16;x++){ const p = P[y][x]; if (!p) continue; const m = p.k === 's' ? new THREE.MeshBasicMaterial({ color:p.c }) : mat(p.c); const b = new THREE.Mesh(geo, m); b.position.set((x - 7.5)*S, (7.5 - y)*S, 0); inner.add(b); if (p.k === 's') screens.push({ b, x, y, P, L }); }
+        g.add(inner); g.position.set((i - 1)*3.3, 0, 0); scene.add(g); groups.push(g); }); };
+    function size(){ const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); camera.aspect = w/h; camera.position.z = w/h < 1.8 ? 13 : 9.2; camera.updateProjectionMatrix(); }
+    addEventListener('resize', size); size();
+    render3d = function(){ groups.forEach((g, i) => { g.rotation.y = Math.sin(T*.6 + i*.8)*.9; g.rotation.x = .15*Math.sin(T*.4 + i); });
+      for (const q of screens) q.b.material.color.set(screenCol(q.P, q.x, q.y, T, tierSel, q.L)); renderer.render(scene, camera); };
+  }
+  build();
+  function frame(now){ T += Math.min(.05, (now - last)/1000)*(reduce ? 0 : 1); last = now; drawIcons(T); render3d(); requestAnimationFrame(frame); }
+  requestAnimationFrame(frame);
+})();
+</script>

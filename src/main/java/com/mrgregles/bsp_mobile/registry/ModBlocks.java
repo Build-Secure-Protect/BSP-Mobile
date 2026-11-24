@@ -6,6 +6,10 @@ import com.mrgregles.bsp_mobile.construct.MobileCoreBlockEntity;
 import com.mrgregles.bsp_mobile.construct.MobileCoreItem;
 import com.mrgregles.bsp_mobile.construct.HelmBlock;
 import com.mrgregles.bsp_mobile.construct.HelmBlockEntity;
+import com.mrgregles.bsp_mobile.construct.JetBlock;
+import com.mrgregles.bsp_mobile.construct.JetBlockEntity;
+import com.mrgregles.bsp_mobile.construct.JetPartBlock;
+import com.mrgregles.bsp_mobile.construct.JetSize;
 import com.mrgregles.bsp_mobile.construct.LockItem;
 import com.mrgregles.bsp_mobile.construct.PartBlock;
 import com.mrgregles.bsp_mobile.construct.PartItem;
@@ -38,21 +42,249 @@ public final class ModBlocks {
             () -> BlockEntityType.Builder.of(MobileCoreBlockEntity::new, MOBILE_CORE.get()).build(null));
 
     // the Mobile Helm (D36 to D43): drives the construct it stands on
-    public static final RegistryObject<HelmBlock> MOBILE_HELM = BLOCKS.register("mobile_helm", HelmBlock::new);
-    public static final RegistryObject<Item> MOBILE_HELM_ITEM = ITEMS.register("mobile_helm", () -> new HelmBlock.HelmItem(MOBILE_HELM.get(), new Item.Properties()));
+    public static final RegistryObject<HelmBlock> MOBILE_HELM = BLOCKS.register("mobile_helm_t1", HelmBlock::new);
+    /** The helm under its old id (MB-22h, D165): a stand-in that becomes the T1 helm on its first tick. */
+    public static final RegistryObject<com.mrgregles.bsp_mobile.construct.Renamed.Helm> RENAMED_HELM = BLOCKS.register("mobile_helm",
+            () -> new com.mrgregles.bsp_mobile.construct.Renamed.Helm(MOBILE_HELM));
+    public static final RegistryObject<Item> MOBILE_HELM_ITEM = ITEMS.register("mobile_helm_t1", () -> new HelmBlock.HelmItem(MOBILE_HELM.get(), new Item.Properties()));
+    // the block entity keeps its id, so old saves' helms load their data
     @SuppressWarnings("DataFlowIssue")
     public static final RegistryObject<BlockEntityType<HelmBlockEntity>> MOBILE_HELM_ENTITY = BLOCK_ENTITIES.register("mobile_helm",
-            () -> BlockEntityType.Builder.of(HelmBlockEntity::new, MOBILE_HELM.get()).build(null));
+            () -> BlockEntityType.Builder.of(HelmBlockEntity::new, MOBILE_HELM.get(), RENAMED_HELM.get()).build(null));
 
     // the parts (D52): counted aboard by number (the list first: the fields below fill it)
     private static final java.util.List<RegistryObject<Item>> PART_ITEMS = new java.util.ArrayList<>();
-    public static final RegistryObject<PartBlock> MOBILE_ENGINE = part("mobile_engine", PartBlock.Kind.ENGINE);
-    public static final RegistryObject<PartBlock> MOBILE_FLOATER = part("mobile_floater", PartBlock.Kind.FLOATER);
-    public static final RegistryObject<PartBlock> MOBILE_BALLOON = part("mobile_balloon", PartBlock.Kind.BALLOON);
-    public static final RegistryObject<PartBlock> MOBILE_WING = part("mobile_wing", PartBlock.Kind.WING);
-    public static final RegistryObject<PartBlock> MOBILE_JET_ENGINE = part("mobile_jet_engine", PartBlock.Kind.JET);
+    public static final RegistryObject<PartBlock> MOBILE_ENGINE = part("mobile_engine", com.mrgregles.bsp_mobile.construct.EngineBlock::new);
+    @SuppressWarnings("DataFlowIssue")
+    public static final RegistryObject<BlockEntityType<com.mrgregles.bsp_mobile.construct.PartChannelEntity.Engine>> MOBILE_ENGINE_ENTITY = BLOCK_ENTITIES.register("mobile_engine",
+            () -> BlockEntityType.Builder.of(com.mrgregles.bsp_mobile.construct.PartChannelEntity.Engine::new, MOBILE_ENGINE.get()).build(null));
+    // the T1 pontoon grows to fit (MB-17e), once the Mobile Floater, "mobile_floater" (see Renames)
+    public static final RegistryObject<PartBlock> MOBILE_FLOATER = part("mobile_pontoon_t1", com.mrgregles.bsp_mobile.construct.PontoonBlock::new);
+    /** The floater under its old id: becomes the T1 pontoon when set down or loaded (MB-17e). */
+    public static final RegistryObject<com.mrgregles.bsp_mobile.construct.RenamedBlock> RENAMED_FLOATER = BLOCKS.register("mobile_floater",
+            () -> new com.mrgregles.bsp_mobile.construct.RenamedBlock(MOBILE_FLOATER, net.minecraft.world.level.block.state.BlockBehaviour.Properties.of()
+                    .mapColor(net.minecraft.world.level.material.MapColor.COLOR_GRAY).strength(3.0F, 6.0F)));
+    // the T1 balloon grows to fit (MB-17c), once "mobile_balloon" (see Renames)
+    public static final RegistryObject<PartBlock> MOBILE_BALLOON = part("mobile_balloon_t1", com.mrgregles.bsp_mobile.construct.BalloonBlock::new);
+    @SuppressWarnings("DataFlowIssue")
+    public static final RegistryObject<BlockEntityType<com.mrgregles.bsp_mobile.construct.BalloonBlockEntity>> MOBILE_BALLOON_ENTITY = BLOCK_ENTITIES.register("mobile_balloon",
+            () -> BlockEntityType.Builder.of(com.mrgregles.bsp_mobile.construct.BalloonBlockEntity::new, MOBILE_BALLOON.get()).build(null));
+    /** The balloon under its old id: becomes the T1 balloon when set down or loaded (MB-17c). */
+    public static final RegistryObject<com.mrgregles.bsp_mobile.construct.RenamedBlock> RENAMED_BALLOON = BLOCKS.register("mobile_balloon",
+            () -> new com.mrgregles.bsp_mobile.construct.RenamedBlock(MOBILE_BALLOON, net.minecraft.world.level.block.state.BlockBehaviour.Properties.of()
+                    .mapColor(net.minecraft.world.level.material.MapColor.COLOR_PURPLE).strength(0.8F).sound(net.minecraft.world.level.block.SoundType.WOOL)));
+    // the T1 wing grows to fit (MB-17d), once "mobile_wing" (see Renames)
+    public static final RegistryObject<PartBlock> MOBILE_WING = part("mobile_wing_t1", com.mrgregles.bsp_mobile.construct.WingBlock::new);
+    /** The wing under its old id: becomes the T1 wing when set down or loaded (MB-17d). */
+    public static final RegistryObject<com.mrgregles.bsp_mobile.construct.RenamedBlock> RENAMED_WING = BLOCKS.register("mobile_wing",
+            () -> new com.mrgregles.bsp_mobile.construct.RenamedBlock(MOBILE_WING, net.minecraft.world.level.block.state.BlockBehaviour.Properties.of()
+                    .mapColor(net.minecraft.world.level.material.MapColor.COLOR_GRAY).strength(3.0F, 6.0F).noOcclusion()));
+    // the jet engine family (D74 to D81): the Small is one block, the Medium and the Large are multiblocks with fillers
+    private static final java.util.Map<JetSize, RegistryObject<Item>> JET_ITEMS = new java.util.EnumMap<>(JetSize.class);
+    public static final RegistryObject<JetBlock> MOBILE_JET_ENGINE = registerJet(JetSize.SMALL);
+    public static final RegistryObject<JetBlock> MOBILE_JET_ENGINE_MEDIUM = registerJet(JetSize.MEDIUM);
+    public static final RegistryObject<JetBlock> MOBILE_JET_ENGINE_LARGE = registerJet(JetSize.LARGE);
+    // the small jet under its old id (MB-20k, see Renames): a stand-in that becomes the mobile_small_jet_t3
+    public static final RegistryObject<com.mrgregles.bsp_mobile.construct.RenamedJetBlock> RENAMED_SMALL_JET = BLOCKS.register("mobile_jet_engine",
+            () -> new com.mrgregles.bsp_mobile.construct.RenamedJetBlock(net.minecraft.world.level.block.state.BlockBehaviour.Properties.of()
+                    .mapColor(net.minecraft.world.level.material.MapColor.METAL).strength(3.0F).noOcclusion()));
+    public static final RegistryObject<JetPartBlock> MOBILE_JET_ENGINE_MEDIUM_PART = BLOCKS.register("mobile_jet_engine_medium_part", JetPartBlock.Medium::new);
+    public static final RegistryObject<JetPartBlock> MOBILE_JET_ENGINE_LARGE_PART = BLOCKS.register("mobile_jet_engine_large_part", JetPartBlock.Large::new);
+    @SuppressWarnings("DataFlowIssue")
+    public static final RegistryObject<BlockEntityType<JetBlockEntity>> MOBILE_JET_ENTITY = BLOCK_ENTITIES.register("mobile_jet_engine",
+            () -> BlockEntityType.Builder.of(JetBlockEntity::new, MOBILE_JET_ENGINE.get(), MOBILE_JET_ENGINE_MEDIUM.get(), MOBILE_JET_ENGINE_LARGE.get()).build(null));
+    // the Air Propellers (MB-20b, DS28, D110): turned by an engine they touch; stand-in looks until the hand-over (D142)
+    public static final RegistryObject<com.mrgregles.bsp_mobile.construct.AirPropellerBlock> MOBILE_AIR_PROPELLER_LIGHT = BLOCKS.register("mobile_air_propeller_light_t1",
+            () -> new com.mrgregles.bsp_mobile.construct.AirPropellerBlock(false));
+    public static final RegistryObject<com.mrgregles.bsp_mobile.construct.AirPropellerBlock> MOBILE_AIR_PROPELLER_HEAVY = BLOCKS.register("mobile_air_propeller_heavy_t1",
+            () -> new com.mrgregles.bsp_mobile.construct.AirPropellerBlock(true));
+    public static final RegistryObject<Item> MOBILE_AIR_PROPELLER_LIGHT_ITEM = ITEMS.register("mobile_air_propeller_light_t1",
+            () -> new PartBlock.PartBlockItem(MOBILE_AIR_PROPELLER_LIGHT.get(), "mobile_air_propeller_light_t1", new Item.Properties()));
+    public static final RegistryObject<Item> MOBILE_AIR_PROPELLER_HEAVY_ITEM = ITEMS.register("mobile_air_propeller_heavy_t1",
+            () -> new PartBlock.PartBlockItem(MOBILE_AIR_PROPELLER_HEAVY.get(), "mobile_air_propeller_heavy_t1", new Item.Properties()));
+    // the Paddlewheels (MB-20c, DS29, D110): grown along the axle; stand-in looks until the hand-over (D142)
+    public static final RegistryObject<com.mrgregles.bsp_mobile.construct.PaddlewheelBlock> MOBILE_PADDLEWHEEL_SMALL = BLOCKS.register("mobile_paddlewheel_small",
+            () -> new com.mrgregles.bsp_mobile.construct.PaddlewheelBlock(false));
+    public static final RegistryObject<com.mrgregles.bsp_mobile.construct.PaddlewheelBlock> MOBILE_PADDLEWHEEL_LARGE = BLOCKS.register("mobile_paddlewheel_large",
+            () -> new com.mrgregles.bsp_mobile.construct.PaddlewheelBlock(true));
+    @SuppressWarnings("DataFlowIssue")
+    public static final RegistryObject<BlockEntityType<com.mrgregles.bsp_mobile.construct.PartChannelEntity.Paddlewheel>> MOBILE_PADDLEWHEEL_ENTITY = BLOCK_ENTITIES.register("mobile_paddlewheel",
+            () -> BlockEntityType.Builder.of(com.mrgregles.bsp_mobile.construct.PartChannelEntity.Paddlewheel::new, MOBILE_PADDLEWHEEL_SMALL.get(), MOBILE_PADDLEWHEEL_LARGE.get()).build(null));
+    public static final RegistryObject<Item> MOBILE_PADDLEWHEEL_SMALL_ITEM = ITEMS.register("mobile_paddlewheel_small",
+            () -> new PartBlock.PartBlockItem(MOBILE_PADDLEWHEEL_SMALL.get(), "mobile_paddlewheel_small", new Item.Properties()));
+    public static final RegistryObject<Item> MOBILE_PADDLEWHEEL_LARGE_ITEM = ITEMS.register("mobile_paddlewheel_large",
+            () -> new PartBlock.PartBlockItem(MOBILE_PADDLEWHEEL_LARGE.get(), "mobile_paddlewheel_large", new Item.Properties()));
+    // the Marine Propellers (MB-20d, DS30, D110): T2, turned by an engine they touch, pushing under water; stand-ins (D142)
+    public static final RegistryObject<com.mrgregles.bsp_mobile.construct.MarinePropellerBlock> MOBILE_MARINE_PROPELLER = BLOCKS.register("mobile_marine_propeller",
+            () -> new com.mrgregles.bsp_mobile.construct.MarinePropellerBlock(false));
+    public static final RegistryObject<com.mrgregles.bsp_mobile.construct.MarinePropellerBlock> MOBILE_MARINE_PROPELLER_LARGE = BLOCKS.register("mobile_marine_propeller_large",
+            () -> new com.mrgregles.bsp_mobile.construct.MarinePropellerBlock(true));
+    @SuppressWarnings("DataFlowIssue")
+    public static final RegistryObject<BlockEntityType<com.mrgregles.bsp_mobile.construct.MarinePropellerBlock.Entity>> MOBILE_MARINE_PROPELLER_ENTITY = BLOCK_ENTITIES.register("mobile_marine_propeller",
+            () -> BlockEntityType.Builder.of(com.mrgregles.bsp_mobile.construct.MarinePropellerBlock.Entity::new, MOBILE_MARINE_PROPELLER.get(), MOBILE_MARINE_PROPELLER_LARGE.get()).build(null));
+    public static final RegistryObject<Item> MOBILE_MARINE_PROPELLER_ITEM = ITEMS.register("mobile_marine_propeller",
+            () -> new PartBlock.PartBlockItem(MOBILE_MARINE_PROPELLER.get(), "mobile_marine_propeller", new Item.Properties()));
+    public static final RegistryObject<Item> MOBILE_MARINE_PROPELLER_LARGE_ITEM = ITEMS.register("mobile_marine_propeller_large",
+            () -> new PartBlock.PartBlockItem(MOBILE_MARINE_PROPELLER_LARGE.get(), "mobile_marine_propeller_large", new Item.Properties()));
+    // the Lift Rotor (MB-20e, DS33, D110): T3, a 2×2 base of a controller and three fillers; stand-ins (D142)
+    public static final RegistryObject<com.mrgregles.bsp_mobile.construct.LiftRotorBlock> MOBILE_LIFT_ROTOR = BLOCKS.register("mobile_lift_rotor",
+            com.mrgregles.bsp_mobile.construct.LiftRotorBlock::new);
+    public static final RegistryObject<com.mrgregles.bsp_mobile.construct.LiftRotorPartBlock> MOBILE_LIFT_ROTOR_PART = BLOCKS.register("mobile_lift_rotor_part",
+            com.mrgregles.bsp_mobile.construct.LiftRotorPartBlock::new);
+    public static final RegistryObject<Item> MOBILE_LIFT_ROTOR_ITEM = ITEMS.register("mobile_lift_rotor",
+            () -> new PartBlock.PartBlockItem(MOBILE_LIFT_ROTOR.get(), "mobile_lift_rotor", new Item.Properties()));
+    // the gyros (MB-20f, DS37, DR11): steadying beyond the core's own; the bigger ones a cube of fillers; stand-ins (D142)
+    public static final RegistryObject<com.mrgregles.bsp_mobile.construct.GyroBlock> MOBILE_GYRO = BLOCKS.register("mobile_gyro",
+            () -> new com.mrgregles.bsp_mobile.construct.GyroBlock(1, 2, com.mrgregles.bsp_mobile.MobileConfig::partsGyro, null));
+    public static final RegistryObject<com.mrgregles.bsp_mobile.construct.GyroBlock> MOBILE_GYRO_MEDIUM = BLOCKS.register("mobile_gyro_medium",
+            () -> new com.mrgregles.bsp_mobile.construct.GyroBlock(2, 2, com.mrgregles.bsp_mobile.MobileConfig::partsGyroMedium, ModBlocks.MOBILE_GYRO_MEDIUM_PART));
+    public static final RegistryObject<com.mrgregles.bsp_mobile.construct.GyroBlock> MOBILE_GYRO_LARGE = BLOCKS.register("mobile_gyro_large",
+            () -> new com.mrgregles.bsp_mobile.construct.GyroBlock(3, 3, com.mrgregles.bsp_mobile.MobileConfig::partsGyroLarge, ModBlocks.MOBILE_GYRO_LARGE_PART));
+    public static final RegistryObject<com.mrgregles.bsp_mobile.construct.GyroBlock> MOBILE_CONTROL_MOMENT_GYRO = BLOCKS.register("mobile_control_moment_gyro",
+            () -> new com.mrgregles.bsp_mobile.construct.GyroBlock(2, 4, com.mrgregles.bsp_mobile.MobileConfig::partsGyroCmg, ModBlocks.MOBILE_CONTROL_MOMENT_GYRO_PART));
+    public static final RegistryObject<com.mrgregles.bsp_mobile.construct.GyroPartBlock.Eight> MOBILE_GYRO_MEDIUM_PART = BLOCKS.register("mobile_gyro_medium_part",
+            () -> new com.mrgregles.bsp_mobile.construct.GyroPartBlock.Eight(ModBlocks.MOBILE_GYRO_MEDIUM));
+    public static final RegistryObject<com.mrgregles.bsp_mobile.construct.GyroPartBlock.TwentySeven> MOBILE_GYRO_LARGE_PART = BLOCKS.register("mobile_gyro_large_part",
+            () -> new com.mrgregles.bsp_mobile.construct.GyroPartBlock.TwentySeven(ModBlocks.MOBILE_GYRO_LARGE));
+    public static final RegistryObject<com.mrgregles.bsp_mobile.construct.GyroPartBlock.Eight> MOBILE_CONTROL_MOMENT_GYRO_PART = BLOCKS.register("mobile_control_moment_gyro_part",
+            () -> new com.mrgregles.bsp_mobile.construct.GyroPartBlock.Eight(ModBlocks.MOBILE_CONTROL_MOMENT_GYRO));
+    public static final java.util.List<RegistryObject<Item>> GYRO_ITEMS = java.util.List.of(
+            ITEMS.register("mobile_gyro", () -> new PartBlock.PartBlockItem(MOBILE_GYRO.get(), "mobile_gyro", new Item.Properties())),
+            ITEMS.register("mobile_gyro_medium", () -> new PartBlock.PartBlockItem(MOBILE_GYRO_MEDIUM.get(), "mobile_gyro_medium", new Item.Properties())),
+            ITEMS.register("mobile_gyro_large", () -> new PartBlock.PartBlockItem(MOBILE_GYRO_LARGE.get(), "mobile_gyro_large", new Item.Properties())),
+            ITEMS.register("mobile_control_moment_gyro", () -> new PartBlock.PartBlockItem(MOBILE_CONTROL_MOMENT_GYRO.get(), "mobile_control_moment_gyro", new Item.Properties())));
+    // the Built Jet (MB-20h, DS23, DR4): T3, grown along, across and up; the Combustion Chamber for a 2-long; stand-ins (D142)
+    public static final RegistryObject<com.mrgregles.bsp_mobile.construct.BuiltJetBlock> MOBILE_BUILT_JET = BLOCKS.register("mobile_jet_t3",
+            com.mrgregles.bsp_mobile.construct.BuiltJetBlock::new);
+    @SuppressWarnings("DataFlowIssue")
+    public static final RegistryObject<BlockEntityType<com.mrgregles.bsp_mobile.construct.PartChannelEntity.BuiltJet>> MOBILE_BUILT_JET_ENTITY = BLOCK_ENTITIES.register("mobile_jet_t3",
+            () -> BlockEntityType.Builder.of(com.mrgregles.bsp_mobile.construct.PartChannelEntity.BuiltJet::new, MOBILE_BUILT_JET.get()).build(null));
+    public static final RegistryObject<Item> MOBILE_BUILT_JET_ITEM = ITEMS.register("mobile_jet_t3",
+            () -> new PartBlock.PartBlockItem(MOBILE_BUILT_JET.get(), "mobile_jet_t3", new Item.Properties()));
+    public static final RegistryObject<Item> MOBILE_COMBUSTION_CHAMBER = ITEMS.register("mobile_combustion_chamber",
+            () -> new com.mrgregles.bsp_mobile.construct.CombustionChamberItem(new Item.Properties()));
+    // the Vectoring Nozzle (MB-20i, DR4): behind a Built Jet's exhaust, swinging its push with A and D; a stand-in (D142)
+    public static final RegistryObject<com.mrgregles.bsp_mobile.construct.VectoringNozzleBlock> MOBILE_VECTORING_NOZZLE = BLOCKS.register("mobile_vectoring_nozzle_t3",
+            com.mrgregles.bsp_mobile.construct.VectoringNozzleBlock::new);
+    public static final RegistryObject<Item> MOBILE_VECTORING_NOZZLE_ITEM = ITEMS.register("mobile_vectoring_nozzle_t3",
+            () -> new PartBlock.PartBlockItem(MOBILE_VECTORING_NOZZLE.get(), "mobile_vectoring_nozzle_t3", new Item.Properties()));
+    // the Lift Fan (MB-20j, DS24, DS32 C): T3, a grown panel 1 or 2 thick; stand-ins (D142)
+    public static final RegistryObject<com.mrgregles.bsp_mobile.construct.LiftFanBlock> MOBILE_LIFT_FAN = BLOCKS.register("mobile_lift_fan_t3",
+            com.mrgregles.bsp_mobile.construct.LiftFanBlock::new);
+    @SuppressWarnings("DataFlowIssue")
+    public static final RegistryObject<BlockEntityType<com.mrgregles.bsp_mobile.construct.PartChannelEntity.LiftFan>> MOBILE_LIFT_FAN_ENTITY = BLOCK_ENTITIES.register("mobile_lift_fan_t3",
+            () -> BlockEntityType.Builder.of(com.mrgregles.bsp_mobile.construct.PartChannelEntity.LiftFan::new, MOBILE_LIFT_FAN.get()).build(null));
+    public static final RegistryObject<Item> MOBILE_LIFT_FAN_ITEM = ITEMS.register("mobile_lift_fan_t3",
+            () -> new PartBlock.PartBlockItem(MOBILE_LIFT_FAN.get(), "mobile_lift_fan_t3", new Item.Properties()));
+    // the controls (MB-15b, D85, D86): a throttle per channel, a receiver from redstone
+    public static final RegistryObject<com.mrgregles.bsp_mobile.construct.ThrottleBlock> MOBILE_THROTTLE = BLOCKS.register("mobile_throttle_t1",
+            com.mrgregles.bsp_mobile.construct.ThrottleBlock::new);
+    /** The throttle under its old id (MB-22h, D165). */
+    public static final RegistryObject<com.mrgregles.bsp_mobile.construct.Renamed.Throttle> RENAMED_THROTTLE = BLOCKS.register("mobile_throttle",
+            () -> new com.mrgregles.bsp_mobile.construct.Renamed.Throttle(MOBILE_THROTTLE));
+    public static final RegistryObject<com.mrgregles.bsp_mobile.construct.ChannelBlock> MOBILE_CHANNEL_RECEIVER = BLOCKS.register("mobile_channel_receiver",
+            com.mrgregles.bsp_mobile.construct.ChannelBlock::new);
+    public static final RegistryObject<Item> MOBILE_THROTTLE_ITEM = ITEMS.register("mobile_throttle_t1",
+            () -> new PartBlock.PartBlockItem(MOBILE_THROTTLE.get(), "mobile_throttle_t1", new Item.Properties()));
+    public static final RegistryObject<Item> MOBILE_CHANNEL_RECEIVER_ITEM = ITEMS.register("mobile_channel_receiver",
+            () -> new PartBlock.PartBlockItem(MOBILE_CHANNEL_RECEIVER.get(), "mobile_channel_receiver", new Item.Properties()));
+    @SuppressWarnings("DataFlowIssue")
+    public static final RegistryObject<BlockEntityType<com.mrgregles.bsp_mobile.construct.ThrottleBlockEntity>> MOBILE_THROTTLE_ENTITY = BLOCK_ENTITIES.register("mobile_throttle",
+            () -> BlockEntityType.Builder.of(com.mrgregles.bsp_mobile.construct.ThrottleBlockEntity::new, MOBILE_THROTTLE.get(), RENAMED_THROTTLE.get()).build(null));
+
+    // reinforcement (MB-15g, D90): a frame block and plating for any block aboard
+    public static final RegistryObject<com.mrgregles.bsp_mobile.construct.FrameBlock> MOBILE_STRUCTURAL_FRAME = BLOCKS.register("mobile_structural_frame",
+            com.mrgregles.bsp_mobile.construct.FrameBlock::new);
+    public static final RegistryObject<Item> MOBILE_STRUCTURAL_FRAME_ITEM = ITEMS.register("mobile_structural_frame",
+            () -> new PartBlock.PartBlockItem(MOBILE_STRUCTURAL_FRAME.get(), "mobile_structural_frame", new Item.Properties()));
+    public static final RegistryObject<Item> MOBILE_HULL_PLATING = ITEMS.register("mobile_hull_plating",
+            () -> new com.mrgregles.bsp_mobile.construct.PlatingItem(new Item.Properties()));
+
+    // fuel (MB-15h, D92): tanks and the lines joining them to engines and jets; the T1 tank grows to fit (MB-17b), once "mobile_fuel_tank" (see Renames)
+    public static final RegistryObject<com.mrgregles.bsp_mobile.construct.FuelTankBlock> MOBILE_FUEL_TANK = BLOCKS.register("mobile_fuel_tank_t1",
+            com.mrgregles.bsp_mobile.construct.FuelTankBlock::new);
+    /** The tank under its old id: becomes the T1 tank on its first tick (MB-17b). */
+    public static final RegistryObject<com.mrgregles.bsp_mobile.construct.RenamedTankBlock> RENAMED_FUEL_TANK = BLOCKS.register("mobile_fuel_tank",
+            com.mrgregles.bsp_mobile.construct.RenamedTankBlock::new);
+    public static final RegistryObject<com.mrgregles.bsp_mobile.construct.FuelLineBlock> MOBILE_FUEL_LINE = BLOCKS.register("mobile_fuel_line_t1",
+            com.mrgregles.bsp_mobile.construct.FuelLineBlock::new);
+    /** The fuel line under its old id (MB-22h, D165). */
+    public static final RegistryObject<com.mrgregles.bsp_mobile.construct.Renamed.FuelLine> RENAMED_FUEL_LINE = BLOCKS.register("mobile_fuel_line",
+            () -> new com.mrgregles.bsp_mobile.construct.Renamed.FuelLine(MOBILE_FUEL_LINE));
+    public static final RegistryObject<Item> MOBILE_FUEL_TANK_ITEM = ITEMS.register("mobile_fuel_tank_t1",
+            () -> new PartBlock.PartBlockItem(MOBILE_FUEL_TANK.get(), "mobile_fuel_tank_t1", new Item.Properties()));
+    public static final RegistryObject<Item> MOBILE_FUEL_LINE_ITEM = ITEMS.register("mobile_fuel_line_t1",
+            () -> new PartBlock.PartBlockItem(MOBILE_FUEL_LINE.get(), "mobile_fuel_line_t1", new Item.Properties()));
+    // the fuel line's fittings (MB-20a, DR15, D118): the valve and the flow gauge
+    public static final RegistryObject<com.mrgregles.bsp_mobile.construct.FuelValveBlock> MOBILE_FUEL_VALVE = BLOCKS.register("mobile_fuel_valve",
+            com.mrgregles.bsp_mobile.construct.FuelValveBlock::new);
+    public static final RegistryObject<com.mrgregles.bsp_mobile.construct.FlowGaugeBlock> MOBILE_FLOW_GAUGE = BLOCKS.register("mobile_flow_gauge",
+            com.mrgregles.bsp_mobile.construct.FlowGaugeBlock::new);
+    public static final RegistryObject<Item> MOBILE_FUEL_VALVE_ITEM = ITEMS.register("mobile_fuel_valve",
+            () -> new PartBlock.PartBlockItem(MOBILE_FUEL_VALVE.get(), "mobile_fuel_valve", new Item.Properties()));
+    public static final RegistryObject<Item> MOBILE_FLOW_GAUGE_ITEM = ITEMS.register("mobile_flow_gauge",
+            () -> new PartBlock.PartBlockItem(MOBILE_FLOW_GAUGE.get(), "mobile_flow_gauge", new Item.Properties()));
+    @SuppressWarnings("DataFlowIssue")
+    public static final RegistryObject<BlockEntityType<com.mrgregles.bsp_mobile.construct.FuelTankBlockEntity>> MOBILE_FUEL_TANK_ENTITY = BLOCK_ENTITIES.register("mobile_fuel_tank",
+            () -> BlockEntityType.Builder.of(com.mrgregles.bsp_mobile.construct.FuelTankBlockEntity::new, MOBILE_FUEL_TANK.get(), RENAMED_FUEL_TANK.get()).build(null));
+
+    // ground (MB-15j): wheels and tracks
+    public static final RegistryObject<com.mrgregles.bsp_mobile.construct.WheelBlock> MOBILE_WHEEL = BLOCKS.register("mobile_wheel", () -> new com.mrgregles.bsp_mobile.construct.WheelBlock(false));
+    public static final RegistryObject<com.mrgregles.bsp_mobile.construct.WheelBlock> MOBILE_TRACK = BLOCKS.register("mobile_track", () -> new com.mrgregles.bsp_mobile.construct.WheelBlock(true));
+    public static final RegistryObject<Item> MOBILE_WHEEL_ITEM = ITEMS.register("mobile_wheel", () -> new PartBlock.PartBlockItem(MOBILE_WHEEL.get(), "mobile_wheel", new Item.Properties()));
+    public static final RegistryObject<Item> MOBILE_TRACK_ITEM = ITEMS.register("mobile_track", () -> new PartBlock.PartBlockItem(MOBILE_TRACK.get(), "mobile_track", new Item.Properties()));
+
+    // the Damage Control console (MB-15i, D93)
+    public static final RegistryObject<com.mrgregles.bsp_mobile.construct.ConsoleBlock> MOBILE_DAMAGE_CONTROL = BLOCKS.register("mobile_damage_control",
+            com.mrgregles.bsp_mobile.construct.ConsoleBlock::new);
+    public static final RegistryObject<Item> MOBILE_DAMAGE_CONTROL_ITEM = ITEMS.register("mobile_damage_control",
+            () -> new PartBlock.PartBlockItem(MOBILE_DAMAGE_CONTROL.get(), "mobile_damage_control", new Item.Properties()));
+
+    // the first repair tool (MB-15f, D91)
+    /** The Engineer's Wrench, T1 to T5 (MB-19a, D112). */
+    public static final java.util.List<RegistryObject<Item>> ENGINEERS_WRENCHES = java.util.stream.IntStream.rangeClosed(1, 5)
+            .mapToObj(t -> ITEMS.<Item>register("mobile_engineers_wrench_t" + t, () -> new com.mrgregles.bsp_mobile.construct.EngineersWrenchItem(t, new Item.Properties())))
+            .toList();
+    public static final RegistryObject<Item> MOBILE_REPAIR_WRENCH = ITEMS.register("mobile_repair_wrench",
+            () -> new com.mrgregles.bsp_mobile.construct.RepairWrenchItem(new Item.Properties()));
+
+    private static RegistryObject<JetBlock> registerJet(JetSize size) {
+        RegistryObject<JetBlock> block = BLOCKS.register(size.id, () -> new JetBlock(size));
+        RegistryObject<Item> item = ITEMS.register(size.id, () -> new PartBlock.PartBlockItem(block.get(), size.id, new Item.Properties()));
+        if (size == JetSize.SMALL) {
+            PART_ITEMS.add(item); // the Medium and Large are Built Jets now (MB-20k): their items stay for old stacks, out of the tab
+        }
+        JET_ITEMS.put(size, item);
+        return block;
+    }
+
+    public static JetBlock jet(JetSize size) {
+        return switch (size) {
+            case SMALL -> MOBILE_JET_ENGINE.get();
+            case MEDIUM -> MOBILE_JET_ENGINE_MEDIUM.get();
+            case LARGE -> MOBILE_JET_ENGINE_LARGE.get();
+        };
+    }
+
+    /** The filler block of a multiblock size, null for the Small. */
+    public static JetPartBlock jetPart(JetSize size) {
+        return switch (size) {
+            case SMALL -> null;
+            case MEDIUM -> MOBILE_JET_ENGINE_MEDIUM_PART.get();
+            case LARGE -> MOBILE_JET_ENGINE_LARGE_PART.get();
+        };
+    }
+
+    public static Item jetItem(JetSize size) {
+        return JET_ITEMS.get(size).get();
+    }
+
     private static RegistryObject<PartBlock> part(String name, PartBlock.Kind kind) {
-        RegistryObject<PartBlock> block = BLOCKS.register(name, () -> new PartBlock(kind));
+        return part(name, () -> new PartBlock(kind));
+    }
+
+    private static RegistryObject<PartBlock> part(String name, java.util.function.Supplier<PartBlock> make) {
+        RegistryObject<PartBlock> block = BLOCKS.register(name, make);
         PART_ITEMS.add(ITEMS.register(name, () -> new PartBlock.PartBlockItem(block.get(), name, new Item.Properties())));
         return block;
     }
@@ -71,6 +303,31 @@ public final class ModBlocks {
             event.accept(MOBILE_CORE_ITEM);
             event.accept(MOBILE_HELM_ITEM);
             PART_ITEMS.forEach(event::accept);
+            event.accept(MOBILE_THROTTLE_ITEM);
+            event.accept(MOBILE_CHANNEL_RECEIVER_ITEM);
+            event.accept(MOBILE_REPAIR_WRENCH);
+            ENGINEERS_WRENCHES.forEach(w -> event.accept(w.get()));
+            event.accept(MOBILE_STRUCTURAL_FRAME_ITEM);
+            event.accept(MOBILE_HULL_PLATING);
+            event.accept(MOBILE_FUEL_TANK_ITEM);
+            event.accept(MOBILE_FUEL_LINE_ITEM);
+            event.accept(MOBILE_FUEL_VALVE_ITEM);
+            event.accept(MOBILE_FLOW_GAUGE_ITEM);
+            event.accept(MOBILE_AIR_PROPELLER_LIGHT_ITEM);
+            event.accept(MOBILE_AIR_PROPELLER_HEAVY_ITEM);
+            event.accept(MOBILE_PADDLEWHEEL_SMALL_ITEM);
+            event.accept(MOBILE_PADDLEWHEEL_LARGE_ITEM);
+            event.accept(MOBILE_MARINE_PROPELLER_ITEM);
+            event.accept(MOBILE_MARINE_PROPELLER_LARGE_ITEM);
+            event.accept(MOBILE_LIFT_ROTOR_ITEM);
+            GYRO_ITEMS.forEach(g -> event.accept(g.get()));
+            event.accept(MOBILE_BUILT_JET_ITEM);
+            event.accept(MOBILE_COMBUSTION_CHAMBER);
+            event.accept(MOBILE_VECTORING_NOZZLE_ITEM);
+            event.accept(MOBILE_LIFT_FAN_ITEM);
+            event.accept(MOBILE_DAMAGE_CONTROL_ITEM);
+            event.accept(MOBILE_WHEEL_ITEM);
+            event.accept(MOBILE_TRACK_ITEM);
             event.accept(MOBILE_CORE_PROCESSOR);
             event.accept(MOBILE_CORE_GPS);
             event.accept(MOBILE_CORE_GYROSCOPE);

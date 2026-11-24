@@ -1,0 +1,296 @@
+<title>Tier Style Sheet</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* MD-1a for BSP-Mobile: the tier style sheet (design list A1; DS3, DS6, DS8, DS18, DS19, DS20). Three ways to give the
+   five coin tiers their look, each drawn on the same sample machine block so only the materials change: A Genre
+   ladder (each tier its own materials), B Signal bands (closer base metals, one bold tier colour and tier pips), C
+   Lived-in (A's materials, muted toward vanilla and worn hard). Every face is a 16 px texture drawn here from a tone
+   ramp with seams, rivets, chips, streaks and soot; the glow follows the Off / Idle / Running switch.
+   Layout: a dark workshop board; one card per option with a 3D row of the five tiers and the faces under it. */
+:root{
+  --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --fg:#e8eaf0; --muted:#9aa3b5; --acc:#19d3b0; --stage:#0b0d11; --stage-hi:#262b36;
+  --display:"Oswald","Arial Narrow",system-ui,sans-serif; --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace; color-scheme:dark;
+}
+@media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){ --bg:#f3f1ea; --panel:#ffffff; --line:#d9d4c7; --fg:#1a1b20; --muted:#5f6472; --acc:#0c8f78; --stage:#1a1d24; --stage-hi:#343a47; color-scheme:light; } }
+:root[data-theme="light"]{ --bg:#f3f1ea; --panel:#ffffff; --line:#d9d4c7; --fg:#1a1b20; --muted:#5f6472; --acc:#0c8f78; --stage:#1a1d24; --stage-hi:#343a47; color-scheme:light; }
+:root[data-theme="dark"]{ --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --fg:#e8eaf0; --muted:#9aa3b5; --acc:#19d3b0; --stage:#0b0d11; --stage-hi:#262b36; color-scheme:dark; }
+body{ background:var(--bg); color:var(--fg); font-family:var(--body); font-size:14px; line-height:1.5; }
+.wrap{ max-width:1100px; margin:0 auto; padding-block:28px 56px; padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px)); display:flex; flex-direction:column; gap:22px; }
+h1{ font-family:var(--display); font-weight:600; letter-spacing:.02em; font-size:clamp(22px,3.4vw,30px); margin:0; text-wrap:balance; }
+h2{ font-family:var(--display); font-weight:400; letter-spacing:.03em; font-size:19px; margin:0; text-wrap:balance; }
+h2 small{ font-family:var(--body); font-size:13px; color:var(--acc); letter-spacing:0; margin-left:6px; }
+.lede{ color:var(--muted); margin:0; max-width:80ch; }
+.card{ background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:14px; display:flex; flex-direction:column; gap:12px; min-width:0; }
+.card p{ margin:0; color:var(--muted); font-size:13px; max-width:92ch; }
+.card p b{ color:var(--fg); font-weight:500; }
+.controls{ display:flex; flex-wrap:wrap; gap:10px 22px; align-items:center; font-size:13px; color:var(--muted); }
+.controls select{ font:inherit; background:var(--panel); color:var(--fg); border:1px solid var(--line); border-radius:4px; padding:3px 6px; }
+:focus-visible{ outline:2px solid var(--acc); outline-offset:2px; }
+.view3d{ width:100%; max-width:100%; aspect-ratio:3.4/1; display:block; border-radius:4px; background:radial-gradient(ellipse at 50% 85%, var(--stage-hi) 0%, var(--stage) 70%); }
+.tiers{ overflow-x:auto; }
+.tgrid{ display:grid; grid-template-columns:repeat(5, minmax(150px,1fr)); gap:10px; min-width:780px; }
+.tier{ border:1px solid var(--line); border-radius:4px; padding:8px; display:flex; flex-direction:column; gap:7px; font-size:12px; color:var(--muted); }
+.tier h3{ margin:0; font-family:var(--display); font-weight:400; letter-spacing:.04em; font-size:14px; color:var(--fg); }
+.tier h3 span{ color:var(--muted); font-family:var(--body); font-size:11px; letter-spacing:0; margin-left:4px; }
+.faces{ display:grid; grid-template-columns:repeat(4,1fr); gap:5px; }
+.faces figure{ margin:0; text-align:center; font-size:10px; }
+.faces canvas{ width:100%; aspect-ratio:1; image-rendering:pixelated; border:1px solid var(--line); display:block; }
+.ramp{ display:flex; gap:2px; align-items:center; }
+.ramp i{ display:block; width:14px; height:14px; border-radius:2px; }
+.ramp em{ font-style:normal; font-size:10px; margin-right:4px; min-width:3.6em; }
+.far{ display:flex; gap:6px; align-items:center; font-size:11px; }
+.far i{ display:block; width:22px; height:22px; border-radius:2px; border:1px solid var(--line); }
+.mat{ font-size:11px; line-height:1.4; }
+ol{ margin:0; padding-left:22px; } ol li{ margin-bottom:6px; max-width:92ch; } ol b{ color:var(--fg); }
+@media (max-width:600px){ .view3d{ aspect-ratio:2/1; } }
+</style>
+
+<div class="wrap">
+<header>
+  <h1>The tier style sheet: three ways to dress five tiers</h1>
+  <p class="lede">MD-1a (design list A1). The same sample machine block, T1 to T5, in three styles. Only the materials change, so you can judge the styles alone: a plinth and a cap, two bands, a front port with a glowing core, a side pipe, a vent panel, a stack and status lamps. Every face is a real 16 px texture (DS20) with tone ramps, seams, rivets, chipped paint, streaks and soot (DS6). The glow colours are already decided (DS19): T4 teal-cyan, T5 hot orange. The row under each 3D view shows the faces, the main tone ramps, and the colour each tier reads as from far away.</p>
+</header>
+
+<div class="controls">
+  <label for="state">Machine state <select id="state"><option value="off">Off: no glow</option><option value="idle">Idle: faint glow</option><option value="run" selected>Running: full glow</option></select></label>
+  <span>The blocks turn slowly; the faces below are drawn at 4 × so you can see the pixels.</span>
+</div>
+
+<section class="card" id="optA">
+  <h2>A · Genre ladder <small>default</small></h2>
+  <p>Each tier has its own materials, straight from the research's reference board: <b>T1</b> stained spruce boards on iron straps with brass and verdigris copper, <b>T2</b> olive drab paint chipped to red-oxide primer and bare steel with aged aluminium, <b>T3</b> safety yellow chipped to grey, galvanised steel and hazard stripes, <b>T4</b> white composite panels with Tetrium trim, <b>T5</b> bevelled Magnatite armour on blackened steel. The strongest tier-at-a-glance read: wood, olive, yellow, white, dark.</p>
+  <canvas class="view3d" aria-label="Option A, five tiers"></canvas>
+  <div class="tiers"><div class="tgrid"></div></div>
+</section>
+
+<section class="card" id="optB">
+  <h2>B · Signal bands</h2>
+  <p>The base metals sit closer together and get cleaner up the tiers (rusted iron, gunmetal, galvanised steel, white composite, Magnatite). Each tier is told by <b>one bold signal colour on its bands and trim</b> (brass, red-oxide, safety yellow, Tetrium violet, orange) carrying <b>one to five pale tier pips</b>. One family look across the whole mod, read by the band colour and the pip count.</p>
+  <canvas class="view3d" aria-label="Option B, five tiers"></canvas>
+  <div class="tiers"><div class="tgrid"></div></div>
+</section>
+
+<section class="card" id="optC">
+  <h2>C · Lived-in</h2>
+  <p>A's materials, but <b>muted about a third toward grey</b> so they sit closer to vanilla's stone, deepslate and iron, and <b>worn twice as hard</b>: more chipped paint, rust and oil streaks, heavier soot. A frontier, salvage look. Tiers still read by material, but less loudly from a distance.</p>
+  <canvas class="view3d" aria-label="Option C, five tiers"></canvas>
+  <div class="tiers"><div class="tgrid"></div></div>
+</section>
+
+<section class="card">
+  <h2>The same in all three</h2>
+  <ol>
+    <li><b>Glow</b>: T1 firebox amber, T2 warm incandescent, T3 amber warning, T4 teal-cyan, T5 hot orange (DS19). Off is dark, idle a faint glow, running full; the running brightness follows throttle in game.</li>
+    <li><b>The BSP-Core metals</b> (DS3): Tetrium's violet ramp is the T4 trim; Magnatite's steel-blue ramp is the T5 armour, with its pale blue as the edge highlight.</li>
+    <li><b>Light from the top left</b> on every face: lit top and left edges, shadowed bottom and right, rivets with a highlight above them, streaks running down from seams and vents.</li>
+    <li><b>Mixing is fine</b>: for example A's materials with B's tier pips, or A at C's wear level.</li>
+  </ol>
+</section>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+  'use strict';
+  // ---- drawing helpers --------------------------------------------------------------------------------------------
+  function rng(seed){ let a = seed >>> 0; return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function px(ctx, x, y, c, a){ if (x < 0 || y < 0 || x > 15 || y > 15) return; ctx.globalAlpha = a === undefined ? 1 : Math.max(0, Math.min(1, a)); ctx.fillStyle = c; ctx.fillRect(x, y, 1, 1); ctx.globalAlpha = 1; }
+  function field(r, cells){ const g = []; for (let i=0;i<=cells;i++){ g.push([]); for (let j=0;j<=cells;j++) g[i].push(r()*2-1); }
+    return (x, y) => { const fx = x/16*cells, fy = y/16*cells, ix = Math.floor(fx), iy = Math.floor(fy), tx = fx-ix, ty = fy-iy;
+      return (g[iy][ix]*(1-tx) + g[iy][ix+1]*tx)*(1-ty) + (g[iy+1][ix]*(1-tx) + g[iy+1][ix+1]*tx)*ty; }; }
+  // a mottled fill from a dark-to-light ramp: low-frequency blotches plus a pixel dither, never one flat colour
+  function mottle(ctx, r, ramp, mid, spread){ const f = field(r, 4); for (let y=0;y<16;y++) for (let x=0;x<16;x++){ let v = mid + f(x,y)*spread + (r()-.5)*1.1; v = Math.max(0, Math.min(ramp.length-1, Math.round(v))); px(ctx, x, y, ramp[v]); } }
+  function bevel(ctx, ramp){ for (let i=0;i<16;i++){ px(ctx, i, 0, ramp[4], .6); px(ctx, 0, i, ramp[3], .45); px(ctx, i, 15, ramp[0], .75); px(ctx, 15, i, ramp[0], .55); } }
+  function rivet(ctx, x, y, ramp){ px(ctx, x, y, ramp[0]); px(ctx, x-1, y-1, ramp[4], .7); px(ctx, x+1, y+1, ramp[0], .35); }
+  function edgePick(r, bias){ let x = Math.floor(r()*16), y = Math.floor(r()*16); if (r() < bias){ if (r() < .5) x = r() < .5 ? Math.floor(r()*2) : 14 + Math.floor(r()*2); else y = r() < .5 ? Math.floor(r()*2) : 14 + Math.floor(r()*2); } return [x, y]; }
+  function chips(ctx, r, n, inner, outer, bias){ for (let i=0;i<n;i++){ const [x,y] = edgePick(r, bias); if (outer) for (const [dx,dy] of [[1,0],[0,1],[-1,0],[0,-1]]) if (r() < .55) px(ctx, x+dx, y+dy, outer); px(ctx, x, y, inner); } }
+  function streaks(ctx, r, n, col, a, y0){ for (let i=0;i<n;i++){ const x = Math.floor(r()*16), s = (y0 === undefined ? 4 + Math.floor(r()*6) : y0), len = 3 + Math.floor(r()*5); for (let k=0;k<len;k++) px(ctx, x, s+k, col, a*(1 - k/len)); if (r() < .4) for (let k=0;k<len-2;k++) px(ctx, x+1, s+k+1, col, a*.4*(1 - k/len)); } }
+  function soot(ctx, r, col, a, fromY){ for (let y=fromY;y<16;y++) for (let x=0;x<16;x++) if (r() < .55) px(ctx, x, y, col, a*(y-fromY+1)/(16-fromY)); }
+  function seams(ctx, ramp){ for (let x=0;x<16;x++){ px(ctx, x, 7, ramp[0]); px(ctx, x, 8, ramp[4], .5); } }
+
+  // ---- painters: each takes P, the material's ramp (5 tones, dark to light) and its wear ---------------------------
+  const PAINT = {
+    plate(ctx, r, P){ mottle(ctx, r, P.ramp, 2, 1.1); seams(ctx, P.ramp); for (let x=2;x<16;x+=4){ rivet(ctx, x, 5, P.ramp); rivet(ctx, x, 10, P.ramp); } bevel(ctx, P.ramp);
+      chips(ctx, r, Math.round(4*P.wear), P.chip || P.ramp[0], null, .6); streaks(ctx, r, Math.round(2*P.wear), P.streak || '#3b3128', .55, 9); },
+    paint(ctx, r, P){ mottle(ctx, r, P.ramp, 2.2, 1.0); seams(ctx, P.ramp); for (let x=3;x<16;x+=4) rivet(ctx, x, 10, P.ramp); bevel(ctx, P.ramp);
+      chips(ctx, r, Math.round(6*P.wear), P.bare, P.under, .7); streaks(ctx, r, Math.round(2*P.wear), P.streak || '#3a3026', .5, 9); },
+    planks(ctx, r, P){ const f = field(r, 4);
+      for (let k=0;k<4;k++){ const off = (r()-.5)*1.6, joint = 2 + Math.floor(r()*12);
+        for (let y=4*k;y<4*k+4;y++) for (let x=0;x<16;x++){ let v = 2 + off + f(x,y)*.7 + (r()-.5)*.9; if ((x*3 + k*5 + y) % 9 === 0 && r() < .7) v -= 1.2; v = Math.max(0, Math.min(4, Math.round(v))); px(ctx, x, y, P.ramp[v]); }
+        for (let x=0;x<16;x++) px(ctx, x, 4*k+3, P.ramp[0], .85); px(ctx, joint, 4*k, P.ramp[0]); px(ctx, joint, 4*k+1, P.ramp[0]); px(ctx, joint, 4*k+2, P.ramp[0]); }
+      for (const sx of [3, 11]){ for (let y=0;y<16;y++){ px(ctx, sx, y, P.strap[2]); px(ctx, sx+1, y, P.strap[1]); px(ctx, sx-1, y, P.strap[0], .5); } for (let y=1;y<16;y+=4) rivet(ctx, sx, y, P.strap); }
+      soot(ctx, r, '#141210', .35*P.wear, 12); streaks(ctx, r, Math.round(2*P.wear), '#5a3a1e', .45, 2); },
+    brass(ctx, r, P){ mottle(ctx, r, P.ramp, 2.4, .9); for (let y=0;y<16;y++){ px(ctx, 5, y, P.ramp[4], .55); px(ctx, 6, y, P.ramp[4], .3); px(ctx, 12, y, P.ramp[1], .4); }
+      for (let x=0;x<16;x++){ px(ctx, x, 2, P.ramp[4], .6); px(ctx, x, 3, P.ramp[0], .5); px(ctx, x, 12, P.ramp[4], .6); px(ctx, x, 13, P.ramp[0], .5); }
+      for (let x=1;x<16;x+=3) rivet(ctx, x, 7, P.ramp); bevel(ctx, P.ramp);
+      chips(ctx, r, Math.round(3*P.wear), P.tarnish, null, .3); for (let i=0;i<Math.round(4*P.wear);i++) px(ctx, Math.floor(r()*16), 11 + Math.floor(r()*5), P.verd, .85); },
+    composite(ctx, r, P){ mottle(ctx, r, P.ramp, 3.2, .55);
+      for (let x=0;x<16;x++) px(ctx, x, 5, P.line); for (let y=5;y<16;y++) px(ctx, 10, y, P.line); for (let x=0;x<16;x++) px(ctx, x, 6, P.ramp[4], .6); for (let y=6;y<16;y++) px(ctx, 11, y, P.ramp[4], .5);
+      for (const [x,y] of [[2,2],[13,2],[2,13],[7,8],[13,13]]){ px(ctx, x, y, P.ramp[1]); px(ctx, x-1, y-1, P.ramp[4], .5); }
+      if (P.stripe) for (let x=0;x<10;x++){ px(ctx, x, 9, P.stripe); px(ctx, x, 10, P.stripe, .8); }
+      bevel(ctx, P.ramp); for (let y=10;y<16;y++) for (let x=0;x<16;x++) if (r() < .6) px(ctx, x, y, P.grime, .06*(y-9)*P.wear);
+      chips(ctx, r, Math.round(2*P.wear), P.chip, null, .8); streaks(ctx, r, Math.round(1.5*P.wear), P.grime, .3, 6); },
+    armour(ctx, r, P){ mottle(ctx, r, P.ramp, 2, .9);
+      for (let i=1;i<15;i++){ px(ctx, i, 1, P.hi, .55); px(ctx, 1, i, P.ramp[4], .6); px(ctx, i, 14, P.ramp[0]); px(ctx, 14, i, P.ramp[0], .8); }
+      for (let i=0;i<16;i++){ px(ctx, i, 0, P.ramp[0]); px(ctx, 0, i, P.ramp[0]); px(ctx, i, 15, '#0c0e12'); px(ctx, 15, i, '#0c0e12'); }
+      for (let x=4;x<12;x++) px(ctx, x, 8, P.ramp[0]); for (let x=4;x<12;x++) px(ctx, x, 9, P.hi, .25);
+      for (let i=0;i<Math.round(2*P.wear);i++){ let x = 2 + Math.floor(r()*10), y = 2 + Math.floor(r()*10); for (let k=0;k<3;k++) px(ctx, x+k, y+k, P.ramp[4], .5); }
+      for (let i=0;i<Math.round(3*P.wear);i++) px(ctx, 2 + Math.floor(r()*12), 10 + Math.floor(r()*4), P.scorch, .6); },
+    hazard(ctx, r, P){ for (let y=0;y<16;y++) for (let x=0;x<16;x++){ const yel = ((x + y) >> 2) % 2 === 0; const ramp = yel ? P.ramp : P.dark; let v = 2 + (r()-.5)*1.4; v = Math.max(0, Math.min(4, Math.round(v))); px(ctx, x, y, ramp[v]); }
+      bevel(ctx, P.ramp); chips(ctx, r, Math.round(5*P.wear), P.bare, null, .7); soot(ctx, r, '#1a1714', .3*P.wear, 11); },
+    grille(ctx, r, P){ mottle(ctx, r, P.ramp, 1.6, .6);
+      for (let y=2;y<14;y++) for (let x=2;x<14;x++){ const m = (y-2) % 3; px(ctx, x, y, m === 0 ? P.ramp[3] : m === 1 ? P.ramp[1] : '#08090b'); }
+      if (P.heat) for (let y=5;y<11;y++) for (let x=3;x<13;x++) if ((y-2) % 3 === 2) px(ctx, x, y, P.heat, .5);
+      soot(ctx, r, '#0a0a0c', .4*P.wear, 0); bevel(ctx, P.ramp); },
+    galv(ctx, r, P){ const seeds = []; for (let i=0;i<8;i++) seeds.push([r()*16, r()*16, 1 + Math.floor(r()*3)]);
+      for (let y=0;y<16;y++) for (let x=0;x<16;x++){ let best = 1e9, t = 2; for (const [sx,sy,st] of seeds){ const d = (sx-x)*(sx-x) + (sy-y)*(sy-y); if (d < best){ best = d; t = st; } } let v = t + (r() < .2 ? (r() < .5 ? -1 : 1) : 0); px(ctx, x, y, P.ramp[Math.max(0, Math.min(4, v))]); }
+      seams(ctx, P.ramp); for (let x=2;x<16;x+=4) rivet(ctx, x, 10, P.ramp); bevel(ctx, P.ramp);
+      chips(ctx, r, Math.round(3*P.wear), P.chip, null, .5); streaks(ctx, r, Math.round(2*P.wear), P.streak || '#5c4a35', .45, 9); },
+    band(ctx, r, P){ mottle(ctx, r, P.ramp, 2.2, .9); for (let x=0;x<16;x++){ px(ctx, x, 3, P.ramp[0]); px(ctx, x, 4, P.ramp[4], .5); px(ctx, x, 12, P.ramp[0]); px(ctx, x, 11, P.ramp[1], .5); }
+      for (let i=0;i<P.pips;i++){ const x = 8 - P.pips + i*2 + (P.pips % 2 ? 0 : 0); px(ctx, x+1, 7, P.pip); px(ctx, x+1, 8, P.pip, .75); px(ctx, x+2, 8, P.ramp[0], .5); }
+      bevel(ctx, P.ramp); chips(ctx, r, Math.round(4*P.wear), P.bare, P.under, .8); streaks(ctx, r, Math.round(1.5*P.wear), '#3a3026', .45, 12); },
+    glow(ctx, r, P){ for (let y=0;y<16;y++) for (let x=0;x<16;x++){ const d = Math.hypot(x-7.5, y-7.5); const k = Math.max(0, 1 - d/9.5); const v = Math.round(110 + 145*k + (r()-.5)*14); const c = Math.max(0, Math.min(255, v)); px(ctx, x, y, `rgb(${c},${c},${c})`); }
+      for (let i=0;i<16;i++){ px(ctx, i, 0, '#3a3a3a'); px(ctx, 0, i, '#3a3a3a'); px(ctx, i, 15, '#2a2a2a'); px(ctx, 15, i, '#2a2a2a'); } }
+  };
+
+  // ---- colour helpers ---------------------------------------------------------------------------------------------
+  function hexRgb(h){ const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+  function rgbHex(c){ return '#' + c.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join(''); }
+  function mute(h, s, dark){ const [r,g,b] = hexRgb(h), l = .3*r + .59*g + .11*b; return rgbHex([r,g,b].map(v => (v + (l - v)*s) * dark)); }
+  function muteDeep(o, s, dark){ if (typeof o === 'string') return o[0] === '#' ? mute(o, s, dark) : o; if (Array.isArray(o)) return o.map(v => muteDeep(v, s, dark)); if (o && typeof o === 'object'){ const c = {}; for (const k in o) c[k] = (k === 'wear' || k === 'pips') ? o[k] : muteDeep(o[k], s, dark); return c; } return o; }
+
+  // ---- the materials ----------------------------------------------------------------------------------------------
+  const R = {
+    spruce:['#3b2614','#4f331b','#634124','#77502e','#8a6038'], iron:['#2a2b2f','#3a3b40','#4c4e54','#606269','#777a82'],
+    brass:['#5e4415','#80601f','#a5802c','#c9a145','#e8c96e'], copper:['#4b2412','#6d3519','#8f4a22','#b0622f','#cf8148'],
+    olive:['#3c4224','#4a512c','#586135','#67713f','#78834b'], alu:['#6e7379','#878c93','#9fa5ac','#b6bcc3','#ccd2d8'],
+    gunmetal:['#1f2227','#2b2f35','#373c43','#454b53','#555c65'], yellow:['#8f6d0a','#b38b0f','#d2a514','#e8bb22','#f5cf45'],
+    black:['#141517','#1b1c1f','#222427','#2a2c30','#33363b'], galv:['#7d848b','#959ca3','#a9b0b6','#bcc2c8','#ced3d8'],
+    white:['#a9afb8','#c3c8cf','#d8dce2','#e8ebef','#f5f7f9'], tetrium:['#37275F','#543D86','#7F64B6','#a189d4','#C0ABEC'],
+    graphite:['#16181d','#1f2228','#292d34','#343942','#40464f'], magnatite:['#20252D','#2F3541','#434D5E','#55647e','#647BA1'],
+    blacksteel:['#121418','#1b1e23','#24282f','#2e333b','#3a4049'], rustiron:['#2a2624','#36302c','#433b35','#51473f','#5f5349'],
+    redox:['#5a2416','#73301d','#8c3d24','#a44c2e','#b95d3a'], orange:['#7a2a08','#9c370b','#bf4810','#dc5a18','#f07028']
+  };
+  const GLOW = { T1:'#ff8a2a', T2:'#ffc861', T3:'#ff9f1a', T4:'#19d3b0', T5:'#ff6a1a' };
+  const NAMES = [['T1','Steampunk'],['T2','Dieselpunk'],['T3','Industrial'],['T4','Sci-fi'],['T5','Endgame']];
+
+  const OPTION_A = [
+    { body:['planks', { ramp:R.spruce, strap:R.iron, wear:1 }], trim:['brass', { ramp:R.brass, tarnish:'#4a3512', verd:'#4f9a7f', wear:1 }], detail:['plate', { ramp:R.copper, chip:'#5fa58a', streak:'#4f8f78', wear:1 }],
+      mat:'Stained spruce on iron straps · brass · copper going green' },
+    { body:['paint', { ramp:R.olive, under:'#7a3420', bare:'#8d8f94', wear:1 }], trim:['plate', { ramp:R.alu, streak:'#3b362e', wear:1 }], detail:['grille', { ramp:R.gunmetal, wear:1 }],
+      mat:'Olive drab over red-oxide primer · aged aluminium · gunmetal' },
+    { body:['paint', { ramp:R.yellow, under:'#6d6f72', bare:'#9ea3a8', streak:'#4a3c26', wear:1 }], trim:['galv', { ramp:R.galv, chip:'#e9ecef', wear:1 }], detail:['hazard', { ramp:R.yellow, dark:R.black, bare:'#8e9399', wear:1 }],
+      mat:'Safety yellow chipped to grey · galvanised steel · hazard stripes' },
+    { body:['composite', { ramp:R.white, line:'#7d848f', grime:'#5b5e66', chip:'#6a7080', wear:1 }], trim:['plate', { ramp:R.tetrium, chip:'#241843', streak:'#2a2340', wear:.6 }], detail:['grille', { ramp:R.graphite, wear:.6 }],
+      mat:'White composite panels · Tetrium trim · graphite vents' },
+    { body:['armour', { ramp:R.magnatite, hi:'#7FB3FF', scorch:'#5a2a12', wear:1 }], trim:['plate', { ramp:R.blacksteel, chip:'#4a5262', streak:'#1a1410', wear:.8 }], detail:['grille', { ramp:R.blacksteel, heat:'#ff6a1a', wear:1 }],
+      mat:'Bevelled Magnatite armour · blackened steel · heat-lit vents' }
+  ];
+  const OPTION_B = [
+    { body:['plate', { ramp:R.rustiron, chip:'#7a3d1c', streak:'#7a3d1c', wear:1.2 }], trim:['band', { ramp:R.brass, pips:1, pip:'#f4e7c2', bare:'#5a4a30', under:'#3a2e1c', wear:1 }], detail:['plate', { ramp:R.copper, chip:'#5fa58a', wear:1 }],
+      mat:'Rusted iron · brass signal band, one pip' },
+    { body:['plate', { ramp:R.gunmetal, chip:'#6d737c', streak:'#2c2620', wear:1 }], trim:['band', { ramp:R.redox, pips:2, pip:'#f2d9c8', bare:'#8d8f94', under:'#3a3d42', wear:1 }], detail:['grille', { ramp:R.alu, wear:1 }],
+      mat:'Gunmetal · red-oxide signal band, two pips' },
+    { body:['galv', { ramp:R.galv, chip:'#e9ecef', wear:1 }], trim:['band', { ramp:R.yellow, pips:3, pip:'#fff6d0', bare:'#9ea3a8', under:'#6d6f72', wear:1 }], detail:['hazard', { ramp:R.yellow, dark:R.black, bare:'#8e9399', wear:1 }],
+      mat:'Galvanised steel · safety yellow signal band, three pips' },
+    { body:['composite', { ramp:R.white, line:'#7d848f', grime:'#5b5e66', chip:'#6a7080', wear:.8 }], trim:['band', { ramp:R.tetrium, pips:4, pip:'#bff6ea', bare:'#e8ebef', under:'#241843', wear:.6 }], detail:['grille', { ramp:R.graphite, wear:.6 }],
+      mat:'White composite · Tetrium signal band, four pips' },
+    { body:['armour', { ramp:R.magnatite, hi:'#7FB3FF', scorch:'#5a2a12', wear:.8 }], trim:['band', { ramp:R.orange, pips:5, pip:'#ffe2c4', bare:'#3a4049', under:'#1b1e23', wear:.8 }], detail:['grille', { ramp:R.blacksteel, heat:'#ff6a1a', wear:1 }],
+      mat:'Magnatite · orange signal band, five pips' }
+  ];
+  function wearUp(spec, k){ const c = JSON.parse(JSON.stringify(spec)); for (const part of ['body','trim','detail']) c[part][1].wear = c[part][1].wear * k; return c; }
+  const OPTION_C = OPTION_A.map(t => { const c = wearUp(t, 2.1); for (const part of ['body','trim','detail']) c[part][1] = muteDeep(c[part][1], .35, .9); c.mat = t.mat.replace(/^/, 'Muted, worn hard: '); return c; });
+
+  // ---- textures for one tier ----------------------------------------------------------------------------------------
+  function face(painter, P, seed){ const c = document.createElement('canvas'); c.width = c.height = 16; PAINT[painter](c.getContext('2d'), rng(seed), P); return c; }
+  function average(c){ const d = c.getContext('2d').getImageData(0, 0, 16, 16).data; let s = [0,0,0]; for (let i=0;i<d.length;i+=4){ s[0]+=d[i]; s[1]+=d[i+1]; s[2]+=d[i+2]; } return s.map(v => v/256); }
+  function buildTier(spec, ti, seedBase){
+    return { body:face(spec.body[0], spec.body[1], seedBase + ti*31 + 1), trim:face(spec.trim[0], spec.trim[1], seedBase + ti*31 + 2),
+             detail:face(spec.detail[0], spec.detail[1], seedBase + ti*31 + 3), glow:face('glow', {}, seedBase + ti*31 + 4), spec };
+  }
+
+  // ---- the face rows under each view ------------------------------------------------------------------------------
+  function swatchRow(el, tiers){
+    const grid = el.querySelector('.tgrid');
+    tiers.forEach((t, i) => {
+      const d = document.createElement('div'); d.className = 'tier';
+      d.innerHTML = `<h3>${NAMES[i][0]}<span>${NAMES[i][1]}</span></h3><div class="faces"></div><div class="mat"></div>`;
+      const faces = d.querySelector('.faces');
+      for (const [key, label] of [['body','body'],['trim','trim'],['detail','detail'],['glow','glow']]){
+        const f = document.createElement('figure'), k = document.createElement('canvas'); k.width = k.height = 16; const g = k.getContext('2d'); g.drawImage(t[key], 0, 0);
+        if (key === 'glow'){ g.globalCompositeOperation = 'multiply'; g.fillStyle = GLOW[NAMES[i][0]]; g.fillRect(0, 0, 16, 16); }
+        f.appendChild(k); f.appendChild(document.createTextNode(label)); faces.appendChild(f);
+      }
+      d.querySelector('.mat').textContent = t.spec.mat;
+      for (const [key, label] of [['body','body'],['trim','trim']]){ const ramp = t.spec[key][1].ramp; const rr = document.createElement('div'); rr.className = 'ramp'; rr.innerHTML = `<em>${label}</em>` + ramp.map(h => `<i style="background:${h}" title="${h}"></i>`).join(''); d.appendChild(rr); }
+      const b = average(t.body), tr = average(t.trim), mix = b.map((v, j) => v*.7 + tr[j]*.3);
+      const far = document.createElement('div'); far.className = 'far'; far.innerHTML = `<i style="background:${rgbHex(mix)}"></i><i style="background:${GLOW[NAMES[i][0]]}"></i>reads as, from afar`; d.appendChild(far);
+      grid.appendChild(d);
+    });
+  }
+
+  const options = [['optA', OPTION_A, 100], ['optB', OPTION_B, 300], ['optC', OPTION_C, 100]].map(([id, specs, seed]) => {
+    const el = document.getElementById(id); const tiers = specs.map((s, i) => buildTier(s, i, seed)); swatchRow(el, tiers); return { el, tiers };
+  });
+
+  if (typeof THREE === 'undefined') return;
+
+  // ---- the sample machine block -------------------------------------------------------------------------------------
+  function tex(c){ const t = new THREE.CanvasTexture(c); t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter; return t; }
+  const P16 = 1/16;
+  function sampleBlock(t, glowHex){
+    const g = new THREE.Group(), glows = [];
+    const M = { body:new THREE.MeshStandardMaterial({ map:tex(t.body), roughness:.7, metalness:.15 }), trim:new THREE.MeshStandardMaterial({ map:tex(t.trim), roughness:.5, metalness:.35 }),
+                detail:new THREE.MeshStandardMaterial({ map:tex(t.detail), roughness:.6, metalness:.3 }) };
+    function box(w, h, d, m, x, y, z){ const b = new THREE.Mesh(new THREE.BoxGeometry(w*P16, h*P16, d*P16), m); b.position.set((x - 8)*P16, (y - 8)*P16, (z - 8)*P16); g.add(b); return b; }
+    function glowBox(w, h, d, x, y, z){ const m = new THREE.MeshBasicMaterial({ map:tex(t.glow), color:new THREE.Color(glowHex) }); glows.push(m); return box(w, h, d, m, x, y, z); }
+    box(16, 2, 16, M.trim, 8, 1, 8);                 // plinth
+    box(14, 11, 14, M.body, 8, 7.5, 8);              // body
+    box(14.4, 1.2, 14.4, M.trim, 8, 5, 8);           // lower band
+    box(14.4, 1.2, 14.4, M.trim, 8, 10.5, 8);        // upper band
+    box(12, 2, 12, M.trim, 8, 14, 8);                // cap
+    box(3, 3, 3, M.detail, 11, 16.5, 6);             // stack
+    box(4, 6, .8, M.detail, 1, 7.5, 8).rotation.y = Math.PI/2; // vent panel on the left face
+    box(2, 11, 2, M.detail, 15.2, 7.5, 3);           // side pipe at the back right
+    // front port: an octagon ring of eight plates around a glowing core (what two boxes per ring build in a block model)
+    const r = 4.2, w = 2*r*Math.tan(Math.PI/8);
+    for (let i=0;i<8;i++){ const a = i*Math.PI/4; const p = box(w, 1.2, 1.4, M.detail, 8 + Math.cos(a)*(r-.6), 7.5 + Math.sin(a)*(r-.6), 15.4); p.rotation.z = a - Math.PI/2; }
+    glowBox(6, 6, .6, 8, 7.5, 15.1);
+    glowBox(1.2, 1.2, .6, 3, 12.2, 15.4); glowBox(1.2, 1.2, .6, 13, 12.2, 15.4); // status lamps
+    return { g, glows };
+  }
+  const stoneC = (() => { const c = document.createElement('canvas'); c.width = c.height = 16; const ctx = c.getContext('2d'), r = rng(9); mottle(ctx, r, ['#3e4148','#474a51','#50535a','#5a5d64','#63666d'], 2, 1); return c; })();
+
+  const stateSel = document.getElementById('state');
+  const LEVEL = { off:.12, idle:.45, run:1 };
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const views = options.map(o => {
+    const cv = o.el.querySelector('canvas.view3d');
+    const renderer = new THREE.WebGLRenderer({ canvas:cv, antialias:true, alpha:true }); renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+    const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(24, 3.4, .1, 100);
+    scene.add(new THREE.AmbientLight(0xffffff, .55)); const sun = new THREE.DirectionalLight(0xffffff, .85); sun.position.set(-4, 7, 6); scene.add(sun);
+    const back = new THREE.DirectionalLight(0x9fb4ff, .25); back.position.set(5, 2, -6); scene.add(back);
+    const ft = tex(stoneC); ft.wrapS = ft.wrapT = THREE.RepeatWrapping; ft.repeat.set(14, 3);
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(14, 3), new THREE.MeshStandardMaterial({ map:ft, roughness:.9 })); floor.rotation.x = -Math.PI/2; scene.add(floor);
+    const blocks = o.tiers.map((t, i) => { const b = sampleBlock(t, GLOW[NAMES[i][0]]); b.g.position.set((i - 2)*1.75, .5, 0); scene.add(b.g); return b; });
+    function size(){ const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); camera.aspect = w/h; const narrow = w/h < 3;
+      camera.fov = narrow ? 34 : 22; camera.position.set(0, narrow ? 3.2 : 2.5, narrow ? 10 : 7.8); camera.lookAt(0, .5, 0); camera.updateProjectionMatrix(); }
+    size(); window.addEventListener('resize', size);
+    return { renderer, scene, camera, blocks };
+  });
+
+  let t0 = performance.now();
+  function frame(now){
+    const t = (now - t0)/1000, lvl = LEVEL[stateSel.value];
+    for (const v of views){
+      v.blocks.forEach((b, i) => { b.g.rotation.y = -.55 + (reduce ? 0 : Math.sin(t*.35 + i*.6)*.45);
+        const flick = stateSel.value === 'off' ? 1 : (1 + Math.sin(t*9 + i*2)*.04);
+        for (const m of b.glows){ const base = new THREE.Color(GLOW[NAMES[i][0]]); m.color.copy(base).multiplyScalar(lvl*flick); } });
+      v.renderer.render(v.scene, v.camera);
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>

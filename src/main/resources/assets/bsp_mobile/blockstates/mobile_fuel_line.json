@@ -1,0 +1,63 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "bsp_mobile:block/mobile_fuel_line_core"
+      }
+    },
+    {
+      "when": {
+        "north": "true"
+      },
+      "apply": {
+        "model": "bsp_mobile:block/mobile_fuel_line_arm"
+      }
+    },
+    {
+      "when": {
+        "east": "true"
+      },
+      "apply": {
+        "model": "bsp_mobile:block/mobile_fuel_line_arm",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "true"
+      },
+      "apply": {
+        "model": "bsp_mobile:block/mobile_fuel_line_arm",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "west": "true"
+      },
+      "apply": {
+        "model": "bsp_mobile:block/mobile_fuel_line_arm",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "up": "true"
+      },
+      "apply": {
+        "model": "bsp_mobile:block/mobile_fuel_line_arm",
+        "x": 270,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "down": "true"
+      },
+      "apply": {
+        "model": "bsp_mobile:block/mobile_fuel_line_arm",
+        "x": 90
+      }
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " L ",
+    "LXL",
+    " L "
+  ],
+  "key": {
+    "L": {
+      "item": "bsp_mobile:mobile_gyro_large"
+    },
+    "X": {
+      "item": "bsp_core:magnatite_ingot"
+    }
+  },
+  "result": {
+    "item": "bsp_mobile:mobile_control_moment_gyro",
+    "count": 1
+  }
+}

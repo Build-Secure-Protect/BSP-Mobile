@@ -143,7 +143,7 @@ public class UpgradeGameTests {
                 "mobile_core", Map.of("minecraft:iron_bars", 4, "bsp_mobile:mobile_core_gps", 1, "bsp_mobile:mobile_core_processor", 1,
                         "bsp_mobile:mobile_core_gyroscope", 1, "bsp_core:tetrium_ingot", 1, "minecraft:amethyst_block", 1));
         for (var e : expected.entrySet()) {
-            ResourceLocation id = ResourceLocation.fromNamespaceAndPath(BSPMobile.MODID, e.getKey());
+            ResourceLocation id = new ResourceLocation(BSPMobile.MODID, e.getKey());
             Optional<? extends Recipe<?>> recipe = h.getLevel().getRecipeManager().byKey(id);
             if (recipe.isEmpty()) {
                 h.fail("no recipe " + id);

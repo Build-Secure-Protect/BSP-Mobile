@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ITI",
+    "TJT",
+    "ITI"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "T": {
+      "item": "bsp_core:tetrium_ingot"
+    },
+    "J": {
+      "item": "bsp_mobile:mobile_small_jet_t3"
+    }
+  },
+  "result": {
+    "item": "bsp_mobile:mobile_jet_t3",
+    "count": 4
+  }
+}

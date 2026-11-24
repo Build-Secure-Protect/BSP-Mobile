@@ -68,4 +68,50 @@ public final class Constructs {
     public static BlockPos whereInWorld(Entry e) {
         return BlockPos.containing(ValkyrienSkiesBridge.toWorld(e.level(), net.minecraft.world.phys.Vec3.atCenterOf(e.core().getBlockPos())));
     }
+
+    /** Forgets everything kept about a construct, in every per-construct table (MB-16c). */
+    public static void forgetAll(long id) {
+        ConstructCache.forget(id);
+        Ground.forget(id);
+        Stress.forget(id);
+        Fuel.forget(id);
+        PartStates.forget(id);
+        Damage.forget(id);
+        ValkyrienSkiesBridge.stopDriving(id);
+    }
+
+    /** Every 30 seconds: forgets the constructs whose ship is gone (deleted by an admin, another mod or the engine). */
+    public static void sweep(net.minecraft.server.MinecraftServer server) {
+        if (server.getTickCount() % 600 != 0) {
+            return;
+        }
+        for (long id : ConstructCache.known()) {
+            if (ValkyrienSkiesBridge.construct(server, id).isEmpty()) {
+                forgetAll(id);
+            }
+        }
+        for (long id : ValkyrienSkiesBridge.drivenIds()) {
+            if (ValkyrienSkiesBridge.construct(server, id).isEmpty()) {
+                forgetAll(id);
+            }
+        }
+        ConstructCache.pruneNoCore(server.overworld().getGameTime());
+    }
+
+    /** The server stopped: nothing of this world is kept for the next (a single-player world reopened, or another). */
+    public static void onServerStopped(net.minecraftforge.event.server.ServerStoppedEvent event) {
+        for (long id : ConstructCache.known()) {
+            forgetAll(id);
+        }
+        for (long id : ValkyrienSkiesBridge.drivenIds()) {
+            forgetAll(id);
+        }
+        Wreckage.clear();
+        Fuel.clearBursts();
+        CoreService.clearQueues(); // the queues that hold a level (MB-22d, audit E2)
+        DamageEvents.clearHurts();
+        Losses.clear();
+        BuildOverlay.clear();
+        RateLimit.clearAll();
+    }
 }

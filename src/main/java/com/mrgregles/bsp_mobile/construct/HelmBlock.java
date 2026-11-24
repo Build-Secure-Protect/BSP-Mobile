@@ -118,7 +118,7 @@ public class HelmBlock extends BaseEntityBlock {
         @Override
         public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> lines, TooltipFlag flag) {
             super.appendHoverText(stack, level, lines, flag);
-            lines.add(Component.translatable("item.bsp_mobile.mobile_helm.tooltip").withStyle(ChatFormatting.GRAY));
+            lines.add(Component.translatable("item.bsp_mobile.mobile_helm_t1.tooltip").withStyle(ChatFormatting.GRAY));
         }
     }
 }

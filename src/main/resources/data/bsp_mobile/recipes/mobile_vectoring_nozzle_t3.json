@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "TPT",
+    "TJT"
+  ],
+  "key": {
+    "T": {
+      "item": "bsp_core:tetrium_ingot"
+    },
+    "P": {
+      "item": "minecraft:piston"
+    },
+    "J": {
+      "item": "bsp_mobile:mobile_jet_t3"
+    }
+  },
+  "result": {
+    "item": "bsp_mobile:mobile_vectoring_nozzle_t3",
+    "count": 1
+  }
+}

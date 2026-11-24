@@ -22,7 +22,7 @@ import org.joml.Matrix4f;
  * construct's speed says whether it moves.
  */
 public class MobileCoreRenderer implements BlockEntityRenderer<MobileCoreBlockEntity> {
-    private static final ResourceLocation WHITE = ResourceLocation.fromNamespaceAndPath("minecraft", "textures/misc/white.png");
+    private static final ResourceLocation WHITE = new ResourceLocation("minecraft", "textures/misc/white.png");
     private static final int GREY = 0x4A5160, TEAL = 0x19D3B0, GOLD = 0xFFD23A;
     /** The client's copy of the moving threshold (the server's is in its config). */
     private static final double MOVING_SPEED = 0.2;

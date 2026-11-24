@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " L ",
+    "LTL",
+    " L "
+  ],
+  "key": {
+    "L": {
+      "item": "bsp_mobile:mobile_air_propeller_light_t1"
+    },
+    "T": {
+      "item": "bsp_core:tetrium_ingot"
+    }
+  },
+  "result": {
+    "item": "bsp_mobile:mobile_air_propeller_heavy_t1",
+    "count": 1
+  }
+}

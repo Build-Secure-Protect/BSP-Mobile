@@ -223,10 +223,25 @@ def data():
                 {"source": "Name", "target": "BlockEntityTag.Name", "op": "replace"},
                 {"source": "Tier", "target": "BlockEntityTag.Tier", "op": "replace"}]}]}],
         "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
-    write(DATA / "minecraft/tags/blocks/mineable/pickaxe.json", {"replace": False, "values": [f"{MOD}:{NAME}", f"{MOD}:mobile_helm", f"{MOD}:mobile_engine",
-                                                                                                f"{MOD}:mobile_floater", f"{MOD}:mobile_wing", f"{MOD}:mobile_jet_engine"]})
-    write(DATA / "minecraft/tags/blocks/mineable/hoe.json", {"replace": False, "values": [f"{MOD}:mobile_balloon"]})
+    write(DATA / "minecraft/tags/blocks/mineable/pickaxe.json", {"replace": False, "values": [f"{MOD}:{NAME}", f"{MOD}:mobile_helm_t1", f"{MOD}:mobile_helm", f"{MOD}:mobile_engine",
+                                                                                                f"{MOD}:mobile_pontoon_t1", f"{MOD}:mobile_floater", f"{MOD}:mobile_wing_t1", f"{MOD}:mobile_wing", f"{MOD}:mobile_jet_engine",
+                                                                                                f"{MOD}:mobile_jet_engine_medium", f"{MOD}:mobile_jet_engine_large", f"{MOD}:mobile_jet_engine_medium_part", f"{MOD}:mobile_jet_engine_large_part",
+                                                                                                f"{MOD}:mobile_throttle_t1", f"{MOD}:mobile_throttle", f"{MOD}:mobile_channel_receiver", f"{MOD}:mobile_structural_frame",
+                                                                                                f"{MOD}:mobile_fuel_tank_t1", f"{MOD}:mobile_fuel_line_t1", f"{MOD}:mobile_fuel_line", f"{MOD}:mobile_damage_control",
+                                                                                                f"{MOD}:mobile_wheel", f"{MOD}:mobile_track", f"{MOD}:mobile_fuel_valve", f"{MOD}:mobile_flow_gauge",
+                                                                                                f"{MOD}:mobile_air_propeller_light_t1", f"{MOD}:mobile_air_propeller_heavy_t1",
+                                                                                                f"{MOD}:mobile_marine_propeller", f"{MOD}:mobile_marine_propeller_large",
+                                                                                                f"{MOD}:mobile_lift_rotor", f"{MOD}:mobile_lift_rotor_part",
+                                                                                                f"{MOD}:mobile_gyro", f"{MOD}:mobile_gyro_medium", f"{MOD}:mobile_gyro_medium_part",
+                                                                                                f"{MOD}:mobile_gyro_large", f"{MOD}:mobile_gyro_large_part",
+                                                                                                f"{MOD}:mobile_control_moment_gyro", f"{MOD}:mobile_control_moment_gyro_part",
+                                                                                                f"{MOD}:mobile_jet_t3", f"{MOD}:mobile_vectoring_nozzle_t3", f"{MOD}:mobile_small_jet_t3",
+                                                                                                f"{MOD}:mobile_lift_fan_t3"]})
+    write(DATA / "minecraft/tags/blocks/mineable/axe.json", {"replace": False, "values": [f"{MOD}:mobile_paddlewheel_small", f"{MOD}:mobile_paddlewheel_large"]})
+    write(DATA / "minecraft/tags/blocks/mineable/hoe.json", {"replace": False, "values": [f"{MOD}:mobile_balloon_t1", f"{MOD}:mobile_balloon"]})
     write(DATA / "minecraft/tags/blocks/needs_stone_tool.json", {"replace": False, "values": [f"{MOD}:{NAME}"]})
+    # the parts' weights for the engine (MB-15a, D100), in its units (kilograms; a block of oak planks is 500)
+    write(DATA / MOD / "vs_mass" / "bsp_mobile.json", [{"block": f"{MOD}:{b}", "mass": m} for b, m in MASSES.items()])
     # blocks a core never takes (R5): BSP-Core's admin blocks and Anti Totem blocks; each optional, so the tag loads without BSP-Core
     admin = ["bank_atm", "safety_deposit_box", "land_office", "vendor_post", "market_stall", "stall_display", "score_screen", "anti_totem", "admin_rack"]
     write(DATA / MOD / "tags/blocks/never_mobile.json", {"replace": False, "values": [{"id": f"bsp_core:{b}", "required": False} for b in admin]})
@@ -280,15 +295,17 @@ def helm():
         "render_type": "minecraft:cutout",
         "textures": {"pedestal": f"{MOD}:block/{HELM}_pedestal", "wheel": f"{MOD}:block/{HELM}_wheel", "particle": f"{MOD}:block/{HELM}_pedestal"},
         "elements": elements})
-    write(ASSETS / "models/item" / f"{HELM}.json", {"parent": f"{MOD}:block/{HELM}"})
+    write(ASSETS / "models/item" / f"{HELM}_t1.json", {"parent": f"{MOD}:block/{HELM}"})  # the item's id is the T1 helm (MB-22h, D165)
     # facing: the wheel stands at the north side of the model; the driver faces the wheel, so the block's facing is where the driver looks
-    write(ASSETS / "blockstates" / f"{HELM}.json", {"variants": {
-        "facing=north": {"model": f"{MOD}:block/{HELM}"},
-        "facing=east": {"model": f"{MOD}:block/{HELM}", "y": 90},
-        "facing=south": {"model": f"{MOD}:block/{HELM}", "y": 180},
-        "facing=west": {"model": f"{MOD}:block/{HELM}", "y": 270}}})
-    write(DATA / MOD / "loot_tables/blocks" / f"{HELM}.json", {"type": "minecraft:block", "pools": [{
-        "rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{MOD}:{HELM}"}],
+    # the T1 helm and the stand-in under its old id show the same model (MB-22h, D165); the model keeps its name
+    for block_id in (f"{HELM}_t1", HELM):
+        write(ASSETS / "blockstates" / f"{block_id}.json", {"variants": {
+            "facing=north": {"model": f"{MOD}:block/{HELM}"},
+            "facing=east": {"model": f"{MOD}:block/{HELM}", "y": 90},
+            "facing=south": {"model": f"{MOD}:block/{HELM}", "y": 180},
+            "facing=west": {"model": f"{MOD}:block/{HELM}", "y": 270}}})
+    write(DATA / MOD / "loot_tables/blocks" / f"{HELM}_t1.json", {"type": "minecraft:block", "pools": [{
+        "rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{MOD}:{HELM}_t1"}],
         "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
 
 
@@ -322,6 +339,93 @@ def engine_face():
     return _plate(IRON, IRON_D, IRON_L, GOLD, (6, 7, 8, 9))
 
 
+SOOT = (0x2A, 0x2C, 0x30, 255)
+
+
+def _disc(rows, r, colour):
+    for y in range(16):
+        for x in range(16):
+            if (x + 0.5 - 8) ** 2 + (y + 0.5 - 8) ** 2 <= r * r:
+                rows[y][x] = colour
+
+
+def band_overlay():
+    """The parts' band, light grey to be tinted with the channel's colour (gold for an engine on the helm)."""
+    rows = [[(0xF2, 0xF2, 0xF2, 255)] * 16 for _ in range(16)]
+    for x in range(16):
+        rows[6][x] = rows[9][x] = (0xC8, 0xC8, 0xC8, 255)
+    for x in (2, 13):
+        rows[7][x] = rows[8][x] = (0xB0, 0xB0, 0xB0, 255)
+    return rows
+
+
+def grey(rows):
+    """A texture as light greys keeping its shading, for a tint to colour."""
+    out = []
+    for row in rows:
+        r2 = []
+        for c in row:
+            lum = int(0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2])
+            v = 120 + lum * 135 // 255
+            r2.append((v, v, v, c[3] if len(c) > 3 else 255))
+        out.append(r2)
+    return out
+
+
+def engine_intake():
+    """The end that leads (Look A of tools/preview/engine_facing_concepts.html): a dark slatted grille."""
+    rows = _plate(IRON, IRON_D, IRON_L)
+    for y in range(3, 13):
+        for x in range(3, 13):
+            rows[y][x] = DARK if y % 2 == 1 else IRON_D
+    return rows
+
+
+def engine_exhaust():
+    """The end that blows: a sooted nozzle in a gold ring."""
+    rows = _plate(IRON, IRON_D, IRON_L)
+    _disc(rows, 6.5, GOLD)
+    _disc(rows, 5.2, SOOT)
+    _disc(rows, 3.4, DARK)
+    return rows
+
+
+# The weights of this mod's blocks for the engine (D100), kilograms. A jet's fillers weigh what its controller does.
+MASSES = {
+    "mobile_core": 3000, "mobile_helm_t1": 800, "mobile_engine": 2000, "mobile_pontoon_t1": 300, "mobile_balloon_t1": 50, "mobile_wing_t1": 150,
+    "mobile_jet_engine": 1200, "mobile_jet_engine_medium": 800, "mobile_jet_engine_medium_part": 800,
+    "mobile_jet_engine_large": 700, "mobile_jet_engine_large_part": 700,
+    "mobile_throttle_t1": 300, "mobile_channel_receiver": 400, "mobile_structural_frame": 4000, "mobile_fuel_tank_t1": 1500, "mobile_fuel_line_t1": 200, "mobile_damage_control": 1000, "mobile_wheel": 400, "mobile_track": 800,
+    "mobile_fuel_valve": 250, "mobile_flow_gauge": 250,
+    "mobile_air_propeller_light_t1": 300, "mobile_air_propeller_heavy_t1": 700,
+    "mobile_paddlewheel_small": 400, "mobile_paddlewheel_large": 900,
+    "mobile_marine_propeller": 300, "mobile_marine_propeller_large": 800,
+    "mobile_lift_rotor": 1500, "mobile_lift_rotor_part": 1500,
+    "mobile_gyro": 500, "mobile_gyro_medium": 800, "mobile_gyro_medium_part": 800, "mobile_gyro_large": 1000, "mobile_gyro_large_part": 1000,
+    "mobile_control_moment_gyro": 900, "mobile_control_moment_gyro_part": 900,
+    "mobile_jet_t3": 600, "mobile_vectoring_nozzle_t3": 300, "mobile_lift_fan_t3": 500, "mobile_small_jet_t3": 1200,
+}
+
+
+def orientation(facing, roll="north"):
+    """A facing (and a vertical engine's roll) as a blockstate's x and y turns of a model built facing north (JetSize.orientation)."""
+    y_of = {"north": 0, "east": 90, "south": 180, "west": 270}
+    if facing == "down":
+        return 90, y_of[roll]
+    if facing == "up":
+        return 270, (y_of[roll] + 180) % 360
+    return 0, y_of[facing]
+
+
+def turned(model, x, y):
+    out = {"model": model}
+    if x:
+        out["x"] = x
+    if y:
+        out["y"] = y
+    return out
+
+
 def floater_face():
     return _plate(IRON, IRON_D, IRON_L, TEAL, (3, 8, 12), corners=False)
 
@@ -342,37 +446,63 @@ def wing_face():
     return rows
 
 
-def jet_face():
-    rows = _plate((0x3B, 0x42, 0x50, 255), DARK, IRON, None, (), corners=True)
-    cx = cy = 7.5
-    for y in range(16):
-        for x in range(16):
-            d = ((x - cx) ** 2 + (y - cy) ** 2) ** 0.5
-            if d <= 4.5:
-                rows[y][x] = TEAL if d <= 3 else (0x0F, 0x8F, 0x78, 255)
-    return rows
-
+# part blocks whose id changed (DR19 section 4): model and texture name -> the block's id now
+RENAMED = {"mobile_balloon": "mobile_balloon_t1", "mobile_wing": "mobile_wing_t1", "mobile_floater": "mobile_pontoon_t1"}
 
 PART_BLOCKS = {
     "mobile_engine": (engine_face, "cube"),
     "mobile_floater": (floater_face, "cube"),
     "mobile_balloon": (balloon_face, "cube"),
     "mobile_wing": (wing_face, "slab"),
-    "mobile_jet_engine": (jet_face, "cube"),
 }
 
 
 def part_blocks():
     for name, (painter, kind) in PART_BLOCKS.items():
         png(ASSETS / "textures/block" / f"{name}.png", painter())
-        if kind == "cube":
+        if name == "mobile_engine":
+            # the engine faces six ways (D97): the nozzle on the north face of the model, the grille on the south
+            png(ASSETS / "textures/block" / "mobile_engine_intake.png", engine_intake())
+            png(ASSETS / "textures/block" / "mobile_engine_exhaust.png", engine_exhaust())
+            # the band is an overlay that takes the channel's colour (MB-15b, Look A of tools/preview/controls_concepts.html)
+            png(ASSETS / "textures/block" / "mobile_part_band.png", band_overlay())
+            side = f"{MOD}:block/{name}"
+            faces = {d: {"texture": f"#{d}", "cullface": d} for d in ("north", "south", "east", "west", "up", "down")}
+            band = lambda d: {"texture": "#band", "uv": [0, 6, 16, 10], "tintindex": 0, "cullface": d}
+            write(ASSETS / "models/block" / f"{name}.json", {"parent": "minecraft:block/block", "textures": {
+                "particle": side, "north": f"{MOD}:block/mobile_engine_exhaust", "south": f"{MOD}:block/mobile_engine_intake",
+                "east": side, "west": side, "up": side, "down": side, "band": f"{MOD}:block/mobile_part_band"},
+                "elements": [{"from": [0, 0, 0], "to": [16, 16, 16], "faces": faces},
+                             {"from": [-0.01, 6, 0], "to": [16.01, 10, 16], "faces": {"east": band("east"), "west": band("west")}},
+                             {"from": [0, -0.01, 6], "to": [16, 16.01, 10], "faces": {"up": band("up"), "down": band("down")}}]})
+        elif name == "mobile_balloon":
+            # the fabric takes the channel's colour, violet while it answers the helm (MB-15b)
+            png(ASSETS / "textures/block" / f"{name}.png", grey(painter()))
+            write(ASSETS / "models/block" / f"{name}.json", {"parent": "minecraft:block/leaves", "textures": {"all": f"{MOD}:block/{name}"}})
+        elif kind == "cube":
             write(ASSETS / "models/block" / f"{name}.json", {"parent": "minecraft:block/cube_all", "textures": {"all": f"{MOD}:block/{name}"}})
         else:
             write(ASSETS / "models/block" / f"{name}.json", {"parent": "minecraft:block/slab", "textures": {"bottom": f"{MOD}:block/{name}", "top": f"{MOD}:block/{name}", "side": f"{MOD}:block/{name}"}})
-        write(ASSETS / "models/item" / f"{name}.json", {"parent": f"{MOD}:block/{name}"})
-        write(ASSETS / "blockstates" / f"{name}.json", {"variants": {"": {"model": f"{MOD}:block/{name}"}}})
-        write(DATA / MOD / "loot_tables/blocks" / f"{name}.json", {"type": "minecraft:block", "pools": [{
-            "rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{MOD}:{name}"}],
+        # a part whose id changed (DR19 section 4) keeps its model's name; the block, item and loot take the new id, and
+        # the old id's stand-in shows the same model for the tick it lasts (MB-17c)
+        block_id = RENAMED.get(name, name)
+        if block_id != name:
+            write(ASSETS / "blockstates" / f"{name}.json", {"variants": {"": {"model": f"{MOD}:block/{name}"}}})
+        write(ASSETS / "models/item" / f"{block_id}.json", {"parent": f"{MOD}:block/{name}"})
+        if name == "mobile_wing":
+            # flat: the slab; upright (a fin, MB-17d): the slab stood on its edge across its leading edge, the same look
+            # until the design's wing pieces arrive
+            write(ASSETS / "blockstates" / f"{block_id}.json", {"variants": {
+                "upright=false": {"model": f"{MOD}:block/{name}"},
+                **{f"upright=true,facing={f}": {"model": f"{MOD}:block/{name}", "x": 90, "y": 90 if f in ("north", "south") else 180}
+                   for f in ("north", "east", "south", "west")}}})
+        elif name == "mobile_engine":
+            write(ASSETS / "blockstates" / f"{name}.json", {"variants": {
+                f"facing={f}": turned(f"{MOD}:block/{name}", *orientation(f)) for f in ("north", "east", "south", "west", "up", "down")}})
+        else:
+            write(ASSETS / "blockstates" / f"{block_id}.json", {"variants": {"": {"model": f"{MOD}:block/{name}"}}})
+        write(DATA / MOD / "loot_tables/blocks" / f"{block_id}.json", {"type": "minecraft:block", "pools": [{
+            "rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{MOD}:{block_id}"}],
             "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
 
 

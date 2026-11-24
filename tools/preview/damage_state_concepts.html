@@ -1,0 +1,256 @@
+<title>Damage and State Looks</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* MD-1c for BSP-Mobile: the shared damage overlay set and the look of every state (design list A2; DS6, DS22).
+   Three overlay sets, each three bands (below 75 %, 50 %, 25 % health), drawn as 16 px see-through layers that sit on
+   any block aboard, ours or another mod's: A Cracks and soot, B Dents and burns, C Edge wear. The 3D row shows a T3
+   machine in every state, Off to Destroyed, with the chosen overlay set; its particles are placeholders until MD-1d.
+   Layout: a dark workshop board; the state row first, then one card per overlay set with its bands on four blocks. */
+:root{
+  --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --fg:#e8eaf0; --muted:#9aa3b5; --acc:#19d3b0; --stage:#0b0d11; --stage-hi:#262b36;
+  --display:"Oswald","Arial Narrow",system-ui,sans-serif; --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace; color-scheme:dark;
+}
+@media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){ --bg:#f3f1ea; --panel:#ffffff; --line:#d9d4c7; --fg:#1a1b20; --muted:#5f6472; --acc:#0c8f78; --stage:#1a1d24; --stage-hi:#343a47; color-scheme:light; } }
+:root[data-theme="light"]{ --bg:#f3f1ea; --panel:#ffffff; --line:#d9d4c7; --fg:#1a1b20; --muted:#5f6472; --acc:#0c8f78; --stage:#1a1d24; --stage-hi:#343a47; color-scheme:light; }
+:root[data-theme="dark"]{ --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --fg:#e8eaf0; --muted:#9aa3b5; --acc:#19d3b0; --stage:#0b0d11; --stage-hi:#262b36; color-scheme:dark; }
+body{ background:var(--bg); color:var(--fg); font-family:var(--body); font-size:14px; line-height:1.5; }
+.wrap{ max-width:1100px; margin:0 auto; padding-block:28px 56px; padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px)); display:flex; flex-direction:column; gap:22px; }
+h1{ font-family:var(--display); font-weight:600; letter-spacing:.02em; font-size:clamp(22px,3.4vw,30px); margin:0; text-wrap:balance; }
+h2{ font-family:var(--display); font-weight:400; letter-spacing:.03em; font-size:19px; margin:0; }
+h2 small{ font-family:var(--body); font-size:13px; color:var(--acc); margin-left:6px; }
+.lede{ color:var(--muted); margin:0; max-width:80ch; }
+.card{ background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:14px; display:flex; flex-direction:column; gap:12px; min-width:0; }
+.card p{ margin:0; color:var(--muted); font-size:13px; max-width:92ch; }
+.card p b{ color:var(--fg); font-weight:500; }
+.controls{ display:flex; flex-wrap:wrap; gap:10px 22px; align-items:center; font-size:13px; color:var(--muted); }
+.controls select{ font:inherit; background:var(--panel); color:var(--fg); border:1px solid var(--line); border-radius:4px; padding:3px 6px; }
+:focus-visible{ outline:2px solid var(--acc); outline-offset:2px; }
+.view3d{ width:100%; max-width:100%; aspect-ratio:3.6/1; display:block; border-radius:4px; background:radial-gradient(ellipse at 50% 85%, var(--stage-hi) 0%, var(--stage) 70%); }
+.states{ display:grid; grid-template-columns:repeat(8,1fr); gap:6px; font-size:11px; color:var(--muted); text-align:center; }
+.states b{ display:block; color:var(--fg); font-family:var(--display); font-weight:400; letter-spacing:.04em; font-size:13px; }
+.bandwrap{ overflow-x:auto; }
+.bands{ display:grid; grid-template-columns:110px repeat(4, 76px); gap:8px 10px; align-items:center; font-size:12px; color:var(--muted); min-width:460px; }
+.bands canvas{ width:76px; height:76px; image-rendering:pixelated; border:1px solid var(--line); display:block; }
+.bands .hd{ font-size:11px; text-align:center; }
+.bands .rl b{ color:var(--fg); font-weight:500; display:block; }
+.row{ display:flex; flex-wrap:wrap; gap:18px; align-items:flex-start; }
+.row .bandwrap{ flex:0 1 auto; }
+.row p{ flex:1 1 280px; }
+table{ border-collapse:collapse; font-size:13px; width:100%; min-width:720px; }
+th,td{ border:1px solid var(--line); padding:6px 9px; text-align:left; vertical-align:top; }
+th{ color:var(--muted); font-weight:500; } td:first-child{ color:var(--fg); white-space:nowrap; }
+.tablewrap{ overflow-x:auto; }
+@media (max-width:700px){ .states{ grid-template-columns:repeat(4,1fr); } .view3d{ aspect-ratio:1.8/1; } }
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Damage and state looks: one overlay set for every block</h1>
+  <p class="lede">MD-1c (design list A2). A part's look follows its state: off, idle, running, starving of fuel, three damage bands, destroyed. The damage bands come from the server (below 75 %, 50 % and 25 % health) and are drawn as a <b>see-through 16 px overlay on top of the block</b>, so the same set works on any block aboard, ours or another mod's. Three overlay sets to choose from below; the 3D row shows a T3 machine (style A, DS22) in every state with the set you pick. Smoke, sparks, flame and debris here are placeholders: their real specs come in MD-1d.</p>
+</header>
+
+<section class="card">
+  <div class="controls">
+    <label for="set">Overlay set <select id="set"><option value="AC" selected>Picked · A, with C's edge wear on bands 2 and 3</option><option value="A">A · Cracks and soot</option><option value="B">B · Dents and burns</option><option value="C">C · Edge wear</option></select></label>
+    <span>Each state loops; Starving winds down over 3 seconds, Destroyed breaks every 4.</span>
+  </div>
+  <canvas class="view3d" id="stage" aria-label="A T3 machine in eight states"></canvas>
+  <div class="states">
+    <span><b>Off</b>no glow, still</span><span><b>Idle</b>slow spin, faint glow</span><span><b>Running</b>fast spin, full glow, exhaust</span><span><b>Starving</b>sputters, black puffs, winds down</span>
+    <span><b>Band 1</b>&lt; 75 %: overlay, a spark now and then</span><span><b>Band 2</b>&lt; 50 %: overlay, grey smoke trail</span><span><b>Band 3</b>&lt; 25 %: overlay, black smoke, flame, debris</span><span><b>Destroyed</b>the block breaks</span>
+  </div>
+</section>
+
+<section class="card" id="cardAC">
+  <h2>Picked · Cracks and soot, with edge wear <small>DS26</small></h2>
+  <div class="row"><div class="bandwrap"><div class="bands"></div></div>
+  <p>Your pick: <b>A's cracks and soot on every band</b>, and from band 2 on <b>C's edge wear laid over them</b>: chipped corners and cracks running in from the edges at band 2, corners broken away at band 3. Band 1 stays A alone, so light damage is a scuff and a hairline crack.</p></div>
+</section>
+
+<section class="card" id="cardA">
+  <h2>A · Cracks and soot</h2>
+  <div class="row"><div class="bandwrap"><div class="bands"></div></div>
+  <p>Damage you read as <b>stress</b>: band 1 scuffs and one hairline crack; band 2 a branching crack with a lit edge, more hairlines and soot creeping in from the edges; band 3 a fracture network, dark broken-through spots and heavy soot. It reads on wood, stone and metal alike, and it never looks like vanilla's block-breaking cracks (those are thin, centred and grow in ten even steps; these are sooty and off-centre).</p></div>
+</section>
+
+<section class="card" id="cardB">
+  <h2>B · Dents and burns</h2>
+  <div class="row"><div class="bandwrap"><div class="bands"></div></div>
+  <p>Damage you read as <b>hits</b>: band 1 two shallow dents and a scratch; band 2 more dents, a bent edge and a brown-black scorch ring; band 3 a torn hole with a jagged lit rim and glowing ember pixels around it. The most "vehicle in a fight" look; on wood and stone the dents read a little strangely.</p></div>
+</section>
+
+<section class="card" id="cardC">
+  <h2>C · Edge wear</h2>
+  <div class="row"><div class="bandwrap"><div class="bands"></div></div>
+  <p>Damage that keeps to the <b>corners and edges</b>: band 1 two chipped corners; band 2 every corner chipped deeper, short cracks running in from the edges and soot along them; band 3 corners broken away and cracks meeting toward the middle. The face's middle stays readable, which matters on other mods' machines whose front panel is their identity; less dramatic from a distance.</p></div>
+</section>
+
+<section class="card">
+  <h2>Every state, in words (the same for any overlay set)</h2>
+  <div class="tablewrap"><table>
+    <tr><th>State</th><th>Glow</th><th>Moving parts</th><th>Particles (MD-1d sets the real ones)</th><th>Sound (MD-1d)</th></tr>
+    <tr><td>Off, or a part not yet formed</td><td>none</td><td>still</td><td>none</td><td>none</td></tr>
+    <tr><td>Idle</td><td>faint, steady</td><td>slow turn, tick-over</td><td>a wisp from the stack now and then</td><td>the loop, quiet and low</td></tr>
+    <tr><td>Running</td><td>grows with throttle</td><td>speed grows with throttle</td><td>exhaust grows with throttle, trails behind the construct</td><td>the loop, pitch and volume with throttle</td></tr>
+    <tr><td>Starving</td><td>flickers unevenly, fades</td><td>slows to a stop over 3 s</td><td>irregular black puffs</td><td>sputter, pitch falling</td></tr>
+    <tr><td>Band 1, below 75 %</td><td>as running</td><td>as running</td><td>a spark now and then</td><td>an odd rattle</td></tr>
+    <tr><td>Band 2, below 50 %</td><td>as running, a slight flicker</td><td>as running</td><td>a grey smoke trail</td><td>rattle, a strained note</td></tr>
+    <tr><td>Band 3, below 25 %</td><td>flickers</td><td>a little uneven</td><td>black smoke, flame flicker, debris bits falling</td><td>crackle of fire, grinding</td></tr>
+    <tr><td>Destroyed</td><td>gone</td><td>gone</td><td>a burst of debris tinted by the block, a smoke puff</td><td>a break or bang by part kind</td></tr>
+  </table></div>
+  <p>A part whose multiblock loses a tile drops to <b>Off</b> and shows its loose-tile look (the roster's rule 4); the tile that broke shows Destroyed.</p>
+</section>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+  'use strict';
+  // ---- drawing helpers (the same as the tier style sheet) ---------------------------------------------------------
+  function rng(seed){ let a = seed >>> 0; return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function px(ctx, x, y, c, a){ if (x < 0 || y < 0 || x > 15 || y > 15) return; ctx.globalAlpha = a === undefined ? 1 : Math.max(0, Math.min(1, a)); ctx.fillStyle = c; ctx.fillRect(x, y, 1, 1); ctx.globalAlpha = 1; }
+  function field(r, cells){ const g = []; for (let i=0;i<=cells;i++){ g.push([]); for (let j=0;j<=cells;j++) g[i].push(r()*2-1); }
+    return (x, y) => { const fx = x/16*cells, fy = y/16*cells, ix = Math.floor(fx), iy = Math.floor(fy), tx = fx-ix, ty = fy-iy;
+      return (g[iy][ix]*(1-tx) + g[iy][ix+1]*tx)*(1-ty) + (g[iy+1][ix]*(1-tx) + g[iy+1][ix+1]*tx)*ty; }; }
+  function mottle(ctx, r, ramp, mid, spread){ const f = field(r, 4); for (let y=0;y<16;y++) for (let x=0;x<16;x++){ let v = mid + f(x,y)*spread + (r()-.5)*1.1; v = Math.max(0, Math.min(ramp.length-1, Math.round(v))); px(ctx, x, y, ramp[v]); } }
+  function bevel(ctx, ramp){ for (let i=0;i<16;i++){ px(ctx, i, 0, ramp[4], .6); px(ctx, 0, i, ramp[3], .45); px(ctx, i, 15, ramp[0], .75); px(ctx, 15, i, ramp[0], .55); } }
+  function rivet(ctx, x, y, ramp){ px(ctx, x, y, ramp[0]); px(ctx, x-1, y-1, ramp[4], .7); }
+  function canvas16(draw, seed){ const c = document.createElement('canvas'); c.width = c.height = 16; draw(c.getContext('2d'), rng(seed)); return c; }
+
+  // ---- four blocks to try the overlays on: two of ours (T3, T4) and two stand-ins for blocks we do not draw ---------
+  const YEL = ['#8f6d0a','#b38b0f','#d2a514','#e8bb22','#f5cf45'], WHITE = ['#a9afb8','#c3c8cf','#d8dce2','#e8ebef','#f5f7f9'];
+  const BASES = [
+    ['T3 machine', canvas16((ctx, r) => { mottle(ctx, r, YEL, 2.2, 1); for (let x=0;x<16;x++){ px(ctx, x, 7, YEL[0]); px(ctx, x, 8, YEL[4], .5); } for (let x=3;x<16;x+=4) rivet(ctx, x, 10, YEL); bevel(ctx, YEL);
+      for (let i=0;i<6;i++){ const x = Math.floor(r()*16), y = r() < .5 ? Math.floor(r()*2) : 14 + Math.floor(r()*2); px(ctx, x, y, '#6d6f72'); px(ctx, x+1, y, '#9ea3a8'); } }, 5)],
+    ['T4 panel', canvas16((ctx, r) => { mottle(ctx, r, WHITE, 3.2, .55); for (let x=0;x<16;x++) px(ctx, x, 5, '#7d848f'); for (let y=5;y<16;y++) px(ctx, 10, y, '#7d848f'); bevel(ctx, WHITE); }, 6)],
+    ['stone (stand-in)', canvas16((ctx, r) => { mottle(ctx, r, ['#5d6066','#6b6e74','#787b81','#86898e','#93969b'], 2, 1.3); }, 7)],
+    ['planks (stand-in)', canvas16((ctx, r) => { const P = ['#5c3f22','#6e4c2a','#7f5a33','#8f683c','#9e7645']; for (let k=0;k<4;k++){ const off = (r()-.5)*1.4; for (let y=4*k;y<4*k+4;y++) for (let x=0;x<16;x++){ let v = Math.round(2 + off + (r()-.5)*.9); v = Math.max(0, Math.min(4, v)); px(ctx, x, y, P[v]); } for (let x=0;x<16;x++) px(ctx, x, 4*k+3, P[0], .9); } }, 8)]
+  ];
+
+  // ---- the overlay sets: three bands each, transparent where the block shows through ---------------------------------
+  function line(ctx, pts, dark, lit, a){ for (const [x,y] of pts){ px(ctx, x, y, dark, a); if (lit) px(ctx, x+1, y, lit, .35*a); } }
+  function walk(r, x, y, n, dx, wob){ const pts = []; for (let i=0;i<n;i++){ pts.push([x, y]); x += dx[0] + (r() < wob ? (r() < .5 ? -1 : 1) : 0); y += dx[1] + (r() < wob*.5 ? (r() < .5 ? -1 : 1) : 0); } return pts; }
+  function sootPatch(ctx, r, cx, cy, rad, a){ for (let y=0;y<16;y++) for (let x=0;x<16;x++){ const d = Math.hypot(x-cx, y-cy)/rad; if (d < 1 && r() < .8) px(ctx, x, y, '#141210', a*(1-d)); } }
+  const SETS = {
+    A:[ (ctx, r) => { for (let i=0;i<3;i++){ const x = 2 + Math.floor(r()*10), y = 2 + Math.floor(r()*10); px(ctx, x, y, '#e6e1d6', .45); px(ctx, x+1, y+1, '#e6e1d6', .35); }
+                      line(ctx, walk(r, 11, 3, 5, [0,1], .5), '#0e0c0b', '#d9c7a8', .85); sootPatch(ctx, r, 1, 15, 4, .3); },
+        (ctx, r) => { const main = walk(r, 9, 1, 10, [0,1], .6); line(ctx, main, '#0e0c0b', '#d9c7a8', .95); line(ctx, walk(r, main[4][0], main[4][1], 5, [1,0], .5), '#0e0c0b', null, .9);
+                      line(ctx, walk(r, 3, 9, 4, [1,1], .3), '#0e0c0b', null, .8); line(ctx, walk(r, 13, 11, 3, [0,1], .3), '#0e0c0b', null, .7);
+                      sootPatch(ctx, r, 0, 16, 7, .45); sootPatch(ctx, r, 16, 0, 5, .3); },
+        (ctx, r) => { for (const [x,y,d] of [[8,0,[0,1]],[0,6,[1,0]],[15,9,[-1,0]],[5,15,[0,-1]],[2,1,[1,1]]]) { const p = walk(r, x, y, 9, d, .55); line(ctx, p, '#0b0a09', '#d9c7a8', .95); }
+                      for (const [x,y] of [[6,6],[7,6],[6,7],[11,10],[11,11],[12,11]]) px(ctx, x, y, '#050505', .95);
+                      sootPatch(ctx, r, 3, 13, 8, .6); sootPatch(ctx, r, 13, 3, 6, .45); } ],
+    B:[ (ctx, r) => { dent(ctx, 5, 5); dent(ctx, 11, 10); for (let i=0;i<5;i++) px(ctx, 3+i, 12-Math.floor(i/2), '#f0ece2', .45); },
+        (ctx, r) => { dent(ctx, 4, 4); dent(ctx, 10, 6); dent(ctx, 6, 11); dent(ctx, 12, 12); for (let x=0;x<16;x++){ px(ctx, x, 0, '#0e0d0c', .7); px(ctx, x, 1, '#e8e3d8', .35); }
+                      for (let y=0;y<16;y++) for (let x=0;x<16;x++){ const d = Math.hypot(x-10, y-9); if (d > 3 && d < 5.5 && r() < .85) px(ctx, x, y, d < 4.3 ? '#2a1a10' : '#5a3a1e', .55); } },
+        (ctx, r) => { dent(ctx, 3, 3); dent(ctx, 12, 4);
+                      for (let y=0;y<16;y++) for (let x=0;x<16;x++){ const d = Math.hypot(x-8, y-9) + (r()-.5)*1.2; if (d < 2.6) px(ctx, x, y, '#050404', .97); else if (d < 3.4) px(ctx, x, y, r() < .5 ? '#ff7a1a' : '#ffb347', .95); else if (d < 6.5 && r() < .8) px(ctx, x, y, '#1a120c', .6*(1-(d-3.4)/3.1)); } } ],
+    C:[ (ctx, r) => { corner(ctx, 0, 0, 2, r); corner(ctx, 15, 15, 2, r); for (let i=0;i<3;i++) px(ctx, 5 + i*3, 15, '#e6e1d6', .4); },
+        (ctx, r) => { for (const [x,y] of [[0,0],[15,0],[0,15],[15,15]]) corner(ctx, x, y, 3, r); line(ctx, walk(r, 0, 7, 4, [1,0], .4), '#0e0c0b', null, .85); line(ctx, walk(r, 9, 0, 3, [0,1], .4), '#0e0c0b', null, .85); line(ctx, walk(r, 15, 11, 4, [-1,0], .4), '#0e0c0b', null, .85);
+                      for (let i=0;i<16;i++){ px(ctx, i, 15, '#141210', .35); px(ctx, i, 14, '#141210', .2); px(ctx, 0, i, '#141210', .25); } },
+        (ctx, r) => { for (const [x,y] of [[0,0],[15,0],[0,15],[15,15]]) corner(ctx, x, y, 4, r); for (const [x,y,d] of [[0,4,[1,1]],[15,4,[-1,1]],[4,15,[1,-1]],[11,15,[-1,-1]]]) line(ctx, walk(r, x, y, 5, d, .3), '#0b0a09', '#d9c7a8', .9);
+                      for (let i=0;i<16;i++) for (let k=0;k<3;k++){ px(ctx, i, 15-k, '#141210', .45 - k*.12); px(ctx, k, i, '#141210', .35 - k*.1); px(ctx, 15-k, i, '#141210', .3 - k*.08); } } ]
+  };
+  function dent(ctx, cx, cy){ for (let dy=-1;dy<=1;dy++) for (let dx=-1;dx<=1;dx++){ const s = dx + dy; px(ctx, cx+dx, cy+dy, s < 0 ? '#0e0d0c' : s > 0 ? '#f0ece2' : '#3a3632', s < 0 ? .45 : s > 0 ? .4 : .25); } }
+  function corner(ctx, cx, cy, n, r){ const sx = cx === 0 ? 1 : -1, sy = cy === 0 ? 1 : -1; for (let i=0;i<n;i++) for (let j=0;j<n-i;j++) px(ctx, cx + sx*i, cy + sy*j, '#070707', .9); for (let i=0;i<=n;i++){ px(ctx, cx + sx*i, cy + sy*(n-i), '#d9c7a8', .4); } }
+  const OVER = {}; for (const k of ['A','B','C']) OVER[k] = SETS[k].map((fn, i) => canvas16(fn, 100 + i*7 + k.charCodeAt(0)));
+  // the pick (DS26): A on every band, C's edge wear laid over bands 2 and 3
+  const layered = (a, b) => { const c = document.createElement('canvas'); c.width = c.height = 16; const g = c.getContext('2d'); g.drawImage(a, 0, 0); g.drawImage(b, 0, 0); return c; };
+  OVER.AC = [OVER.A[0], layered(OVER.A[1], OVER.C[1]), layered(OVER.A[2], OVER.C[2])];
+
+  // ---- the band grids ---------------------------------------------------------------------------------------------
+  for (const k of ['AC','A','B','C']){
+    const grid = document.querySelector('#card' + k + ' .bands');
+    grid.insertAdjacentHTML('beforeend', '<span></span>' + BASES.map(b => `<span class="hd">${b[0]}</span>`).join(''));
+    ['Whole','Band 1, < 75 %','Band 2, < 50 %','Band 3, < 25 %'].forEach((label, band) => {
+      grid.insertAdjacentHTML('beforeend', `<span class="rl"><b>${label.split(',')[0]}</b>${label.split(',')[1] || 'no overlay'}</span>`);
+      for (const [, base] of BASES){ const c = document.createElement('canvas'); c.width = c.height = 16; const g = c.getContext('2d'); g.drawImage(base, 0, 0); if (band) g.drawImage(OVER[k][band-1], 0, 0); grid.appendChild(c); }
+    });
+  }
+
+  if (typeof THREE === 'undefined') return;
+
+  // ---- the 3D state row ---------------------------------------------------------------------------------------------
+  function tex(c){ const t = new THREE.CanvasTexture(c); t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter; return t; }
+  const GALV = ['#7d848b','#959ca3','#a9b0b6','#bcc2c8','#ced3d8'];
+  const trimC = canvas16((ctx, r) => { mottle(ctx, r, GALV, 2, 1); for (let x=0;x<16;x++){ px(ctx, x, 7, GALV[0]); px(ctx, x, 8, GALV[4], .5); } bevel(ctx, GALV); }, 21);
+  const ventC = canvas16((ctx, r) => { for (let y=0;y<16;y++) for (let x=0;x<16;x++){ const m = y % 3; px(ctx, x, y, m === 0 ? '#555c65' : m === 1 ? '#2b2f35' : '#08090b'); } bevel(ctx, ['#1f2227','#2b2f35','#373c43','#454b53','#555c65']); }, 22);
+  const P16 = 1/16, SP = 1.55;
+  const cv = document.getElementById('stage');
+  const renderer = new THREE.WebGLRenderer({ canvas:cv, antialias:true, alpha:true }); renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(22, 3.6, .1, 100);
+  scene.add(new THREE.AmbientLight(0xffffff, .55)); const sun = new THREE.DirectionalLight(0xffffff, .85); sun.position.set(-4, 7, 6); scene.add(sun);
+  const puffC = (() => { const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'); const g = x.createRadialGradient(16,16,2,16,16,15); g.addColorStop(0,'rgba(255,255,255,1)'); g.addColorStop(1,'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0,0,32,32); return c; })();
+  const puffT = new THREE.CanvasTexture(puffC);
+  const overMats = [0,1,2].map(() => new THREE.MeshBasicMaterial({ transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-2 }));
+  function setOverlay(k){ overMats.forEach((m, i) => { if (m.map) m.map.dispose(); m.map = tex(OVER[k][i]); m.needsUpdate = true; }); }
+
+  const machines = [];
+  for (let s=0;s<8;s++){
+    const g = new THREE.Group(); g.position.set((s - 3.5)*SP, .5, 0); scene.add(g);
+    const body = new THREE.MeshStandardMaterial({ map:tex(BASES[0][1]), roughness:.7 }), trim = new THREE.MeshStandardMaterial({ map:tex(trimC), roughness:.5, metalness:.3 }), vent = new THREE.MeshStandardMaterial({ map:tex(ventC), roughness:.6 });
+    const parts = [];
+    function box(w, h, d, m, x, y, z, overlay){ const b = new THREE.Mesh(new THREE.BoxGeometry(w*P16, h*P16, d*P16), m); b.position.set((x-8)*P16, (y-8)*P16, (z-8)*P16); g.add(b); parts.push(b);
+      if (overlay !== false && s >= 4 && s <= 6){ const o = new THREE.Mesh(new THREE.BoxGeometry(w*P16 + .004, h*P16 + .004, d*P16 + .004), overMats[s-4]); o.position.copy(b.position); g.add(o); parts.push(o); } return b; }
+    box(16, 2, 16, trim, 8, 1, 8); box(14, 11, 14, body, 8, 7.5, 8); box(14.4, 1.2, 14.4, trim, 8, 5, 8); box(14.4, 1.2, 14.4, trim, 8, 10.5, 8); box(12, 2, 12, trim, 8, 14, 8); box(3, 3, 3, vent, 11, 16.5, 6);
+    // the front port: an octagon ring, a dark duct and a fan the renderer turns
+    const r = 4.4, w = 2*r*Math.tan(Math.PI/8);
+    for (let i=0;i<8;i++){ const a = i*Math.PI/4; const p = box(w, 1.2, 1.4, vent, 8 + Math.cos(a)*(r-.6), 7.5 + Math.sin(a)*(r-.6), 15.4, false); p.rotation.z = a - Math.PI/2; }
+    const glowM = new THREE.MeshBasicMaterial({ color:0xff9f1a }); const duct = new THREE.Mesh(new THREE.CircleGeometry(3.9*P16, 8, Math.PI/8), glowM); duct.position.set(0, -.5*P16, 7.05*P16); g.add(duct); parts.push(duct);
+    const fan = new THREE.Group(); for (let i=0;i<6;i++){ const b = new THREE.Mesh(new THREE.BoxGeometry(1.3*P16, 3.4*P16, .3*P16), new THREE.MeshStandardMaterial({ color:0x9aa3b1, metalness:.6, roughness:.4 })); b.position.y = 1.9*P16; b.rotation.y = .5; const arm = new THREE.Group(); arm.add(b); arm.rotation.z = i*Math.PI/3; fan.add(arm); }
+    fan.position.set(0, -.5*P16, 7.3*P16); g.add(fan); parts.push(fan);
+    machines.push({ g, s, fan, glowM, parts, spin:0 });
+  }
+  const floorC = canvas16((ctx, r) => mottle(ctx, r, ['#3e4148','#474a51','#50535a','#5a5d64','#63666d'], 2, 1), 9); const ft = tex(floorC); ft.wrapS = ft.wrapT = THREE.RepeatWrapping; ft.repeat.set(14, 2);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(14, 2), new THREE.MeshStandardMaterial({ map:ft, roughness:.9 })); floor.rotation.x = -Math.PI/2; scene.add(floor);
+
+  // particles: smoke and puffs (sprites), sparks, flame, debris (small cubes)
+  const sprites = [], bits = [];
+  function puff(x, y, z, col, size, life, vy, vx){ const m = new THREE.SpriteMaterial({ map:puffT, color:col, transparent:true, depthWrite:false, opacity:.7 }); const sp = new THREE.Sprite(m); sp.position.set(x, y, z); sp.scale.set(size, size, 1); scene.add(sp); sprites.push({ sp, age:0, life, vy, vx:vx||0, size }); }
+  function bit(x, y, z, col, size, vx, vy, vz, life, glow){ const m = glow ? new THREE.MeshBasicMaterial({ color:col }) : new THREE.MeshStandardMaterial({ color:col, roughness:.8 }); const b = new THREE.Mesh(new THREE.BoxGeometry(size, size, size), m); b.position.set(x, y, z); scene.add(b); bits.push({ b, v:new THREE.Vector3(vx, vy, vz), age:0, life }); }
+
+  const setSel = document.getElementById('set'); setOverlay(setSel.value); setSel.addEventListener('input', () => setOverlay(setSel.value));
+  function size(){ const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); camera.aspect = w/h; const narrow = w/h < 3;
+    // narrow views put the machines in two rows of four, as the labels wrap
+    machines.forEach(m => narrow ? m.g.position.set((m.s % 4 - 1.5)*SP, .5, m.s < 4 ? -.9 : .9) : m.g.position.set((m.s - 3.5)*SP, .5, 0));
+    floor.scale.set(1, narrow ? 2.2 : 1, 1);
+    camera.fov = narrow ? 34 : 22; camera.position.set(0, narrow ? 3.6 : 2.6, narrow ? 8.2 : 10.5); camera.lookAt(0, .45, 0); camera.updateProjectionMatrix(); }
+  window.addEventListener('resize', size); size();
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let last = performance.now(), T = 0; const acc = new Array(8).fill(0);
+  function frame(now){
+    const dt = Math.min(.05, (now - last)/1000); last = now; T += dt;
+    for (const m of machines){
+      const s = m.s, x = m.g.position.x, z0 = m.g.position.z, top = 1.55, front = z0 + .5;
+      let speed = 0, glow = 0;
+      if (s === 1){ speed = 1.5; glow = .35; }
+      if (s === 2 || s === 4 || s === 5 || s === 6){ speed = 16; glow = 1; }
+      if (s === 3){ const p = (T % 4.5)/3; speed = p < 1 ? 16*(1-p) : 0; glow = p < 1 ? (1-p)*(.5 + .5*(Math.sin(T*23)*Math.sin(T*7) > 0 ? 1 : .3)) : 0; }
+      if (s === 5) glow *= .9 + .1*Math.sin(T*17); if (s === 6){ glow *= .75 + .25*(Math.sin(T*13)*Math.sin(T*5) > 0 ? 1 : .4); speed *= .85 + .15*Math.sin(T*3); }
+      m.spin += dt*speed*(reduce ? .2 : 1); m.fan.rotation.z = m.spin;
+      m.glowM.color.setRGB(1*glow + .05, .62*glow + .03, .1*glow + .02);
+      // particles by state
+      acc[s] += dt;
+      const stackY = top + .1, stackX = x + 3*P16, stackZ = z0 - 2*P16;
+      if (s === 1 && acc[s] > 1.6){ acc[s] = 0; puff(stackX, stackY, stackZ, 0xbfc4cc, .18, 2, .25); }
+      if ((s === 2 || s === 4 || s === 5 || s === 6) && acc[s] > .22){ acc[s] = 0; puff(stackX, stackY, stackZ, 0xc9cdd3, .2, 1.6, .5, -.15); }
+      if (s === 3){ const p = (T % 4.5)/3; if (p < 1 && Math.random() < dt*6) puff(stackX, stackY, stackZ, 0x1d1d1f, .26, 1.4, .4, -.1); }
+      if (s === 4 && Math.random() < dt*.9) for (let i=0;i<5;i++) bit(x + (Math.random()-.5)*.6, .4 + Math.random()*.6, front, 0xffd27a, .03, (Math.random()-.5)*1.5, .6 + Math.random(), .8, .5, true);
+      if (s === 5 && Math.random() < dt*7) puff(x + .25, .95, z0 + .25, 0x8d9199, .28, 2.4, .45, -.2);
+      if (s === 6){ if (Math.random() < dt*9) puff(x + .25, .95, z0 + .25, 0x18181a, .34, 2.4, .5, -.2); if (Math.random() < dt*14) puff(x - .3 + Math.random()*.15, .75, z0 + .52, Math.random() < .5 ? 0xff7a1a : 0xffc04a, .14, .35, .9);
+        if (Math.random() < dt*2.5) bit(x + (Math.random()-.5)*.8, .9, z0 + (Math.random()-.5)*.8, 0xa58a2a, .06, (Math.random()-.5)*.4, 0, (Math.random()-.5)*.4, 1.4); }
+      if (s === 7){ const p = T % 4; const whole = p < 2.2; m.parts.forEach(o => o.visible = whole); if (!whole && acc[s] > 0){ acc[s] = -99;
+          for (let i=0;i<26;i++) bit(x, .5 + Math.random()*.4, z0 + (Math.random()-.5)*.3, [0xd2a514, 0xa9b0b6, 0x555c65, 0xe8bb22][i%4], .07 + Math.random()*.06, (Math.random()-.5)*3, 1 + Math.random()*2.5, (Math.random()-.5)*3, 1.6);
+          for (let i=0;i<6;i++) puff(x + (Math.random()-.5)*.6, .4 + Math.random()*.5, z0 + (Math.random()-.5)*.4, 0x55575c, .55, 1.6, .35); }
+        if (whole) acc[s] = 0; }
+    }
+    for (let i=sprites.length-1;i>=0;i--){ const p = sprites[i]; p.age += dt; const k = p.age/p.life; p.sp.position.y += p.vy*dt; p.sp.position.x += p.vx*dt; const sc = p.size*(1 + k*1.6); p.sp.scale.set(sc, sc, 1); p.sp.material.opacity = .7*(1-k);
+      if (k >= 1){ scene.remove(p.sp); p.sp.material.dispose(); sprites.splice(i, 1); } }
+    for (let i=bits.length-1;i>=0;i--){ const p = bits[i]; p.age += dt; p.v.y -= 9*dt; p.b.position.addScaledVector(p.v, dt); if (p.b.position.y < .03){ p.b.position.y = .03; p.v.multiplyScalar(.3); p.v.y = Math.abs(p.v.y)*.3; }
+      if (p.age >= p.life){ scene.remove(p.b); p.b.geometry.dispose(); p.b.material.dispose(); bits.splice(i, 1); } }
+    renderer.render(scene, camera); requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>

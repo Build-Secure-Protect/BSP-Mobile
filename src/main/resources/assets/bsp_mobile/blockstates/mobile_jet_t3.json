@@ -1,0 +1,244 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "north",
+        "stage": "intake"
+      },
+      "apply": {
+        "model": "bsp_mobile:block/mobile_jet_t3_intake"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "stage": "combustion"
+      },
+      "apply": {
+        "model": "bsp_mobile:block/mobile_jet_t3_combustion"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "stage": "turbine"
+      },
+      "apply": {
+        "model": "bsp_mobile:block/mobile_jet_t3_turbine"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "stage": "nozzle"
+      },
+      "apply": {
+        "model": "bsp_mobile:block/mobile_jet_t3_nozzle"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "stage": "intake"
+      },
+      "apply": {
+        "model": "bsp_mobile:block/mobile_jet_t3_intake",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "stage": "combustion"
+      },
+      "apply": {
+        "model": "bsp_mobile:block/mobile_jet_t3_combustion",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "stage": "turbine"
+      },
+      "apply": {
+        "model": "bsp_mobile:block/mobile_jet_t3_turbine",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "stage": "nozzle"
+      },
+      "apply": {
+        "model": "bsp_mobile:block/mobile_jet_t3_nozzle",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "stage": "intake"
+      },
+      "apply": {
+        "model": "bsp_mobile:block/mobile_jet_t3_intake",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "stage": "combustion"
+      },
+      "apply": {
+        "model": "bsp_mobile:block/mobile_jet_t3_combustion",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "stage": "turbine"
+      },
+      "apply": {
+        "model": "bsp_mobile:block/mobile_jet_t3_turbine",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "stage": "nozzle"
+      },
+      "apply": {
+        "model": "bsp_mobile:block/mobile_jet_t3_nozzle",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "stage": "intake"
+      },
+      "apply": {
+        "model": "bsp_mobile:block/mobile_jet_t3_intake",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "stage": "combustion"
+      },
+      "apply": {
+        "model": "bsp_mobile:block/mobile_jet_t3_combustion",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "stage": "turbine"
+      },
+      "apply": {
+        "model": "bsp_mobile:block/mobile_jet_t3_turbine",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "stage": "nozzle"
+      },
+      "apply": {
+        "model": "bsp_mobile:block/mobile_jet_t3_nozzle",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "stage": "intake"
+      },
+      "apply": {
+        "model": "bsp_mobile:block/mobile_jet_t3_intake",
+        "x": 270,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "stage": "combustion"
+      },
+      "apply": {
+        "model": "bsp_mobile:block/mobile_jet_t3_combustion",
+        "x": 270,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "stage": "turbine"
+      },
+      "apply": {
+        "model": "bsp_mobile:block/mobile_jet_t3_turbine",
+        "x": 270,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "stage": "nozzle"
+      },
+      "apply": {
+        "model": "bsp_mobile:block/mobile_jet_t3_nozzle",
+        "x": 270,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "stage": "intake"
+      },
+      "apply": {
+        "model": "bsp_mobile:block/mobile_jet_t3_intake",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "stage": "combustion"
+      },
+      "apply": {
+        "model": "bsp_mobile:block/mobile_jet_t3_combustion",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "stage": "turbine"
+      },
+      "apply": {
+        "model": "bsp_mobile:block/mobile_jet_t3_turbine",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "stage": "nozzle"
+      },
+      "apply": {
+        "model": "bsp_mobile:block/mobile_jet_t3_nozzle",
+        "x": 90
+      }
+    }
+  ]
+}

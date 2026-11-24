@@ -1,0 +1,74 @@
+<title>Helm HUD Concepts</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* MD-7, C1 for BSP-Mobile: the Helm HUD, shown while at the helm: the Engine Bus % and minutes left, FE in against out, lift
+   against weight, speed and vertical speed, height above ground, a stress meter, warnings. It must stay small (it shares
+   the screen with Big Cannons and other mods' HUDs). Three layouts drawn at GUI pixel size (480 x 270, the 1080p auto GUI
+   scale) over a stand-in game view, in the BSP palette (#10151C panel, #19D3B0 teal, #FFD23A gold, #9AA3B5 muted). */
+:root{ --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --fg:#e8eaf0; --muted:#9aa3b5; --acc:#19d3b0; --body:"IBM Plex Sans",system-ui,sans-serif; color-scheme:dark; }
+@media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){ --bg:#f3f1ea; --panel:#fff; --line:#d9d4c7; --fg:#1a1b20; --muted:#5f6472; --acc:#0c8f78; color-scheme:light; } }
+:root[data-theme="light"]{ --bg:#f3f1ea; --panel:#fff; --line:#d9d4c7; --fg:#1a1b20; --muted:#5f6472; --acc:#0c8f78; color-scheme:light; }
+:root[data-theme="dark"]{ --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --fg:#e8eaf0; --muted:#9aa3b5; --acc:#19d3b0; color-scheme:dark; }
+body{ background:var(--bg); color:var(--fg); font-family:var(--body); font-size:14px; line-height:1.5; }
+.wrap{ max-width:1100px; margin:0 auto; padding-block:28px 56px; padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px)); display:flex; flex-direction:column; gap:20px; }
+h1{ font-family:Oswald,Arial Narrow,sans-serif; font-weight:600; font-size:clamp(22px,3.4vw,30px); margin:0; text-wrap:balance; }
+h2{ font-family:Oswald,Arial Narrow,sans-serif; font-weight:400; font-size:19px; margin:0; } h2 small{ font-family:var(--body); font-size:13px; color:var(--acc); margin-left:6px; }
+.lede{ color:var(--muted); margin:0; max-width:80ch; }
+.card{ background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:14px; display:flex; flex-direction:column; gap:10px; min-width:0; }
+.card p{ margin:0; color:var(--muted); font-size:13px; max-width:92ch; } .card p b{ color:var(--fg); font-weight:500; }
+.controls{ display:flex; flex-wrap:wrap; gap:10px 20px; align-items:center; font-size:13px; color:var(--muted); } .controls label{ display:flex; gap:8px; align-items:center; }
+.controls input[type=checkbox]{ accent-color:var(--acc); }
+canvas.gui{ width:100%; max-width:960px; aspect-ratio:16/9; image-rendering:pixelated; border-radius:4px; display:block; border:1px solid var(--line); }
+:focus-visible{ outline:2px solid var(--acc); outline-offset:2px; }
+</style>
+<div class="wrap">
+<header><h1>The Helm HUD: three layouts at game size</h1>
+<p class="lede">MD-7, C1. Shown while you stand at the helm: the <b>Engine Bus</b> and minutes left, <b>FE in against out</b>, <b>lift against weight</b>, speed and climb, <b>height above ground</b>, a <b>stress meter</b>, and warnings. Each layout is drawn pixel for pixel at the 1080p GUI size (480 × 270) over a stand-in game view, with a hotbar and room left for other mods' HUDs. The values move; switch on the warnings to see them.</p></header>
+<div class="controls"><label for="warn"><input id="warn" type="checkbox" checked> Warnings (low fuel, unbalanced, overstress)</label><label for="calm"><input id="calm" type="checkbox"> Hold the values still</label></div>
+<section class="card"><h2>A · Corner Stack <small>default</small></h2><p>A compact panel in the <b>bottom-left corner</b> above the chat line: a bar for the bus with minutes left, FE in and out, lift against weight as two bars, speed, climb and height in one line, a thin stress bar. Warnings stack above it in gold and red.</p><canvas class="gui" id="cA" width="480" height="270"></canvas></section>
+<section class="card"><h2>B · Top Strip</h2><p>One <b>thin strip across the top centre</b>, like an aircraft's tape: bus, FE, lift ratio, speed, climb, height, stress as short labelled cells, with warnings dropping below it. Out of the way of everything at the bottom.</p><canvas class="gui" id="cB" width="480" height="270"></canvas></section>
+<section class="card"><h2>C · Gauges</h2><p>A cluster of <b>three small round dials in the bottom-right</b>: the bus (with a lift arc round it), the speed (climb needle inside), the height above ground; a stress lamp row under them. The most "cockpit", and the least text.</p><canvas class="gui" id="cC" width="480" height="270"></canvas></section>
+</div>
+<script>
+(function(){
+  'use strict';
+  const C = { panel:'#10151C', teal:'#19D3B0', gold:'#FFD23A', muted:'#9AA3B5', dim:'#2A2F3A', red:'#E5484D', white:'#E8EAF0' };
+  function scene(x){ // a stand-in game view: sky, a distant horizon, a deck edge, the hotbar and a crosshair
+    const g = x.createLinearGradient(0, 0, 0, 270); g.addColorStop(0, '#7fa9d8'); g.addColorStop(.55, '#b9d2ea'); g.addColorStop(.56, '#5b7a4a'); g.addColorStop(1, '#3d5a2a'); x.fillStyle = g; x.fillRect(0, 0, 480, 270);
+    x.fillStyle = '#6e4c2a'; x.fillRect(0, 214, 480, 56); for (let i=0;i<480;i+=16){ x.fillStyle = '#5c3f22'; x.fillRect(i, 214, 1, 56); }
+    x.fillStyle = 'rgba(0,0,0,.55)'; x.fillRect(149, 248, 182, 22); for (let i=0;i<9;i++){ x.strokeStyle = '#8b8b8b'; x.strokeRect(150.5 + i*20, 249.5, 20, 20); }
+    x.fillStyle = '#fff'; x.fillRect(239, 130, 2, 10); x.fillRect(235, 134, 10, 2); }
+  function txt(x, s, px, py, col, align){ x.fillStyle = col || C.white; x.font = '8px monospace'; x.textAlign = align || 'left'; x.textBaseline = 'top'; x.fillText(s, px, py); }
+  function bar(x, px, py, w, h, f, col){ x.fillStyle = C.dim; x.fillRect(px, py, w, h); x.fillStyle = col; x.fillRect(px, py, Math.max(0, Math.min(w, w*f)), h); }
+  function panel(x, px, py, w, h){ x.fillStyle = 'rgba(16,21,28,.82)'; x.fillRect(px, py, w, h); x.strokeStyle = C.dim; x.strokeRect(px + .5, py + .5, w - 1, h - 1); }
+  function values(T, calm){ const t = calm ? 0 : T; return { bus:.62 - .05*Math.sin(t*.2), mins:Math.round(14 + 2*Math.sin(t*.2)), feIn:1240, feOut:Math.round(1660 + 120*Math.sin(t*.7)), lift:.93 + .05*Math.sin(t*.5), speed:(14.2 + 2*Math.sin(t*.4)), climb:(.6*Math.sin(t*.9)), height:Math.round(86 + 6*Math.sin(t*.3)), stress:.42 + .2*Math.sin(t*.6) }; }
+  function warnings(v, on){ if (!on) return []; return [['LOW FUEL · 14 MIN', C.gold], ['UNBALANCED · ROLLS LEFT', C.gold], ['OVERSTRESS', C.red]]; }
+  function drawA(x, v, w){ scene(x); const px = 4, py = 176; panel(x, px, py, 118, 66);
+    txt(x, 'BUS', px + 4, py + 4, C.muted); bar(x, px + 26, py + 5, 54, 5, v.bus, C.teal); txt(x, Math.round(v.bus*100) + '% ' + v.mins + 'm', px + 84, py + 4);
+    txt(x, 'FE', px + 4, py + 14, C.muted); txt(x, '+' + v.feIn + ' -' + v.feOut, px + 26, py + 14, v.feOut > v.feIn ? C.gold : C.teal);
+    txt(x, 'LIFT', px + 4, py + 24, C.muted); bar(x, px + 26, py + 25, 54, 2, v.lift, C.teal); bar(x, px + 26, py + 28, 54, 2, 1, C.muted); txt(x, Math.round(v.lift*100) + '%', px + 84, py + 24, v.lift < 1 ? C.gold : C.teal);
+    txt(x, v.speed.toFixed(1) + ' b/s ' + (v.climb >= 0 ? '+' : '') + v.climb.toFixed(1), px + 4, py + 35); txt(x, 'GND ' + v.height, px + 4, py + 45, C.muted);
+    txt(x, 'STRESS', px + 4, py + 55, C.muted); bar(x, px + 40, py + 56, 72, 4, v.stress, v.stress > .6 ? C.red : v.stress > .45 ? C.gold : C.teal);
+    w.forEach((m, i) => { panel(x, px, py - 12 - i*12, 118, 11); txt(x, m[0], px + 4, py - 10 - i*12, m[1]); }); }
+  function drawB(x, v, w){ scene(x); const cells = [['BUS', Math.round(v.bus*100) + '% ' + v.mins + 'm', C.teal], ['FE', '+' + v.feIn + '/-' + v.feOut, v.feOut > v.feIn ? C.gold : C.teal], ['LIFT', Math.round(v.lift*100) + '%', v.lift < 1 ? C.gold : C.teal], ['SPD', v.speed.toFixed(1), C.white], ['CLB', (v.climb >= 0 ? '+' : '') + v.climb.toFixed(1), C.white], ['GND', String(v.height), C.white], ['STR', Math.round(v.stress*100) + '%', v.stress > .6 ? C.red : C.teal]];
+    let wsum = 0; const ws = cells.map(c => 6 + 5*(c[0].length + 1 + c[1].length)); wsum = ws.reduce((a, b) => a + b, 0); let px = Math.round(240 - wsum/2); panel(x, px - 3, 3, wsum + 6, 13);
+    cells.forEach((c, i) => { txt(x, c[0], px, 6, C.muted); txt(x, c[1], px + 5*(c[0].length + 1), 6, c[2]); px += ws[i]; if (i < cells.length - 1){ x.fillStyle = C.dim; x.fillRect(px - 3, 5, 1, 9); } });
+    w.forEach((m, i) => { const wd = 8 + 5*m[0].length; panel(x, 240 - wd/2, 19 + i*12, wd, 11); txt(x, m[0], 240, 21 + i*12, m[1], 'center'); }); }
+  function dial(x, cx, cy, r, f, label, col, sub){ x.fillStyle = 'rgba(16,21,28,.85)'; x.beginPath(); x.arc(cx, cy, r, 0, Math.PI*2); x.fill(); x.strokeStyle = C.dim; x.lineWidth = 1; x.stroke();
+    x.strokeStyle = col; x.lineWidth = 2; x.beginPath(); x.arc(cx, cy, r - 3, Math.PI*.75, Math.PI*.75 + Math.PI*1.5*f); x.stroke(); x.lineWidth = 1; txt(x, label, cx, cy + r - 10, C.muted, 'center'); if (sub) txt(x, sub, cx, cy - 4, C.white, 'center'); }
+  function drawC(x, v, w){ scene(x); const by = 214;
+    dial(x, 368, by, 20, v.bus, 'BUS', C.teal, Math.round(v.bus*100) + '%'); x.strokeStyle = v.lift < 1 ? C.gold : C.teal; x.beginPath(); x.arc(368, by, 23, Math.PI*.75, Math.PI*.75 + Math.PI*1.5*Math.min(1, v.lift)); x.stroke();
+    dial(x, 414, by, 20, Math.min(1, v.speed/30), 'SPD', C.white, v.speed.toFixed(0)); x.strokeStyle = C.gold; x.beginPath(); x.moveTo(414, by); x.lineTo(414 + Math.cos(-Math.PI/2 + v.climb)*12, by + Math.sin(-Math.PI/2 + v.climb)*12); x.stroke();
+    dial(x, 458, by, 18, Math.min(1, v.height/200), 'GND', C.white, String(v.height));
+    for (let i=0;i<5;i++){ x.fillStyle = v.stress*5 > i ? (i >= 3 ? C.red : i >= 2 ? C.gold : C.teal) : C.dim; x.fillRect(352 + i*8, 240, 6, 3); } txt(x, 'STRESS', 396, 238, C.muted);
+    w.forEach((m, i) => { const wd = 8 + 5*m[0].length; panel(x, 476 - wd, 160 - i*12, wd, 11); txt(x, m[0], 472, 162 - i*12, m[1], 'right'); }); }
+  const cs = { A:document.getElementById('cA').getContext('2d'), B:document.getElementById('cB').getContext('2d'), C:document.getElementById('cC').getContext('2d') };
+  for (const k in cs) cs[k].imageSmoothingEnabled = false;
+  const warn = document.getElementById('warn'), calm = document.getElementById('calm');
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let T = 0, last = performance.now();
+  function frame(now){ T += Math.min(.05, (now - last)/1000); last = now; const v = values(T, calm.checked || reduce), w = warnings(v, warn.checked);
+    drawA(cs.A, v, w); drawB(cs.B, v, w); drawC(cs.C, v, w); requestAnimationFrame(frame); }
+  requestAnimationFrame(frame);
+})();
+</script>

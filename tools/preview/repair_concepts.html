@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Repair Tool Concepts</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* MB-15f mock-ups for BSP-Mobile: the first repair tool (D91, F4), three 16 px icons drawn as the generator will.
+   Default taken under the owner's standing go (Look A). */
+:root{ --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --fg:#e8eaf0; --muted:#9aa3b5; --acc:#19d3b0;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif; color-scheme:dark; }
+@media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){ --bg:#f3f1ea; --panel:#fff; --line:#d9d4c7; --fg:#1a1b20; --muted:#5f6472; --acc:#0c8f78; color-scheme:light; } }
+:root[data-theme="light"]{ --bg:#f3f1ea; --panel:#fff; --line:#d9d4c7; --fg:#1a1b20; --muted:#5f6472; --acc:#0c8f78; color-scheme:light; }
+:root[data-theme="dark"]{ --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --fg:#e8eaf0; --muted:#9aa3b5; --acc:#19d3b0; color-scheme:dark; }
+body{ background:var(--bg); color:var(--fg); font-family:var(--body); margin:0; font-size:14px; line-height:1.5; }
+.wrap{ max-width:1000px; margin:0 auto; padding:28px 16px 56px; display:flex; flex-direction:column; gap:22px; }
+h1{ font-size:clamp(22px,3.4vw,30px); margin:0; } h2{ font-size:18px; margin:0; color:var(--acc); }
+.lede{ color:var(--muted); margin:0; max-width:78ch; }
+.card{ background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:14px; display:flex; flex-direction:column; gap:12px; }
+.row{ display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+.opt{ display:flex; flex-direction:column; align-items:center; gap:8px; font-size:13px; color:var(--muted); text-align:center; }
+.slot{ background:#0c0e12; border:2px solid #2a2f3a; padding:10px; display:flex; gap:10px; align-items:end; }
+canvas{ image-rendering:pixelated; display:block; }
+ol{ margin:0; padding-left:22px; } ol li{ margin-bottom:8px; max-width:84ch; } ol b{ color:var(--fg); }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>The Mobile Repair Wrench: three icons</h1>
+  <p class="lede">The first repair tool (D91; more tools and the nanite block come later, F4 and F5). Right-click a damaged block aboard a construct to give it back 20 points of health for one use of the tool's durability; sneak and right-click to read a block's health. Each icon at 16 px and at 4 times.</p>
+</header>
+<section class="card">
+  <div class="row">
+    <div class="opt"><div class="slot"><canvas id="a1" width="16" height="16"></canvas><canvas id="a4" width="64" height="64"></canvas></div>A spanner: iron, open jaw, a teal grip (default)</div>
+    <div class="opt"><div class="slot"><canvas id="b1" width="16" height="16"></canvas><canvas id="b4" width="64" height="64"></canvas></div>B rivet gun: an iron body, a gold barrel and a red trigger</div>
+    <div class="opt"><div class="slot"><canvas id="c1" width="16" height="16"></canvas><canvas id="c4" width="64" height="64"></canvas></div>C welding torch: a dark handle, a brass nozzle, a blue flame</div>
+  </div>
+</section>
+<section class="card">
+  <h2>Taken under the standing go</h2>
+  <ol>
+    <li><b>Look A</b>, the spanner, as BSP's other tools read: plain iron with the teal of the players' colour. Or B or C.</li>
+    <li><b>250 uses</b>; 20 points a use; a block already sound costs nothing; crafted from Iron Ingots and a Tetrium Ingot on a diagonal.</li>
+  </ol>
+</section>
+</div>
+<script>
+(function(){
+  const P={'.':null,k:'#1b1f27',d:'#3b4250',i:'#5b6270',l:'#8a93a3',e:'#d7dde8',t:'#19d3b0',T:'#0f8f78',g:'#ffd23a',G:'#b8902a',r:'#d8322c',b:'#4aa3ff',B:'#cfe8ff',w:'#8a6a3a'};
+  const A=['................','..........ll....','.........l..l...','........l....l..','.........l...l..','..........llll..','.........llld...','........lld.....','.......lld......','......lid.......','.....tTd........','....tTT.........','...tTT..........','..tTT...........','..TT............','................'];
+  const B=['................','................','.....dddddddd...','....diiiiiiiigGG','....diiiiiiiigGG','....dddddddd....','......dkkd......','......dkrd......','......dkkd......','.....dkkkd......','.....dkkd.......','....dkkkd.......','....dkkd........','....dddd........','................','................'];
+  const C=['................','..............B.','.............BbB','............Bbb.','...........GbB..','..........GG....','.........GG.....','........kk......','.......kkk......','......kkk.......','.....kkk........','....kkk.........','...kkk..........','...kk...........','................','................'];
+  function draw(id,rows,scale){ const c=document.getElementById(id), g=c.getContext('2d'); rows.forEach((r,y)=>[...r].forEach((ch,x)=>{ if(P[ch]){ g.fillStyle=P[ch]; g.fillRect(x*scale,y*scale,scale,scale);} })); }
+  draw('a1',A,1); draw('a4',A,4); draw('b1',B,1); draw('b4',B,4); draw('c1',C,1); draw('c4',C,4);
+})();
+</script>
+</body>
+</html>

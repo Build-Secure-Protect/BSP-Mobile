@@ -26,55 +26,18 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate;
 import java.util.List;
 import java.util.Optional;
 
-/** MB-4: the drive maths, taking the helm (and its refusals), a driven construct moving, and parking itself when left. */
+/** MB-4: taking the helm (and its refusals), a driven construct moving, and parking itself when left (the maths: {@link FlightGameTests}). */
 @GameTestHolder(BSPMobile.MODID)
 @PrefixGameTestTemplate(false)
 public class DriveGameTests {
     private static final BlockPos CORE = new BlockPos(10, 3, 10), HELM = new BlockPos(11, 3, 10);
     private static final int TIMEOUT = 600;
 
-    @GameTest(template = SetupGameTests.EMPTY)
-    public void the_drive_maths_thrust_caps_and_drags(GameTestHelper h) {
-        Drive.Command go = Drive.Command.ground(1, 0, false, 0, -1, 4.0, 8.0, 30.0, 0.35, 4.0); // facing north
-        Drive.Forces f = Drive.forces(100, 50, 0, 0, 0, 0, go);
-        if (Math.abs(f.fz() + 400) > 1e-9 || f.fx() != 0 || f.torqueY() != 0) {
-            h.fail("full thrust north on 100 mass must be 400 along -z: " + f);
-            return;
-        }
-        Drive.Forces sprint = Drive.forces(100, 50, 0, 0, 0, 0, Drive.Command.ground(1, 0, true, 0, -1, 4.0, 8.0, 30.0, 0.35, 4.0));
-        if (Math.abs(sprint.fz() + 800) > 1e-9) {
-            h.fail("sprint must double the thrust: " + sprint);
-            return;
-        }
-        // at the top speed forward the thrust stops and only drag remains
-        Drive.Forces capped = Drive.forces(100, 50, 0, 0, -8.0, 0, go);
-        if (Math.abs(capped.fz() - 0.35 * 100 * 8.0) > 1e-9) {
-            h.fail("at the top speed only the drag (opposing the motion) may remain: " + capped);
-            return;
-        }
-        // coasting: no input, drag opposes the velocity on both axes, no torque without yaw
-        Drive.Forces coast = Drive.forces(100, 50, 2.0, 0, -4.0, 0, Drive.Command.idle(0, -1, 0.35, 4.0));
-        if (Math.abs(coast.fx() + 70) > 1e-9 || Math.abs(coast.fz() - 140) > 1e-9 || coast.torqueY() != 0) {
-            h.fail("coasting must only drag: " + coast);
-            return;
-        }
-        // turning left seeks the turn rate; an ongoing yaw at the wanted rate gets no torque
-        Drive.Forces turn = Drive.forces(100, 50, 0, 0, 0, 0, Drive.Command.ground(0, 1, false, 0, -1, 4.0, 8.0, 30.0, 0.35, 4.0));
-        if (turn.torqueY() <= 0) {
-            h.fail("a left turn must be a positive torque about up: " + turn);
-            return;
-        }
-        Drive.Forces steady = Drive.forces(100, 50, 0, 0, 0, Math.toRadians(30), Drive.Command.ground(0, 1, false, 0, -1, 4.0, 8.0, 30.0, 0.35, 4.0));
-        if (Math.abs(steady.torqueY()) > 1e-9) {
-            h.fail("yawing at the turn rate needs no more torque: " + steady);
-            return;
-        }
-        h.succeed();
-    }
-
     private static MobileCoreBlockEntity build(GameTestHelper h) {
         h.setBlock(CORE, ModBlocks.MOBILE_CORE.get());
         h.setBlock(HELM, ModBlocks.MOBILE_HELM.get().defaultBlockState().setValue(HelmBlock.FACING, Direction.NORTH));
+        // an engine blowing south pushes north, the helm's way (D96, D97)
+        h.setBlock(new BlockPos(10, 3, 11), ModBlocks.MOBILE_ENGINE.get().defaultBlockState().setValue(com.mrgregles.bsp_mobile.construct.EngineBlock.FACING, Direction.SOUTH));
         for (int x = 9; x <= 12; x++) {
             for (int z = 9; z <= 11; z++) {
                 h.setBlock(new BlockPos(x, 2, z), Blocks.OAK_PLANKS);
@@ -122,6 +85,11 @@ public class DriveGameTests {
                 if (!o.ok() || !helm.hasDriver() || owner.getVehicle() == null || !owner.getUUID().equals(helm.driver())) {
                     ValkyrienSkiesBridge.remove(level, id, true);
                     h.fail("the owner must take the helm and be seated: " + o + ", driver " + helm.driver() + ", vehicle " + owner.getVehicle());
+                    return;
+                }
+                if (Math.abs(net.minecraft.util.Mth.wrapDegrees(owner.getYRot() - helm.facing().toYRot())) > 0.5f) {
+                    ValkyrienSkiesBridge.remove(level, id, true);
+                    h.fail("the driver must be turned to face the helm's way (B7): " + owner.getYRot() + " against " + helm.facing().toYRot());
                     return;
                 }
                 CoreService.Outcome t = HelmService.take(level, hp, owner);

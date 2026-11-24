@@ -1,0 +1,311 @@
+<title>Wing and Surface Concepts</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* MD-4, B3.1 and B3.2 for BSP-Mobile: the Mobile Wing (reskinned per tier: T1 fabric on ribs, T2 riveted aluminium, T3
+   yellow, T4 white composite) and its control surfaces (flap, aileron, elevator, rudder; a fixed hinge strip and a moving
+   surface), grown along span and chord (DS21), on a stand-in airframe; and the ship's rudder (T1, water) on a stand-in
+   stern. Three looks: A Classic (smooth, rounded nose, hinge knuckles), B Braced (raised ribs, a spar boom, struts,
+   control horns), C Sleek (a chamfered nose with a glow line, slot lips, brass-edged fish-tail rudder). */
+:root{
+  --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --fg:#e8eaf0; --muted:#9aa3b5; --acc:#19d3b0; --stage:#0b0d11; --stage-hi:#262b36;
+  --display:"Oswald","Arial Narrow",system-ui,sans-serif; --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace; color-scheme:dark;
+}
+@media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){ --bg:#f3f1ea; --panel:#ffffff; --line:#d9d4c7; --fg:#1a1b20; --muted:#5f6472; --acc:#0c8f78; --stage:#1a1d24; --stage-hi:#343a47; color-scheme:light; } }
+:root[data-theme="light"]{ --bg:#f3f1ea; --panel:#ffffff; --line:#d9d4c7; --fg:#1a1b20; --muted:#5f6472; --acc:#0c8f78; --stage:#1a1d24; --stage-hi:#343a47; color-scheme:light; }
+:root[data-theme="dark"]{ --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --fg:#e8eaf0; --muted:#9aa3b5; --acc:#19d3b0; --stage:#0b0d11; --stage-hi:#262b36; color-scheme:dark; }
+body{ background:var(--bg); color:var(--fg); font-family:var(--body); font-size:14px; line-height:1.5; }
+.wrap{ max-width:1100px; margin:0 auto; padding-block:28px 56px; padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px)); display:flex; flex-direction:column; gap:22px; }
+h1{ font-family:var(--display); font-weight:600; letter-spacing:.02em; font-size:clamp(22px,3.4vw,30px); margin:0; text-wrap:balance; }
+h2{ font-family:var(--display); font-weight:400; letter-spacing:.03em; font-size:19px; margin:0; }
+h2 small{ font-family:var(--body); font-size:13px; color:var(--acc); margin-left:6px; }
+.lede{ color:var(--muted); margin:0; max-width:80ch; }
+.card{ background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:14px; display:flex; flex-direction:column; gap:12px; min-width:0; }
+.card p{ margin:0; color:var(--muted); font-size:13px; max-width:92ch; }
+.card p b{ color:var(--fg); font-weight:500; }
+.controls{ display:flex; flex-wrap:wrap; gap:10px 20px; align-items:center; font-size:13px; color:var(--muted); }
+.controls label{ display:flex; align-items:center; gap:8px; }
+.controls label[hidden]{ display:none; }
+.controls select{ font:inherit; background:var(--panel); color:var(--fg); border:1px solid var(--line); border-radius:4px; padding:3px 6px; }
+.controls input[type=range]{ width:140px; accent-color:var(--acc); }
+.controls output{ color:var(--fg); font-family:var(--mono); min-width:4ch; font-variant-numeric:tabular-nums; }
+:focus-visible{ outline:2px solid var(--acc); outline-offset:2px; }
+.view3d{ width:100%; max-width:100%; aspect-ratio:2.3/1; display:block; border-radius:4px; background:radial-gradient(ellipse at 50% 85%, var(--stage-hi) 0%, var(--stage) 70%); touch-action:none; cursor:grab; }
+.labels{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; text-align:center; font-size:12px; color:var(--muted); }
+.labels b{ display:block; color:var(--fg); font-family:var(--display); font-weight:400; letter-spacing:.04em; font-size:14px; }
+.looks{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+.looks .card{ gap:8px; }
+.faces{ display:flex; flex-wrap:wrap; gap:12px; }
+.faces figure{ margin:0; text-align:center; font-size:11px; color:var(--muted); }
+.faces canvas{ width:56px; height:56px; image-rendering:pixelated; border:1px solid var(--line); display:block; }
+.tablewrap{ overflow-x:auto; }
+table{ border-collapse:collapse; font-size:13px; width:100%; min-width:760px; }
+th,td{ border:1px solid var(--line); padding:6px 9px; text-align:left; vertical-align:top; }
+th{ color:var(--muted); font-weight:500; } td:first-child{ color:var(--fg); }
+ol{ margin:0; padding-left:22px; } ol li{ margin-bottom:6px; max-width:92ch; } ol b{ color:var(--fg); }
+@media (max-width:760px){ .looks{ grid-template-columns:1fr; } .labels{ font-size:11px; } .view3d{ aspect-ratio:1.5/1; } }
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Wings and control surfaces: three looks</h1>
+  <p class="lede">MD-4, B3.1 and B3.2. The wing reskinned for each tier, and the hinged surfaces that <b>visibly deflect</b>: flaps (set angle), ailerons (roll), the elevator (pitch) and the rudder (A and D). Wing tiles join along the span and the chord into one wing with a nose, a trailing edge and tips (DS21). Each look is shown on a stand-in airframe so you can see every surface at once; switch to the <b>ship</b> to see the T1 water rudder. Surfaces only work with air (or water) flowing past, shown here by the airflow streaks.</p>
+</header>
+
+<section class="card">
+  <div class="controls">
+    <label for="mode">Show <select id="mode"><option value="air" selected>Wings on an airframe</option><option value="ship">Ship's rudder on a stern (T1)</option></select></label>
+    <label for="tier" class="air">Tier <select id="tier"><option value="1">T1 · fabric on ribs</option><option value="2" selected>T2 · riveted aluminium</option><option value="3">T3 · industrial yellow</option><option value="4">T4 · white composite</option></select></label>
+    <label for="state">State <select id="state"><option value="whole" selected>Whole</option><option value="b1">Damaged, below 75 %</option><option value="b2">Damaged, below 50 %</option><option value="b3">Below 25 % (surfaces flutter)</option><option value="dead">Destroyed (outer tiles break away)</option></select></label>
+    <label for="demo"><input id="demo" type="checkbox" checked> Move the controls by themselves</label>
+    <label for="speed" class="air">Airspeed <input id="speed" type="range" min="0" max="100" value="60"></label>
+    <label for="pitch" class="air">Pitch <input id="pitch" type="range" min="-22" max="22" value="10"></label>
+    <label for="yawc">Yaw <input id="yawc" type="range" min="-30" max="30" value="15"></label>
+    <label for="roll" class="air">Roll <input id="roll" type="range" min="-20" max="20" value="10"></label>
+    <label for="flap" class="air">Flaps <input id="flap" type="range" min="0" max="40" value="15"></label>
+  </div>
+  <canvas class="view3d" id="stage" aria-label="Three wing and control surface looks"></canvas>
+  <div class="labels"><span><b>A · Classic</b>default</span><span><b>B · Braced</b></span><span><b>C · Sleek</b></span></div>
+</section>
+
+<div class="looks">
+  <section class="card"><h2>A · Classic <small>default</small></h2>
+    <p>A clean wing: a box with a <b>rounded nose</b> in the trim material, thinning to the trailing edge, <b>rib stitching</b> on the T1 fabric and rib lines with rivets on metal. The surfaces hang on <b>three hinge knuckles</b>. T2 and up carry red, green and white <b>navigation lights</b> on the tips and the fin.</p></section>
+  <section class="card"><h2>B · Braced</h2>
+    <p>The early-aviation wing: <b>raised ribs</b> standing on the skin, an iron <b>spar boom</b> under the wing, a <b>strut</b> from the fuselage to each wing at 45°, and an iron <b>control horn</b> on every surface. Strongest at T1 and T2. On the ship, rope tiller lines run from the tiller.</p></section>
+  <section class="card"><h2>C · Sleek</h2>
+    <p>The fast wing: a <b>chamfered nose with a glow line</b> along it (amber at T1–T3, teal at T4), a plywood-and-brass skin at T1, and <b>slot lips</b> over the surfaces' hinges. On the ship, a <b>fish-tail rudder</b> with a brass leading edge.</p></section>
+</div>
+
+<section class="card">
+  <h2>How each is built</h2>
+  <ol>
+    <li><b>Wing tiles</b> (baked; half a block thick at most): a leading-edge row (the box, the nose and the look's details) and a trailing-edge row (thinning). End tiles take a tip; the same tiles turned upright make a fin. The damage overlay covers them.</li>
+    <li><b>Control-surface tiles</b>: a baked hinge strip with knuckles, and the <b>moving surface on its hinge</b> (the renderer's; pivot along the hinge line at the tile's 3.6 px mark), swinging ±22.5° or more with its channel: flaps to a set angle, ailerons opposite each other, the elevator with pitch, the rudder with yaw. A hinge line of tiles moves as one (DS21).</li>
+    <li><b>The ship's rudder</b>: baked gudgeons on the transom; the stock, the board and the tiller turn together on the vertical axis.</li>
+    <li>At band 3 the surfaces <b>flutter</b>; destroyed, the tiles break away with <code>debris</code>.</li>
+  </ol>
+  <div class="faces" id="faces"></div>
+</section>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+  'use strict';
+  // ---- 16 px faces in the T1 style (the tier sheet's painters) --------------------------------------------------
+  function rng(seed){ let a = seed >>> 0; return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function px(ctx, x, y, c, a){ if (x < 0 || y < 0 || x > 15 || y > 15) return; ctx.globalAlpha = a === undefined ? 1 : Math.max(0, Math.min(1, a)); ctx.fillStyle = c; ctx.fillRect(x, y, 1, 1); ctx.globalAlpha = 1; }
+  function field(r, cells){ const g = []; for (let i=0;i<=cells;i++){ g.push([]); for (let j=0;j<=cells;j++) g[i].push(r()*2-1); }
+    return (x, y) => { const fx = x/16*cells, fy = y/16*cells, ix = Math.floor(fx), iy = Math.floor(fy), tx = fx-ix, ty = fy-iy;
+      return (g[iy][ix]*(1-tx) + g[iy][ix+1]*tx)*(1-ty) + (g[iy+1][ix]*(1-tx) + g[iy+1][ix+1]*tx)*ty; }; }
+  function mottle(ctx, r, ramp, mid, spread){ const f = field(r, 4); for (let y=0;y<16;y++) for (let x=0;x<16;x++){ let v = mid + f(x,y)*spread + (r()-.5)*1.1; v = Math.max(0, Math.min(ramp.length-1, Math.round(v))); px(ctx, x, y, ramp[v]); } }
+  function bevel(ctx, ramp){ for (let i=0;i<16;i++){ px(ctx, i, 0, ramp[4], .6); px(ctx, 0, i, ramp[3], .45); px(ctx, i, 15, ramp[0], .75); px(ctx, 15, i, ramp[0], .55); } }
+  function rivet(ctx, x, y, ramp){ px(ctx, x, y, ramp[0]); px(ctx, x-1, y-1, ramp[4], .7); px(ctx, x+1, y+1, ramp[0], .35); }
+  function streaks(ctx, r, n, col, a, y0){ for (let i=0;i<n;i++){ const x = Math.floor(r()*16), s = y0, len = 3 + Math.floor(r()*5); for (let k=0;k<len;k++) px(ctx, x, s+k, col, a*(1 - k/len)); } }
+  function c16(draw, seed){ const c = document.createElement('canvas'); c.width = c.height = 16; draw(c.getContext('2d'), rng(seed)); return c; }
+  const R = { spruce:['#3b2614','#4f331b','#634124','#77502e','#8a6038'], iron:['#2a2b2f','#3a3b40','#4c4e54','#606269','#777a82'],
+    brass:['#5e4415','#80601f','#a5802c','#c9a145','#e8c96e'], copper:['#4b2412','#6d3519','#8f4a22','#b0622f','#cf8148'], steel:['#5a5f66','#70767e','#878d95','#9ea4ac','#b8bdc4'] };
+  const FACES = {
+    spruce: c16((ctx, r) => { const f = field(r, 4); for (let k=0;k<4;k++){ const off = (r()-.5)*1.6, joint = 2 + Math.floor(r()*12);
+        for (let y=4*k;y<4*k+4;y++) for (let x=0;x<16;x++){ let v = 2 + off + f(x,y)*.7 + (r()-.5)*.9; if ((x*3 + k*5 + y) % 9 === 0 && r() < .7) v -= 1.2; v = Math.max(0, Math.min(4, Math.round(v))); px(ctx, x, y, R.spruce[v]); }
+        for (let x=0;x<16;x++) px(ctx, x, 4*k+3, R.spruce[0], .85); px(ctx, joint, 4*k, R.spruce[0]); px(ctx, joint, 4*k+1, R.spruce[0]); }
+      for (const sx of [3, 11]){ for (let y=0;y<16;y++){ px(ctx, sx, y, R.iron[2]); px(ctx, sx+1, y, R.iron[1]); px(ctx, sx-1, y, R.iron[0], .5); } for (let y=1;y<16;y+=4) rivet(ctx, sx, y, R.iron); }
+      for (let y=12;y<16;y++) for (let x=0;x<16;x++) if (r() < .5) px(ctx, x, y, '#141210', .1*(y-11)); }, 11),
+    brass: c16((ctx, r) => { mottle(ctx, r, R.brass, 2.4, .9); for (let y=0;y<16;y++){ px(ctx, 5, y, R.brass[4], .55); px(ctx, 12, y, R.brass[1], .4); }
+      for (let x=0;x<16;x++){ px(ctx, x, 2, R.brass[4], .6); px(ctx, x, 13, R.brass[0], .5); } bevel(ctx, R.brass); for (let i=0;i<3;i++) px(ctx, Math.floor(r()*16), 12 + Math.floor(r()*4), '#4f9a7f', .85); }, 12),
+    copper: c16((ctx, r) => { mottle(ctx, r, R.copper, 2.2, 1); for (let x=0;x<16;x++){ px(ctx, x, 3, R.copper[4], .55); px(ctx, x, 4, R.copper[0], .45); px(ctx, x, 12, R.copper[4], .5); px(ctx, x, 13, R.copper[0], .45); }
+      for (let x=2;x<16;x+=4){ rivet(ctx, x, 8, R.copper); } bevel(ctx, R.copper); streaks(ctx, r, 3, '#5fa58a', .55, 9); for (let i=0;i<5;i++) px(ctx, Math.floor(r()*16), Math.floor(r()*16), '#4f9a7f', .6); }, 13),
+    iron: c16((ctx, r) => { mottle(ctx, r, R.iron, 2, 1.1); for (let x=0;x<16;x++){ px(ctx, x, 7, R.iron[0]); px(ctx, x, 8, R.iron[4], .5); } for (let x=2;x<16;x+=4){ rivet(ctx, x, 5, R.iron); rivet(ctx, x, 11, R.iron); }
+      bevel(ctx, R.iron); streaks(ctx, r, 2, '#6a3a1c', .5, 9); }, 14),
+    soot: c16((ctx, r) => { mottle(ctx, r, ['#121214','#1a1a1d','#232326','#2d2d31','#38383c'], 2, 1); bevel(ctx, ['#0c0c0e','#151517','#1e1e21','#28282c','#38383c']); }, 15),
+    steel: c16((ctx, r) => { mottle(ctx, r, R.steel, 2.4, .8); for (let y=0;y<16;y++){ px(ctx, 4, y, R.steel[4], .5); px(ctx, 11, y, R.steel[0], .4); } }, 16),
+    glow: c16((ctx, r) => { for (let y=0;y<16;y++) for (let x=0;x<16;x++){ const d = Math.hypot(x-7.5, y-9); const k = Math.max(0, 1 - d/10); const v = Math.round(90 + 165*k*(.8 + r()*.2)); px(ctx, x, y, `rgb(${v},${v},${v})`); }
+      for (let x=1;x<15;x+=3) for (let y=10;y<15;y++) px(ctx, x, y, '#2a2a2a', .6); }, 17)
+  };
+  // DS26 overlays: A's cracks and soot on band 1; A with C's edge wear on bands 2 and 3
+  function walk(r, x, y, n, d, wob){ const p = []; for (let i=0;i<n;i++){ p.push([x, y]); x += d[0] + (r() < wob ? (r() < .5 ? -1 : 1) : 0); y += d[1] + (r() < wob*.5 ? (r() < .5 ? -1 : 1) : 0); } return p; }
+  function crack(ctx, pts, a){ for (const [x,y] of pts){ px(ctx, x, y, '#0e0c0b', a); px(ctx, x+1, y, '#d9c7a8', .3*a); } }
+  function sootP(ctx, r, cx, cy, rad, a){ for (let y=0;y<16;y++) for (let x=0;x<16;x++){ const d = Math.hypot(x-cx, y-cy)/rad; if (d < 1 && r() < .8) px(ctx, x, y, '#141210', a*(1-d)); } }
+  function corner(ctx, cx, cy, n){ const sx = cx === 0 ? 1 : -1, sy = cy === 0 ? 1 : -1; for (let i=0;i<n;i++) for (let j=0;j<n-i;j++) px(ctx, cx + sx*i, cy + sy*j, '#070707', .9); for (let i=0;i<=n;i++) px(ctx, cx + sx*i, cy + sy*(n-i), '#d9c7a8', .4); }
+  const OVER = [
+    c16((ctx, r) => { crack(ctx, walk(r, 11, 3, 5, [0,1], .5), .85); sootP(ctx, r, 1, 15, 4, .3); }, 31),
+    c16((ctx, r) => { const m = walk(r, 9, 1, 10, [0,1], .6); crack(ctx, m, .95); crack(ctx, walk(r, m[4][0], m[4][1], 5, [1,0], .5), .9); sootP(ctx, r, 0, 16, 7, .45);
+      for (const [x,y] of [[0,0],[15,0],[0,15],[15,15]]) corner(ctx, x, y, 3); crack(ctx, walk(r, 0, 7, 4, [1,0], .4), .85); }, 32),
+    c16((ctx, r) => { for (const [x,y,d] of [[8,0,[0,1]],[0,6,[1,0]],[15,9,[-1,0]],[5,15,[0,-1]]]) crack(ctx, walk(r, x, y, 9, d, .55), .95); sootP(ctx, r, 3, 13, 8, .6); sootP(ctx, r, 13, 3, 6, .45);
+      for (const [x,y] of [[0,0],[15,0],[0,15],[15,15]]) corner(ctx, x, y, 4); }, 33)
+  ];
+  const facesEl = document.getElementById('faces');
+  for (const [k, label] of [['spruce','spruce on straps'],['brass','brass'],['copper','copper'],['iron','iron'],['soot','sooted iron'],['steel','rods'],['glow','firebox (glow layer)']]){
+    const f = document.createElement('figure'), c = document.createElement('canvas'); c.width = c.height = 16; const g = c.getContext('2d'); g.drawImage(FACES[k], 0, 0);
+    if (k === 'glow'){ g.globalCompositeOperation = 'multiply'; g.fillStyle = '#ff8a2a'; g.fillRect(0, 0, 16, 16); }
+    f.appendChild(c); f.appendChild(document.createTextNode(label)); facesEl.appendChild(f);
+  }
+  if (typeof THREE === 'undefined') return;
+
+  // ---- three.js helpers in pixels (16 to the block) --------------------------------------------------------------
+  const P = 1/16, TAN = Math.tan(Math.PI/8);
+  function tex(c){ const t = new THREE.CanvasTexture(c); t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; }
+  const M = {}; for (const k of ['spruce','brass','copper','iron','soot','steel']) M[k] = new THREE.MeshStandardMaterial({ map:tex(FACES[k]), roughness:k === 'brass' || k === 'steel' ? .45 : .75, metalness:k === 'spruce' ? 0 : .35 });
+  const OM = OVER.map(c => new THREE.MeshBasicMaterial({ map:tex(c), transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-2 }));
+  // a box whose faces keep 16 texels to the block, as a block model's faces do
+  function uvBox(w, h, d){ const g = new THREE.BoxGeometry(w*P, h*P, d*P); const uv = g.attributes.uv; const dims = [[d,h],[d,h],[w,d],[w,d],[w,h],[w,h]];
+    for (let f=0;f<6;f++) for (let i=0;i<4;i++){ const j = f*4 + i; uv.setXY(j, uv.getX(j)*dims[f][0]/16, uv.getY(j)*dims[f][1]/16); } return g; }
+
+  // ---- the Mobile Wing (B3.1) and its control surfaces (B3.2): wing tiles, flaps and ailerons, elevator, rudder, ship's rudder --
+  const RW = { linen:['#a99a7c','#bcae8f','#cdbf9f','#dccfb0','#e8ddc0'], ply:['#6e4c2a','#7f5a33','#8f683c','#9e7645','#ad8450'], alu:['#6e7379','#878c93','#9fa5ac','#b6bcc3','#ccd2d8'],
+    yellow:['#8f6d0a','#b38b0f','#d2a514','#e8bb22','#f5cf45'], white:['#a9afb8','#c3c8cf','#d8dce2','#e8ebef','#f5f7f9'], tet:['#37275F','#543D86','#7F64B6','#a189d4','#C0ABEC'], galv:['#7d848b','#959ca3','#a9b0b6','#bcc2c8','#ced3d8'] };
+  const FW = {
+    linen: c16((ctx, r) => { for (let y=0;y<16;y++) for (let x=0;x<16;x++) px(ctx, x, y, RW.linen[Math.max(0, Math.min(4, Math.round(2.6 + ((x + y) % 2 ? .2 : -.2) + (r()-.5)*.9)))]);
+      for (const x of [0, 8]) for (let y=0;y<16;y++){ px(ctx, x, y, RW.linen[1]); px(ctx, x + 1, y, RW.linen[4], .6); if (y % 2) px(ctx, x, y, '#6b5132', .6); } }, 151),   // rib stitching every half block
+    ply: c16((ctx, r) => { for (let y=0;y<16;y++) for (let x=0;x<16;x++) px(ctx, x, y, RW.ply[Math.max(0, Math.min(4, Math.round(2.4 + Math.sin(x*.7 + y*.15)*.7 + (r()-.5)*.7)))]); for (let x=0;x<16;x++){ px(ctx, x, 0, '#c9a145'); px(ctx, x, 15, '#80601f'); } }, 152),
+    alu: c16((ctx, r) => { mottle(ctx, r, RW.alu, 2.4, .9); for (const x of [0, 8]) for (let y=0;y<16;y++) px(ctx, x, y, RW.alu[1]); for (let y=1;y<16;y+=3){ rivet(ctx, 1, y, RW.alu); rivet(ctx, 9, y, RW.alu); } bevel(ctx, RW.alu); streaks(ctx, r, 2, '#3b362e', .4, 8); }, 153),
+    yellow: c16((ctx, r) => { mottle(ctx, r, RW.yellow, 2.3, 1); for (const x of [0, 8]) for (let y=0;y<16;y++) px(ctx, x, y, RW.yellow[1]); for (let y=1;y<16;y+=4) rivet(ctx, 1, y, RW.yellow); bevel(ctx, RW.yellow); for (let i=0;i<5;i++){ const x = Math.floor(r()*16); px(ctx, x, 15, '#6d6f72'); } }, 154),
+    white: c16((ctx, r) => { mottle(ctx, r, RW.white, 3.2, .55); for (let y=0;y<16;y++) px(ctx, 8, y, '#7d848f'); for (let x=0;x<16;x++) px(ctx, x, 10, '#9aa1ab'); bevel(ctx, RW.white); }, 155),
+    tet: c16((ctx, r) => { mottle(ctx, r, RW.tet, 2.2, 1); bevel(ctx, RW.tet); }, 156), galv: c16((ctx, r) => { mottle(ctx, r, RW.galv, 2.2, 1); bevel(ctx, RW.galv); for (let x=2;x<16;x+=4) rivet(ctx, x, 8, RW.galv); }, 157),
+    hull: c16((ctx, r) => { mottle(ctx, r, ['#3e4148','#474a51','#50535a','#5a5d64','#63666d'], 2, 1); for (let x=0;x<16;x++) px(ctx, x, 0, '#2a2c30'); }, 158),
+    board: c16((ctx, r) => { for (let k=0;k<4;k++){ const off = (r()-.5)*1.2; for (let y=0;y<16;y++) for (let x=4*k;x<4*k+4;x++) px(ctx, x, y, RW.ply[Math.max(0, Math.min(4, Math.round(1.6 + off + (r()-.5)*.9)))]); for (let y=0;y<16;y++) px(ctx, 4*k+3, y, RW.ply[0], .9); } for (const y of [3, 12]) for (let x=0;x<16;x++) px(ctx, x, y, R.iron[1]); }, 159)
+  };
+  const MW = {}; for (const k in FW) MW[k] = new THREE.MeshStandardMaterial({ map:tex(FW[k]), roughness:['linen','ply','board','hull'].includes(k) ? .8 : .5, metalness:['alu','galv','tet'].includes(k) ? .35 : 0 });
+  function skinOf(look, tier){ const body = tier === 1 ? (look === 'C' ? MW.ply : MW.linen) : tier === 2 ? MW.alu : tier === 3 ? MW.yellow : MW.white;
+    const trim = tier === 1 ? (look === 'C' ? M.brass : MW.ply) : tier === 2 ? MW.galv : tier === 3 ? MW.galv : MW.tet; return { body, trim, glow:tier === 4 ? 0x19d3b0 : tier === 3 ? 0xff9f1a : 0xffc861 }; }
+
+  // one wing tile in its own frame: span along x, chord along z (+z is the leading edge), half a block thick at most
+  function wingTile(look, S, row, tip, host, baked, glows){
+    const bk = (w, h, d, mat, x, y, z, rx) => { const m = new THREE.Mesh(uvBox(w, h, d), mat); m.position.set(x*P, y*P, z*P); if (rx) m.rotation.x = rx; host.add(m); baked.push(m); return m; };
+    const span = tip ? 13 : 16, sx = tip ? -tip*1.5 : 0;
+    if (row === 'le'){
+      bk(span, 4, 11, S.body, sx, 0, -2.5); bk(span, 2.6, 4, S.trim, sx, 0, 5);                                 // the main box and the rounded nose
+      if (look === 'C'){ bk(span, 1.2, 4.6, S.trim, sx, 1.5, 4.2, -Math.PI/4); const sm = new THREE.MeshBasicMaterial({ color:S.glow }); glows.push(sm); const m = new THREE.Mesh(uvBox(span - 1, .4, .5), sm); m.position.set(sx*P, 1.6*P, 6.6*P); host.add(m); }
+      if (look === 'B') for (const x of [-4, 4]) bk(1, .7, 12, S.trim, sx + x, 2.3, -1.5);                     // raised ribs over the fabric
+      if (tip){ bk(2, 3, 9, S.body, tip*(span/2 + 1) + sx, 0, -1.5); bk(1.4, 2, 5, S.trim, tip*(span/2 + 2.2) + sx, 0, -1); }
+    } else {
+      bk(span, 3, 9, S.body, sx, -.2, 3.5); bk(span, 1.4, 7, S.body, sx, -.6, -4.5);                            // thinning toward the trailing edge
+      if (look === 'B') for (const x of [-4, 4]) bk(1, .7, 14, S.trim, sx + x, 1.5, 0);
+      if (tip) bk(2, 2.4, 10, S.body, tip*(span/2 + 1) + sx, -.4, 1);
+    }
+    if (look === 'B' && row === 'le') bk(span, 1.6, 1.6, M.iron, sx, -2.8, 0);                                  // the spar boom under the wing
+  }
+  // a control-surface tile: a fixed hinge strip with knuckles, and the moving surface on its hinge (the renderer's)
+  function controlTile(look, S, host, baked, glows, tip){
+    const bk = (w, h, d, mat, x, y, z) => { const m = new THREE.Mesh(uvBox(w, h, d), mat); m.position.set(x*P, y*P, z*P); host.add(m); baked.push(m); return m; };
+    const span = tip ? 13 : 16, sx = tip ? -tip*1.5 : 0;
+    bk(span, 3.4, 4, S.body, sx, 0, 6); for (const x of [-5, 0, 5]) bk(2, 2.4, 1.8, S.trim, sx + x, 0, 3.6);
+    const hinge = new THREE.Group(); hinge.position.set(sx*P, 0, 3.6*P); host.add(hinge);
+    const mv = (w, h, d, mat, x, y, z) => { const m = new THREE.Mesh(uvBox(w, h, d), mat); m.position.set(x*P, y*P, z*P); hinge.add(m); return m; };
+    mv(span - .6, 2.6, 6, S.body, 0, 0, -3.4); mv(span - .6, 1.2, 6, S.body, 0, -.3, -9);
+    if (look === 'B'){ mv(1.2, 3, 2, M.iron, -span/2 + 3, 2.2, -1.2); }                                           // a control horn
+    if (look === 'C'){ mv(span - .6, .6, 1, S.trim, 0, 1.4, -1.2); }                                               // a slot lip
+    if (tip) mv(2, 2.2, 10, S.body, tip*(span/2 + .2), 0, -5);
+    return hinge;
+  }
+
+  function buildAirframe(look, tier){
+    const S = skinOf(look, tier), g = new THREE.Group(), baked = [], glows = [], hinges = { flapL:[], flapR:[], ailL:[], ailR:[], elev:[], rud:[] };
+    const fus = new THREE.Mesh(uvBox(16, 16, 96), MW.hull); fus.position.set(0, 0, -.5); g.add(fus);
+    const nose = new THREE.Mesh(uvBox(12, 12, 6), MW.hull); nose.position.set(0, 0, 2.5 + 3/16); g.add(nose);
+    function tile(x, y, z, rotZ){ const t = new THREE.Group(); t.position.set(x, y, z); if (rotZ) t.rotation.z = rotZ; g.add(t); return t; }
+    for (const side of [-1, 1]){
+      for (let i=1;i<=3;i++){ const tip = i === 3 ? side : 0;
+        wingTile(look, S, 'le', tip, tile(side*i, 0, 1), baked, glows);
+        const h = controlTile(look, S, tile(side*i, 0, 0), baked, glows, tip); (i === 1 ? (side < 0 ? hinges.flapL : hinges.flapR) : (side < 0 ? hinges.ailL : hinges.ailR)).push(h); }
+      if (look === 'B'){ const st = new THREE.Mesh(uvBox(1.2, 22, 1.2), M.iron); st.position.set(side*1.2, -.42, .6); st.rotation.z = side*Math.PI/4; g.add(st); }   // a wing strut to the fuselage
+      // navigation lights on the tips from T2: red to port, green to starboard
+      if (tier >= 2){ const lm = new THREE.MeshBasicMaterial({ color:side < 0 ? 0xff3b30 : 0x34c759 }); glows.push({ fixed:true, m:lm }); const l = new THREE.Mesh(uvBox(1.4, 1.4, 1.4), lm); l.position.set(side*3.65, 0, 1.2); g.add(l); }
+      // the tail plane: a fixed tile and an elevator tile
+      wingTile(look, S, 'le', 0, tile(side, 0, -2), baked, glows); hinges.elev.push(controlTile(look, S, tile(side, 0, -3), baked, glows, 0));
+    }
+    // the fin and rudder: the same tiles turned upright
+    wingTile(look, S, 'le', 0, tile(0, 1, -2, Math.PI/2), baked, glows); hinges.rud.push(controlTile(look, S, tile(0, 1, -3, Math.PI/2), baked, glows, 0));
+    if (tier >= 2){ const lm = new THREE.MeshBasicMaterial({ color:0xffffff }); const l = new THREE.Mesh(uvBox(1.4, 1.4, 1.4), lm); l.position.set(0, 1.55, -3.4); g.add(l); }
+    return finish(g, baked, glows, hinges, S);
+  }
+
+  // the ship's rudder (T1, water): a tall board on pintles at a stern, a tiller on top
+  function buildShip(look){
+    const S = { body:MW.board, trim:M.iron }, g = new THREE.Group(), baked = [], glows = [], hinges = { rud:[] };
+    const bk = (w, h, d, mat, x, y, z) => { const m = new THREE.Mesh(uvBox(w, h, d), mat); m.position.set(x*P, y*P, z*P); g.add(m); baked.push(m); return m; };
+    for (let x=-1;x<=1;x++) for (let z=-3;z<0;z++) for (let y=-1;y<1;y++){ const b = new THREE.Mesh(uvBox(16, 16, 16), MW.board); b.position.set(x, y + .5, z + .5); g.add(b); }
+    for (const y of [-12, -2, 8]) bk(4, 2, 3, M.iron, 0, y, 1.5);                                                // gudgeons on the transom
+    const post = new THREE.Group(); post.position.set(0, 0, 3*P); g.add(post); hinges.rud.push(post);
+    const mv = (w, h, d, mat, x, y, z) => { const m = new THREE.Mesh(uvBox(w, h, d), mat); m.position.set(x*P, y*P, z*P); post.add(m); return m; };
+    mv(2.4, 34, 2.4, M.iron, 0, -2, 0);                                                                           // the stock
+    if (look === 'A'){ mv(2, 26, 12, MW.board, 0, -12, 7); for (const y of [-20, -10, 0]) mv(2.6, 1.4, 12, M.iron, 0, y, 7); }
+    if (look === 'B'){ mv(2, 26, 10, MW.board, 0, -12, 6); mv(2.6, 26, 1.4, M.iron, 0, -12, 11.2); }
+    if (look === 'C'){ mv(2, 18, 13, MW.board, 0, -15, 7.5); mv(2, 8, 9, MW.board, 0, -2, 5.5); mv(2.6, 26, 1.2, M.brass, 0, -11, 14.1); }   // a fish-tail profile, brass edge
+    mv(1.6, 1.6, 14, MW.ply, 0, 15.5, -6); if (look === 'B') for (const s of [-1, 1]){ const line = mv(.5, .5, 16, MW.linen, s*4, 15.5, -12); line.rotation.y = s*.3; }
+    return finish(g, baked, glows, hinges, S);
+  }
+
+  function finish(g, baked, glows, hinges, S){
+    const overlays = [[], [], []];
+    for (const m of baked){ m.updateMatrixWorld(true); const geo = m.geometry.clone(); const mat = new THREE.Matrix4(); let o = m; const chain = []; while (o && o !== g){ chain.unshift(o); o = o.parent; } for (const c of chain){ c.updateMatrix(); mat.multiply(c.matrix); } geo.applyMatrix4(mat);
+      const pos = geo.attributes.position, nor = geo.attributes.normal, uv = geo.attributes.uv;
+      for (let i=0;i<pos.count;i++){ const nx = Math.abs(nor.getX(i)), ny = Math.abs(nor.getY(i)), nz = Math.abs(nor.getZ(i));
+        pos.setXYZ(i, pos.getX(i) + nor.getX(i)*.004, pos.getY(i) + nor.getY(i)*.004, pos.getZ(i) + nor.getZ(i)*.004);
+        const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+        if (nx >= ny && nx >= nz) uv.setXY(i, z, y); else if (ny >= nz) uv.setXY(i, x, z); else uv.setXY(i, x, y); }
+      for (let b=0;b<3;b++){ const ov = new THREE.Mesh(geo, OM[b]); ov.visible = false; g.add(ov); overlays[b].push(ov); } }
+    return { g, overlays, hinges, glows, S };
+  }
+
+  // ---- the stage ----------------------------------------------------------------------------------------------------
+  const cv = document.getElementById('stage');
+  const renderer = new THREE.WebGLRenderer({ canvas:cv, antialias:true }); renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); renderer.setClearColor(0x9cc3e6, 1);
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, 2.3, .1, 300); scene.fog = new THREE.Fog(0x9cc3e6, 25, 80);
+  scene.add(new THREE.AmbientLight(0xffffff, .62)); const sun = new THREE.DirectionalLight(0xfff4e0, .85); sun.position.set(-5, 10, 7); scene.add(sun);
+  const back = new THREE.DirectionalLight(0xb4cfff, .3); back.position.set(6, 2, -7); scene.add(back);
+  const WT = c16((ctx, r) => { const Wc = ['#1f4a7a','#255891','#2c66a3','#3672b0','#4583bf']; for (let y=0;y<16;y++) for (let x=0;x<16;x++) px(ctx, x, y, Wc[Math.max(0, Math.min(4, Math.round(2 + Math.sin((x + y*.6)*.8)*.9 + (r()-.5)*.8)))]); }, 160);
+  const wt = tex(WT); wt.repeat.set(50, 50); const water = new THREE.Mesh(new THREE.PlaneGeometry(50, 50), new THREE.MeshStandardMaterial({ map:wt, roughness:.75, transparent:true, opacity:.45, depthWrite:false })); water.rotation.x = -Math.PI/2; scene.add(water);
+  const ui = { mode:document.getElementById('mode'), tier:document.getElementById('tier'), state:document.getElementById('state'), demo:document.getElementById('demo'), speed:document.getElementById('speed'),
+    pitch:document.getElementById('pitch'), yawC:document.getElementById('yawc'), roll:document.getElementById('roll'), flap:document.getElementById('flap'), airRows:document.querySelectorAll('.air') };
+  const airStreaks = [], bits = [];
+  const streakM = new THREE.MeshBasicMaterial({ color:0xffffff, transparent:true, opacity:.5, depthWrite:false });
+  function bit(x, y, z, col, size, vx, vy, vz, life){ const b = new THREE.Mesh(new THREE.BoxGeometry(size, size*.3, size), new THREE.MeshStandardMaterial({ color:col, roughness:.8 })); b.position.set(x, y, z); scene.add(b); bits.push({ b, v:new THREE.Vector3(vx, vy, vz), age:0, life }); }
+  const world = new THREE.Group(); scene.add(world);
+  let rigs = [], yaw = -.7, drag = null, ship = false;
+  function rebuild(){
+    for (const r of rigs) world.remove(r.outer); rigs = []; ship = ui.mode.value === 'ship';
+    for (const el of ui.airRows) el.hidden = ship; water.visible = ship;
+    const tier = +ui.tier.value; const spread = ship ? 4.2 : 8.2;
+    ['A','B','C'].forEach((look, i) => { const outer = new THREE.Group(); outer.position.set((i - 1)*spread, ship ? 0 : 3, 0); world.add(outer);
+      const af = ship ? buildShip(look) : buildAirframe(look, tier); outer.add(af.g); rigs.push({ outer, af, phase:i }); });
+  }
+  cv.addEventListener('pointerdown', e => { drag = { x:e.clientX, yaw }; cv.setPointerCapture(e.pointerId); cv.style.cursor = 'grabbing'; });
+  cv.addEventListener('pointermove', e => { if (drag) yaw = drag.yaw + (e.clientX - drag.x)*.01; });
+  const endDrag = () => { drag = null; cv.style.cursor = 'grab'; }; cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', endDrag);
+  for (const el of [ui.mode, ui.tier]) el.addEventListener('input', rebuild);
+  function size(){ const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); camera.aspect = w/h; camera.fov = w/h < 1.8 ? 44 : 30; camera.updateProjectionMatrix(); }
+  window.addEventListener('resize', size); size(); rebuild();
+
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let last = performance.now(), T = 0;
+  function frame(now){
+    const dt = Math.min(.05, (now - last)/1000); last = now; T += dt; wt.offset.x += dt*.04;
+    const st = ui.state.value, band = st === 'b1' ? 1 : st === 'b2' ? 2 : st === 'b3' ? 3 : 0, broken = st === 'dead' && (T % 4) > 2;
+    const d = ui.demo.checked && !reduce, rad = Math.PI/180;
+    const pitch = (d ? Math.sin(T*.9)*15 : +ui.pitch.value)*rad, yawC = (d ? Math.sin(T*.7 + 1)*20 : +ui.yawC.value)*rad, roll = (d ? Math.sin(T*1.1 + 2)*15 : +ui.roll.value)*rad, flap = (+ui.flap.value)*rad;
+    if (!drag && !reduce) yaw += Math.sin(T*.25)*dt*.05; world.rotation.y = yaw;
+    for (const r of rigs){
+      const H = r.af.hinges, flutter = band === 3 ? Math.sin(T*31 + r.phase)*.12 : 0;
+      if (!ship){ for (const h of H.flapL.concat(H.flapR)) h.rotation.x = -flap + flutter; for (const h of H.ailL) h.rotation.x = -roll + flutter; for (const h of H.ailR) h.rotation.x = roll + flutter;
+        for (const h of H.elev) h.rotation.x = -pitch + flutter; for (const h of H.rud) h.rotation.x = yawC + flutter; }
+      else for (const h of H.rud) h.rotation.y = yawC + flutter;
+      for (let b=0;b<3;b++) for (const o of r.af.overlays[b]) o.visible = band === b + 1;
+      // destroyed: the outer starboard tiles break away (shown by hiding the right outer wing and dropping debris)
+      r.af.g.visible = !(broken && ship);
+      if (!ship) r.af.g.children.forEach(c => { if (c.position && c.position.x > 1.5 && c.position.y === 0) c.visible = !broken; });
+      if (st === 'dead'){ if (broken && !r.burst){ r.burst = true; const c = new THREE.Vector3(); r.outer.getWorldPosition(c); for (let i=0;i<22;i++) bit(c.x + (ship ? 0 : 2.5), c.y, c.z + (ship ? .3 : .5), [0xd2a514, 0xcdbf9f, 0x9fa5ac, 0x6e4c2a][i%4], .15, (Math.random()-.5)*2, Math.random()*2, (Math.random()-.5)*2, 1.8); } if (!broken) r.burst = false; }
+      // airflow: faint streaks over the wings, faster with airspeed (the surfaces only bite with air flowing past)
+      const v = ship ? 0 : +ui.speed.value/100;
+      if (v > .05 && Math.random() < dt*30*v){ const c = new THREE.Vector3(); r.outer.getWorldPosition(c); const s = new THREE.Mesh(new THREE.BoxGeometry(.03, .03, .8), streakM); const off = new THREE.Vector3((Math.random()-.5)*7, (Math.random()-.3)*1.2, 3).applyAxisAngle(new THREE.Vector3(0, 1, 0), yaw); s.position.copy(c).add(off); s.rotation.y = yaw; scene.add(s);
+        airStreaks.push({ s, v:new THREE.Vector3(0, 0, -1).applyAxisAngle(new THREE.Vector3(0, 1, 0), yaw).multiplyScalar(10*v), age:0, life:.8 }); }
+    }
+    for (let i=airStreaks.length-1;i>=0;i--){ const p = airStreaks[i]; p.age += dt; p.s.position.addScaledVector(p.v, dt); if (p.age >= p.life){ scene.remove(p.s); p.s.geometry.dispose(); airStreaks.splice(i, 1); } }
+    for (let i=bits.length-1;i>=0;i--){ const p = bits[i]; p.age += dt; p.v.y -= 9*dt; p.b.position.addScaledVector(p.v, dt); p.b.rotation.x += dt*4; if (p.age >= p.life){ scene.remove(p.b); p.b.geometry.dispose(); p.b.material.dispose(); bits.splice(i, 1); } }
+    const halfW = ship ? 6 : 10.2, tH = Math.tan(camera.fov*Math.PI/360), dist = halfW/(tH*camera.aspect) + 2;
+    camera.position.set(0, (ship ? 1.5 : 3) + dist*.3, dist); camera.lookAt(0, ship ? -.2 : 3, 0);
+    renderer.render(scene, camera); requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>

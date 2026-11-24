@@ -21,11 +21,11 @@ import java.util.List;
 
 /**
  * A part (D52): a block that does something for the construct it stands in, counted by number anywhere aboard.
- * Engines add thrust, floaters buoyancy, balloons lift, wings lift from speed (the engine's aerodynamics), jet
- * engines thrust and lift. Plain blocks otherwise; the wing is a bottom half-slab.
+ * Engines add thrust, floaters buoyancy, balloons lift, wings lift from speed (the engine's aerodynamics). Plain
+ * blocks otherwise; the wing is a bottom half-slab. The jet engines are {@link JetBlock}s, counted by size.
  */
 public class PartBlock extends Block {
-    public enum Kind { ENGINE, FLOATER, BALLOON, WING, JET }
+    public enum Kind { ENGINE, FLOATER, BALLOON, WING }
 
     private static final VoxelShape SLAB = Block.box(0, 0, 0, 16, 8, 16);
     private final Kind kind;
@@ -35,6 +35,24 @@ public class PartBlock extends Block {
                 ? Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(0.8F).sound(SoundType.WOOL)
                 : Properties.of().mapColor(MapColor.COLOR_GRAY).strength(3.0F, 6.0F).sound(SoundType.METAL).requiresCorrectToolForDrops());
         this.kind = kind;
+        if (stateDefinition.any().hasProperty(Channels.PART_CHANNEL)) {
+            registerDefaultState(stateDefinition.any().setValue(Channels.PART_CHANNEL, Channels.HELM));
+        }
+    }
+
+    @Override
+    protected void createBlockStateDefinition(net.minecraft.world.level.block.state.StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(Channels.PART_CHANNEL);
+    }
+
+    /** Engines and balloons take a channel from a dye (MB-15b, D85). */
+    @Override
+    public net.minecraft.world.InteractionResult use(BlockState state, Level level, BlockPos pos, net.minecraft.world.entity.player.Player player,
+                                                     net.minecraft.world.InteractionHand hand, net.minecraft.world.phys.BlockHitResult hit) {
+        if (kind != Kind.ENGINE && kind != Kind.BALLOON) {
+            return net.minecraft.world.InteractionResult.PASS;
+        }
+        return Channels.dye(level, pos, state, player, player.getItemInHand(hand));
     }
 
     public Kind kind() {

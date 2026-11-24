@@ -1,0 +1,45 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "bsp_mobile:block/mobile_jet_nacelle",
+    "side": "bsp_mobile:block/mobile_jet_nacelle",
+    "lip": "bsp_mobile:block/mobile_jet_lip",
+    "nozzle": "bsp_mobile:block/mobile_jet_nozzle",
+    "turbine": "bsp_mobile:block/mobile_jet_turbine",
+    "duct": "bsp_mobile:block/mobile_jet_duct"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#side"
+        },
+        "south": {
+          "texture": "#side"
+        },
+        "east": {
+          "texture": "#side"
+        },
+        "west": {
+          "texture": "#side"
+        },
+        "up": {
+          "texture": "#side"
+        },
+        "down": {
+          "texture": "#side"
+        }
+      }
+    }
+  ]
+}

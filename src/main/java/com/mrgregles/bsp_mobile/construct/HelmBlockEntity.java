@@ -30,6 +30,8 @@ public class HelmBlockEntity extends BlockEntity {
     private boolean autopilot;
     private Parts parts = Parts.NONE;
     private int ceiling = Integer.MAX_VALUE;
+    /** The height the autopilot wants held (D87: its cruise above the ground ahead), NaN when none. */
+    private double autoHoldY = Double.NaN;
 
     public HelmBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlocks.MOBILE_HELM_ENTITY.get(), pos, state);
@@ -100,6 +102,14 @@ public class HelmBlockEntity extends BlockEntity {
 
     boolean autopilot() {
         return autopilot;
+    }
+
+    double autoHoldY() {
+        return autoHoldY;
+    }
+
+    void setAutoHoldY(double y) {
+        this.autoHoldY = y;
     }
 
     void setAutopilot(boolean on) {

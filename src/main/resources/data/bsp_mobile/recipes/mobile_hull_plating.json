@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "III",
+    "IMI",
+    "III"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "M": {
+      "item": "bsp_core:magnatite_ingot"
+    }
+  },
+  "result": {
+    "item": "bsp_mobile:mobile_hull_plating",
+    "count": 8
+  }
+}

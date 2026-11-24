@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "bsp_mobile:mobile_paddlewheel_small",
+    "bsp_mobile:mobile_paddlewheel_large"
+  ]
+}

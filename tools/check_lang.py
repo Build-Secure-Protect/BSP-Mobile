@@ -25,6 +25,12 @@ def main():
         needed |= {a, b}
     # keys built from a prefix at run time: Tr.t("note." + x) and Tr.t("reason." + x)
     prefixes = set(re.findall(r'Tr\.(?:t|has)\("([a-z0-9_.]+\.)"\s*\+', every))
+    # the part cards' keys, named in construct/PartCards.java and drawn through Tr.t(card.x()) (MB-19h)
+    cards = Path(CLIENT.parent, "construct", "PartCards.java")
+    if cards.is_file():
+        text = cards.read_text()
+        needed |= set(re.findall(r'"(card\.[a-z0-9_.]*[a-z0-9_])"', text))
+        prefixes |= set(re.findall(r'"(card\.[a-z0-9_.]+\.)"\s*\+', text))
     needed = {k for k in needed if not k.endswith('.')}  # a prefix, not a key
     missing = sorted(k for k in needed if P + k not in lang)
     unused = sorted(k[len(P):] for k in lang if k.startswith(P) and k[len(P):] not in needed

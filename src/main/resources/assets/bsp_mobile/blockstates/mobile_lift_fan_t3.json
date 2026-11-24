@@ -1,0 +1,124 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "north",
+        "fan": "true"
+      },
+      "apply": {
+        "model": "bsp_mobile:block/mobile_lift_fan_t3_fan"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "fan": "false"
+      },
+      "apply": {
+        "model": "bsp_mobile:block/mobile_lift_fan_t3_plate"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "fan": "true"
+      },
+      "apply": {
+        "model": "bsp_mobile:block/mobile_lift_fan_t3_fan",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "fan": "false"
+      },
+      "apply": {
+        "model": "bsp_mobile:block/mobile_lift_fan_t3_plate",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "fan": "true"
+      },
+      "apply": {
+        "model": "bsp_mobile:block/mobile_lift_fan_t3_fan",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "fan": "false"
+      },
+      "apply": {
+        "model": "bsp_mobile:block/mobile_lift_fan_t3_plate",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "fan": "true"
+      },
+      "apply": {
+        "model": "bsp_mobile:block/mobile_lift_fan_t3_fan",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "fan": "false"
+      },
+      "apply": {
+        "model": "bsp_mobile:block/mobile_lift_fan_t3_plate",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "fan": "true"
+      },
+      "apply": {
+        "model": "bsp_mobile:block/mobile_lift_fan_t3_fan",
+        "x": 270,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "fan": "false"
+      },
+      "apply": {
+        "model": "bsp_mobile:block/mobile_lift_fan_t3_plate",
+        "x": 270,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "fan": "true"
+      },
+      "apply": {
+        "model": "bsp_mobile:block/mobile_lift_fan_t3_fan",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "fan": "false"
+      },
+      "apply": {
+        "model": "bsp_mobile:block/mobile_lift_fan_t3_plate",
+        "x": 90
+      }
+    }
+  ]
+}

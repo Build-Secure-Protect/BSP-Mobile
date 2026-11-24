@@ -15,14 +15,25 @@ public final class MobileConfig {
     public static final ForgeConfigSpec.DoubleValue LOCK_STEAL_RADIUS;
     public static final ForgeConfigSpec.DoubleValue TOTEM_MAX_SPEED;
     public static final ForgeConfigSpec.IntValue TOTEM_MAX_HEIGHT;
-    public static final ForgeConfigSpec.DoubleValue DRIVE_ACCEL, DRIVE_MAX_SPEED, DRIVE_TURN_RATE, DRIVE_DRAG, DRIVE_BUOYANCY;
+    public static final ForgeConfigSpec.DoubleValue DRIVE_TURN_RATE, DRIVE_HULL_DRAG, DRIVE_AIR_DRAG, DRIVE_FALL_DRAG, DRIVE_SPEED_CAP, DRIVE_CLIMB_SPEED, DRIVE_CRUISE,
+            DRIVE_BUOYANCY, DRIVE_LEVELLING, DRIVE_SPIN_DAMPING, DRIVE_TURBULENCE_START, DRIVE_TURBULENCE_SPAN, DRIVE_TURBULENCE_SPEED, DRIVE_TURBULENCE_TEST;
     public static final ForgeConfigSpec.IntValue DRIVE_PARK_SECONDS;
     public static final ForgeConfigSpec.DoubleValue DAMAGE_IMPACT_SPEED, DAMAGE_BLOCKS_PER_SPEED;
-    public static final ForgeConfigSpec.IntValue DAMAGE_MAX_BLOCKS, DAMAGE_COOLDOWN_TICKS;
-    public static final ForgeConfigSpec.BooleanValue REGIONS_CLOSED, REGIONS_CLOSED_ON_NO_TOTEM_SERVERS;
+    public static final ForgeConfigSpec.IntValue DAMAGE_MAX_BLOCKS, DAMAGE_COOLDOWN_TICKS, DAMAGE_SETTLE_PER_TICK;
+    public static final ForgeConfigSpec.DoubleValue DAMAGE_DROP_CHANCE, DAMAGE_BLAST_PER_RADIUS, DAMAGE_PROJECTILE, DAMAGE_DENT, DAMAGE_ENGINE_WEAR, DAMAGE_REPAIR_PER_USE;
+    public static final ForgeConfigSpec.BooleanValue REGIONS_CLOSED, REGIONS_CLOSED_ON_NO_TOTEM_SERVERS, DRIVE_KEY_READOUT;
     public static final ForgeConfigSpec.IntValue LIMIT_PER_SERVER, LIMIT_PER_PLAYER;
-    public static final ForgeConfigSpec.DoubleValue PARTS_ENGINE_ACCEL, PARTS_ENGINE_SPEED, PARTS_JET_ACCEL, PARTS_JET_SPEED, PARTS_FLOATER_BUOYANCY,
-            PARTS_BALLOON_LIFT, PARTS_JET_LIFT, PARTS_CLIMB, PARTS_WING_LIFT, PARTS_WING_DRAG, PARTS_GRAVITY;
+    public static final ForgeConfigSpec.BooleanValue FUEL_REQUIRED;
+    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> FUEL_FLUIDS;
+    public static final ForgeConfigSpec.IntValue FUEL_TANK_CAPACITY;
+    public static final ForgeConfigSpec.DoubleValue FUEL_ENGINE_RATE, FUEL_JET_RATE, FUEL_JET_MEDIUM_RATE, FUEL_JET_LARGE_RATE, FUEL_BUILT_JET_RATE;
+    public static final ForgeConfigSpec.DoubleValue PARTS_ENGINE_THRUST, PARTS_JET_THRUST, PARTS_JET_MEDIUM_THRUST, PARTS_JET_LARGE_THRUST,
+            PARTS_FLOATER_LIFT, PARTS_BALLOON_LIFT, PARTS_WING_LIFT, PARTS_WING_DRAG, PARTS_WING_CAMBER,
+            PARTS_WHEEL_DRIVE, PARTS_TRACK_DRIVE, PARTS_PROPELLER_LIGHT_THRUST, PARTS_PROPELLER_HEAVY_THRUST,
+            PARTS_PADDLEWHEEL_SMALL_THRUST, PARTS_PADDLEWHEEL_LARGE_THRUST,
+            PARTS_MARINE_THRUST, PARTS_MARINE_LARGE_THRUST, PARTS_LIFT_ROTOR_THRUST,
+            PARTS_GYRO, PARTS_GYRO_MEDIUM, PARTS_GYRO_LARGE, PARTS_GYRO_CMG, PARTS_BUILT_JET_THRUST,
+            PARTS_LIFT_FAN_THRUST;
 
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
@@ -54,14 +65,30 @@ public final class MobileConfig {
         TOTEM_MAX_HEIGHT = b.comment("How high above the ground beneath it it may go, in blocks.").defineInRange("maxHeight", 64, 0, 4096);
         b.pop();
         b.comment("Driving from a Mobile Helm.").push("drive");
-        DRIVE_ACCEL = b.comment("Acceleration, blocks a second each second (the thrust is the construct's mass times this; sprint doubles it).")
-                .defineInRange("acceleration", 4.0, 0.0, 100.0);
-        DRIVE_MAX_SPEED = b.comment("Top speed forward, blocks a second (half of it backward).").defineInRange("maxSpeed", 8.0, 0.0, 200.0);
         DRIVE_TURN_RATE = b.comment("Turn rate, degrees a second.").defineInRange("turnRate", 30.0, 0.0, 720.0);
-        DRIVE_DRAG = b.comment("Drag: the fraction of the speed lost each second when coasting (0.35 halves it in about two seconds).")
-                .defineInRange("drag", 0.35, 0.0, 10.0);
-        DRIVE_BUOYANCY = b.comment("Buoyancy factor of a construct with a helm (1.0 is the engine's natural buoyancy, where most hulls sink).")
-                .defineInRange("buoyancy", 4.0, 0.0, 100.0);
+        DRIVE_HULL_DRAG = b.comment("The hull's drag: the fraction of the speed across the ground lost each second, so a coasting construct comes to a halt.")
+                .defineInRange("hullDrag", 0.15, 0.0, 10.0);
+        DRIVE_AIR_DRAG = b.comment("The air's drag across: newtons per square block of frontal area at one block a second, rising with the square of the speed",
+                        "and thinning with height. With the engines' thrust it sets every construct's top speed.").defineInRange("airDrag", 70.0, 0.0, 100000.0);
+        DRIVE_FALL_DRAG = b.comment("The air's drag up and down, the same way: it sets the speed a falling construct stops speeding up at.")
+                .defineInRange("fallDrag", 12.0, 0.0, 100000.0);
+        DRIVE_SPEED_CAP = b.comment("The server's hard cap on any construct's speed, blocks a second.").defineInRange("speedCap", 50.0, 1.0, 1000.0);
+        DRIVE_CLIMB_SPEED = b.comment("How fast the helm's lift climbs on space or descends, blocks a second.").defineInRange("climbSpeed", 6.0, 0.0, 100.0);
+        DRIVE_TURBULENCE_START = b.comment("Rough air: the server's average tick time, milliseconds, past which the air turns rough for fast constructs.")
+                .defineInRange("turbulenceStart", 40.0, 0.0, 1000.0);
+        DRIVE_TURBULENCE_SPAN = b.comment("How many milliseconds past the start the air is at its roughest.").defineInRange("turbulenceSpan", 20.0, 0.0, 1000.0);
+        DRIVE_TURBULENCE_SPEED = b.comment("Rough air slows and buffets only constructs faster than this, blocks a second.").defineInRange("turbulenceSpeed", 20.0, 0.0, 1000.0);
+        DRIVE_TURBULENCE_TEST = b.comment("For trying it out: a fixed roughness from 0 to 1 whatever the tick time; -1 to follow the server.")
+                .defineInRange("turbulenceTest", -1.0, -1.0, 1.0);
+        DRIVE_CRUISE = b.comment("The engines' throttle on W without sprint (sprint is full throttle).").defineInRange("cruiseThrottle", 0.6, 0.0, 1.0);
+        DRIVE_BUOYANCY = b.comment("The engine's own buoyancy factor for a driven construct's hull: 1.0 is Archimedes, so a wooden hull floats",
+                        "and a stone one sinks unless Mobile Floaters hold it up.").defineInRange("hullBuoyancy", 1.0, 0.0, 100.0);
+        DRIVE_LEVELLING = b.comment("How hard a driven construct rights itself when tilted (the turn toward level, each second squared, times the sine of the tilt); 0 leaves it to tumble.")
+                .defineInRange("levelling", 4.0, 0.0, 100.0);
+        DRIVE_SPIN_DAMPING = b.comment("How hard a driven construct's pitch and roll are damped (the fraction of the spin lost each second); 0 leaves a spin to go on.")
+                .defineInRange("spinDamping", 2.0, 0.0, 100.0);
+        DRIVE_KEY_READOUT = b.comment("Diagnostic: show a driver, above the hotbar, the keys the server receives from them (W, S, A, D, space, sprint).")
+                .define("keyReadout", false);
         DRIVE_PARK_SECONDS = b.comment("Seconds a construct must stand still with nobody at a helm before it parks itself.")
                 .defineInRange("parkSeconds", 3, 0, 3600);
         b.pop();
@@ -71,6 +98,16 @@ public final class MobileConfig {
         DAMAGE_BLOCKS_PER_SPEED = b.comment("One block is knocked off for every this many blocks a second over the threshold.")
                 .defineInRange("blocksPerSpeed", 2.0, 0.01, 1000.0);
         DAMAGE_MAX_BLOCKS = b.comment("The most blocks one impact knocks off (0 switches impact damage off).").defineInRange("maxBlocksPerImpact", 8, 0, 4096);
+        DAMAGE_DROP_CHANCE = b.comment("The chance a block broken by damage drops as an item (the rest is wreckage).").defineInRange("dropChance", 0.3, 0.0, 1.0);
+        DAMAGE_SETTLE_PER_TICK = b.comment("How many blocks a blast's wreckage breaks a tick per blast, under its dust cloud.").defineInRange("settlePerTick", 4, 1, 1000);
+        DAMAGE_BLAST_PER_RADIUS = b.comment("A blast's damage at its centre for each block of its radius (a TNT blast of radius 4 deals 48 at its centre).")
+                .defineInRange("blastPerRadius", 12.0, 0.0, 10000.0);
+        DAMAGE_PROJECTILE = b.comment("The damage an arrow or other projectile deals to the block of a construct it hits.").defineInRange("projectile", 6.0, 0.0, 10000.0);
+        DAMAGE_DENT = b.comment("The damage an impact deals, for each block a second over the impact speed, to the blocks around the contact it does not knock off.")
+                .defineInRange("dentPerSpeed", 3.0, 0.0, 10000.0);
+        DAMAGE_ENGINE_WEAR = b.comment("The health an engine or jet loses each second at full throttle (worn, not broken: it stops at a quarter).")
+                .defineInRange("engineWear", 0.02, 0.0, 100.0);
+        DAMAGE_REPAIR_PER_USE = b.comment("The health one use of the Mobile Repair Wrench gives back.").defineInRange("repairPerUse", 20.0, 0.0, 10000.0);
         DAMAGE_COOLDOWN_TICKS = b.comment("Ticks after an impact during which the same construct takes no further impact.").defineInRange("cooldownTicks", 20, 0, 12000);
         b.pop();
         b.comment("Where constructs may go. With BSP Region Guard the state flag mobile-constructs decides per region (/rg flag <region> mobile-constructs deny).").push("regions");
@@ -81,18 +118,52 @@ public final class MobileConfig {
         LIMIT_PER_SERVER = b.comment("The most constructs this server carries at once (0: no cap).").defineInRange("perServer", 50, 0, 100000);
         LIMIT_PER_PLAYER = b.comment("The most constructs one player owns at once on this server (0: no cap).").defineInRange("perPlayer", 3, 0, 100000);
         b.pop();
+        b.comment("Fuel (engines and jets burn it from tanks joined to them by fuel lines).").push("fuel");
+        FUEL_REQUIRED = b.comment("true: engines and jets push only while they have fuel; false: they run for nothing.").define("required", true);
+        FUEL_FLUIDS = b.comment("The fuels a tank takes, \"modid:fluid=worth\" (the worth of a millibucket); fluids of mods not installed are skipped.")
+                .defineList("fluids", List.of("minecraft:lava=1", "createdieselgenerators:diesel=4", "createdieselgenerators:gasoline=4",
+                        "immersiveengineering:biodiesel=3", "thermal:refined_fuel=5", "mekanism:ethylene=3"), o -> o instanceof String s && s.contains("="));
+        FUEL_TANK_CAPACITY = b.comment("A Mobile Fuel Tank's capacity, millibuckets.").defineInRange("tankCapacity", 8000, 1000, 1000000);
+        FUEL_ENGINE_RATE = b.comment("What a Mobile Engine burns a second at full throttle (worth).").defineInRange("engineRate", 10.0, 0.0, 100000.0);
+        FUEL_JET_RATE = b.comment("A Mobile Jet Engine's.").defineInRange("jetRate", 20.0, 0.0, 100000.0);
+        FUEL_JET_MEDIUM_RATE = b.comment("A Mobile Jet Engine, Medium's.").defineInRange("jetMediumRate", 120.0, 0.0, 100000.0);
+        FUEL_JET_LARGE_RATE = b.comment("A Mobile Jet Engine, Large's.").defineInRange("jetLargeRate", 400.0, 0.0, 100000.0);
+        FUEL_BUILT_JET_RATE = b.comment("A Built Jet's, for each of its tiles.").defineInRange("builtJetRate", 10.0, 0.0, 100000.0);
+        b.pop();
         b.comment("The parts aboard a construct, counted by number anywhere in it.").push("parts");
-        PARTS_ENGINE_ACCEL = b.comment("What one Mobile Engine adds to the acceleration, blocks a second each second.").defineInRange("engineAcceleration", 2.0, 0.0, 100.0);
-        PARTS_ENGINE_SPEED = b.comment("What one Mobile Engine adds to the top speed, blocks a second.").defineInRange("engineSpeed", 2.0, 0.0, 200.0);
-        PARTS_JET_ACCEL = b.comment("What one Mobile Jet Engine adds to the acceleration.").defineInRange("jetAcceleration", 8.0, 0.0, 100.0);
-        PARTS_JET_SPEED = b.comment("What one Mobile Jet Engine adds to the top speed.").defineInRange("jetSpeed", 8.0, 0.0, 200.0);
-        PARTS_FLOATER_BUOYANCY = b.comment("What one Mobile Floater adds to the buoyancy factor.").defineInRange("floaterBuoyancy", 1.0, 0.0, 100.0);
-        PARTS_BALLOON_LIFT = b.comment("How many blocks of mass one Mobile Balloon carries.").defineInRange("balloonLift", 40.0, 0.0, 100000.0);
-        PARTS_JET_LIFT = b.comment("How many blocks of mass one Mobile Jet Engine carries when climbing.").defineInRange("jetLift", 100.0, 0.0, 100000.0);
-        PARTS_CLIMB = b.comment("How fast a construct with lift climbs or descends, blocks a second each second.").defineInRange("climb", 3.0, 0.0, 100.0);
+        PARTS_ENGINE_THRUST = b.comment("One Mobile Engine's full thrust, kilonewtons (a block of oak planks weighs 5).").defineInRange("engineThrust", 40.0, 0.0, 1000000.0);
+        PARTS_JET_THRUST = b.comment("One Mobile Jet Engine's full thrust, kilonewtons.").defineInRange("jetThrust", 500.0, 0.0, 1000000.0);
+        PARTS_JET_MEDIUM_THRUST = b.comment("One Mobile Jet Engine, Medium (2 x 2 x 3), kilonewtons.").defineInRange("jetMediumThrust", 3000.0, 0.0, 1000000.0);
+        PARTS_JET_LARGE_THRUST = b.comment("One Mobile Jet Engine, Large (3 x 3 x 5), kilonewtons.").defineInRange("jetLargeThrust", 10000.0, 0.0, 1000000.0);
+        PARTS_PROPELLER_LIGHT_THRUST = b.comment("A Light Air Propeller's full thrust at sea level, kilonewtons, turned by an engine of at least one tile (less in thin air).")
+                .defineInRange("propellerLightThrust", 120.0, 0.0, 1000000.0);
+        PARTS_PROPELLER_HEAVY_THRUST = b.comment("A Heavy Air Propeller's full thrust at sea level, kilonewtons, turned by an engine of at least two tiles (less in thin air).")
+                .defineInRange("propellerHeavyThrust", 400.0, 0.0, 1000000.0);
+        PARTS_PADDLEWHEEL_SMALL_THRUST = b.comment("A Small Paddlewheel's full thrust a tile with its paddles under water, kilonewtons, turned by an engine tile a tile.")
+                .defineInRange("paddlewheelSmallThrust", 60.0, 0.0, 1000000.0);
+        PARTS_PADDLEWHEEL_LARGE_THRUST = b.comment("A Large Paddlewheel's full thrust a tile with its paddles under water, kilonewtons, turned by two engine tiles a tile.")
+                .defineInRange("paddlewheelLargeThrust", 150.0, 0.0, 1000000.0);
+        PARTS_MARINE_THRUST = b.comment("A Marine Propeller's full thrust with its hub under water, kilonewtons, turned by an engine of at least one tile.")
+                .defineInRange("marineThrust", 100.0, 0.0, 1000000.0);
+        PARTS_MARINE_LARGE_THRUST = b.comment("A Large Marine Propeller's full thrust with its hub under water, kilonewtons, turned by an engine of at least two tiles.")
+                .defineInRange("marineLargeThrust", 350.0, 0.0, 1000000.0);
+        PARTS_LIFT_ROTOR_THRUST = b.comment("A Lift Rotor's full thrust at sea level, kilonewtons, turned by an engine of at least four tiles (less in thin air).")
+                .defineInRange("liftRotorThrust", 2000.0, 0.0, 1000000.0);
+        PARTS_GYRO = b.comment("A Gyro's steadying against pitch and roll, kilonewton-metres a radian of tilt (beyond the core's own gyroscope).")
+                .defineInRange("gyro", 500.0, 0.0, 1.0E9);
+        PARTS_GYRO_MEDIUM = b.comment("A Gyro 2x2x2's steadying, kilonewton-metres a radian.").defineInRange("gyroMedium", 4000.0, 0.0, 1.0E9);
+        PARTS_GYRO_LARGE = b.comment("A Large Gyro's (3x3x3) steadying, kilonewton-metres a radian.").defineInRange("gyroLarge", 15000.0, 0.0, 1.0E9);
+        PARTS_GYRO_CMG = b.comment("A Control Moment Gyro's (2x2x2, T4) steadying, kilonewton-metres a radian.").defineInRange("gyroControlMoment", 40000.0, 0.0, 1.0E9);
+        PARTS_BUILT_JET_THRUST = b.comment("A Built Jet's thrust for each of its tiles, kilonewtons (a 2x2x3 jet has 12).").defineInRange("builtJetThrust", 250.0, 0.0, 1000000.0);
+        PARTS_LIFT_FAN_THRUST = b.comment("A Lift Fan's thrust for each tile inside a fan's circle, kilonewtons (half as much again at 2 thick).").defineInRange("liftFanThrust", 300.0, 0.0, 1000000.0);
+        PARTS_FLOATER_LIFT = b.comment("One Mobile Floater's lift when it lies wholly under water, kilonewtons (a stone block weighs 25), less as it rises out.")
+                .defineInRange("floaterLift", 60.0, 0.0, 1000000.0);
+        PARTS_BALLOON_LIFT = b.comment("One Mobile Balloon's lift at sea level, kilonewtons; it thins with the air higher up.").defineInRange("balloonLift", 200.0, 0.0, 1000000.0);
         PARTS_WING_LIFT = b.comment("A Mobile Wing's lift power (the engine's aerodynamics).").defineInRange("wingLift", 100.0, 0.0, 100000.0);
         PARTS_WING_DRAG = b.comment("A Mobile Wing's drag power.").defineInRange("wingDrag", 20.0, 0.0, 100000.0);
-        PARTS_GRAVITY = b.comment("The engine's gravity, blocks a second each second, which lift works against.").defineInRange("gravity", 10.0, 0.0, 100.0);
+        PARTS_WHEEL_DRIVE = b.comment("A Mobile Wheel's drive at full throttle, kilonewtons (a hub motor: no fuel).").defineInRange("wheelDrive", 20.0, 0.0, 100000.0);
+        PARTS_TRACK_DRIVE = b.comment("A Mobile Track's drive at full throttle, kilonewtons.").defineInRange("trackDrive", 30.0, 0.0, 100000.0);
+        PARTS_WING_CAMBER = b.comment("A Mobile Wing's camber, degrees: the angle of attack it lifts at when flown level.").defineInRange("wingCamber", 6.0, -45.0, 45.0);
         b.pop();
         SPEC = b.build();
     }
@@ -124,24 +195,36 @@ public final class MobileConfig {
         return intOr(TOTEM_MAX_HEIGHT, 64);
     }
 
-    public static double driveAccel() {
-        return doubleOr(DRIVE_ACCEL, 4.0);
-    }
-
-    public static double driveMaxSpeed() {
-        return doubleOr(DRIVE_MAX_SPEED, 8.0);
-    }
-
     public static double driveTurnRate() {
         return doubleOr(DRIVE_TURN_RATE, 30.0);
     }
 
-    public static double driveDrag() {
-        return doubleOr(DRIVE_DRAG, 0.35);
+    public static double driveLevelling() {
+        return doubleOr(DRIVE_LEVELLING, 4.0);
+    }
+
+    public static double driveSpinDamping() {
+        return doubleOr(DRIVE_SPIN_DAMPING, 2.0);
+    }
+
+    public static double driveTurbulenceStart() { return doubleOr(DRIVE_TURBULENCE_START, 40.0); }
+    public static double driveTurbulenceSpan() { return doubleOr(DRIVE_TURBULENCE_SPAN, 20.0); }
+    public static double driveTurbulenceSpeed() { return doubleOr(DRIVE_TURBULENCE_SPEED, 20.0); }
+    public static double driveTurbulenceTest() { return doubleOr(DRIVE_TURBULENCE_TEST, -1.0); }
+
+    /** The drive's figures as the maths takes them. */
+    public static com.mrgregles.bsp_mobile.construct.Drive.Tuning driveTuning() {
+        return new com.mrgregles.bsp_mobile.construct.Drive.Tuning(driveTurnRate(), doubleOr(DRIVE_HULL_DRAG, 0.15), doubleOr(DRIVE_AIR_DRAG, 70.0),
+                doubleOr(DRIVE_FALL_DRAG, 12.0), doubleOr(DRIVE_SPEED_CAP, 50.0), doubleOr(DRIVE_CLIMB_SPEED, 6.0), doubleOr(DRIVE_CRUISE, 0.6),
+                driveLevelling(), driveSpinDamping());
     }
 
     public static double driveBuoyancy() {
-        return doubleOr(DRIVE_BUOYANCY, 4.0);
+        return doubleOr(DRIVE_BUOYANCY, 1.0);
+    }
+
+    public static boolean driveKeyReadout() {
+        return boolOr(DRIVE_KEY_READOUT, false);
     }
 
     public static int driveParkTicks() {
@@ -160,6 +243,14 @@ public final class MobileConfig {
         return intOr(DAMAGE_MAX_BLOCKS, 8);
     }
 
+    public static double damageDropChance() { return doubleOr(DAMAGE_DROP_CHANCE, 0.3); }
+    public static int damageSettlePerTick() { return intOr(DAMAGE_SETTLE_PER_TICK, 4); }
+    public static double damageBlastPerRadius() { return doubleOr(DAMAGE_BLAST_PER_RADIUS, 12.0); }
+    public static double damageProjectile() { return doubleOr(DAMAGE_PROJECTILE, 6.0); }
+    public static double damageDent() { return doubleOr(DAMAGE_DENT, 3.0); }
+    public static double damageEngineWear() { return doubleOr(DAMAGE_ENGINE_WEAR, 0.02); }
+    public static double damageRepairPerUse() { return doubleOr(DAMAGE_REPAIR_PER_USE, 20.0); }
+
     public static int damageCooldownTicks() {
         return intOr(DAMAGE_COOLDOWN_TICKS, 20);
     }
@@ -172,20 +263,48 @@ public final class MobileConfig {
         return boolOr(REGIONS_CLOSED_ON_NO_TOTEM_SERVERS, true);
     }
 
+    public static boolean fuelRequired() { return boolOr(FUEL_REQUIRED, true); }
+    public static List<? extends String> fuelFluids() {
+        try {
+            return SPEC.isLoaded() ? FUEL_FLUIDS.get() : List.of("minecraft:lava=1");
+        } catch (IllegalStateException e) {
+            return List.of("minecraft:lava=1");
+        }
+    }
+    public static int fuelTankCapacity() { return intOr(FUEL_TANK_CAPACITY, 8000); }
+    public static double fuelEngineRate() { return doubleOr(FUEL_ENGINE_RATE, 10.0); }
+    public static double fuelJetRate() { return doubleOr(FUEL_JET_RATE, 20.0); }
+    public static double fuelJetMediumRate() { return doubleOr(FUEL_JET_MEDIUM_RATE, 120.0); }
+    public static double fuelJetLargeRate() { return doubleOr(FUEL_JET_LARGE_RATE, 400.0); }
+    public static double fuelBuiltJetRate() { return doubleOr(FUEL_BUILT_JET_RATE, 10.0); }
+
     public static int limitPerServer() { return intOr(LIMIT_PER_SERVER, 50); }
     public static int limitPerPlayer() { return intOr(LIMIT_PER_PLAYER, 3); }
 
-    public static double partsEngineAccel() { return doubleOr(PARTS_ENGINE_ACCEL, 2.0); }
-    public static double partsEngineSpeed() { return doubleOr(PARTS_ENGINE_SPEED, 2.0); }
-    public static double partsJetAccel() { return doubleOr(PARTS_JET_ACCEL, 8.0); }
-    public static double partsJetSpeed() { return doubleOr(PARTS_JET_SPEED, 8.0); }
-    public static double partsFloaterBuoyancy() { return doubleOr(PARTS_FLOATER_BUOYANCY, 1.0); }
-    public static double partsBalloonLift() { return doubleOr(PARTS_BALLOON_LIFT, 40.0); }
-    public static double partsJetLift() { return doubleOr(PARTS_JET_LIFT, 100.0); }
-    public static double partsClimb() { return doubleOr(PARTS_CLIMB, 3.0); }
+    public static double partsEngineThrust() { return doubleOr(PARTS_ENGINE_THRUST, 40.0); }
+    public static double partsJetThrust() { return doubleOr(PARTS_JET_THRUST, 500.0); }
+    public static double partsJetMediumThrust() { return doubleOr(PARTS_JET_MEDIUM_THRUST, 3000.0); }
+    public static double partsJetLargeThrust() { return doubleOr(PARTS_JET_LARGE_THRUST, 10000.0); }
+    public static double partsPropellerLightThrust() { return doubleOr(PARTS_PROPELLER_LIGHT_THRUST, 120.0); }
+    public static double partsPropellerHeavyThrust() { return doubleOr(PARTS_PROPELLER_HEAVY_THRUST, 400.0); }
+    public static double partsPaddlewheelSmallThrust() { return doubleOr(PARTS_PADDLEWHEEL_SMALL_THRUST, 60.0); }
+    public static double partsPaddlewheelLargeThrust() { return doubleOr(PARTS_PADDLEWHEEL_LARGE_THRUST, 150.0); }
+    public static double partsMarineThrust() { return doubleOr(PARTS_MARINE_THRUST, 100.0); }
+    public static double partsMarineLargeThrust() { return doubleOr(PARTS_MARINE_LARGE_THRUST, 350.0); }
+    public static double partsLiftRotorThrust() { return doubleOr(PARTS_LIFT_ROTOR_THRUST, 2000.0); }
+    public static double partsGyro() { return doubleOr(PARTS_GYRO, 500.0); }
+    public static double partsGyroMedium() { return doubleOr(PARTS_GYRO_MEDIUM, 4000.0); }
+    public static double partsGyroLarge() { return doubleOr(PARTS_GYRO_LARGE, 15000.0); }
+    public static double partsGyroCmg() { return doubleOr(PARTS_GYRO_CMG, 40000.0); }
+    public static double partsBuiltJetThrust() { return doubleOr(PARTS_BUILT_JET_THRUST, 250.0); }
+    public static double partsLiftFanThrust() { return doubleOr(PARTS_LIFT_FAN_THRUST, 300.0); }
+    public static double partsFloaterLift() { return doubleOr(PARTS_FLOATER_LIFT, 60.0); }
+    public static double partsWingCamber() { return doubleOr(PARTS_WING_CAMBER, 6.0); }
+    public static double partsWheelDrive() { return doubleOr(PARTS_WHEEL_DRIVE, 20.0); }
+    public static double partsTrackDrive() { return doubleOr(PARTS_TRACK_DRIVE, 30.0); }
+    public static double partsBalloonLift() { return doubleOr(PARTS_BALLOON_LIFT, 200.0); }
     public static double partsWingLift() { return doubleOr(PARTS_WING_LIFT, 100.0); }
     public static double partsWingDrag() { return doubleOr(PARTS_WING_DRAG, 20.0); }
-    public static double partsGravity() { return doubleOr(PARTS_GRAVITY, 10.0); }
 
     private static boolean boolOr(ForgeConfigSpec.BooleanValue v, boolean dflt) {
         try {

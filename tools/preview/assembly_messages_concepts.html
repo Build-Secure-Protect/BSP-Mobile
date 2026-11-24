@@ -1,0 +1,60 @@
+<title>Assembly Check Messages</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* MD-7, C3 for BSP-Mobile: the assembly check messages, plain-language warnings when a construct is made live or changed
+   (M11): not enough lift, thrusters cancelling, a tank with no line to an engine, the bus empty, wheels over the cap.
+   Three styles at GUI pixel size (480 x 270) over a stand-in game view: A Toasts, B Checklist, C Callouts. */
+:root{ --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --fg:#e8eaf0; --muted:#9aa3b5; --acc:#19d3b0; --body:"IBM Plex Sans",system-ui,sans-serif; color-scheme:dark; }
+@media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){ --bg:#f3f1ea; --panel:#fff; --line:#d9d4c7; --fg:#1a1b20; --muted:#5f6472; --acc:#0c8f78; color-scheme:light; } }
+:root[data-theme="light"]{ --bg:#f3f1ea; --panel:#fff; --line:#d9d4c7; --fg:#1a1b20; --muted:#5f6472; --acc:#0c8f78; color-scheme:light; }
+:root[data-theme="dark"]{ --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --fg:#e8eaf0; --muted:#9aa3b5; --acc:#19d3b0; color-scheme:dark; }
+body{ background:var(--bg); color:var(--fg); font-family:var(--body); font-size:14px; line-height:1.5; }
+.wrap{ max-width:1100px; margin:0 auto; padding-block:28px 56px; padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px)); display:flex; flex-direction:column; gap:20px; }
+h1{ font-family:Oswald,Arial Narrow,sans-serif; font-weight:600; font-size:clamp(22px,3.4vw,30px); margin:0; } h2{ font-family:Oswald,Arial Narrow,sans-serif; font-weight:400; font-size:19px; margin:0; } h2 small{ font-family:var(--body); font-size:13px; color:var(--acc); margin-left:6px; }
+.lede{ color:var(--muted); margin:0; max-width:80ch; } .card{ background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:14px; display:flex; flex-direction:column; gap:10px; min-width:0; }
+.card p{ margin:0; color:var(--muted); font-size:13px; max-width:92ch; } .card p b{ color:var(--fg); font-weight:500; }
+.controls{ display:flex; flex-wrap:wrap; gap:10px 20px; align-items:center; font-size:13px; color:var(--muted); } .controls label{ display:flex; gap:8px; align-items:center; } .controls input{ accent-color:var(--acc); }
+canvas.gui{ width:100%; max-width:960px; aspect-ratio:16/9; image-rendering:pixelated; border-radius:4px; display:block; border:1px solid var(--line); }
+</style>
+<div class="wrap">
+<header><h1>Assembly check messages: three styles</h1>
+<p class="lede">MD-7, C3. When a construct is made live, or blocks change aboard, the mod checks it and says what is wrong <b>in plain words</b>, as Starfield's builder does: not enough lift for the weight, thrusters facing opposite ways on one channel, a fuel tank with no line to an engine, the Engine Bus empty, too many wheels for the tier. Each style is drawn at the 1080p GUI size over a stand-in view, with your Corner Stack HUD (DS46) in its place. Tick the checks to see each style with more or fewer problems.</p></header>
+<div class="controls" id="checks"></div>
+<section class="card"><h2>A · Toasts <small>default</small></h2><p>One <b>toast per problem</b> sliding in at the top right: a coloured edge (red blocks the make-live, gold warns), a short title and a one-line hint of what to do. They fade after a few seconds; the HELM tab keeps the list.</p><canvas class="gui" id="cA" width="480" height="270"></canvas></section>
+<section class="card"><h2>B · Checklist</h2><p>A <b>pre-flight checklist</b> panel in the centre when you press MAKE LIVE: every check with a tick or a cross, the failing ones with their hint, and the buttons <b>MAKE LIVE ANYWAY</b> (gold) and <b>BACK</b>. Nothing slips past, at the cost of a click.</p><canvas class="gui" id="cB" width="480" height="270"></canvas></section>
+<section class="card"><h2>C · Callouts</h2><p>Each problem <b>pinned to the blocks it is about</b> in the world (a tag with a leader line to the jets, the tank, the balloons) and a <b>summary bar</b> at the top counting them. Shows exactly where to look; busier on screen.</p><canvas class="gui" id="cC" width="480" height="270"></canvas></section>
+</div>
+<script>
+(function(){
+  'use strict';
+  const C = { panel:'#10151C', teal:'#19D3B0', gold:'#FFD23A', muted:'#9AA3B5', dim:'#2A2F3A', red:'#E5484D', white:'#E8EAF0' };
+  const CHECKS = [
+    { id:'lift', title:'Not enough lift', hint:'Lift holds 82% of the weight: add lift', sev:'red', at:[300, 120] },
+    { id:'cancel', title:'Thrusters cancel out', hint:'Two jets on FWD face opposite ways', sev:'gold', at:[150, 168] },
+    { id:'tank', title:'Tank not connected', hint:'No fuel line from the tank to an engine', sev:'gold', at:[226, 186] },
+    { id:'bus', title:'Engine Bus empty', hint:'Fill a tank or connect power before flying', sev:'red', at:[262, 196] },
+    { id:'wheels', title:'Too many wheels', hint:'18 wheels; this tier allows 16', sev:'gold', at:[340, 204] } ];
+  const box = document.getElementById('checks'); const on = { lift:true, cancel:true, tank:true, bus:false, wheels:false };
+  for (const c of CHECKS){ const l = document.createElement('label'); l.htmlFor = 'k_' + c.id; l.innerHTML = `<input id="k_${c.id}" type="checkbox" ${on[c.id] ? 'checked' : ''}> ${c.title}`; box.appendChild(l); l.querySelector('input').addEventListener('input', e => on[c.id] = e.target.checked); }
+  function txt(x, s, px, py, col, align){ x.fillStyle = col || C.white; x.font = '8px monospace'; x.textAlign = align || 'left'; x.textBaseline = 'top'; x.fillText(s, px, py); }
+  function panel(x, px, py, w, h, edge){ x.fillStyle = 'rgba(16,21,28,.9)'; x.fillRect(px, py, w, h); x.strokeStyle = C.dim; x.strokeRect(px + .5, py + .5, w - 1, h - 1); if (edge){ x.fillStyle = edge; x.fillRect(px, py, 2, h); } }
+  function scene(x){ const g = x.createLinearGradient(0, 0, 0, 270); g.addColorStop(0, '#7fa9d8'); g.addColorStop(1, '#b9d2ea'); x.fillStyle = g; x.fillRect(0, 0, 480, 270);
+    // a stand-in construct: a deck with jets, a tank and balloons, seen from the helm
+    x.fillStyle = '#6e4c2a'; x.fillRect(110, 180, 260, 40); x.fillStyle = '#d8cfb8'; x.fillRect(250, 90, 100, 40); x.fillRect(150, 96, 80, 34); x.fillStyle = '#d2a514'; x.fillRect(130, 160, 30, 20); x.fillRect(320, 160, 30, 20); x.fillStyle = '#b0622f'; x.fillRect(214, 160, 24, 26); x.fillStyle = '#3a3b40'; x.fillRect(330, 200, 20, 20);
+    x.fillStyle = 'rgba(0,0,0,.55)'; x.fillRect(149, 248, 182, 22); for (let i=0;i<9;i++){ x.strokeStyle = '#8b8b8b'; x.strokeRect(150.5 + i*20, 249.5, 20, 20); }
+    panel(x, 4, 176, 118, 66); txt(x, 'BUS', 8, 180, C.muted); x.fillStyle = C.dim; x.fillRect(30, 181, 54, 5); x.fillStyle = C.teal; x.fillRect(30, 181, 30, 5); txt(x, 'LIFT 82%', 8, 200, C.gold); }
+  const active = () => CHECKS.filter(c => on[c.id]);
+  function drawA(x, T){ scene(x); active().forEach((c, i) => { const slide = Math.min(1, Math.max(0, (T - i*.35) % 6)); const px = 476 - 170*Math.min(1, slide*3); const py = 4 + i*24; const w = 170;
+      panel(x, px, py, w, 21, c.sev === 'red' ? C.red : C.gold); txt(x, c.title.toUpperCase(), px + 6, py + 3, c.sev === 'red' ? C.red : C.gold); txt(x, c.hint, px + 6, py + 12, C.muted); }); }
+  function drawB(x, T){ scene(x); x.fillStyle = 'rgba(0,0,0,.35)'; x.fillRect(0, 0, 480, 270); const w = 260, h = 30 + CHECKS.length*18 + 26, px = 110, py = (270 - h)/2; panel(x, px, py, w, h); txt(x, 'PRE-FLIGHT CHECK', px + 8, py + 6, C.teal);
+    CHECKS.forEach((c, i) => { const y = py + 22 + i*18, bad = on[c.id]; x.fillStyle = bad ? (c.sev === 'red' ? C.red : C.gold) : C.teal; x.fillRect(px + 8, y + 2, 6, 6); txt(x, bad ? 'x' : 'v', px + 9, y + 1, C.panel); txt(x, c.title, px + 20, y, bad ? C.white : C.muted); if (bad) txt(x, c.hint, px + 20, y + 8, C.muted); });
+    const by = py + h - 18, blocking = active().some(c => c.sev === 'red'); panel(x, px + 8, by, 110, 13, null); x.fillStyle = blocking ? C.gold : C.teal; x.fillRect(px + 8, by, 110, 13); txt(x, blocking ? 'MAKE LIVE ANYWAY' : 'MAKE LIVE', px + 63, by + 3, C.panel, 'center'); panel(x, px + w - 70, by, 62, 13); txt(x, 'BACK', px + w - 39, by + 3, C.white, 'center'); }
+  function drawC(x, T){ scene(x); const a = active(); panel(x, 140, 3, 200, 13); txt(x, a.length ? a.length + ' PROBLEM' + (a.length > 1 ? 'S' : '') + ' ABOARD' : 'ALL CHECKS PASS', 240, 6, a.length ? C.gold : C.teal, 'center');
+    a.forEach((c, i) => { const [tx, ty] = c.at, lx = tx + (i % 2 ? 40 : -60), ly = 30 + i*22, col = c.sev === 'red' ? C.red : C.gold; x.strokeStyle = col; x.beginPath(); x.moveTo(tx, ty); x.lineTo(lx + 30, ly + 9); x.stroke();
+      x.fillStyle = col; x.fillRect(tx - 2, ty - 2, 4, 4); const w = 8 + 5*c.title.length; panel(x, lx, ly, w, 11, col); txt(x, c.title, lx + 5, ly + 2, col); }); }
+  const cs = ['cA', 'cB', 'cC'].map(id => { const x = document.getElementById(id).getContext('2d'); x.imageSmoothingEnabled = false; return x; });
+  let T = 0, last = performance.now(); const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function frame(now){ T += Math.min(.05, (now - last)/1000)*(reduce ? 0 : 1); last = now; drawA(cs[0], reduce ? 1 : T); drawB(cs[1], T); drawC(cs[2], T); requestAnimationFrame(frame); }
+  requestAnimationFrame(frame);
+})();
+</script>

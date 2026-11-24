@@ -1,0 +1,9 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "bsp_mobile:block/mobile_lift_rotor_part"
+      }
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wheel Concepts</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* MB-15j mock-ups for BSP-Mobile: the Mobile Wheel and the Mobile Track (D95's last task). Three looks each. Defaults
+   taken under the owner's standing go (every Look A). */
+:root{ --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --fg:#e8eaf0; --muted:#9aa3b5; --acc:#19d3b0;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif; color-scheme:dark; }
+@media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){ --bg:#f3f1ea; --panel:#fff; --line:#d9d4c7; --fg:#1a1b20; --muted:#5f6472; --acc:#0c8f78; color-scheme:light; } }
+:root[data-theme="light"]{ --bg:#f3f1ea; --panel:#fff; --line:#d9d4c7; --fg:#1a1b20; --muted:#5f6472; --acc:#0c8f78; color-scheme:light; }
+:root[data-theme="dark"]{ --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --fg:#e8eaf0; --muted:#9aa3b5; --acc:#19d3b0; color-scheme:dark; }
+body{ background:var(--bg); color:var(--fg); font-family:var(--body); margin:0; font-size:14px; line-height:1.5; }
+.wrap{ max-width:1100px; margin:0 auto; padding:28px 16px 56px; display:flex; flex-direction:column; gap:24px; }
+h1{ font-size:clamp(22px,3.4vw,30px); margin:0; } h2{ font-size:18px; margin:0; color:var(--acc); } h3{ font-size:15px; margin:0; }
+.lede{ color:var(--muted); margin:0; max-width:80ch; }
+.card{ background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:14px; display:flex; flex-direction:column; gap:10px; }
+.card p{ margin:0; font-size:13px; color:var(--muted); max-width:86ch; }
+.view3d{ width:100%; aspect-ratio:3/1; background:radial-gradient(ellipse at 50% 80%,#262b36 0%,#0b0d11 70%); border-radius:4px; display:block; }
+.labels{ display:grid; grid-template-columns:repeat(3,1fr); text-align:center; font-size:12px; color:var(--muted); }
+ol{ margin:0; padding-left:22px; } ol li{ margin-bottom:8px; max-width:86ch; } ol b{ color:var(--fg); }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Ground: the Mobile Wheel and the Mobile Track</h1>
+  <p class="lede">A wheel or track is a block at the bottom of a construct with a spring under it: it holds the construct up off the ground by how far it is pressed, drives it along the helm's heading (W, S), and grips sideways so it does not slide. Front wheels steer with A and D; tracks grip harder but skid round on the helm's turn. The block has no collision box of its own, so the spring, not the block, meets the ground.</p>
+</header>
+<section class="card"><h3>Mobile Wheel</h3>
+  <p>A: a black tyre with a tread round an iron hub with five gold bolts, inside an iron fork. B: a spoked wooden cart wheel. C: a teal-rimmed solid disc.</p>
+  <canvas class="view3d" id="wheel"></canvas><div class="labels"><span>A tyre and fork (default)</span><span>B cart wheel</span><span>C disc</span></div>
+</section>
+<section class="card"><h3>Mobile Track</h3>
+  <p>A: a block-long run of dark iron track plates round two end wheels, the plates ridged. B: a rubber belt. C: a row of three small wheels.</p>
+  <canvas class="view3d" id="track"></canvas><div class="labels"><span>A plates (default)</span><span>B belt</span><span>C bogies</span></div>
+</section>
+<section class="card">
+  <h2>Taken under the standing go</h2>
+  <ol>
+    <li><b>Wheel Look A</b>, rolling the way it was placed; 20 kN of drive each at full throttle (a hub motor: no fuel), grip of the load it carries, front wheels (ahead of the centre of mass) steering up to 25 degrees; recipe Black Wool round an Iron Ingot with Iron Ingots above.</li>
+    <li><b>Track Look A</b>; 30 kN, one and a half times the grip, no steering (it skids round on the helm's turn); recipe three Iron Ingots over a Wheel, a Tetrium Ingot and a Wheel.</li>
+    <li><b>The spring</b>: holds the wheel's bottom up to a third of a block over the ground, 400 kN a block pressed, damped; no ground within two blocks below, no force.</li>
+  </ol>
+</section>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+  const C={iron:0x5b6270, ironD:0x3b4250, ironL:0x8a93a3, dark:0x1b1f27, gold:0xffd23a, teal:0x19d3b0, wood:0x8a6a3a, rubber:0x16181c};
+  function m(c,o){ return new THREE.MeshStandardMaterial(Object.assign({color:c, roughness:.7, metalness:.3},o||{})); }
+  function cyl(r,h,mat,g,x,y,z,seg){ const c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,seg||24),mat); c.position.set(x||0,y||0,z||0); c.rotation.z=Math.PI/2; g.add(c); return c; }
+  function box(w,h,d,mat,g,x,y,z){ const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat); b.position.set(x||0,y||0,z||0); g.add(b); return b; }
+  function scene(id, builders){
+    const canvas=document.getElementById(id); const r=new THREE.WebGLRenderer({canvas, antialias:true}); r.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
+    const s=new THREE.Scene(); const cam=new THREE.PerspectiveCamera(30,3,.1,100); cam.position.set(0,2.5,9.5); cam.lookAt(0,0,0);
+    s.add(new THREE.HemisphereLight(0xdfe6f5,0x1a1d24,.9)); const sun=new THREE.DirectionalLight(0xffffff,.8); sun.position.set(3,6,5); s.add(sun);
+    const gs=builders.map((b,i)=>{ const g=new THREE.Group(); const spin=new THREE.Group(); b(g,spin); g.add(spin); g.position.x=(i-1)*3.4; g.userData.spin=spin; s.add(g); return g; });
+    function size(){ const w=canvas.clientWidth,h=canvas.clientHeight; r.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix(); }
+    window.addEventListener('resize',size); size();
+    (function f(t){ gs.forEach((g,i)=>{ g.rotation.y=0.6*Math.sin(t*0.0004+i)+0.8; g.userData.spin.rotation.x=-t*0.003; }); r.render(s,cam); requestAnimationFrame(f); })(0);
+  }
+  scene('wheel',[
+    (g,sp)=>{ cyl(.68,.45,m(C.rubber),sp); for(let k=0;k<12;k++){ const a=k*Math.PI/6; box(.47,.08,.12,m(C.dark),sp,0,Math.cos(a)*.69,Math.sin(a)*.69).rotation.x=a; } cyl(.32,.5,m(C.iron),sp); for(let k=0;k<5;k++){ const a=k*Math.PI*2/5; cyl(.04,.52,m(C.gold),sp,0,Math.cos(a)*.18,Math.sin(a)*.18,8);} box(.08,.5,.25,m(C.ironD),g,.32,.45,0); box(.08,.5,.25,m(C.ironD),g,-.32,.45,0); box(.72,.1,.25,m(C.ironD),g,0,.72,0); },
+    (g,sp)=>{ cyl(.7,.12,m(C.wood),sp); cyl(.55,.14,m(0x2a2f3a),sp); for(let k=0;k<8;k++){ const a=k*Math.PI/4; box(.1,.6,.06,m(C.wood),sp,0,0,0).rotation.x=a; } cyl(.12,.3,m(C.iron),sp); },
+    (g,sp)=>{ cyl(.68,.3,m(C.iron),sp); cyl(.7,.32,m(C.teal,{wireframe:true}),sp); cyl(.2,.34,m(C.dark),sp); }
+  ]);
+  scene('track',[
+    (g,sp)=>{ for(const z of [-.45,.45]) cyl(.32,.5,m(C.iron),g,0,0,z); for(let k=-4;k<=4;k++){ box(.6,.08,.18,m(C.ironD),g,0,.42,k*.12); box(.6,.08,.18,m(C.ironD),g,0,-.42,k*.12); } box(.6,.84,.06,m(C.ironD),g,0,0,.78); box(.6,.84,.06,m(C.ironD),g,0,0,-.78); },
+    (g,sp)=>{ for(const z of [-.45,.45]) cyl(.32,.5,m(C.iron),g,0,0,z); box(.62,.06,1.0,m(C.rubber),g,0,.38); box(.62,.06,1.0,m(C.rubber),g,0,-.38); },
+    (g,sp)=>{ for(const z of [-.5,0,.5]) cyl(.24,.5,m(C.iron),g,0,-.2,z); box(.4,.12,1.3,m(C.ironD),g,0,.2); }
+  ]);
+})();
+</script>
+</body>
+</html>

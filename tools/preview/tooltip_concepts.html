@@ -1,0 +1,70 @@
+<title>Part Tooltip Concepts</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* MD-7, C9 for BSP-Mobile: the part tooltips, shown when hovering a part in an inventory: its rated force and its FE/t,
+   read from the live config so they follow the server's numbers. Three styles at GUI pixel size (480 x 270) over a
+   stand-in inventory: A Lines, B Card, C Compare. The figures here are placeholders; the real ones are physics'. */
+:root{ --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --fg:#e8eaf0; --muted:#9aa3b5; --acc:#19d3b0; --body:"IBM Plex Sans",system-ui,sans-serif; color-scheme:dark; }
+@media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){ --bg:#f3f1ea; --panel:#fff; --line:#d9d4c7; --fg:#1a1b20; --muted:#5f6472; --acc:#0c8f78; color-scheme:light; } }
+:root[data-theme="light"]{ --bg:#f3f1ea; --panel:#fff; --line:#d9d4c7; --fg:#1a1b20; --muted:#5f6472; --acc:#0c8f78; color-scheme:light; }
+:root[data-theme="dark"]{ --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --fg:#e8eaf0; --muted:#9aa3b5; --acc:#19d3b0; color-scheme:dark; }
+body{ background:var(--bg); color:var(--fg); font-family:var(--body); font-size:14px; line-height:1.5; }
+.wrap{ max-width:1100px; margin:0 auto; padding-block:28px 56px; padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px)); display:flex; flex-direction:column; gap:20px; }
+h1{ font-family:Oswald,Arial Narrow,sans-serif; font-weight:600; font-size:clamp(22px,3.4vw,30px); margin:0; } h2{ font-family:Oswald,Arial Narrow,sans-serif; font-weight:400; font-size:19px; margin:0; } h2 small{ font-family:var(--body); font-size:13px; color:var(--acc); margin-left:6px; }
+.lede{ color:var(--muted); margin:0; max-width:80ch; } .card{ background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:14px; display:flex; flex-direction:column; gap:10px; min-width:0; }
+.card p{ margin:0; color:var(--muted); font-size:13px; max-width:92ch; } .card p b{ color:var(--fg); font-weight:500; }
+.controls{ display:flex; flex-wrap:wrap; gap:10px 20px; align-items:center; font-size:13px; color:var(--muted); } .controls label{ display:flex; gap:8px; align-items:center; } .controls input{ accent-color:var(--acc); }
+.controls select{ background:var(--panel); color:var(--fg); border:1px solid var(--line); border-radius:4px; padding:3px 6px; font:inherit; }
+canvas.gui{ width:100%; max-width:960px; aspect-ratio:16/9; image-rendering:pixelated; border-radius:4px; display:block; border:1px solid var(--line); }
+</style>
+<div class="wrap">
+<header><h1>Part tooltips: three styles</h1>
+<p class="lede">MD-7, C9. Hover a part in an inventory to see what it does: its <b>rated force</b> (thrust, lift, buoyancy or torque) and its <b>FE/t</b>, read from the <b>live config</b> so a server's changes show at once. Hold <b>Shift</b> for the longer version. The figures on this page are placeholders: the real ones belong to the physics conversation. Choose the item and hold Shift below.</p></header>
+<div class="controls"><label for="item">Item <select id="item"><option value="jet">Directional Jet (T4)</option><option value="eng">Twin Barrel Engine (T2)</option><option value="pont">Pontoon (T1)</option></select></label><label for="shift"><input id="shift" type="checkbox"> Shift held</label></div>
+<section class="card"><h2>A · Lines <small>default</small></h2><p>The <b>vanilla tooltip</b> shape with coloured lines: the name in its tier colour, one line per figure with a small symbol, the channel rule, and "Hold Shift" in grey. Shift adds the fuel it burns, the sizes it grows to and the wrench looks. Familiar and light.</p><canvas class="gui" id="cA" width="480" height="270"></canvas></section>
+<section class="card"><h2>B · Card</h2><p>A <b>BSP-panel card</b>: the tier badge, then each figure with a <b>short bar</b> against the best of its kind, so a T1 part reads as weak at a glance. Shift adds the size table (1×1×2 up to the cap) with its figures.</p><canvas class="gui" id="cB" width="480" height="270"></canvas></section>
+<section class="card"><h2>C · Compare</h2><p>Lines like A, and with Shift a <b>second column comparing</b> it with the next tier up (or the part in the other hand), the differences in green and red. Best for deciding on an upgrade; the widest tooltip.</p><canvas class="gui" id="cC" width="480" height="270"></canvas></section>
+</div>
+<script>
+(function(){
+  'use strict';
+  const C = { panel:'#10151C', teal:'#19D3B0', gold:'#FFD23A', muted:'#9AA3B5', dim:'#2A2F3A', white:'#E8EAF0', red:'#E5484D', green:'#5BD16A' };
+  const TIER = { 1:'#E0A040', 2:'#B7C27A', 3:'#FFD23A', 4:'#19D3B0', 5:'#ff6a1a' };
+  // placeholder figures; rated force against the best of the kind for the bars (B), and the next tier for C
+  const ITEMS = {
+    jet: { name:'Directional Jet', tier:4, icon:'jet', stats:[['>','Thrust','4.8 kN',.72,'6.4 kN'],['~','Draws','120 FE/t',.6,'150 FE/t']], extra:['Fuel: the Engine Bus','Sizes: 1x1x2 up to 1x3x6','Steering: by wrench'], rule:'Driven by its dye channel', sizes:[['1x1x2','4.8 kN'],['1x2x4','19 kN'],['1x3x6','43 kN']] },
+    eng: { name:'Twin Barrel Engine', tier:2, icon:'eng', stats:[['+','Makes','80 FE/t',.32,'140 FE/t'],['*','Burns','1 coal / 40 s',.0,'1 coal / 55 s']], extra:['Feeds: the Engine Bus','Sizes: 1x1x1 up to 2x3x3','Looks: one'], rule:'Runs while a helm is manned', sizes:[['1x1x1','80 FE/t'],['1x2x2','330 FE/t'],['2x3x3','1.4k FE/t']] },
+    pont:{ name:'Pontoon', tier:1, icon:'pont', stats:[['^','Buoyancy','2.1 kN',.25,'3.0 kN']], extra:['Passive: no channel','Sizes: 1x1x2 up to 3x1x8','Looks: Ship hull, Fortress float'], rule:'Floats the construct on water', sizes:[['1x1x2','2.1 kN'],['2x1x4','8.4 kN'],['3x1x8','25 kN']] } };
+  const itemEl = document.getElementById('item'), shiftEl = document.getElementById('shift');
+  function txt(x, s, px, py, col, align){ x.fillStyle = col || C.white; x.font = '8px monospace'; x.textAlign = align || 'left'; x.textBaseline = 'top'; x.fillText(s, px, py); }
+  function tw(x, s){ x.font = '8px monospace'; return x.measureText(s).width; }
+  function icon(x, px, py, k){ const o = (a, b, w, h, c) => { x.fillStyle = c; x.fillRect(px + a, py + b, w, h); };
+    if (k === 'jet'){ o(1,5,12,6,'#e9ecef'); o(0,4,2,8,'#7F64B6'); o(13,5,2,6,'#3a3d44'); o(14,6,1,4,'#19D3B0'); o(3,6,8,1,'#c9ced6'); }
+    else if (k === 'eng'){ o(1,10,14,4,'#4a4f55'); o(2,4,5,7,'#5b6236'); o(9,4,5,7,'#5b6236'); o(3,2,3,2,'#a9adb2'); o(10,2,3,2,'#a9adb2'); o(7,7,2,2,'#c9a227'); }
+    else { o(1,6,14,6,'#6e4c2a'); o(1,6,14,1,'#8a6a44'); o(3,7,1,4,'#8a8f96'); o(12,7,1,4,'#8a8f96'); o(0,10,16,1,'#3c6a8a'); } }
+  // the stand-in inventory: a 176 x 166 vanilla container with the part in a slot and the cursor over it
+  function inv(x){ x.fillStyle = '#05070a'; x.fillRect(0, 0, 480, 270); x.fillStyle = 'rgba(0,0,0,.55)'; x.fillRect(0, 0, 480, 270); const ix = 152, iy = 52; x.fillStyle = '#c6c6c6'; x.fillRect(ix, iy, 176, 166); x.fillStyle = '#fff'; x.fillRect(ix, iy, 176, 2); x.fillStyle = '#555'; x.fillRect(ix, iy + 164, 176, 2);
+    txt(x, 'Inventory', ix + 8, iy + 72, '#404040'); for (let r=0;r<4;r++) for (let c=0;c<9;c++){ const sx = ix + 7 + c*18, sy = iy + 83 + r*18 + (r === 3 ? 4 : 0); x.fillStyle = '#8b8b8b'; x.fillRect(sx, sy, 18, 18); x.fillStyle = '#373737'; x.fillRect(sx, sy, 17, 1); x.fillRect(sx, sy, 1, 17); x.fillStyle = '#fff'; x.fillRect(sx + 1, sy + 17, 17, 1); x.fillRect(sx + 17, sy + 1, 1, 17); }
+    const k = itemEl.value, sx = ix + 7 + 3*18, sy = iy + 83 + 18; x.fillStyle = 'rgba(255,255,255,.5)'; x.fillRect(sx + 1, sy + 1, 16, 16); icon(x, sx + 1, sy + 1, ITEMS[k].icon); icon(x, ix + 7 + 6*18 + 1, iy + 83 + 3*18 + 5, 'eng'); icon(x, ix + 7 + 1, iy + 83 + 1, 'pont');
+    x.fillStyle = '#fff'; x.fillRect(sx + 11, sy + 9, 1, 7); x.fillRect(sx + 11, sy + 9, 5, 1); x.fillRect(sx + 11, sy + 9, 1, 1); for (let i=0;i<5;i++) x.fillRect(sx + 11 + i, sy + 9 + i, 1, 1); return [sx + 16, sy - 12]; }
+  // the vanilla tooltip frame: dark violet fill and a violet gradient border
+  function vanilla(x, px, py, w, h){ x.fillStyle = '#100010f0'; x.fillRect(px - 3, py - 4, w + 6, h + 8); x.fillRect(px - 4, py - 3, w + 8, h + 6); const g = x.createLinearGradient(0, py - 3, 0, py + h + 3); g.addColorStop(0, '#5000ff60'); g.addColorStop(1, '#28007f60'); x.strokeStyle = g; x.strokeRect(px - 2.5, py - 2.5, w + 5, h + 5); }
+  function linesA(I, shift){ const L = [[I.name, TIER[I.tier]], ['Tier ' + I.tier, C.muted]]; for (const s of I.stats) L.push([s[0] + ' ' + s[1] + ' ' + s[2], C.white]); L.push([I.rule, '#7d8698']); if (shift) for (const e of I.extra) L.push(['  ' + e, C.teal]); else L.push(['Hold Shift for more', '#5f6878']); return L; }
+  function drawA(x){ const I = ITEMS[itemEl.value], shift = shiftEl.checked; let [px, py] = inv(x); const L = linesA(I, shift); const w = Math.max(...L.map(l => tw(x, l[0]))), h = L.length*10 + 2; if (px + w > 470) px = 470 - w; vanilla(x, px, py, w, h); L.forEach((l, i) => txt(x, l[0], px, py + i*10 + (i ? 2 : 0), l[1])); }
+  function drawB(x){ const I = ITEMS[itemEl.value], shift = shiftEl.checked; let [px, py] = inv(x); const w = 150, h = 34 + I.stats.length*20 + 12 + (shift ? 14 + I.sizes.length*10 : 0); if (px + w > 470) px = 470 - w; if (py + h > 266) py = 266 - h;
+    x.fillStyle = 'rgba(16,21,28,.96)'; x.fillRect(px, py, w, h); x.strokeStyle = C.dim; x.strokeRect(px + .5, py + .5, w - 1, h - 1); x.fillStyle = TIER[I.tier]; x.fillRect(px, py, w, 2);
+    txt(x, I.name, px + 6, py + 6, C.white); x.fillStyle = TIER[I.tier]; x.fillRect(px + w - 26, py + 5, 20, 10); txt(x, 'T' + I.tier, px + w - 16, py + 6, C.panel, 'center'); txt(x, I.rule, px + 6, py + 18, '#7d8698');
+    I.stats.forEach((s, i) => { const y = py + 32 + i*20; txt(x, s[1].toUpperCase(), px + 6, y, C.muted); txt(x, s[2], px + w - 6, y, C.white, 'right'); x.fillStyle = C.dim; x.fillRect(px + 6, y + 11, w - 12, 3); if (s[3]){ x.fillStyle = TIER[I.tier]; x.fillRect(px + 6, y + 11, (w - 12)*s[3], 3); } });
+    let y = py + 32 + I.stats.length*20; if (shift){ txt(x, 'SIZE', px + 6, y, C.teal); txt(x, I.stats[0][1].toUpperCase(), px + w - 6, y, C.teal, 'right'); I.sizes.forEach((z, i) => { txt(x, z[0], px + 6, y + 11 + i*10, C.white); txt(x, z[1], px + w - 6, y + 11 + i*10, C.white, 'right'); }); y += 14 + I.sizes.length*10; }
+    txt(x, shift ? 'Live config values' : 'Shift: sizes', px + 6, y, '#5f6878'); }
+  function drawC(x){ const I = ITEMS[itemEl.value], shift = shiftEl.checked; let [px, py] = inv(x); if (!shift){ const L = linesA(I, false); const w = Math.max(...L.map(l => tw(x, l[0]))), h = L.length*10 + 2; if (px + w > 470) px = 470 - w; vanilla(x, px, py, w, h); L.forEach((l, i) => txt(x, l[0], px, py + i*10 + (i ? 2 : 0), l[1])); return; }
+    const nt = Math.min(5, I.tier + 1), rows = [[I.name, 'vs Tier ' + nt]]; for (const s of I.stats) rows.push([s[1] + ' ' + s[2], s[4]]); const w = 190, h = rows.length*10 + 26; px = Math.min(px, 470 - w); py = Math.min(py, 266 - h); vanilla(x, px, py, w, h);
+    txt(x, I.name, px, py, TIER[I.tier]); txt(x, 'Tier ' + nt, px + w, py, TIER[nt], 'right'); x.fillStyle = '#3a2a5a'; x.fillRect(px, py + 11, w, 1);
+    I.stats.forEach((s, i) => { const y = py + 15 + i*10, worse = /Draws|Burns/.test(s[1]); txt(x, s[1] + ' ' + s[2], px, y, C.white); txt(x, s[4], px + w, y, worse ? C.red : C.green, 'right'); });
+    const y = py + 15 + I.stats.length*10 + 2; txt(x, 'Upgrade at the Mobile Core', px, y, '#7d8698'); txt(x, 'Other hand: compares with it', px, y + 10, '#5f6878'); }
+  const xs = ['cA', 'cB', 'cC'].map(id => { const x = document.getElementById(id).getContext('2d'); x.imageSmoothingEnabled = false; return x; });
+  function draw(){ drawA(xs[0]); drawB(xs[1]); drawC(xs[2]); } itemEl.addEventListener('input', draw); shiftEl.addEventListener('input', draw);
+  addEventListener('keydown', e => { if (e.key === 'Shift' && !shiftEl.checked){ shiftEl.checked = true; draw(); } }); addEventListener('keyup', e => { if (e.key === 'Shift'){ shiftEl.checked = false; draw(); } });
+  draw();
+})();
+</script>

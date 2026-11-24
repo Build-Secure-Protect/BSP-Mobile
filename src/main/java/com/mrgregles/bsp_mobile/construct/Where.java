@@ -42,4 +42,30 @@ public final class Where {
     public static float clampForward(float forward, boolean closedRegion) {
         return closedRegion && forward > 0 ? 0 : forward;
     }
+
+    /**
+     * The parts inside a closed region (D164): a part on a dye channel pushing along the construct's {@code forward} (the
+     * commanding helm's facing) pushes nothing, as the helm's W does not; with no helm aboard ({@code forward} null) there
+     * is no way out to tell from in, so no channel part pushes level at all. Lift, the helm's keys, HOLD and backing out
+     * still work. The list keeps its order, so the fuel bill's indices still match.
+     */
+    public static java.util.List<Drive.Part> closedChannels(java.util.List<Drive.Part> parts, @Nullable net.minecraft.core.Direction forward) {
+        java.util.List<Drive.Part> out = null;
+        for (int i = 0; i < parts.size(); i++) {
+            Drive.Part p = parts.get(i);
+            if (p.channel() < 0 || p.channel() >= 16 || p.force() <= 0) {
+                continue;
+            }
+            Drive.Role r = forward == null ? p.role(0, 0) : p.role(forward.getStepX(), forward.getStepZ());
+            boolean refused = forward == null ? r != Drive.Role.LIFT && r != Drive.Role.DOWN : r == Drive.Role.FORWARD;
+            if (refused) {
+                if (out == null) {
+                    out = new java.util.ArrayList<>(parts);
+                }
+                out.set(i, new Drive.Part(p.kind(), p.x(), p.y(), p.z(), p.dx(), p.dy(), p.dz(), 0, p.channel(), p.reversible(), p.worldUp(),
+                        p.output(), p.block(), p.steer(), p.vector()));
+            }
+        }
+        return out == null ? parts : java.util.List.copyOf(out);
+    }
 }

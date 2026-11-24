@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "upright=false": {
+      "model": "bsp_mobile:block/mobile_wing"
+    },
+    "upright=true,facing=north": {
+      "model": "bsp_mobile:block/mobile_wing",
+      "x": 90,
+      "y": 90
+    },
+    "upright=true,facing=east": {
+      "model": "bsp_mobile:block/mobile_wing",
+      "x": 90,
+      "y": 180
+    },
+    "upright=true,facing=south": {
+      "model": "bsp_mobile:block/mobile_wing",
+      "x": 90,
+      "y": 90
+    },
+    "upright=true,facing=west": {
+      "model": "bsp_mobile:block/mobile_wing",
+      "x": 90,
+      "y": 180
+    }
+  }
+}

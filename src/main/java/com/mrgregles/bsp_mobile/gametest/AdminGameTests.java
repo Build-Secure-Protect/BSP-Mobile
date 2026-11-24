@@ -95,6 +95,11 @@ public class AdminGameTests {
                 Optional<Blueprints.Saved> saved = Blueprints.save(level, id, name);
                 ValkyrienSkiesBridge.remove(level, id, true);
                 if (saved.isEmpty() || saved.get().blocks() != 3 || !Blueprints.names().contains(name)) {
+                    try {
+                        java.nio.file.Files.deleteIfExists(com.mrgregles.bsp_mobile.construct.Blueprints.file(name)); // no file left behind (MB-22g)
+                    } catch (java.io.IOException ignored) {
+                        // the file is gone or never was
+                    }
                     h.fail("the save must hold the three blocks and be listed: " + saved + " " + Blueprints.names());
                     return;
                 }
@@ -123,7 +128,10 @@ public class AdminGameTests {
                     ValkyrienSkiesBridge.remove(level, copy, true);
                     h.fail("the pasted construct never formed");
                 });
-            }, () -> h.fail("the construct never formed"));
+            }, () -> {
+                com.mrgregles.bsp_mobile.compat.ValkyrienSkiesBridge.remove(h.getLevel(), id, true); // nothing left behind (MB-22g)
+                h.fail("the construct never formed");
+            });
         });
     }
 
@@ -149,10 +157,15 @@ public class AdminGameTests {
                     h.fail("the construct must be listed: listed " + listed + ", rows " + rows);
                     return;
                 }
+                CoreService.coreOf(level, id).ifPresent(be -> com.mrgregles.bsp_mobile.construct.ConstructCache.of(level, be)); // the cache knows it
                 int done = server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "mobile remove " + id);
                 Waits.pollThen(h, TIMEOUT, () -> ValkyrienSkiesBridge.construct(server, id).isEmpty(), () -> {
                     if (done != 1 || !level.getBlockState(brick).is(Blocks.STONE_BRICKS) || !(level.getBlockEntity(corePos) instanceof MobileCoreBlockEntity be) || be.isAssembled()) {
                         h.fail("remove must set the blocks back down with the core unassembled: " + done + " " + level.getBlockState(brick));
+                        return;
+                    }
+                    if (com.mrgregles.bsp_mobile.construct.ConstructCache.peek(id).isPresent()) {
+                        h.fail("remove forgets the construct, as the release key does (MB-22b)");
                         return;
                     }
                     h.succeed();
@@ -160,7 +173,10 @@ public class AdminGameTests {
                     ValkyrienSkiesBridge.remove(level, id, true);
                     h.fail("remove did not take the construct away");
                 });
-            }, () -> h.fail("the construct never formed"));
+            }, () -> {
+                com.mrgregles.bsp_mobile.compat.ValkyrienSkiesBridge.remove(h.getLevel(), id, true); // nothing left behind (MB-22g)
+                h.fail("the construct never formed");
+            });
         });
     }
 }

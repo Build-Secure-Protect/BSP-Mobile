@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "HHH",
+    "IGI"
+  ],
+  "key": {
+    "H": {
+      "item": "bsp_mobile:mobile_air_propeller_heavy_t1"
+    },
+    "I": {
+      "item": "minecraft:iron_block"
+    },
+    "G": {
+      "item": "minecraft:gold_block"
+    }
+  },
+  "result": {
+    "item": "bsp_mobile:mobile_lift_rotor",
+    "count": 1
+  }
+}

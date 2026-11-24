@@ -29,8 +29,8 @@ import java.util.Set;
  * No client classes here, so the GameTests can call it.
  */
 public final class Gather {
-    public static final TagKey<Block> NEVER_MOBILE = TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(BSPMobile.MODID, "never_mobile"));
-    public static final TagKey<Block> ENGINE_BLACKLIST = TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("valkyrienskies", "assemble_blacklist"));
+    public static final TagKey<Block> NEVER_MOBILE = TagKey.create(Registries.BLOCK, new ResourceLocation(BSPMobile.MODID, "never_mobile"));
+    public static final TagKey<Block> ENGINE_BLACKLIST = TagKey.create(Registries.BLOCK, new ResourceLocation("valkyrienskies", "assemble_blacklist"));
     private static final int[][] NEIGHBOURS = neighbours();
 
     public enum Reason { CANNOT_MOVE, ANOTHER_CORE, ADMIN_BLOCK, ENGINE_REFUSES }
@@ -117,7 +117,7 @@ public final class Gather {
 
     public static ResourceLocation id(BlockState state) {
         ResourceLocation key = ForgeRegistries.BLOCKS.getKey(state.getBlock());
-        return key == null ? ResourceLocation.fromNamespaceAndPath("minecraft", "air") : key;
+        return key == null ? new ResourceLocation("minecraft", "air") : key;
     }
 
     private static List<? extends String> configuredList() {

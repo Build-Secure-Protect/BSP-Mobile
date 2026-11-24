@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mobile Jet Concepts</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* MB-14 mock-ups for BSP-Mobile (D71): the jet engine family in three sizes (Small 1x1x1, Medium 2x2x3, Large 3x3x5)
+   and three looks (A Turbofan, B Afterburner, C Iron Turbine), drawn with three.js r128 and animated. Everything round
+   is an octagon, because a Minecraft block model builds a cylinder from two boxes, one turned 45 degrees; the fan
+   blades are the block-entity renderer's own quads and may be any shape. The throttle slider shows the spin and the
+   exhaust glow from live-and-idle to full thrust. */
+:root{ --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --fg:#e8eaf0; --muted:#9aa3b5; --acc:#19d3b0; --board:#0b0d11;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif; color-scheme:dark; }
+@media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){ --bg:#f3f1ea; --panel:#fff; --line:#d9d4c7; --fg:#1a1b20; --muted:#5f6472; --acc:#0c8f78; --board:#e7e3d8; color-scheme:light; } }
+:root[data-theme="light"]{ --bg:#f3f1ea; --panel:#fff; --line:#d9d4c7; --fg:#1a1b20; --muted:#5f6472; --acc:#0c8f78; --board:#e7e3d8; color-scheme:light; }
+body{ background:var(--bg); color:var(--fg); font-family:var(--body); margin:0; font-size:14px; line-height:1.5; }
+.wrap{ max-width:1100px; margin:0 auto; padding:28px 16px 56px; display:flex; flex-direction:column; gap:24px; }
+h1{ font-size:clamp(22px,3.4vw,30px); margin:0; font-family:Oswald,var(--body); letter-spacing:.02em; } h2{ font-size:18px; margin:0; color:var(--acc); } h3{ font-size:16px; margin:0; font-family:Oswald,var(--body); letter-spacing:.03em; }
+.lede{ color:var(--muted); margin:0; max-width:80ch; }
+.card{ background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:14px; display:flex; flex-direction:column; gap:10px; }
+.card p{ margin:0; font-size:13px; color:var(--muted); max-width:90ch; }
+.card p b{ color:var(--fg); }
+.view3d{ width:100%; max-width:1000px; aspect-ratio:2.2/1; background:radial-gradient(ellipse at 50% 85%,#262b36 0%,#0b0d11 70%); border-radius:4px; display:block; }
+.labels{ display:grid; max-width:1000px; grid-template-columns:1fr 1.6fr 2.2fr; font-size:12px; color:var(--muted); text-align:center; }
+.labels span b{ color:var(--fg); font-weight:500; }
+.throttle{ display:flex; align-items:center; gap:12px; font-size:13px; color:var(--muted); }
+.throttle input{ width:220px; accent-color:var(--acc); }
+.throttle output{ color:var(--fg); min-width:5ch; }
+ol{ margin:0; padding-left:22px; } ol li{ margin-bottom:8px; max-width:90ch; } ol b{ color:var(--fg); }
+table{ border-collapse:collapse; font-size:13px; } td,th{ border:1px solid var(--line); padding:4px 10px; text-align:left; } th{ color:var(--muted); font-weight:500; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>The jet engine family: three sizes, three looks</h1>
+  <p class="lede">MB-14 (D71): the jet engine redrawn as shaped, multiblock and animated blocks. Each row shows one look in the three sizes: <b>Small</b> (one block, the present Mobile Jet Engine), <b>Medium</b> (2 wide, 2 tall, 3 long) and <b>Large</b> (3 wide, 3 tall, 5 long). The intake faces the camera; the fans turn with the throttle below. Every round part is an octagon, which is what a block model can build; the blades are drawn by the block-entity renderer and may be any shape.</p>
+</header>
+
+<div class="throttle"><span>Throttle</span><input id="throttle" type="range" min="0" max="100" value="70"><output id="throttleOut">70 %</output><span>· 0 is live and idle (the fan windmills), 100 is full thrust</span></div>
+
+<section class="card"><h3>Look A · Turbofan (default)</h3><p>A modern high-bypass engine: a fat light-grey nacelle with a dark intake lip, a wide fan with a white spinner cone, a slim dark core nozzle out of the back that glows amber under thrust, and a pylon plate underneath that mounts it on the deck. The sizes differ in girth as much as in length: the Large is an airliner engine. <b>Texture notes:</b> nacelle panels with rivet lines and a teal BSP stripe, titanium blades, a sooted nozzle.</p><canvas class="view3d" id="A"></canvas><div class="labels"><span><b>Small</b> 14 px nacelle · 8 blades</span><span><b>Medium</b> 30 px · 12 blades · 2×2×3</span><span><b>Large</b> 46 px · 16 blades, counter-turning core · 3×3×5</span></div></section>
+
+<section class="card"><h3>Look B · Afterburner</h3><p>A fighter's turbojet: a slim gunmetal tube with ribbed casing rings, an open intake with a steel shock cone and the first compressor stage right behind it, and a petal nozzle at the back that throws a blue flame when thrusting. Narrower than its block footprint, so it sits in a cradle of two struts. <b>Texture notes:</b> dark panels with heat-blued nozzle petals (violet to copper), a thin red warning stripe at the intake.</p><canvas class="view3d" id="B"></canvas><div class="labels"><span><b>Small</b> 12 px tube · 10 blades</span><span><b>Medium</b> 26 px · 14 blades · 2×2×3</span><span><b>Large</b> 42 px · 18 blades, flame cone · 3×3×5</span></div></section>
+
+<section class="card"><h3>Look C · Iron Turbine</h3><p>The BSP industrial look that matches the Gyro Cage and the floater: a riveted iron casing with teal seam bands, an open cage of iron bars over a brass fan at the front, a gold-glowing exhaust grille at the back, and a square frame of four corner posts on a base plate. Reads as a machine built on the server rather than an aircraft part. <b>Texture notes:</b> the iron and teal of the set, brass blades, a gold grille.</p><canvas class="view3d" id="C"></canvas><div class="labels"><span><b>Small</b> 14 px casing · 6 brass blades</span><span><b>Medium</b> 30 px · 8 blades · 2×2×3</span><span><b>Large</b> 46 px · 12 blades, double grille · 3×3×5</span></div></section>
+
+<section class="card"><h2>How it is built (the same for every look)</h2>
+<ol>
+<li><b>The shell is block models.</b> The Small is one JSON model of boxes (octagons from box pairs). A multiblock is one controller block (where the item was placed) and filler blocks that each carry a slice of the shell as their own model, picked by a blockstate property, so the engine lights, occludes and bakes like any block, at no per-frame cost.</li>
+<li><b>The fan is the renderer.</b> The controller's block-entity renderer draws the blades, the spinner and the exhaust glow, turning when the construct is live: windmilling slowly at idle, spooling up to full speed with the construct's speed, with the glow following. Parked or unassembled engines stand still.</li>
+<li><b>Placing.</b> The Medium and Large come as one item each; placing needs the footprint free, and the engine faces away from the player (intake toward them). Breaking any block of it drops the item and removes the whole engine.</li>
+<li><b>Counting.</b> The construct counts each engine once, at its controller, with the power of its size; its filler blocks count as blocks aboard like any other.</li>
+</ol>
+<table><tr><th>Size</th><th>Footprint</th><th>Blocks</th><th>Acceleration</th><th>Top speed</th><th>Lift (blocks carried)</th></tr>
+<tr><td>Small</td><td>1 × 1 × 1</td><td>1</td><td>+8</td><td>+8</td><td>100</td></tr>
+<tr><td>Medium</td><td>2 × 2 × 3</td><td>12</td><td>+48</td><td>+16</td><td>600</td></tr>
+<tr><td>Large</td><td>3 × 3 × 5</td><td>45</td><td>+160</td><td>+24</td><td>2,000</td></tr></table>
+</section>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+  const PAL = { nacelle:0xcfd5de, nacelleDark:0x9aa3b1, rim:0x2b3038, titanium:0x6b7280, titaniumLight:0x9aa3b1, white:0xeef1f5, soot:0x2a2d33,
+    gunmetal:0x3a3f4a, gunmetalLight:0x596170, steel:0xb9c1cf, blued:0x6a5a8a, copper:0xb8702a, red:0xd8322c,
+    iron:0x5b6270, ironLight:0x8a93a3, ironDark:0x3b4250, teal:0x19d3b0, gold:0xffd23a, brass:0xb8902a, brassDark:0x8a6a1e,
+    amber:0xff9a2a, flame:0x6fd0ff, flameCore:0xe8f6ff };
+  function std(c,o){ return new THREE.MeshStandardMaterial(Object.assign({ color:c, roughness:.6, metalness:.4 }, o||{})); }
+  function glow(c,i){ return new THREE.MeshStandardMaterial({ color:c, emissive:c, emissiveIntensity:i, roughness:.3, metalness:0, transparent:true, opacity:.95 }); }
+  // octagonal prism along z, flat faces top and bottom (what two boxes, one turned 45 degrees, build in a block model)
+  function oct(rf, rb, len, m, z, y){ const g = new THREE.Mesh(new THREE.CylinderGeometry(rf, rb, len, 8, 1, false, Math.PI/8), m); g.rotation.x = Math.PI/2; g.position.set(0, y||0, z||0); return g; }
+  function shell(rf, rb, len, m, z){ m.side = THREE.DoubleSide; const g = new THREE.Mesh(new THREE.CylinderGeometry(rf, rb, len, 8, 1, true, Math.PI/8), m); g.rotation.x = Math.PI/2; g.position.z = z||0; return g; }
+  function cone(r, len, m, z, back){ const g = new THREE.Mesh(new THREE.ConeGeometry(r, len, 8, 1, false, Math.PI/8), m); g.rotation.x = back ? -Math.PI/2 : Math.PI/2; g.position.z = z; return g; }
+  function box(w,h,d,m,x,y,z){ const g = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), m); g.position.set(x||0,y||0,z||0); return g; }
+  // a fan of n blades from hub radius to r, pitched, turning about z
+  function fan(r, hub, n, width, m, z, twist){ const f = new THREE.Group(); for (let i=0;i<n;i++){ const b = new THREE.Mesh(new THREE.BoxGeometry(width, r-hub, .02), m); b.position.y = hub + (r-hub)/2; b.rotation.y = twist===undefined ? .55 : twist; const h = new THREE.Group(); h.add(b); h.rotation.z = i*2*Math.PI/n; f.add(h); } f.position.z = z; return f; }
+
+  // the sizes: R the shell radius in blocks, L the length, y the centre height, x where it stands on the board
+  const SIZES = [
+    { name:'small',  R:.44, L:.96, y:.5,  x:-4.3, blades:8  },
+    { name:'medium', R:.92, L:2.9, y:1.0, x:-1.9, blades:12 },
+    { name:'large',  R:1.42,L:4.9, y:1.5, x:2.3,  blades:16 },
+  ];
+
+  const looks = {
+    A(s){ const g = new THREE.Group(), fans = [], glows = [];
+      const R = s.R, L = s.L, front = L/2;
+      g.add(shell(R, R*.86, L*.8, std(PAL.nacelle,{roughness:.45,metalness:.3}), L*.05));
+      g.add(shell(R*1.02, R*1.02, L*.08, std(PAL.rim,{metalness:.6}), front-L*.06));
+      g.add(oct(R*.96, R*.96, .03, std(PAL.soot,{roughness:.9}), front-L*.2)); // the dark duct behind the fan
+      const f = fan(R*.84, R*.2, s.blades, R*.26, std(PAL.titanium,{metalness:.8,roughness:.35}), front-L*.1); fans.push({f, rate:1});
+      f.add(cone(R*.2, R*.42, std(PAL.white,{roughness:.5}), R*.12)); g.add(f);
+      g.add(oct(R*.5, R*.38, L*.32, std(PAL.soot,{metalness:.5,roughness:.7}), -L/2+L*.1));
+      const ex = oct(R*.34, R*.34, .02, glow(PAL.amber, 1.2), -L/2-.01); glows.push({m:ex.material, base:1.6}); g.add(ex);
+      if (s.name==='large'){ const core = fan(R*.34, R*.1, 12, R*.1, std(PAL.titaniumLight,{metalness:.8}), -L/2+L*.26, -.5); fans.push({f:core, rate:-1.6}); g.add(core); }
+      if (s.name!=='small'){ g.add(oct(R*1.03,R*1.03,.04,std(PAL.teal,{metalness:.3}),-L*.12)); }
+      // pylon plate and strut
+      g.add(box(R*1.2, .08, L*.62, std(PAL.titanium,{metalness:.6}), 0, -R+.02, -L*.02));
+      g.add(box(R*.5, R*.3, L*.45, std(PAL.rim,{metalness:.6}), 0, -R*.85, -L*.05));
+      return { g, fans, glows };
+    },
+    B(s){ const g = new THREE.Group(), fans = [], glows = [];
+      const R = s.R*.9, L = s.L, front = L/2;
+      g.add(shell(R, R, L*.84, std(PAL.gunmetal,{metalness:.75,roughness:.45}), 0));
+      for (const z of [front-L*.2, 0, -front+L*.22]) g.add(oct(R*1.04, R*1.04, .06, std(PAL.gunmetalLight,{metalness:.8}), z));
+      g.add(oct(R*1.03, R*1.03, .03, std(PAL.red), front-L*.09)); // warning stripe
+      g.add(oct(R*.96, R*.96, .03, std(PAL.soot,{roughness:.9}), front-L*.2));
+      const f = fan(R*.9, R*.22, Math.round(s.blades*1.25), R*.16, std(PAL.steel,{metalness:.9,roughness:.3}), front-L*.08, .4); fans.push({f, rate:1.3});
+      f.add(cone(R*.24, R*.9, std(PAL.steel,{metalness:.9,roughness:.25}), R*.3)); g.add(f);
+      // nozzle petals, angled in
+      const petals = new THREE.Group(); const n = 8;
+      for (let i=0;i<n;i++){ const p = box(R*.75*Math.tan(Math.PI/n)*1.6, .03, L*.16, std(PAL.blued,{metalness:.85,roughness:.35}), 0, R*.78, 0); const a = new THREE.Group(); a.add(p); p.rotation.x = .28; a.rotation.z = i*2*Math.PI/n; petals.add(a); }
+      petals.position.z = -front+L*.02; g.add(petals);
+      g.add(oct(R*.6, R*.6, .02, std(PAL.copper,{metalness:.9}), -front+L*.09));
+      const fl = cone(R*.55, L*.5, glow(PAL.flame, 1.4), -front-L*.2, true); fl.material.opacity = .45; glows.push({m:fl.material, base:1.8, scale:fl}); g.add(fl);
+      const fc = cone(R*.28, L*.34, glow(PAL.flameCore, 2), -front-L*.12, true); glows.push({m:fc.material, base:2.4, scale:fc}); g.add(fc);
+      // cradle: two struts to a base plate
+      const sy = s.y; const plate = box(s.R*2*.9, .08, L*.7, std(PAL.ironDark,{metalness:.6}), 0, -sy+.04, 0); g.add(plate);
+      for (const z of [L*.25, -L*.25]) g.add(box(R*.7, sy-R*.6, .12, std(PAL.gunmetalLight,{metalness:.7}), 0, -sy+(sy-R*.6)/2+.08, z));
+      return { g, fans, glows };
+    },
+    C(s){ const g = new THREE.Group(), fans = [], glows = [];
+      const R = s.R, L = s.L, front = L/2, ironM = std(PAL.iron,{metalness:.55,roughness:.55});
+      g.add(shell(R*.96, R*.96, L*.8, ironM, 0));
+      for (const z of [front-L*.28, -front+L*.3]) g.add(oct(R*1.0, R*1.0, .07, std(PAL.teal,{metalness:.35}), z));
+      g.add(oct(R*.92, R*.92, .03, std(PAL.soot,{roughness:.9}), front-L*.24));
+      const f = fan(R*.78, R*.18, Math.round(s.blades*.75), R*.34, std(PAL.brass,{metalness:.8,roughness:.4}), front-L*.12, .7); fans.push({f, rate:.8});
+      f.add(cone(R*.18, R*.3, std(PAL.brassDark,{metalness:.8}), R*.1)); g.add(f);
+      // the cage: a hub ring and eight bars across the intake
+      const cage = new THREE.Group();
+      cage.add(shell(R*.98, R*.98, .07, std(PAL.ironLight,{metalness:.6}), 0));
+      for (let i=0;i<8;i++){ const bar = box(.06, R*.94, .06, std(PAL.ironLight,{metalness:.6}), 0, R*.47, 0); const a = new THREE.Group(); a.add(bar); a.rotation.z = i*Math.PI/4; cage.add(a); }
+      cage.add(oct(R*.16, R*.16, .08, std(PAL.ironLight,{metalness:.6}), 0));
+      cage.position.z = front-L*.02; g.add(cage);
+      // the exhaust grille with its gold glow
+      g.add(oct(R*.9, R*.9, .05, std(PAL.ironDark,{metalness:.6}), -front+L*.06));
+      for (let i=0;i<5;i++) g.add(box(R*1.6, .05, .06, std(PAL.ironLight,{metalness:.6}), 0, (i-2)*R*.38, -front+L*.08));
+      const ex = oct(R*.72, R*.72, .02, glow(PAL.gold, 1), -front+L*.045); glows.push({m:ex.material, base:1.5}); g.add(ex);
+      if (s.name==='large'){ const ex2 = oct(R*.4, R*.4, .02, glow(PAL.amber, 1), -front+L*.075); glows.push({m:ex2.material, base:2}); g.add(ex2); }
+      // the frame: a base plate and four corner posts
+      const w = s.R*2, sy = s.y;
+      g.add(box(w*.98, .08, L*.9, ironM, 0, -sy+.04, 0));
+      for (const x of [-w/2+.06, w/2-.06]) for (const z of [L*.42, -L*.42]) g.add(box(.12, sy*1.2, .12, std(PAL.ironDark,{metalness:.6}), x, -sy+sy*.6, z));
+      for (const x of [-w/2+.06, w/2-.06]) g.add(box(.08, .08, L*.84, std(PAL.ironDark,{metalness:.6}), x, sy*.2, 0));
+      return { g, fans, glows };
+    },
+  };
+
+  const scenes = [];
+  function build(id){
+    const canvas = document.getElementById(id);
+    const w = canvas.clientWidth || 1000, h = canvas.clientHeight || 455;
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias:true, alpha:true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, 2)); renderer.setSize(w, h, false);
+    const scene = new THREE.Scene();
+    const hw = 6.2, hh = hw*h/w;
+    const cam = new THREE.OrthographicCamera(-hw, hw, hh, -hh, 0.1, 100);
+    cam.position.set(6, 5, 9); cam.lookAt(0, 1.0, 0);
+    scene.add(new THREE.AmbientLight(0xffffff, 0.5));
+    const sun = new THREE.DirectionalLight(0xffffff, 0.95); sun.position.set(4, 8, 6); scene.add(sun);
+    const fill = new THREE.DirectionalLight(0x8899bb, 0.35); fill.position.set(-5, 3, -4); scene.add(fill);
+    const floorA = std(0x3a3f4b,{roughness:.9, metalness:0}), floorB = std(0x343945,{roughness:.9, metalness:0});
+    for (let x=-6;x<=5;x++) for (let z=-3;z<=3;z++) scene.add(box(0.98,0.98,0.98,(x+z)%2?floorA:floorB, x+.5, -0.5, z+.5));
+    const parts = [];
+    for (const s of SIZES){ const r = looks[id](s); r.g.position.set(s.x, s.y, 0); scene.add(r.g); parts.push(r); }
+    scenes.push({ renderer, scene, cam, parts });
+  }
+  for (const id of ['A','B','C']) build(id);
+
+  const slider = document.getElementById('throttle'), out = document.getElementById('throttleOut');
+  let throttle = slider.value/100; slider.addEventListener('input', () => { throttle = slider.value/100; out.textContent = slider.value + ' %'; });
+  let last = performance.now();
+  function frame(now){
+    const dt = Math.min(.05, (now-last)/1000); last = now;
+    const spin = (0.6 + 9*throttle) * 2*Math.PI * dt; // turns a second: idle 0.6, full 9.6
+    for (const sc of scenes){
+      for (const p of sc.parts){
+        for (const f of p.fans) f.f.rotation.z += spin * f.rate;
+        for (const gl of p.glows){ gl.m.emissiveIntensity = gl.base * (0.08 + 0.92*throttle); gl.m.opacity = Math.min(gl.m.opacity0 === undefined ? (gl.m.opacity0 = gl.m.opacity) : gl.m.opacity0, 0.15 + 0.8*throttle); if (gl.scale) gl.scale.scale.set(1, 0.2 + 0.8*throttle, 1); }
+      }
+      sc.renderer.render(sc.scene, sc.cam);
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

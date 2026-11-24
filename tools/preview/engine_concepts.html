@@ -1,0 +1,330 @@
+<title>Mobile Engine Concepts</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* MD-2, B1.1 for BSP-Mobile: the Mobile Engine family (Compact 1x1x1, Inline 1x1xN, V-Engine 2x1xN; DS21, the roster)
+   in three T1 steampunk looks (DS22 A: stained spruce on iron straps, brass, copper going green, firebox amber):
+   A Twin Barrel (a boiler barrel over twin opposed cylinders), B Column Engine (an open iron frame, the cylinder on
+   top, a crosshead in guides), C Oscillating Engine (cylinders rocking on trunnions under the crank). The shaft runs
+   along the engine's length out of the front face, at the block's centre, to drive the propeller or paddlewheel.
+   Every state of A2 is switchable, with the damage overlay of DS26. Baked parts are boxes in 22.5-degree steps;
+   moving parts (crank, rods, crossheads, rocking cylinders, flywheel, needle, coupling) are the renderer's.
+   Layout: a dark workshop board; the stage with its controls, the three looks, then how each is built. */
+:root{
+  --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --fg:#e8eaf0; --muted:#9aa3b5; --acc:#19d3b0; --stage:#0b0d11; --stage-hi:#262b36;
+  --display:"Oswald","Arial Narrow",system-ui,sans-serif; --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace; color-scheme:dark;
+}
+@media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){ --bg:#f3f1ea; --panel:#ffffff; --line:#d9d4c7; --fg:#1a1b20; --muted:#5f6472; --acc:#0c8f78; --stage:#1a1d24; --stage-hi:#343a47; color-scheme:light; } }
+:root[data-theme="light"]{ --bg:#f3f1ea; --panel:#ffffff; --line:#d9d4c7; --fg:#1a1b20; --muted:#5f6472; --acc:#0c8f78; --stage:#1a1d24; --stage-hi:#343a47; color-scheme:light; }
+:root[data-theme="dark"]{ --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --fg:#e8eaf0; --muted:#9aa3b5; --acc:#19d3b0; --stage:#0b0d11; --stage-hi:#262b36; color-scheme:dark; }
+body{ background:var(--bg); color:var(--fg); font-family:var(--body); font-size:14px; line-height:1.5; }
+.wrap{ max-width:1100px; margin:0 auto; padding-block:28px 56px; padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px)); display:flex; flex-direction:column; gap:22px; }
+h1{ font-family:var(--display); font-weight:600; letter-spacing:.02em; font-size:clamp(22px,3.4vw,30px); margin:0; text-wrap:balance; }
+h2{ font-family:var(--display); font-weight:400; letter-spacing:.03em; font-size:19px; margin:0; }
+h2 small{ font-family:var(--body); font-size:13px; color:var(--acc); margin-left:6px; }
+.lede{ color:var(--muted); margin:0; max-width:80ch; }
+.card{ background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:14px; display:flex; flex-direction:column; gap:12px; min-width:0; }
+.card p{ margin:0; color:var(--muted); font-size:13px; max-width:92ch; }
+.card p b{ color:var(--fg); font-weight:500; }
+.controls{ display:flex; flex-wrap:wrap; gap:10px 20px; align-items:center; font-size:13px; color:var(--muted); }
+.controls label{ display:flex; align-items:center; gap:8px; }
+.controls select{ font:inherit; background:var(--panel); color:var(--fg); border:1px solid var(--line); border-radius:4px; padding:3px 6px; }
+.controls input[type=range]{ width:140px; accent-color:var(--acc); }
+.controls output{ color:var(--fg); font-family:var(--mono); min-width:4ch; font-variant-numeric:tabular-nums; }
+:focus-visible{ outline:2px solid var(--acc); outline-offset:2px; }
+.view3d{ width:100%; max-width:100%; aspect-ratio:2.3/1; display:block; border-radius:4px; background:radial-gradient(ellipse at 50% 85%, var(--stage-hi) 0%, var(--stage) 70%); touch-action:none; cursor:grab; }
+.labels{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; text-align:center; font-size:12px; color:var(--muted); }
+.labels b{ display:block; color:var(--fg); font-family:var(--display); font-weight:400; letter-spacing:.04em; font-size:14px; }
+.looks{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+.looks .card{ gap:8px; }
+.faces{ display:flex; flex-wrap:wrap; gap:12px; }
+.faces figure{ margin:0; text-align:center; font-size:11px; color:var(--muted); }
+.faces canvas{ width:56px; height:56px; image-rendering:pixelated; border:1px solid var(--line); display:block; }
+.tablewrap{ overflow-x:auto; }
+table{ border-collapse:collapse; font-size:13px; width:100%; min-width:760px; }
+th,td{ border:1px solid var(--line); padding:6px 9px; text-align:left; vertical-align:top; }
+th{ color:var(--muted); font-weight:500; } td:first-child{ color:var(--fg); }
+ol{ margin:0; padding-left:22px; } ol li{ margin-bottom:6px; max-width:92ch; } ol b{ color:var(--fg); }
+@media (max-width:760px){ .looks{ grid-template-columns:1fr; } .labels{ font-size:11px; } .view3d{ aspect-ratio:1.5/1; } }
+</style>
+
+<div class="wrap">
+<header>
+  <h1>The Mobile Engine family: three steam looks</h1>
+  <p class="lede">MD-2, B1.1. The T1 engine that turns a propeller or paddlewheel on its front face. It comes <b>compact</b> (one block, one cylinder set), <b>inline</b> (one cylinder set per block, as long as you build it) and as a <b>V-engine</b> (two blocks wide, two banks). The shaft leaves the front face at the block's centre, so the propeller or paddlewheel in front of it lines up. Every look is in the T1 style (DS22): stained spruce, iron straps, brass, copper going green, a firebox amber glow. Pick a size and a state; drag the stage to turn the engines.</p>
+</header>
+
+<section class="card">
+  <div class="controls">
+    <label for="variant">Size <select id="variant"><option value="1">Compact, 1 block</option><option value="3" selected>Inline, 3 long</option><option value="5">Inline, 5 long</option><option value="v3">V-Engine, 2 wide, 3 long</option></select></label>
+    <label for="state">State <select id="state"><option value="off">Off</option><option value="idle">Idle</option><option value="run" selected>Running</option><option value="starve">Starving (winds down over 3 s)</option><option value="b1">Damaged, below 75 %</option><option value="b2">Damaged, below 50 %</option><option value="b3">Damaged, below 25 %</option><option value="dead">Destroyed</option></select></label>
+    <label for="throttle">Throttle <input id="throttle" type="range" min="0" max="100" value="70"><output id="throttleOut">70 %</output></label>
+  </div>
+  <canvas class="view3d" id="stage" aria-label="Three Mobile Engine looks"></canvas>
+  <div class="labels"><span><b>A · Twin Barrel</b>default</span><span><b>B · Column Engine</b></span><span><b>C · Oscillating Engine</b></span></div>
+</section>
+
+<div class="looks">
+  <section class="card"><h2>A · Twin Barrel <small>default</small></h2>
+    <p>The research's brief. A <b>boiler barrel</b> of spruce lagging in brass bands runs along the top, with a sooted stack on the front block and a <b>firebox door</b> glowing at the back. Under it, on each block, <b>twin copper cylinders</b> lie either side and their piston rods meet at the crank: you see both rods punch in and out. The V-engine tilts the twin cylinders up into a V.</p></section>
+  <section class="card"><h2>B · Column Engine</h2>
+    <p>A marine engine room in one block. <b>Four iron columns</b> on a spruce bed hold a cylinder plate; a fat <b>copper cylinder</b> sits on top, and below it a <b>crosshead</b> slides in its guides and drives the crank in an open pit. A copper steam pipe runs along the top, a flywheel turns at the back. The V-engine leans two cylinders out to each side.</p></section>
+  <section class="card"><h2>C · Oscillating Engine</h2>
+    <p>The paddle-steamer engine. The <b>cylinders hang below the crank on brass trunnions and rock</b> as it turns, so the whole cylinder swings instead of a rod sliding. Iron A-frame standards carry the shaft; a copper exhaust pipe climbs out of the back block, and a flywheel turns behind. The lowest and widest-moving of the three; the V-engine rocks two cylinders in a V.</p></section>
+</div>
+
+<section class="card">
+  <h2>How each is built</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Piece</th><th>Baked block model (DS9)</th><th>Moving part (renderer), and its pivot</th></tr>
+    <tr><td>Front block (crank end)</td><td>The bed, the output bearing, the pressure gauge's brass ring and backing plate, the channel badge (a brass plate with a dye-coloured enamel disc, DS2); A: the stack</td><td>The output coupling, turning on the shaft axis at the face's centre (8, 8); the gauge needle, pivot at the gauge's centre, swinging with the engine's output</td></tr>
+    <tr><td>Each cylinder block</td><td>A: the barrel segment and its brass band, the two cylinders, the bearing pedestal. B: the four columns, the cylinder plate and cylinder, the crosshead guides, the steam pipe. C: the A-frame standards, the trunnion bearings, the bed</td><td>The crank webs and pin, turning on the shaft axis (8, 8); the connecting rods, from the crank pin to the crosshead; A and B: the piston rods and crossheads, sliding along the cylinder's axis; C: the cylinder itself, rocking on its trunnion axis (8, 2.5) toward the crank pin</td></tr>
+    <tr><td>Back block (tail)</td><td>A: the firebox door frame (its glow is an emissive layer). B and C: the flywheel bearing</td><td>B and C: the flywheel, on the shaft axis</td></tr>
+    <tr><td>The shaft</td><td>none</td><td>One shaft through every block, turning on (8, 8); in a grown engine each block's crank sits a fraction of a turn after the last, so the cylinders fire in sequence</td></tr>
+  </table></div>
+  <p>The damage overlay (DS26) lies over the baked parts only; the moving parts stay clean. A: the stack rises 4 px above the block. Everything else stays inside its block, so engines can sit flush in a hull.</p>
+  <div class="faces" id="faces"></div>
+</section>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+  'use strict';
+  // ---- 16 px faces in the T1 style (the tier sheet's painters) --------------------------------------------------
+  function rng(seed){ let a = seed >>> 0; return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function px(ctx, x, y, c, a){ if (x < 0 || y < 0 || x > 15 || y > 15) return; ctx.globalAlpha = a === undefined ? 1 : Math.max(0, Math.min(1, a)); ctx.fillStyle = c; ctx.fillRect(x, y, 1, 1); ctx.globalAlpha = 1; }
+  function field(r, cells){ const g = []; for (let i=0;i<=cells;i++){ g.push([]); for (let j=0;j<=cells;j++) g[i].push(r()*2-1); }
+    return (x, y) => { const fx = x/16*cells, fy = y/16*cells, ix = Math.floor(fx), iy = Math.floor(fy), tx = fx-ix, ty = fy-iy;
+      return (g[iy][ix]*(1-tx) + g[iy][ix+1]*tx)*(1-ty) + (g[iy+1][ix]*(1-tx) + g[iy+1][ix+1]*tx)*ty; }; }
+  function mottle(ctx, r, ramp, mid, spread){ const f = field(r, 4); for (let y=0;y<16;y++) for (let x=0;x<16;x++){ let v = mid + f(x,y)*spread + (r()-.5)*1.1; v = Math.max(0, Math.min(ramp.length-1, Math.round(v))); px(ctx, x, y, ramp[v]); } }
+  function bevel(ctx, ramp){ for (let i=0;i<16;i++){ px(ctx, i, 0, ramp[4], .6); px(ctx, 0, i, ramp[3], .45); px(ctx, i, 15, ramp[0], .75); px(ctx, 15, i, ramp[0], .55); } }
+  function rivet(ctx, x, y, ramp){ px(ctx, x, y, ramp[0]); px(ctx, x-1, y-1, ramp[4], .7); px(ctx, x+1, y+1, ramp[0], .35); }
+  function streaks(ctx, r, n, col, a, y0){ for (let i=0;i<n;i++){ const x = Math.floor(r()*16), s = y0, len = 3 + Math.floor(r()*5); for (let k=0;k<len;k++) px(ctx, x, s+k, col, a*(1 - k/len)); } }
+  function c16(draw, seed){ const c = document.createElement('canvas'); c.width = c.height = 16; draw(c.getContext('2d'), rng(seed)); return c; }
+  const R = { spruce:['#3b2614','#4f331b','#634124','#77502e','#8a6038'], iron:['#2a2b2f','#3a3b40','#4c4e54','#606269','#777a82'],
+    brass:['#5e4415','#80601f','#a5802c','#c9a145','#e8c96e'], copper:['#4b2412','#6d3519','#8f4a22','#b0622f','#cf8148'], steel:['#5a5f66','#70767e','#878d95','#9ea4ac','#b8bdc4'] };
+  const FACES = {
+    spruce: c16((ctx, r) => { const f = field(r, 4); for (let k=0;k<4;k++){ const off = (r()-.5)*1.6, joint = 2 + Math.floor(r()*12);
+        for (let y=4*k;y<4*k+4;y++) for (let x=0;x<16;x++){ let v = 2 + off + f(x,y)*.7 + (r()-.5)*.9; if ((x*3 + k*5 + y) % 9 === 0 && r() < .7) v -= 1.2; v = Math.max(0, Math.min(4, Math.round(v))); px(ctx, x, y, R.spruce[v]); }
+        for (let x=0;x<16;x++) px(ctx, x, 4*k+3, R.spruce[0], .85); px(ctx, joint, 4*k, R.spruce[0]); px(ctx, joint, 4*k+1, R.spruce[0]); }
+      for (const sx of [3, 11]){ for (let y=0;y<16;y++){ px(ctx, sx, y, R.iron[2]); px(ctx, sx+1, y, R.iron[1]); px(ctx, sx-1, y, R.iron[0], .5); } for (let y=1;y<16;y+=4) rivet(ctx, sx, y, R.iron); }
+      for (let y=12;y<16;y++) for (let x=0;x<16;x++) if (r() < .5) px(ctx, x, y, '#141210', .1*(y-11)); }, 11),
+    brass: c16((ctx, r) => { mottle(ctx, r, R.brass, 2.4, .9); for (let y=0;y<16;y++){ px(ctx, 5, y, R.brass[4], .55); px(ctx, 12, y, R.brass[1], .4); }
+      for (let x=0;x<16;x++){ px(ctx, x, 2, R.brass[4], .6); px(ctx, x, 13, R.brass[0], .5); } bevel(ctx, R.brass); for (let i=0;i<3;i++) px(ctx, Math.floor(r()*16), 12 + Math.floor(r()*4), '#4f9a7f', .85); }, 12),
+    copper: c16((ctx, r) => { mottle(ctx, r, R.copper, 2.2, 1); for (let x=0;x<16;x++){ px(ctx, x, 3, R.copper[4], .55); px(ctx, x, 4, R.copper[0], .45); px(ctx, x, 12, R.copper[4], .5); px(ctx, x, 13, R.copper[0], .45); }
+      for (let x=2;x<16;x+=4){ rivet(ctx, x, 8, R.copper); } bevel(ctx, R.copper); streaks(ctx, r, 3, '#5fa58a', .55, 9); for (let i=0;i<5;i++) px(ctx, Math.floor(r()*16), Math.floor(r()*16), '#4f9a7f', .6); }, 13),
+    iron: c16((ctx, r) => { mottle(ctx, r, R.iron, 2, 1.1); for (let x=0;x<16;x++){ px(ctx, x, 7, R.iron[0]); px(ctx, x, 8, R.iron[4], .5); } for (let x=2;x<16;x+=4){ rivet(ctx, x, 5, R.iron); rivet(ctx, x, 11, R.iron); }
+      bevel(ctx, R.iron); streaks(ctx, r, 2, '#6a3a1c', .5, 9); }, 14),
+    soot: c16((ctx, r) => { mottle(ctx, r, ['#121214','#1a1a1d','#232326','#2d2d31','#38383c'], 2, 1); bevel(ctx, ['#0c0c0e','#151517','#1e1e21','#28282c','#38383c']); }, 15),
+    steel: c16((ctx, r) => { mottle(ctx, r, R.steel, 2.4, .8); for (let y=0;y<16;y++){ px(ctx, 4, y, R.steel[4], .5); px(ctx, 11, y, R.steel[0], .4); } }, 16),
+    glow: c16((ctx, r) => { for (let y=0;y<16;y++) for (let x=0;x<16;x++){ const d = Math.hypot(x-7.5, y-9); const k = Math.max(0, 1 - d/10); const v = Math.round(90 + 165*k*(.8 + r()*.2)); px(ctx, x, y, `rgb(${v},${v},${v})`); }
+      for (let x=1;x<15;x+=3) for (let y=10;y<15;y++) px(ctx, x, y, '#2a2a2a', .6); }, 17)
+  };
+  // DS26 overlays: A's cracks and soot on band 1; A with C's edge wear on bands 2 and 3
+  function walk(r, x, y, n, d, wob){ const p = []; for (let i=0;i<n;i++){ p.push([x, y]); x += d[0] + (r() < wob ? (r() < .5 ? -1 : 1) : 0); y += d[1] + (r() < wob*.5 ? (r() < .5 ? -1 : 1) : 0); } return p; }
+  function crack(ctx, pts, a){ for (const [x,y] of pts){ px(ctx, x, y, '#0e0c0b', a); px(ctx, x+1, y, '#d9c7a8', .3*a); } }
+  function sootP(ctx, r, cx, cy, rad, a){ for (let y=0;y<16;y++) for (let x=0;x<16;x++){ const d = Math.hypot(x-cx, y-cy)/rad; if (d < 1 && r() < .8) px(ctx, x, y, '#141210', a*(1-d)); } }
+  function corner(ctx, cx, cy, n){ const sx = cx === 0 ? 1 : -1, sy = cy === 0 ? 1 : -1; for (let i=0;i<n;i++) for (let j=0;j<n-i;j++) px(ctx, cx + sx*i, cy + sy*j, '#070707', .9); for (let i=0;i<=n;i++) px(ctx, cx + sx*i, cy + sy*(n-i), '#d9c7a8', .4); }
+  const OVER = [
+    c16((ctx, r) => { crack(ctx, walk(r, 11, 3, 5, [0,1], .5), .85); sootP(ctx, r, 1, 15, 4, .3); }, 31),
+    c16((ctx, r) => { const m = walk(r, 9, 1, 10, [0,1], .6); crack(ctx, m, .95); crack(ctx, walk(r, m[4][0], m[4][1], 5, [1,0], .5), .9); sootP(ctx, r, 0, 16, 7, .45);
+      for (const [x,y] of [[0,0],[15,0],[0,15],[15,15]]) corner(ctx, x, y, 3); crack(ctx, walk(r, 0, 7, 4, [1,0], .4), .85); }, 32),
+    c16((ctx, r) => { for (const [x,y,d] of [[8,0,[0,1]],[0,6,[1,0]],[15,9,[-1,0]],[5,15,[0,-1]]]) crack(ctx, walk(r, x, y, 9, d, .55), .95); sootP(ctx, r, 3, 13, 8, .6); sootP(ctx, r, 13, 3, 6, .45);
+      for (const [x,y] of [[0,0],[15,0],[0,15],[15,15]]) corner(ctx, x, y, 4); }, 33)
+  ];
+  const facesEl = document.getElementById('faces');
+  for (const [k, label] of [['spruce','spruce on straps'],['brass','brass'],['copper','copper'],['iron','iron'],['soot','sooted iron'],['steel','rods'],['glow','firebox (glow layer)']]){
+    const f = document.createElement('figure'), c = document.createElement('canvas'); c.width = c.height = 16; const g = c.getContext('2d'); g.drawImage(FACES[k], 0, 0);
+    if (k === 'glow'){ g.globalCompositeOperation = 'multiply'; g.fillStyle = '#ff8a2a'; g.fillRect(0, 0, 16, 16); }
+    f.appendChild(c); f.appendChild(document.createTextNode(label)); facesEl.appendChild(f);
+  }
+  if (typeof THREE === 'undefined') return;
+
+  // ---- three.js helpers in pixels (16 to the block) --------------------------------------------------------------
+  const P = 1/16, TAN = Math.tan(Math.PI/8);
+  function tex(c){ const t = new THREE.CanvasTexture(c); t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; }
+  const M = {}; for (const k of ['spruce','brass','copper','iron','soot','steel']) M[k] = new THREE.MeshStandardMaterial({ map:tex(FACES[k]), roughness:k === 'brass' || k === 'steel' ? .45 : .75, metalness:k === 'spruce' ? 0 : .35 });
+  const OM = OVER.map(c => new THREE.MeshBasicMaterial({ map:tex(c), transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-2 }));
+  // a box whose faces keep 16 texels to the block, as a block model's faces do
+  function uvBox(w, h, d){ const g = new THREE.BoxGeometry(w*P, h*P, d*P); const uv = g.attributes.uv; const dims = [[d,h],[d,h],[w,d],[w,d],[w,h],[w,h]];
+    for (let f=0;f<6;f++) for (let i=0;i<4;i++){ const j = f*4 + i; uv.setXY(j, uv.getX(j)*dims[f][0]/16, uv.getY(j)*dims[f][1]/16); } return g; }
+
+  function buildEngine(look, n, isV){
+    const g = new THREE.Group(), baked = [], movers = [], glows = [], emit = [];
+    const W = isV ? 32 : 16, H2 = W/2;
+    function bk(w, h, d, mat, x, y, z, rz, ry){ const m = new THREE.Mesh(uvBox(w, h, d), mat); m.position.set(x*P, y*P, z*P); if (rz) m.rotation.z = rz; if (ry) m.rotation.y = ry; g.add(m); baked.push(m); return m; }
+    function octZ(r, z0, z1, mat, x, y){ for (const a of [0, Math.PI/4, Math.PI/2, 3*Math.PI/4]) bk(2*r, 2*r*TAN, z1 - z0, mat, x, y, (z0 + z1)/2, a); }
+    function octY(r, y0, y1, mat, x, z){ for (const a of [0, Math.PI/4, Math.PI/2, 3*Math.PI/4]) bk(2*r, y1 - y0, 2*r*TAN, mat, x, (y0 + y1)/2, z, 0, a); }
+    function along(w, d, mat, ux, uy, s0, s1, z, cx, cy){ const L = s1 - s0, m = bk(w, L, d, mat, (cx||0) + ux*(s0 + L/2), (cy === undefined ? 8 : cy) + uy*(s0 + L/2), z, Math.atan2(-ux, uy)); return m; }
+    function moving(w, d, mat){ const m = new THREE.Mesh(uvBox(w, 1, d), mat); g.add(m); return m; }
+    function place(m, ax, ay, bx, by, z){ const dx = bx - ax, dy = by - ay, L = Math.hypot(dx, dy); m.position.set((ax + bx)/2*P, (ay + by)/2*P, z*P); m.rotation.z = Math.atan2(-dx, dy); m.scale.y = Math.max(.01, L); }
+
+    // the cylinder banks: direction from the crank (beta from straight up, toward +x), slider or rocking; baked cylinders
+    // keep to a block model's 22.5-degree steps (90 is a plain box turned on its side), rocking ones are the renderer's
+    const deg = Math.PI/180;
+    const BANKS = {
+      A: isV ? { list:[45, -45].map(b => ({ b:b*deg, kind:'slide' })), rc:2, lr:4.5, cs:7, ce:11, bore:5 } : { list:[90, -90].map(b => ({ b:b*deg, kind:'slide' })), rc:1.5, lr:2.6, cs:4.5, ce:8, bore:4 },
+      B: isV ? { list:[22.5, -22.5].map(b => ({ b:b*deg, kind:'slide' })), rc:1.8, lr:3.5, cs:5.9, ce:8.6, bore:5 } : { list:[{ b:0, kind:'slide' }], rc:1.5, lr:3, cs:5.1, ce:8, bore:7 },
+      C: isV ? { list:[135, -135].map(b => ({ b:b*deg, kind:'osc' })), rc:1.8, dp:5.5, cl:3.6, bore:5 } : { list:[{ b:Math.PI, kind:'osc' }], rc:1.8, dp:5.5, cl:3.6, bore:6 }
+    }[look];
+
+    for (let k=0;k<n;k++){
+      const z0 = -(k + 1)*16, z1 = -k*16, zc = (z0 + z1)/2, first = k === 0, last = k === n - 1;
+      // the bed and the bearings
+      bk(W, look === 'C' ? 1.5 : 2.5, 16, M.spruce, 0, look === 'C' ? .75 : 1.25, zc);
+      if (look === 'A'){
+        octZ(3.2, z0, z1, M.spruce, 0, 12.8); octZ(3.45, z1 - 1.2, z1, M.brass, 0, 12.8);       // the barrel and its band
+        for (const z of [z0 + 1, z1 - 1]) bk(4, 6.5, 1.6, M.iron, 0, 5.75, z);                  // bearing pedestals
+        const B = BANKS; for (const bank of B.list){ const ux = Math.sin(bank.b), uy = Math.cos(bank.b);
+          along(B.bore, 9, M.copper, ux, uy, B.cs, B.ce, zc); along(B.bore + .8, 1.2, M.brass, ux, uy, B.ce - 1.1, B.ce, zc - 4.2); along(B.bore + .8, 1.2, M.brass, ux, uy, B.ce - 1.1, B.ce, zc + 4.2);
+          emit.push({ x:ux*B.ce, y:8 + uy*B.ce, z:zc, kind:'drain' }); }
+        if (first){ octY(1.4, 15.5, 20, M.soot, 0, zc + 3); emit.push({ x:0, y:20.3, z:zc + 3, kind:'stack' }); }
+        if (last){ bk(9, 6.5, 1, M.iron, 0, 5.5, z0 - .3); const door = new THREE.Mesh(uvBox(6.4, 4.4, .4), new THREE.MeshBasicMaterial({ map:tex(FACES.glow), color:0xff8a2a })); door.position.set(0, 5.4*P, (z0 - .85)*P); g.add(door); glows.push(door.material); }
+      }
+      if (look === 'B'){
+        const B = BANKS;
+        for (const [x, z] of [[-H2 + 1.5, z0 + 1.5], [H2 - 1.5, z0 + 1.5], [-H2 + 1.5, z1 - 1.5], [H2 - 1.5, z1 - 1.5]]) bk(2, 10.5, 2, M.iron, x, 7.75, z);
+        for (const z of [z0 + 1, z1 - 1]) bk(3.5, 3.5, 1.6, M.brass, 0, 8, z);
+        if (!isV){ bk(W, 1.2, 16, M.iron, 0, 12.6, zc); octY(3.6, 13.2, 16, M.copper, 0, zc); octY(3.85, 15, 15.8, M.brass, 0, zc); for (const x of [-1.6, 1.6]) bk(.8, 7, .8, M.steel, x, 8.5, zc); emit.push({ x:-4, y:13, z:zc, kind:'drain' }); }
+        else for (const bank of B.list){ const ux = Math.sin(bank.b), uy = Math.cos(bank.b); along(B.bore, 7, M.copper, ux, uy, B.cs, B.ce, zc); along(B.bore + .8, 1, M.brass, ux, uy, B.ce - 1, B.ce, zc);
+          for (const off of [-1.5, 1.5]) along(.8, .8, M.steel, ux, uy, 2.4, B.cs, zc + off); emit.push({ x:ux*B.ce, y:8 + uy*B.ce, z:zc, kind:'drain' }); }
+        octZ(.9, z0, z1, M.copper, -H2 + 3.5, 15);                                                   // steam pipe along the top
+      }
+      if (look === 'C'){
+        const B = BANKS;
+        for (const z of [z0 + 1, z1 - 1]){ bk(W - 3, 1.6, 1.4, M.iron, 0, 2.3, z); for (const s of [-1, 1]) bk(1.4, 7.5, 1.4, M.iron, s*2.2, 5.4, z, s*Math.PI/8); bk(3.4, 3, 1.6, M.brass, 0, 8, z); }
+        for (const bank of B.list){ const ux = Math.sin(bank.b), uy = Math.cos(bank.b), pxv = ux*B.dp, pyv = 8 + uy*B.dp; for (const z of [z0 + 2.6, z1 - 2.6]) bk(2.2, 2.2, 1.4, M.brass, pxv, pyv, z); }
+        if (last){ octY(.9, 4, 18, M.copper, H2 - 2, z0 + 3); emit.push({ x:H2 - 2, y:18.3, z:z0 + 3, kind:'stack' }); }
+      }
+      // moving: the crank webs and pin, the rods and pistons or rocking cylinders
+      const crank = new THREE.Group(); crank.position.set(0, 8*P, zc*P); g.add(crank);
+      for (const off of [-2.2, 2.2]){ const w = new THREE.Mesh(uvBox(2.4, BANKS.rc + 2.2, 1.2), M.iron); w.position.set(0, (BANKS.rc/2)*P, off*P); crank.add(w); }
+      const pin = new THREE.Mesh(uvBox(1, 1, 5.6), M.steel); pin.position.set(0, BANKS.rc*P, 0); crank.add(pin);
+      const phase = k*2*Math.PI/n;
+      const parts = BANKS.list.map(bank => {
+        const ux = Math.sin(bank.b), uy = Math.cos(bank.b);
+        if (bank.kind === 'slide') return { bank, ux, uy, rod:moving(1, 1, M.steel), prod:moving(.8, .8, M.steel), head:(() => { const h = new THREE.Mesh(uvBox(2, 1.6, 2), M.brass); g.add(h); return h; })() };
+        const cyl = new THREE.Mesh(uvBox(BANKS.bore, 1, 6), M.copper); g.add(cyl); const cap = new THREE.Mesh(uvBox(BANKS.bore + .8, 1, 6.6), M.brass); g.add(cap);
+        return { bank, ux, uy, cyl, cap, prod:moving(.9, .9, M.steel) };
+      });
+      movers.push({ crank, phase, zc, parts });
+    }
+    // the shaft, the output coupling and the flywheel
+    const shaft = new THREE.Mesh(uvBox(1.4, 1.4, n*16 + 2), M.steel); shaft.position.set(0, 8*P, (-n*8 + 1)*P); g.add(shaft);
+    const coupling = new THREE.Group(); coupling.position.set(0, 8*P, 1*P); g.add(coupling);
+    coupling.add(new THREE.Mesh(uvBox(4, 4, 2), M.brass)); for (const a of [0, Math.PI/2]){ const b = new THREE.Mesh(uvBox(.8, .8, 2.4), M.soot); b.position.set(Math.cos(a)*1.4*P, Math.sin(a)*1.4*P, 0); coupling.add(b); }
+    bk(6, 6, 1, M.brass, 0, 8, -.5);                                                                    // the output bearing on the front face
+    let fly = null;
+    if (look !== 'A'){ fly = new THREE.Group(); fly.position.set(0, 8*P, (-n*16 - 1.4)*P); g.add(fly);
+      for (let i=0;i<8;i++){ const a = i*Math.PI/4, r = 6; const pl = new THREE.Mesh(uvBox(2*r*TAN + .1, 1.4, 1.6), M.iron); pl.position.set(Math.sin(a)*r*P, Math.cos(a)*r*P, 0); pl.rotation.z = -a; fly.add(pl); }
+      for (let i=0;i<4;i++){ const s = new THREE.Mesh(uvBox(.9, 11, 1), M.iron); s.rotation.z = i*Math.PI/4; fly.add(s); } bk(3, 7, 1.4, M.brass, 0, 4.5, -n*16 + .2); }
+    // the pressure gauge with its needle, and the channel badge (DS2: the dye colour of the channel)
+    bk(5.4, 5.4, .8, M.iron, -H2 + 3.8, 12.6, .3); bk(1.4, 7.4, 1.4, M.iron, -H2 + 3.8, 6.2, -.4);    // the gauge on its post
+    for (const a of [0, Math.PI/4, Math.PI/2, 3*Math.PI/4]) bk(4.4, 4.4*TAN, .6, M.brass, -H2 + 3.8, 12.6, .9, a);
+    const face = new THREE.Mesh(new THREE.CircleGeometry(1.8*P, 8, Math.PI/8), new THREE.MeshBasicMaterial({ color:0xffd9a0 })); face.position.set((-H2 + 3.8)*P, 12.6*P, 1.25*P); g.add(face); glows.push(face.material);
+    const needle = new THREE.Group(); needle.position.set((-H2 + 3.8)*P, 12.6*P, 1.35*P); g.add(needle); const nd = new THREE.Mesh(uvBox(.4, 1.6, .2), new THREE.MeshBasicMaterial({ color:0x1a0f08 })); nd.position.y = .7*P; needle.add(nd);
+    bk(.8, 4, 4, M.brass, H2 + .3, 5, -8); const dye = new THREE.Mesh(uvBox(.4, 2.2, 2.2), new THREE.MeshStandardMaterial({ color:0xb02e26, roughness:.3 })); dye.position.set((H2 + .8)*P, 5*P, -8*P); g.add(dye);
+
+    // damage overlays: one see-through copy of every baked part per band
+    const overlays = [[], [], []];
+    // projected once per block face, as vanilla projects its breaking cracks: each vertex takes its UV from where it
+    // sits in the block, so a block's faces show one whole overlay however many parts the face is made of
+    for (const m of baked){ m.updateMatrix(); const geo = m.geometry.clone(); geo.applyMatrix4(m.matrix);
+      const pos = geo.attributes.position, nor = geo.attributes.normal, uv = geo.attributes.uv;
+      for (let i=0;i<pos.count;i++){ const nx = Math.abs(nor.getX(i)), ny = Math.abs(nor.getY(i)), nz = Math.abs(nor.getZ(i));
+        pos.setXYZ(i, pos.getX(i) + nor.getX(i)*.004, pos.getY(i) + nor.getY(i)*.004, pos.getZ(i) + nor.getZ(i)*.004);
+        const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+        if (nx >= ny && nx >= nz) uv.setXY(i, z, y); else if (ny >= nz) uv.setXY(i, x, z); else uv.setXY(i, x, y); }
+      for (let b=0;b<3;b++){ const o = new THREE.Mesh(geo, OM[b]); o.visible = false; g.add(o); overlays[b].push(o); } }
+
+    function update(theta, level){
+      for (const mv of movers){ const t = theta + mv.phase; mv.crank.rotation.z = -t; const pinX = BANKS.rc*Math.sin(t), pinY = 8 + BANKS.rc*Math.cos(t);
+        for (const p of mv.parts){
+          if (p.bank.kind === 'slide'){ const Px = pinX, Py = pinY - 8, alongV = Px*p.ux + Py*p.uy, perp = Px*p.uy - Py*p.ux; const s = alongV + Math.sqrt(Math.max(0, BANKS.lr*BANKS.lr - perp*perp));
+            const cx = p.ux*s, cy = 8 + p.uy*s; place(p.rod, pinX, pinY, cx, cy, mv.zc); place(p.prod, cx, cy, p.ux*BANKS.cs, 8 + p.uy*BANKS.cs, mv.zc);
+            p.head.position.set(cx*P, cy*P, mv.zc*P); p.head.rotation.z = Math.atan2(-p.ux, p.uy); }
+          else { const qx = p.ux*BANKS.dp, qy = 8 + p.uy*BANKS.dp, dx = pinX - qx, dy = pinY - qy, L = Math.hypot(dx, dy), vx = dx/L, vy = dy/L;
+            place(p.cyl, qx - vx*.8, qy - vy*.8, qx + vx*BANKS.cl, qy + vy*BANKS.cl, mv.zc); place(p.cap, qx + vx*(BANKS.cl - .6), qy + vy*(BANKS.cl - .6), qx + vx*BANKS.cl, qy + vy*BANKS.cl, mv.zc);
+            place(p.prod, qx + vx*BANKS.cl, qy + vy*BANKS.cl, pinX, pinY, mv.zc); }
+        } }
+      shaft.rotation.z = -theta; coupling.rotation.z = -theta; if (fly) fly.rotation.z = -theta;
+      needle.rotation.z = 1.6 - 3.2*level;
+    }
+    return { g, baked, overlays, glows, emit, update, W, n };
+  }
+
+  // ---- the stage ---------------------------------------------------------------------------------------------------
+  const cv = document.getElementById('stage');
+  const renderer = new THREE.WebGLRenderer({ canvas:cv, antialias:true, alpha:true }); renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(26, 2.3, .1, 200);
+  scene.add(new THREE.AmbientLight(0xffffff, .55)); const sun = new THREE.DirectionalLight(0xffffff, .85); sun.position.set(-5, 8, 7); scene.add(sun);
+  const back = new THREE.DirectionalLight(0x9fb4ff, .3); back.position.set(6, 3, -7); scene.add(back);
+  const floorT = tex((() => { const c = document.createElement('canvas'); c.width = c.height = 16; mottle(c.getContext('2d'), rng(9), ['#3e4148','#474a51','#50535a','#5a5d64','#63666d'], 2, 1); return c; })()); floorT.repeat.set(40, 24);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 24), new THREE.MeshStandardMaterial({ map:floorT, roughness:.95 })); floor.rotation.x = -Math.PI/2; scene.add(floor);
+  const puffT = new THREE.CanvasTexture((() => { const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'); const gr = x.createRadialGradient(16,16,2,16,16,15); gr.addColorStop(0,'rgba(255,255,255,1)'); gr.addColorStop(1,'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0,0,32,32); return c; })());
+  const ui = { variant:document.getElementById('variant'), state:document.getElementById('state'), th:document.getElementById('throttle'), out:document.getElementById('throttleOut') };
+  let engines = [], outers = [], yaw = -.6, drag = null;
+  const sprites = [], bits = [];
+  function puff(x, y, z, col, size, life, vy, vx){ const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map:puffT, color:col, transparent:true, depthWrite:false, opacity:.75 })); sp.position.set(x, y, z); sp.scale.set(size, size, 1); scene.add(sp); sprites.push({ sp, age:0, life, vy, vx:vx||0, size }); }
+  function bit(x, y, z, col, size, vx, vy, vz, life, glow){ const b = new THREE.Mesh(new THREE.BoxGeometry(size, size, size), glow ? new THREE.MeshBasicMaterial({ color:col }) : new THREE.MeshStandardMaterial({ color:col, roughness:.8 })); b.position.set(x, y, z); scene.add(b); bits.push({ b, v:new THREE.Vector3(vx, vy, vz), age:0, life }); }
+
+  function rebuild(){
+    for (const o of outers) scene.remove(o); engines = []; outers = [];
+    const v = ui.variant.value, isV = v[0] === 'v', n = isV ? +v.slice(1) : +v;
+    ['A','B','C'].forEach((look, i) => { const e = buildEngine(look, n, isV); const outer = new THREE.Group(); e.g.position.set(0, 0, n/2); outer.add(e.g); outer.position.set((i - 1)*(isV ? 4.6 : 3.4), 0, 0); scene.add(outer); engines.push(e); outers.push(outer); e.theta = i*.7; });
+    layout = { spacing:isV ? 4.6 : 3.4, w:isV ? 2 : 1, n };
+  }
+  let layout = { spacing:3.4, w:1, n:3 };
+  cv.addEventListener('pointerdown', e => { drag = { x:e.clientX, yaw }; cv.setPointerCapture(e.pointerId); cv.style.cursor = 'grabbing'; });
+  cv.addEventListener('pointermove', e => { if (drag) yaw = drag.yaw + (e.clientX - drag.x)*.01; });
+  const endDrag = () => { drag = null; cv.style.cursor = 'grab'; }; cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', endDrag);
+  ui.variant.addEventListener('input', rebuild); ui.th.addEventListener('input', () => ui.out.textContent = ui.th.value + ' %');
+  function size(){ const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); camera.aspect = w/h; camera.fov = w/h < 1.8 ? 40 : 26; camera.updateProjectionMatrix(); }
+  window.addEventListener('resize', size); size(); rebuild();
+
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let last = performance.now(), T = 0, acc = 0;
+  function frame(now){
+    const dt = Math.min(.05, (now - last)/1000); last = now; T += dt;
+    const st = ui.state.value, th = ui.th.value/100;
+    let speed = 0, glow = 0, uneven = 0;
+    if (st === 'idle'){ speed = .12; glow = .3; }
+    if (st === 'run' || st === 'b1' || st === 'b2' || st === 'b3'){ speed = .12 + .88*th; glow = .35 + .65*th; }
+    if (st === 'b3') uneven = .25;
+    let starveP = 0; if (st === 'starve'){ starveP = (T % 4.5)/3; const k = Math.max(0, 1 - starveP); speed = (.12 + .88*th)*k; glow = (.35 + .65*th)*k*(Math.sin(T*23)*Math.sin(T*7) > 0 ? 1 : .35); }
+    const dead = st === 'dead', deadP = T % 4, broken = dead && deadP > 2.2;
+    if (dead && !broken){ speed = .12 + .88*th; glow = .35 + .65*th; }
+    const band = st === 'b1' ? 1 : st === 'b2' ? 2 : st === 'b3' ? 3 : 0;
+    const omega = speed*11*(reduce ? .25 : 1)*(1 + uneven*Math.sin(T*3.1));
+    if (!drag && !reduce) yaw += Math.sin(T*.25)*dt*.06;
+    engines.forEach((e, i) => {
+      const outer = outers[i]; outer.rotation.y = yaw; e.g.visible = !broken;
+      for (let b=0;b<3;b++) for (const o of e.overlays[b]) o.visible = band === b + 1;
+      e.theta += omega*dt; e.update(e.theta, Math.min(1, speed)); for (const m of e.glows) m.color.setRGB(Math.max(.08, glow), Math.max(.05, glow*.55), Math.max(.02, glow*.18));
+      // effects: steam with the strokes, sputter, damage
+      const wp = (p) => { const v = new THREE.Vector3(p.x*P, p.y*P, p.z*P); e.g.localToWorld(v); return v; };
+      e.strokeAcc = (e.strokeAcc || 0) + omega*dt;
+      if (!broken && speed > 0 && e.strokeAcc > Math.PI/Math.max(1, e.n/2)){ e.strokeAcc = 0; const src = e.emit[Math.floor(Math.random()*e.emit.length)]; if (src){ const p = wp(src);
+        if (st === 'starve') puff(p.x, p.y, p.z, 0x141416, .3, 1.1, .5); else puff(p.x, p.y, p.z, 0xf2f4f7, .16 + .2*speed, 1.1, .9 + .6*speed, -.1); } }
+      if (!broken && band === 1 && Math.random() < dt*.8){ const p = wp({ x:0, y:9, z:-8 }); for (let s=0;s<5;s++) bit(p.x, p.y, p.z, 0xfff2c0, .03, (Math.random()-.5)*2, 1 + Math.random(), (Math.random()-.5)*2, .5, true); }
+      if (!broken && band >= 2 && Math.random() < dt*(band === 2 ? 6 : 9)){ const p = wp({ x:(Math.random()-.5)*8, y:15, z:-Math.random()*e.n*16 }); puff(p.x, p.y, p.z, band === 2 ? 0x8d9199 : 0x18181a, .3, 2.4, .5, -.15); }
+      if (!broken && band === 3){ if (Math.random() < dt*12){ const p = wp({ x:-4 + Math.random()*3, y:10, z:-4 }); puff(p.x, p.y, p.z, Math.random() < .5 ? 0xff7a1a : 0xffc04a, .12, .35, .9); }
+        if (Math.random() < dt*2.4){ const p = wp({ x:(Math.random()-.5)*12, y:12, z:-Math.random()*e.n*16 }); bit(p.x, p.y, p.z, [0x634124, 0xa5802c, 0x8f4a22][Math.floor(Math.random()*3)], .06, (Math.random()-.5)*.4, 0, (Math.random()-.5)*.4, 1.4); } }
+      if (dead){ if (broken && !e.burst){ e.burst = true; const c = wp({ x:0, y:8, z:-e.n*8 });
+          for (let s=0;s<30;s++) bit(c.x, c.y, c.z, [0x634124, 0xa5802c, 0x8f4a22, 0x4c4e54][s%4], .06 + Math.random()*.06, (Math.random()-.5)*3, 1 + Math.random()*2.5, (Math.random()-.5)*3, 1.6);
+          for (let s=0;s<6;s++) puff(c.x + (Math.random()-.5)*.6, c.y, c.z + (Math.random()-.5)*.6, 0x55575c, .55, 1.6, .35); }
+        if (!broken) e.burst = false; }
+    });
+    for (let i=sprites.length-1;i>=0;i--){ const p = sprites[i]; p.age += dt; const k = p.age/p.life; p.sp.position.y += p.vy*dt; p.sp.position.x += p.vx*dt; const sc = p.size*(1 + k*1.8); p.sp.scale.set(sc, sc, 1); p.sp.material.opacity = .75*(1 - k);
+      if (k >= 1){ scene.remove(p.sp); p.sp.material.dispose(); sprites.splice(i, 1); } }
+    for (let i=bits.length-1;i>=0;i--){ const p = bits[i]; p.age += dt; p.v.y -= 9*dt; p.b.position.addScaledVector(p.v, dt); if (p.b.position.y < .03){ p.b.position.y = .03; p.v.multiplyScalar(.3); p.v.y = Math.abs(p.v.y)*.3; }
+      if (p.age >= p.life){ scene.remove(p.b); p.b.geometry.dispose(); p.b.material.dispose(); bits.splice(i, 1); } }
+    // fit the three engines to the canvas width whatever its shape
+    const halfW = layout.spacing + layout.w/2 + layout.n*.45 + .4, tanH = Math.tan(camera.fov*Math.PI/360)*camera.aspect;
+    const dist = halfW/tanH + layout.n*.4; camera.position.set(0, dist*.42, dist); camera.lookAt(0, .45, 0);
+    renderer.render(scene, camera); requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>

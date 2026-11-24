@@ -1,0 +1,328 @@
+<title>Twin Barrel Refined</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* MD-2, B1.1 refined for BSP-Mobile (DS27): the Twin Barrel look picked from engine_concepts.html, given a heavier
+   base on the owner's word ("the bottom of the block shouldn't be thin and flat ... either a half slab under the current
+   engine or a full block") and more detail on long engines. Three bases side by side: as first drawn, a half-slab
+   plinth (one block tall; a gear train brings the drive down to the face's centre), a full-block base (two blocks
+   tall; the engine stands on it). Same states, sizes, overlays and rules as the first page. */
+:root{
+  --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --fg:#e8eaf0; --muted:#9aa3b5; --acc:#19d3b0; --stage:#0b0d11; --stage-hi:#262b36;
+  --display:"Oswald","Arial Narrow",system-ui,sans-serif; --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace; color-scheme:dark;
+}
+@media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){ --bg:#f3f1ea; --panel:#ffffff; --line:#d9d4c7; --fg:#1a1b20; --muted:#5f6472; --acc:#0c8f78; --stage:#1a1d24; --stage-hi:#343a47; color-scheme:light; } }
+:root[data-theme="light"]{ --bg:#f3f1ea; --panel:#ffffff; --line:#d9d4c7; --fg:#1a1b20; --muted:#5f6472; --acc:#0c8f78; --stage:#1a1d24; --stage-hi:#343a47; color-scheme:light; }
+:root[data-theme="dark"]{ --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --fg:#e8eaf0; --muted:#9aa3b5; --acc:#19d3b0; --stage:#0b0d11; --stage-hi:#262b36; color-scheme:dark; }
+body{ background:var(--bg); color:var(--fg); font-family:var(--body); font-size:14px; line-height:1.5; }
+.wrap{ max-width:1100px; margin:0 auto; padding-block:28px 56px; padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px)); display:flex; flex-direction:column; gap:22px; }
+h1{ font-family:var(--display); font-weight:600; letter-spacing:.02em; font-size:clamp(22px,3.4vw,30px); margin:0; text-wrap:balance; }
+h2{ font-family:var(--display); font-weight:400; letter-spacing:.03em; font-size:19px; margin:0; }
+h2 small{ font-family:var(--body); font-size:13px; color:var(--acc); margin-left:6px; }
+.lede{ color:var(--muted); margin:0; max-width:80ch; }
+.card{ background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:14px; display:flex; flex-direction:column; gap:12px; min-width:0; }
+.card p{ margin:0; color:var(--muted); font-size:13px; max-width:92ch; }
+.card p b{ color:var(--fg); font-weight:500; }
+.controls{ display:flex; flex-wrap:wrap; gap:10px 20px; align-items:center; font-size:13px; color:var(--muted); }
+.controls label{ display:flex; align-items:center; gap:8px; }
+.controls select{ font:inherit; background:var(--panel); color:var(--fg); border:1px solid var(--line); border-radius:4px; padding:3px 6px; }
+.controls input[type=range]{ width:140px; accent-color:var(--acc); }
+.controls output{ color:var(--fg); font-family:var(--mono); min-width:4ch; font-variant-numeric:tabular-nums; }
+:focus-visible{ outline:2px solid var(--acc); outline-offset:2px; }
+.view3d{ width:100%; max-width:100%; aspect-ratio:2.3/1; display:block; border-radius:4px; background:radial-gradient(ellipse at 50% 85%, var(--stage-hi) 0%, var(--stage) 70%); touch-action:none; cursor:grab; }
+.labels{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; text-align:center; font-size:12px; color:var(--muted); }
+.labels b{ display:block; color:var(--fg); font-family:var(--display); font-weight:400; letter-spacing:.04em; font-size:14px; }
+.looks{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+.looks .card{ gap:8px; }
+.faces{ display:flex; flex-wrap:wrap; gap:12px; }
+.faces figure{ margin:0; text-align:center; font-size:11px; color:var(--muted); }
+.faces canvas{ width:56px; height:56px; image-rendering:pixelated; border:1px solid var(--line); display:block; }
+.tablewrap{ overflow-x:auto; }
+table{ border-collapse:collapse; font-size:13px; width:100%; min-width:760px; }
+th,td{ border:1px solid var(--line); padding:6px 9px; text-align:left; vertical-align:top; }
+th{ color:var(--muted); font-weight:500; } td:first-child{ color:var(--fg); }
+ol{ margin:0; padding-left:22px; } ol li{ margin-bottom:6px; max-width:92ch; } ol b{ color:var(--fg); }
+@media (max-width:760px){ .looks{ grid-template-columns:1fr; } .labels{ font-size:11px; } .view3d{ aspect-ratio:1.5/1; } }
+</style>
+
+<div class="wrap">
+<header>
+  <h1>The Twin Barrel, on a heavier base</h1>
+  <p class="lede">MD-2, B1.1 refined (DS27). You picked the Twin Barrel and asked for a base that is not thin and flat: a half slab under the engine, or a full block. Both are drawn here beside the engine as first drawn, with more going on along a long engine: copper steam pipes from the barrel down to every cylinder, a safety valve and lever on the middle block, a brass whistle by the stack, a water glass on the back block, hatches and louvres along the plinth by turns, a name plate, and the firebox moved down into the plinth's back. Same sizes and states as before; drag to turn.</p>
+</header>
+
+<section class="card">
+  <div class="controls">
+    <label for="variant">Size <select id="variant"><option value="1">Compact</option><option value="3" selected>Inline, 3 long</option><option value="5">Inline, 5 long</option><option value="v3">V-Engine, 2 wide, 3 long</option></select></label>
+    <label for="state">State <select id="state"><option value="off">Off</option><option value="idle">Idle</option><option value="run" selected>Running</option><option value="starve">Starving (winds down over 3 s)</option><option value="b1">Damaged, below 75 %</option><option value="b2">Damaged, below 50 %</option><option value="b3">Damaged, below 25 %</option><option value="dead">Destroyed</option></select></label>
+    <label for="throttle">Throttle <input id="throttle" type="range" min="0" max="100" value="70"><output id="throttleOut">70 %</output></label>
+  </div>
+  <canvas class="view3d" id="stage" aria-label="The Twin Barrel on three bases"></canvas>
+  <div class="labels"><span><b>As first drawn</b>a thin spruce bed</span><span><b>Half-slab plinth</b>one block tall</span><span><b>Full-block base</b>two blocks tall</span></div>
+</section>
+
+<div class="looks">
+  <section class="card"><h2>As first drawn</h2>
+    <p>For comparison: the engine on a 2.5 px spruce bed. With the new pipes, valve, whistle and water glass it is already busier along its length, but the bottom is still thin.</p></section>
+  <section class="card"><h2>Half-slab plinth</h2>
+    <p>The bottom half of every block is a <b>riveted iron plinth</b> under a brass rail and a spruce deck, with a brass-framed <b>inspection hatch</b> and a <b>louvre</b> by turns along each side, a name plate on the front and the <b>firebox glowing in the plinth's back</b>. The engine sits smaller on top, so a <b>gear train</b> on the front face brings the drive down to the face's centre, where the propeller meets it. The engine stays one block tall, so it fits any hull.</p></section>
+  <section class="card"><h2>Full-block base</h2>
+    <p>The engine keeps its full size and <b>stands on a whole block of plinth</b>: corner posts, big hatches and louvres, a large firebox door with an ash pan in the back. It becomes <b>two blocks tall</b> (the compact is 1 × 2 × 1, the inline 1 × 2 × N, the V 2 × 2 × N), and the output is at the upper block's centre, so a propeller in front sits one block up. The grandest of the three.</p></section>
+</div>
+
+<section class="card">
+  <h2>What changes for the build</h2>
+  <ol>
+    <li><b>Half-slab plinth</b>: the roster stays as it is (compact 1 × 1 × 1, inline 1 × 1 × N, V 2 × 1 × N). The two gears are moving parts (the renderer's), pivots at the crank shaft (8, 11.6) and the output (8, 8).</li>
+    <li><b>Full-block base</b>: every engine size gains a block underneath, so the grow rule reads its box as 2 tall; the base blocks are baked slices like the rest (DS9). The output coupling is at (8, 8) of the upper block.</li>
+    <li>Either way, the new details are baked (the pipes, valve, whistle, glass, hatches, louvres, rail, plate), the water glass and firebox take an emissive layer, and the damage overlay covers the plinth too.</li>
+  </ol>
+  <div class="faces" id="faces"></div>
+</section>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+  'use strict';
+  // ---- 16 px faces in the T1 style (the tier sheet's painters) --------------------------------------------------
+  function rng(seed){ let a = seed >>> 0; return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function px(ctx, x, y, c, a){ if (x < 0 || y < 0 || x > 15 || y > 15) return; ctx.globalAlpha = a === undefined ? 1 : Math.max(0, Math.min(1, a)); ctx.fillStyle = c; ctx.fillRect(x, y, 1, 1); ctx.globalAlpha = 1; }
+  function field(r, cells){ const g = []; for (let i=0;i<=cells;i++){ g.push([]); for (let j=0;j<=cells;j++) g[i].push(r()*2-1); }
+    return (x, y) => { const fx = x/16*cells, fy = y/16*cells, ix = Math.floor(fx), iy = Math.floor(fy), tx = fx-ix, ty = fy-iy;
+      return (g[iy][ix]*(1-tx) + g[iy][ix+1]*tx)*(1-ty) + (g[iy+1][ix]*(1-tx) + g[iy+1][ix+1]*tx)*ty; }; }
+  function mottle(ctx, r, ramp, mid, spread){ const f = field(r, 4); for (let y=0;y<16;y++) for (let x=0;x<16;x++){ let v = mid + f(x,y)*spread + (r()-.5)*1.1; v = Math.max(0, Math.min(ramp.length-1, Math.round(v))); px(ctx, x, y, ramp[v]); } }
+  function bevel(ctx, ramp){ for (let i=0;i<16;i++){ px(ctx, i, 0, ramp[4], .6); px(ctx, 0, i, ramp[3], .45); px(ctx, i, 15, ramp[0], .75); px(ctx, 15, i, ramp[0], .55); } }
+  function rivet(ctx, x, y, ramp){ px(ctx, x, y, ramp[0]); px(ctx, x-1, y-1, ramp[4], .7); px(ctx, x+1, y+1, ramp[0], .35); }
+  function streaks(ctx, r, n, col, a, y0){ for (let i=0;i<n;i++){ const x = Math.floor(r()*16), s = y0, len = 3 + Math.floor(r()*5); for (let k=0;k<len;k++) px(ctx, x, s+k, col, a*(1 - k/len)); } }
+  function c16(draw, seed){ const c = document.createElement('canvas'); c.width = c.height = 16; draw(c.getContext('2d'), rng(seed)); return c; }
+  const R = { spruce:['#3b2614','#4f331b','#634124','#77502e','#8a6038'], iron:['#2a2b2f','#3a3b40','#4c4e54','#606269','#777a82'],
+    brass:['#5e4415','#80601f','#a5802c','#c9a145','#e8c96e'], copper:['#4b2412','#6d3519','#8f4a22','#b0622f','#cf8148'], steel:['#5a5f66','#70767e','#878d95','#9ea4ac','#b8bdc4'] };
+  const FACES = {
+    spruce: c16((ctx, r) => { const f = field(r, 4); for (let k=0;k<4;k++){ const off = (r()-.5)*1.6, joint = 2 + Math.floor(r()*12);
+        for (let y=4*k;y<4*k+4;y++) for (let x=0;x<16;x++){ let v = 2 + off + f(x,y)*.7 + (r()-.5)*.9; if ((x*3 + k*5 + y) % 9 === 0 && r() < .7) v -= 1.2; v = Math.max(0, Math.min(4, Math.round(v))); px(ctx, x, y, R.spruce[v]); }
+        for (let x=0;x<16;x++) px(ctx, x, 4*k+3, R.spruce[0], .85); px(ctx, joint, 4*k, R.spruce[0]); px(ctx, joint, 4*k+1, R.spruce[0]); }
+      for (const sx of [3, 11]){ for (let y=0;y<16;y++){ px(ctx, sx, y, R.iron[2]); px(ctx, sx+1, y, R.iron[1]); px(ctx, sx-1, y, R.iron[0], .5); } for (let y=1;y<16;y+=4) rivet(ctx, sx, y, R.iron); }
+      for (let y=12;y<16;y++) for (let x=0;x<16;x++) if (r() < .5) px(ctx, x, y, '#141210', .1*(y-11)); }, 11),
+    brass: c16((ctx, r) => { mottle(ctx, r, R.brass, 2.4, .9); for (let y=0;y<16;y++){ px(ctx, 5, y, R.brass[4], .55); px(ctx, 12, y, R.brass[1], .4); }
+      for (let x=0;x<16;x++){ px(ctx, x, 2, R.brass[4], .6); px(ctx, x, 13, R.brass[0], .5); } bevel(ctx, R.brass); for (let i=0;i<3;i++) px(ctx, Math.floor(r()*16), 12 + Math.floor(r()*4), '#4f9a7f', .85); }, 12),
+    copper: c16((ctx, r) => { mottle(ctx, r, R.copper, 2.2, 1); for (let x=0;x<16;x++){ px(ctx, x, 3, R.copper[4], .55); px(ctx, x, 4, R.copper[0], .45); px(ctx, x, 12, R.copper[4], .5); px(ctx, x, 13, R.copper[0], .45); }
+      for (let x=2;x<16;x+=4){ rivet(ctx, x, 8, R.copper); } bevel(ctx, R.copper); streaks(ctx, r, 3, '#5fa58a', .55, 9); for (let i=0;i<5;i++) px(ctx, Math.floor(r()*16), Math.floor(r()*16), '#4f9a7f', .6); }, 13),
+    iron: c16((ctx, r) => { mottle(ctx, r, R.iron, 2, 1.1); for (let x=0;x<16;x++){ px(ctx, x, 7, R.iron[0]); px(ctx, x, 8, R.iron[4], .5); } for (let x=2;x<16;x+=4){ rivet(ctx, x, 5, R.iron); rivet(ctx, x, 11, R.iron); }
+      bevel(ctx, R.iron); streaks(ctx, r, 2, '#6a3a1c', .5, 9); }, 14),
+    soot: c16((ctx, r) => { mottle(ctx, r, ['#121214','#1a1a1d','#232326','#2d2d31','#38383c'], 2, 1); bevel(ctx, ['#0c0c0e','#151517','#1e1e21','#28282c','#38383c']); }, 15),
+    steel: c16((ctx, r) => { mottle(ctx, r, R.steel, 2.4, .8); for (let y=0;y<16;y++){ px(ctx, 4, y, R.steel[4], .5); px(ctx, 11, y, R.steel[0], .4); } }, 16),
+    glow: c16((ctx, r) => { for (let y=0;y<16;y++) for (let x=0;x<16;x++){ const d = Math.hypot(x-7.5, y-9); const k = Math.max(0, 1 - d/10); const v = Math.round(90 + 165*k*(.8 + r()*.2)); px(ctx, x, y, `rgb(${v},${v},${v})`); }
+      for (let x=1;x<15;x+=3) for (let y=10;y<15;y++) px(ctx, x, y, '#2a2a2a', .6); }, 17)
+  };
+  // DS26 overlays: A's cracks and soot on band 1; A with C's edge wear on bands 2 and 3
+  function walk(r, x, y, n, d, wob){ const p = []; for (let i=0;i<n;i++){ p.push([x, y]); x += d[0] + (r() < wob ? (r() < .5 ? -1 : 1) : 0); y += d[1] + (r() < wob*.5 ? (r() < .5 ? -1 : 1) : 0); } return p; }
+  function crack(ctx, pts, a){ for (const [x,y] of pts){ px(ctx, x, y, '#0e0c0b', a); px(ctx, x+1, y, '#d9c7a8', .3*a); } }
+  function sootP(ctx, r, cx, cy, rad, a){ for (let y=0;y<16;y++) for (let x=0;x<16;x++){ const d = Math.hypot(x-cx, y-cy)/rad; if (d < 1 && r() < .8) px(ctx, x, y, '#141210', a*(1-d)); } }
+  function corner(ctx, cx, cy, n){ const sx = cx === 0 ? 1 : -1, sy = cy === 0 ? 1 : -1; for (let i=0;i<n;i++) for (let j=0;j<n-i;j++) px(ctx, cx + sx*i, cy + sy*j, '#070707', .9); for (let i=0;i<=n;i++) px(ctx, cx + sx*i, cy + sy*(n-i), '#d9c7a8', .4); }
+  const OVER = [
+    c16((ctx, r) => { crack(ctx, walk(r, 11, 3, 5, [0,1], .5), .85); sootP(ctx, r, 1, 15, 4, .3); }, 31),
+    c16((ctx, r) => { const m = walk(r, 9, 1, 10, [0,1], .6); crack(ctx, m, .95); crack(ctx, walk(r, m[4][0], m[4][1], 5, [1,0], .5), .9); sootP(ctx, r, 0, 16, 7, .45);
+      for (const [x,y] of [[0,0],[15,0],[0,15],[15,15]]) corner(ctx, x, y, 3); crack(ctx, walk(r, 0, 7, 4, [1,0], .4), .85); }, 32),
+    c16((ctx, r) => { for (const [x,y,d] of [[8,0,[0,1]],[0,6,[1,0]],[15,9,[-1,0]],[5,15,[0,-1]]]) crack(ctx, walk(r, x, y, 9, d, .55), .95); sootP(ctx, r, 3, 13, 8, .6); sootP(ctx, r, 13, 3, 6, .45);
+      for (const [x,y] of [[0,0],[15,0],[0,15],[15,15]]) corner(ctx, x, y, 4); }, 33)
+  ];
+  const facesEl = document.getElementById('faces');
+  for (const [k, label] of [['spruce','spruce on straps'],['brass','brass'],['copper','copper'],['iron','iron'],['soot','sooted iron'],['steel','rods'],['glow','firebox (glow layer)']]){
+    const f = document.createElement('figure'), c = document.createElement('canvas'); c.width = c.height = 16; const g = c.getContext('2d'); g.drawImage(FACES[k], 0, 0);
+    if (k === 'glow'){ g.globalCompositeOperation = 'multiply'; g.fillStyle = '#ff8a2a'; g.fillRect(0, 0, 16, 16); }
+    f.appendChild(c); f.appendChild(document.createTextNode(label)); facesEl.appendChild(f);
+  }
+  if (typeof THREE === 'undefined') return;
+
+  // ---- three.js helpers in pixels (16 to the block) --------------------------------------------------------------
+  const P = 1/16, TAN = Math.tan(Math.PI/8);
+  function tex(c){ const t = new THREE.CanvasTexture(c); t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; }
+  const M = {}; for (const k of ['spruce','brass','copper','iron','soot','steel']) M[k] = new THREE.MeshStandardMaterial({ map:tex(FACES[k]), roughness:k === 'brass' || k === 'steel' ? .45 : .75, metalness:k === 'spruce' ? 0 : .35 });
+  const OM = OVER.map(c => new THREE.MeshBasicMaterial({ map:tex(c), transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-2 }));
+  // a box whose faces keep 16 texels to the block, as a block model's faces do
+  function uvBox(w, h, d){ const g = new THREE.BoxGeometry(w*P, h*P, d*P); const uv = g.attributes.uv; const dims = [[d,h],[d,h],[w,d],[w,d],[w,h],[w,h]];
+    for (let f=0;f<6;f++) for (let i=0;i<4;i++){ const j = f*4 + i; uv.setXY(j, uv.getX(j)*dims[f][0]/16, uv.getY(j)*dims[f][1]/16); } return g; }
+
+  // The Twin Barrel (DS27) on three bases: 'orig' as first drawn (a thin spruce bed), 'half' (a riveted half-slab
+  // plinth, the engine above it, a gear train down to the output at the face's centre), 'full' (a full-block base, the
+  // engine standing on it: two blocks tall, the output at the upper block's centre).
+  function buildEngine(mode, n, isV){
+    const g = new THREE.Group(), baked = [], movers = [], glows = [], emit = [];
+    const W = isV ? 32 : 16, H2 = W/2, deg = Math.PI/180;
+    const base = mode === 'full' ? 16 : mode === 'half' ? 8 : 0;
+    const up = mode === 'full' ? 16 : 0;
+    const E = mode === 'half'
+      ? (isV ? { cy:11.6, rc:1.4, lr:3.2, cs:4.8, ce:6, bore:3, depth:9, bR:2.1, bY:13.9, deck:8, deckH:1.2 }
+             : { cy:11.6, rc:1.2, lr:2.2, cs:3.8, ce:8, bore:3.2, depth:9, bR:2.1, bY:13.9, deck:8, deckH:1.2 })
+      : (isV ? { cy:8 + up, rc:2, lr:4.5, cs:7, ce:11, bore:5, depth:9, bR:3.2, bY:12.8 + up, deck:up, deckH:2.5 }
+             : { cy:8 + up, rc:1.5, lr:2.6, cs:4.5, ce:8, bore:4, depth:9, bR:3.2, bY:12.8 + up, deck:up, deckH:2.5 });
+    const banks = (isV ? [45, -45] : [90, -90]).map(b => ({ b:b*deg }));
+    const outY = mode === 'half' ? 8 : E.cy;                                   // where the output leaves the front face
+    function bk(w, h, d, mat, x, y, z, rz, ry){ const m = new THREE.Mesh(uvBox(w, h, d), mat); m.position.set(x*P, y*P, z*P); if (rz) m.rotation.z = rz; if (ry) m.rotation.y = ry; g.add(m); baked.push(m); return m; }
+    function octZ(r, z0, z1, mat, x, y){ for (const a of [0, Math.PI/4, Math.PI/2, 3*Math.PI/4]) bk(2*r, 2*r*TAN, z1 - z0, mat, x, y, (z0 + z1)/2, a); }
+    function octY(r, y0, y1, mat, x, z){ for (const a of [0, Math.PI/4, Math.PI/2, 3*Math.PI/4]) bk(2*r, y1 - y0, 2*r*TAN, mat, x, (y0 + y1)/2, z, 0, a); }
+    function along(w, d, mat, ux, uy, s0, s1, z){ const L = s1 - s0; return bk(w, L, d, mat, ux*(s0 + L/2), E.cy + uy*(s0 + L/2), z, Math.atan2(-ux, uy)); }
+    function moving(w, d, mat){ const m = new THREE.Mesh(uvBox(w, 1, d), mat); g.add(m); return m; }
+    function place(m, ax, ay, bx, by, z){ const dx = bx - ax, dy = by - ay, L = Math.hypot(dx, dy); m.position.set((ax + bx)/2*P, (ay + by)/2*P, z*P); m.rotation.z = Math.atan2(-dx, dy); m.scale.y = Math.max(.01, L); }
+    const glass = new THREE.MeshBasicMaterial({ color:0x9fd8e8, transparent:true, opacity:.75 });
+
+    for (let k=0;k<n;k++){
+      const z0 = -(k + 1)*16, z1 = -k*16, zc = (z0 + z1)/2, first = k === 0, last = k === n - 1, mid = k === Math.floor((n - 1)/2);
+      // ---- the plinth (half and full): riveted iron, a spruce deck, a hatch or a louvre on each side by turns
+      if (base){
+        bk(W, base, 16, M.iron, 0, base/2, zc);
+        bk(W + .4, 1, 16, M.brass, 0, base - .5, zc);                                             // the brass top rail
+        if (mode === 'full') for (const x of [-H2 + .7, H2 - .7]) for (const z of [z0 + .7, z1 - .7]) bk(1.6, base, 1.6, M.soot, x, base/2, z);
+        const hh = mode === 'full' ? 8 : 4.4, hw = mode === 'full' ? 9 : 7, hy = mode === 'full' ? 7.5 : 3.9;
+        for (const s of [-1, 1]){
+          if (k % 2 === 0){ bk(.5, hh + 1, hw + 1, M.brass, s*(H2 + .25), hy, zc); bk(.7, hh, hw, M.iron, s*(H2 + .35), hy, zc); bk(.6, 1, 2, M.soot, s*(H2 + .75), hy, zc + hw/2 - 2); }
+          else { bk(.4, hh, hw, M.soot, s*(H2 + .2), hy, zc); for (let i=0;i<3;i++) bk(.6, .8, hw - 1, M.iron, s*(H2 + .35), hy - hh/2 + 1.2 + i*(hh - 2)/2, zc); }
+        }
+        if (first) bk(8, mode === 'full' ? 3 : 2.2, .5, M.brass, 0, mode === 'full' ? 3 : 2, .25);          // the name plate
+        if (last){                                                                                       // the firebox, now in the plinth's back
+          const fw = 9, fh = mode === 'full' ? 9 : 5.2, fy = mode === 'full' ? 8 : 3.6;
+          bk(fw + 1.5, fh + 1.5, 1, M.iron, 0, fy, z0 - .4);
+          const door = new THREE.Mesh(uvBox(fw - 1, fh - 1, .4), new THREE.MeshBasicMaterial({ map:tex(FACES.glow), color:0xff8a2a })); door.position.set(0, fy*P, (z0 - 1)*P); g.add(door); glows.push(door.material);
+          bk(fw + 1.5, 1.2, 2.5, M.soot, 0, fy - fh/2 - 1.2, z0 - 1.2);                                  // the ash pan
+        }
+      }
+      // ---- the engine: the deck, the bearings, the barrel and its band, the twin cylinders, the steam pipes
+      bk(W, E.deckH, 16, M.spruce, 0, E.deck + E.deckH/2, zc);
+      for (const z of [z0 + 1, z1 - 1]) bk(4, E.cy - E.deck - E.deckH + 1.5, 1.6, M.iron, 0, (E.deck + E.deckH + E.cy + 1.5)/2, z);
+      octZ(E.bR, z0, z1, M.spruce, 0, E.bY); octZ(E.bR + .25, z1 - 1.2, z1, M.brass, 0, E.bY);
+      for (const bank of banks){ const ux = Math.sin(bank.b), uy = Math.cos(bank.b);
+        along(E.bore, E.depth, M.copper, ux, uy, E.cs, E.ce, zc); along(E.bore + .8, 1.2, M.brass, ux, uy, E.ce - 1.1, E.ce, zc - E.depth/2 + .3); along(E.bore + .8, 1.2, M.brass, ux, uy, E.ce - 1.1, E.ce, zc + E.depth/2 - .3);
+        emit.push({ x:ux*E.ce, y:E.cy + uy*E.ce, z:zc, kind:'drain' });
+        // a steam pipe from the barrel to the top of each cylinder
+        const tx = ux*(E.cs + (E.ce - E.cs)*.6) + (isV ? -uy*E.bore/2*Math.sign(ux) : 0), ty = E.cy + uy*(E.cs + (E.ce - E.cs)*.6) + (isV ? Math.abs(ux)*E.bore/2 : E.bore/2);
+        const topY = E.bY, h = Math.max(.8, topY - ty);
+        bk(.9, h, .9, M.copper, tx, ty + h/2, zc + 2); bk(Math.max(.8, Math.abs(tx) - E.bR + .4), .9, .9, M.copper, Math.sign(tx)*(E.bR + (Math.abs(tx) - E.bR)/2), topY, zc + 2);
+      }
+      if (first){ octY(mode === 'half' ? 1 : 1.4, E.bY + E.bR - .6, E.bY + E.bR + (mode === 'half' ? 3 : 4.4), M.soot, 0, zc + 3); emit.push({ x:0, y:E.bY + E.bR + (mode === 'half' ? 3.3 : 4.7), z:zc + 3, kind:'stack' });
+        octY(.5, E.bY + E.bR - .4, E.bY + E.bR + 1.6, M.brass, 1.6, zc - 3); }                          // the whistle
+      if (mid && n > 1){ octY(.8, E.bY + E.bR - .4, E.bY + E.bR + 1, M.brass, 0, zc); bk(.5, .5, 4, M.brass, 0, E.bY + E.bR + 1.1, zc - 1.6); }  // the safety valve and its lever
+      if (last && n > 1){ bk(.8, 3.4, .8, glass, -(E.bR + .5), E.bY - .2, zc); for (const y of [E.bY - 2, E.bY + 1.6]) bk(1.2, .6, 1.2, M.brass, -(E.bR + .5), y, zc); }  // the water glass
+      if (!base && last){ bk(9, 6.5, 1, M.iron, 0, 5.5, z0 - .3); const door = new THREE.Mesh(uvBox(6.4, 4.4, .4), new THREE.MeshBasicMaterial({ map:tex(FACES.glow), color:0xff8a2a })); door.position.set(0, 5.4*P, (z0 - .85)*P); g.add(door); glows.push(door.material); }
+      // ---- moving: the crank, the rods and crossheads
+      const crank = new THREE.Group(); crank.position.set(0, E.cy*P, zc*P); g.add(crank);
+      for (const off of [-2.2, 2.2]){ const w = new THREE.Mesh(uvBox(2.2, E.rc + 2, 1.1), M.iron); w.position.set(0, (E.rc/2)*P, off*P); crank.add(w); }
+      const pin = new THREE.Mesh(uvBox(.9, .9, 5.4), M.steel); pin.position.set(0, E.rc*P, 0); crank.add(pin);
+      const parts = banks.map(bank => { const ux = Math.sin(bank.b), uy = Math.cos(bank.b); const head = new THREE.Mesh(uvBox(1.8, 1.4, 1.8), M.brass); g.add(head);
+        return { ux, uy, rod:moving(.9, .9, M.steel), prod:moving(.7, .7, M.steel), head }; });
+      movers.push({ crank, phase:k*2*Math.PI/n, zc, parts });
+    }
+    // the shaft, the output coupling (and in 'half' the gear train down to it)
+    const shaft = new THREE.Mesh(uvBox(1.3, 1.3, n*16 + 1), M.steel); shaft.position.set(0, E.cy*P, (-n*8 + .5)*P); g.add(shaft);
+    const coupling = new THREE.Group(); coupling.position.set(0, outY*P, 1*P); g.add(coupling);
+    coupling.add(new THREE.Mesh(uvBox(3.6, 3.6, 2), M.brass)); for (const a of [0, Math.PI/2]){ const b = new THREE.Mesh(uvBox(.8, .8, 2.4), M.soot); b.position.set(Math.cos(a)*1.3*P, Math.sin(a)*1.3*P, 0); coupling.add(b); }
+    bk(5.6, 5.6, 1, M.brass, 0, outY, -.5);
+    let gearA = null, gearB = null;
+    function gear(r, teeth){ const gg = new THREE.Group(); for (const a of [0, Math.PI/4, Math.PI/2, 3*Math.PI/4]){ const s = new THREE.Mesh(uvBox(2*r*.9, 2*r*.9*TAN, .9), M.brass); s.rotation.z = a; gg.add(s); }
+      for (let i=0;i<teeth;i++){ const t = new THREE.Mesh(uvBox(.7, .9, .9), M.brass); const a = i*2*Math.PI/teeth; t.position.set(Math.sin(a)*r*P, Math.cos(a)*r*P, 0); t.rotation.z = -a; gg.add(t); } return gg; }
+    if (mode === 'half'){ const rA = 1.75, rB = E.cy - 8 - rA; gearA = gear(rA, 8); gearA.position.set(0, E.cy*P, .6*P); g.add(gearA); gearB = gear(rB, 8); gearB.position.set(0, 8*P, .6*P); g.add(gearB); gearA.userData.ratio = rA/rB; }
+    // the gauge and the channel badge (DS2)
+    const gx = -H2 + 3.6, gy = mode === 'half' ? 4.6 : mode === 'full' ? 11.5 : 12.6, gz = .3;
+    bk(5.2, 5.2, .8, M.iron, gx, gy, gz); if (!base) bk(1.4, 7.4, 1.4, M.iron, gx, 6.2, -.4);
+    for (const a of [0, Math.PI/4, Math.PI/2, 3*Math.PI/4]) bk(4.2, 4.2*TAN, .6, M.brass, gx, gy, gz + .6, a);
+    const face = new THREE.Mesh(new THREE.CircleGeometry(1.7*P, 8, Math.PI/8), new THREE.MeshBasicMaterial({ color:0xffd9a0 })); face.position.set(gx*P, gy*P, (gz + .95)*P); g.add(face); glows.push(face.material);
+    const needle = new THREE.Group(); needle.position.set(gx*P, gy*P, (gz + 1.05)*P); g.add(needle); const nd = new THREE.Mesh(uvBox(.4, 1.5, .2), new THREE.MeshBasicMaterial({ color:0x1a0f08 })); nd.position.y = .65*P; needle.add(nd);
+    const by = base ? (mode === 'full' ? 12.5 : 5.5) : 5;
+    bk(.8, 4, 4, M.brass, H2 + .5, by, -8); const dye = new THREE.Mesh(uvBox(.4, 2.2, 2.2), new THREE.MeshStandardMaterial({ color:0xb02e26, roughness:.3 })); dye.position.set((H2 + 1)*P, by*P, -8*P); g.add(dye);
+
+    // damage overlays, projected once per block face (as vanilla projects its breaking cracks)
+    const overlays = [[], [], []];
+    for (const m of baked){ m.updateMatrix(); const geo = m.geometry.clone(); geo.applyMatrix4(m.matrix);
+      const pos = geo.attributes.position, nor = geo.attributes.normal, uv = geo.attributes.uv;
+      for (let i=0;i<pos.count;i++){ const nx = Math.abs(nor.getX(i)), ny = Math.abs(nor.getY(i)), nz = Math.abs(nor.getZ(i));
+        pos.setXYZ(i, pos.getX(i) + nor.getX(i)*.004, pos.getY(i) + nor.getY(i)*.004, pos.getZ(i) + nor.getZ(i)*.004);
+        const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+        if (nx >= ny && nx >= nz) uv.setXY(i, z, y); else if (ny >= nz) uv.setXY(i, x, z); else uv.setXY(i, x, y); }
+      for (let b=0;b<3;b++){ const o = new THREE.Mesh(geo, OM[b]); o.visible = false; g.add(o); overlays[b].push(o); } }
+
+    function update(theta, level){
+      for (const mv of movers){ const t = theta + mv.phase; mv.crank.rotation.z = -t; const pinX = E.rc*Math.sin(t), pinY = E.cy + E.rc*Math.cos(t);
+        for (const p of mv.parts){ const Px = pinX, Py = pinY - E.cy, al = Px*p.ux + Py*p.uy, perp = Px*p.uy - Py*p.ux; const s = al + Math.sqrt(Math.max(0, E.lr*E.lr - perp*perp));
+          const cx = p.ux*s, cy = E.cy + p.uy*s; place(p.rod, pinX, pinY, cx, cy, mv.zc); place(p.prod, cx, cy, p.ux*E.cs, E.cy + p.uy*E.cs, mv.zc);
+          p.head.position.set(cx*P, cy*P, mv.zc*P); p.head.rotation.z = Math.atan2(-p.ux, p.uy); } }
+      shaft.rotation.z = -theta;
+      if (gearA){ gearA.rotation.z = -theta; gearB.rotation.z = theta*gearA.userData.ratio; coupling.rotation.z = theta*gearA.userData.ratio; } else coupling.rotation.z = -theta;
+      needle.rotation.z = 1.6 - 3.2*level;
+    }
+    const topY = E.bY + E.bR, crankY = E.cy;
+    return { g, baked, overlays, glows, emit, update, W, n, topY, crankY, tall:(base + 16)/16 };
+  }
+
+  // ---- the stage ---------------------------------------------------------------------------------------------------
+  const cv = document.getElementById('stage');
+  const renderer = new THREE.WebGLRenderer({ canvas:cv, antialias:true, alpha:true }); renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(26, 2.3, .1, 200);
+  scene.add(new THREE.AmbientLight(0xffffff, .55)); const sun = new THREE.DirectionalLight(0xffffff, .85); sun.position.set(-5, 8, 7); scene.add(sun);
+  const back = new THREE.DirectionalLight(0x9fb4ff, .3); back.position.set(6, 3, -7); scene.add(back);
+  const floorT = tex((() => { const c = document.createElement('canvas'); c.width = c.height = 16; mottle(c.getContext('2d'), rng(9), ['#3e4148','#474a51','#50535a','#5a5d64','#63666d'], 2, 1); return c; })()); floorT.repeat.set(40, 24);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 24), new THREE.MeshStandardMaterial({ map:floorT, roughness:.95 })); floor.rotation.x = -Math.PI/2; scene.add(floor);
+  const puffT = new THREE.CanvasTexture((() => { const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'); const gr = x.createRadialGradient(16,16,2,16,16,15); gr.addColorStop(0,'rgba(255,255,255,1)'); gr.addColorStop(1,'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0,0,32,32); return c; })());
+  const ui = { variant:document.getElementById('variant'), state:document.getElementById('state'), th:document.getElementById('throttle'), out:document.getElementById('throttleOut') };
+  let engines = [], outers = [], yaw = -.6, drag = null;
+  const sprites = [], bits = [];
+  function puff(x, y, z, col, size, life, vy, vx){ const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map:puffT, color:col, transparent:true, depthWrite:false, opacity:.75 })); sp.position.set(x, y, z); sp.scale.set(size, size, 1); scene.add(sp); sprites.push({ sp, age:0, life, vy, vx:vx||0, size }); }
+  function bit(x, y, z, col, size, vx, vy, vz, life, glow){ const b = new THREE.Mesh(new THREE.BoxGeometry(size, size, size), glow ? new THREE.MeshBasicMaterial({ color:col }) : new THREE.MeshStandardMaterial({ color:col, roughness:.8 })); b.position.set(x, y, z); scene.add(b); bits.push({ b, v:new THREE.Vector3(vx, vy, vz), age:0, life }); }
+
+  function rebuild(){
+    for (const o of outers) scene.remove(o); engines = []; outers = [];
+    const v = ui.variant.value, isV = v[0] === 'v', n = isV ? +v.slice(1) : +v;
+    ['orig','half','full'].forEach((look, i) => { const e = buildEngine(look, n, isV); const outer = new THREE.Group(); e.g.position.set(0, 0, n/2); outer.add(e.g); outer.position.set((i - 1)*(isV ? 4.6 : 3.4), 0, 0); scene.add(outer); engines.push(e); outers.push(outer); e.theta = i*.7; });
+    layout = { spacing:isV ? 4.6 : 3.4, w:isV ? 2 : 1, n, tall:2 };
+  }
+  let layout = { spacing:3.4, w:1, n:3 };
+  cv.addEventListener('pointerdown', e => { drag = { x:e.clientX, yaw }; cv.setPointerCapture(e.pointerId); cv.style.cursor = 'grabbing'; });
+  cv.addEventListener('pointermove', e => { if (drag) yaw = drag.yaw + (e.clientX - drag.x)*.01; });
+  const endDrag = () => { drag = null; cv.style.cursor = 'grab'; }; cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', endDrag);
+  ui.variant.addEventListener('input', rebuild); ui.th.addEventListener('input', () => ui.out.textContent = ui.th.value + ' %');
+  function size(){ const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); camera.aspect = w/h; camera.fov = w/h < 1.8 ? 40 : 26; camera.updateProjectionMatrix(); }
+  window.addEventListener('resize', size); size(); rebuild();
+
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let last = performance.now(), T = 0, acc = 0;
+  function frame(now){
+    const dt = Math.min(.05, (now - last)/1000); last = now; T += dt;
+    const st = ui.state.value, th = ui.th.value/100;
+    let speed = 0, glow = 0, uneven = 0;
+    if (st === 'idle'){ speed = .12; glow = .3; }
+    if (st === 'run' || st === 'b1' || st === 'b2' || st === 'b3'){ speed = .12 + .88*th; glow = .35 + .65*th; }
+    if (st === 'b3') uneven = .25;
+    let starveP = 0; if (st === 'starve'){ starveP = (T % 4.5)/3; const k = Math.max(0, 1 - starveP); speed = (.12 + .88*th)*k; glow = (.35 + .65*th)*k*(Math.sin(T*23)*Math.sin(T*7) > 0 ? 1 : .35); }
+    const dead = st === 'dead', deadP = T % 4, broken = dead && deadP > 2.2;
+    if (dead && !broken){ speed = .12 + .88*th; glow = .35 + .65*th; }
+    const band = st === 'b1' ? 1 : st === 'b2' ? 2 : st === 'b3' ? 3 : 0;
+    const omega = speed*11*(reduce ? .25 : 1)*(1 + uneven*Math.sin(T*3.1));
+    if (!drag && !reduce) yaw += Math.sin(T*.25)*dt*.06;
+    engines.forEach((e, i) => {
+      const outer = outers[i]; outer.rotation.y = yaw; e.g.visible = !broken;
+      for (let b=0;b<3;b++) for (const o of e.overlays[b]) o.visible = band === b + 1;
+      e.theta += omega*dt; e.update(e.theta, Math.min(1, speed)); for (const m of e.glows) m.color.setRGB(Math.max(.08, glow), Math.max(.05, glow*.55), Math.max(.02, glow*.18));
+      // effects: steam with the strokes, sputter, damage
+      const wp = (p) => { const v = new THREE.Vector3(p.x*P, p.y*P, p.z*P); e.g.localToWorld(v); return v; };
+      e.strokeAcc = (e.strokeAcc || 0) + omega*dt;
+      if (!broken && speed > 0 && e.strokeAcc > Math.PI/Math.max(1, e.n/2)){ e.strokeAcc = 0; const src = e.emit[Math.floor(Math.random()*e.emit.length)]; if (src){ const p = wp(src);
+        if (st === 'starve') puff(p.x, p.y, p.z, 0x141416, .3, 1.1, .5); else puff(p.x, p.y, p.z, 0xf2f4f7, .16 + .2*speed, 1.1, .9 + .6*speed, -.1); } }
+      if (!broken && band === 1 && Math.random() < dt*.8){ const p = wp({ x:0, y:e.crankY + 1, z:-8 }); for (let s=0;s<5;s++) bit(p.x, p.y, p.z, 0xfff2c0, .03, (Math.random()-.5)*2, 1 + Math.random(), (Math.random()-.5)*2, .5, true); }
+      if (!broken && band >= 2 && Math.random() < dt*(band === 2 ? 6 : 9)){ const p = wp({ x:(Math.random()-.5)*8, y:e.topY, z:-Math.random()*e.n*16 }); puff(p.x, p.y, p.z, band === 2 ? 0x8d9199 : 0x18181a, .3, 2.4, .5, -.15); }
+      if (!broken && band === 3){ if (Math.random() < dt*12){ const p = wp({ x:-4 + Math.random()*3, y:e.crankY + 2, z:-4 }); puff(p.x, p.y, p.z, Math.random() < .5 ? 0xff7a1a : 0xffc04a, .12, .35, .9); }
+        if (Math.random() < dt*2.4){ const p = wp({ x:(Math.random()-.5)*12, y:e.topY - 2, z:-Math.random()*e.n*16 }); bit(p.x, p.y, p.z, [0x634124, 0xa5802c, 0x8f4a22][Math.floor(Math.random()*3)], .06, (Math.random()-.5)*.4, 0, (Math.random()-.5)*.4, 1.4); } }
+      if (dead){ if (broken && !e.burst){ e.burst = true; const c = wp({ x:0, y:e.crankY, z:-e.n*8 });
+          for (let s=0;s<30;s++) bit(c.x, c.y, c.z, [0x634124, 0xa5802c, 0x8f4a22, 0x4c4e54][s%4], .06 + Math.random()*.06, (Math.random()-.5)*3, 1 + Math.random()*2.5, (Math.random()-.5)*3, 1.6);
+          for (let s=0;s<6;s++) puff(c.x + (Math.random()-.5)*.6, c.y, c.z + (Math.random()-.5)*.6, 0x55575c, .55, 1.6, .35); }
+        if (!broken) e.burst = false; }
+    });
+    for (let i=sprites.length-1;i>=0;i--){ const p = sprites[i]; p.age += dt; const k = p.age/p.life; p.sp.position.y += p.vy*dt; p.sp.position.x += p.vx*dt; const sc = p.size*(1 + k*1.8); p.sp.scale.set(sc, sc, 1); p.sp.material.opacity = .75*(1 - k);
+      if (k >= 1){ scene.remove(p.sp); p.sp.material.dispose(); sprites.splice(i, 1); } }
+    for (let i=bits.length-1;i>=0;i--){ const p = bits[i]; p.age += dt; p.v.y -= 9*dt; p.b.position.addScaledVector(p.v, dt); if (p.b.position.y < .03){ p.b.position.y = .03; p.v.multiplyScalar(.3); p.v.y = Math.abs(p.v.y)*.3; }
+      if (p.age >= p.life){ scene.remove(p.b); p.b.geometry.dispose(); p.b.material.dispose(); bits.splice(i, 1); } }
+    // fit the three engines to the canvas width whatever its shape
+    const halfW = layout.spacing + layout.w/2 + layout.n*.45 + .4, tanH = Math.tan(camera.fov*Math.PI/360)*camera.aspect;
+    const dist = Math.max(halfW/tanH, 1.6/Math.tan(camera.fov*Math.PI/360)) + layout.n*.4; camera.position.set(0, dist*.42 + .4, dist); camera.lookAt(0, .85, 0);
+    renderer.render(scene, camera); requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>

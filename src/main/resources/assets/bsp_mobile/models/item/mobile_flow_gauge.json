@@ -1,0 +1,109 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "bsp_mobile:block/mobile_fuel_line",
+    "line": "bsp_mobile:block/mobile_fuel_line",
+    "gold": "bsp_mobile:block/mobile_throttle_lamp_hold",
+    "open": "bsp_mobile:block/mobile_throttle_lamp_hold",
+    "shut": "bsp_mobile:block/mobile_throttle_lamp_short",
+    "dial": "bsp_mobile:block/mobile_control_plate"
+  },
+  "elements": [
+    {
+      "from": [
+        4,
+        4,
+        4
+      ],
+      "to": [
+        12,
+        12,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#dial"
+        },
+        "south": {
+          "texture": "#dial"
+        },
+        "east": {
+          "texture": "#dial"
+        },
+        "west": {
+          "texture": "#dial"
+        },
+        "up": {
+          "texture": "#dial"
+        },
+        "down": {
+          "texture": "#dial"
+        }
+      }
+    },
+    {
+      "from": [
+        11,
+        5,
+        5
+      ],
+      "to": [
+        16,
+        11,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#line"
+        },
+        "south": {
+          "texture": "#line"
+        },
+        "east": {
+          "texture": "#line"
+        },
+        "west": {
+          "texture": "#line"
+        },
+        "up": {
+          "texture": "#line"
+        },
+        "down": {
+          "texture": "#line"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        5,
+        5
+      ],
+      "to": [
+        5,
+        11,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#line"
+        },
+        "south": {
+          "texture": "#line"
+        },
+        "east": {
+          "texture": "#line"
+        },
+        "west": {
+          "texture": "#line"
+        },
+        "up": {
+          "texture": "#line"
+        },
+        "down": {
+          "texture": "#line"
+        }
+      }
+    }
+  ]
+}

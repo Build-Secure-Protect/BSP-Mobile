@@ -27,13 +27,31 @@ public class BSPMobile {
 
     public BSPMobile(FMLJavaModLoadingContext context) {
         context.registerConfig(ModConfig.Type.SERVER, MobileConfig.SPEC);
+        context.registerConfig(ModConfig.Type.CLIENT, MobileClientConfig.SPEC);
         ModBlocks.register(context.getModEventBus());
+        com.mrgregles.bsp_mobile.registry.ModSounds.register(context.getModEventBus());
+        com.mrgregles.bsp_mobile.registry.ModParticles.register(context.getModEventBus());
+        context.getModEventBus().addListener(com.mrgregles.bsp_mobile.registry.Renames::onRegister);
         MobileNetwork.register();
         context.getModEventBus().addListener((FMLCommonSetupEvent e) -> e.enqueueWork(() -> {
             ValkyrienSkiesBridge.registerPhysics();
             com.mrgregles.bsp_mobile.compat.RegionGuard.registerFlag();
         }));
         MinecraftForge.EVENT_BUS.addListener(CoreService::onServerTick);
+        MinecraftForge.EVENT_BUS.addListener(com.mrgregles.bsp_mobile.construct.Turbulence::onServerTick);
+        MinecraftForge.EVENT_BUS.addListener(com.mrgregles.bsp_mobile.construct.Wreckage::onServerTick);
+        MinecraftForge.EVENT_BUS.addListener(com.mrgregles.bsp_mobile.construct.Constructs::onServerStopped);
+        // last, after every mod that protects blocks from a blast (BSP-Core's Fortify totems) has taken them out (MB-16b)
+        MinecraftForge.EVENT_BUS.addListener(net.minecraftforge.eventbus.api.EventPriority.LOWEST, com.mrgregles.bsp_mobile.construct.DamageEvents::onDetonate);
+        MinecraftForge.EVENT_BUS.addListener(com.mrgregles.bsp_mobile.construct.DamageEvents::onProjectile);
+        MinecraftForge.EVENT_BUS.addListener(com.mrgregles.bsp_mobile.construct.HealthSync::onServerTick);
+        MinecraftForge.EVENT_BUS.addListener(com.mrgregles.bsp_mobile.construct.PartStates::onServerTick);
+        MinecraftForge.EVENT_BUS.addListener(com.mrgregles.bsp_mobile.construct.Losses::onServerTick);
+        MinecraftForge.EVENT_BUS.addListener(com.mrgregles.bsp_mobile.construct.BuildOverlay::onServerTick);
+        MinecraftForge.EVENT_BUS.addListener(com.mrgregles.bsp_mobile.registry.Renames::onChunkLoad);
+        MinecraftForge.EVENT_BUS.addListener(com.mrgregles.bsp_mobile.registry.Renames::onServerTick);
+        MinecraftForge.EVENT_BUS.addListener(ValkyrienSkiesBridge::onAddReloadListeners);
+        MinecraftForge.EVENT_BUS.addListener(com.mrgregles.bsp_mobile.construct.ConstructCache::onNeighbourNotify);
         MinecraftForge.EVENT_BUS.addListener(com.mrgregles.bsp_mobile.command.MobileCommands::register);
         MinecraftForge.EVENT_BUS.addListener((ServerStartedEvent e) -> {
             if (ValkyrienSkiesBridge.isPresent()) {

@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Engine Facing Concepts</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* MB-15a mock-ups for BSP-Mobile: the Mobile Engine gains a facing (D97), so its two ends must say which way it
+   pushes. Three looks, 16 px textures drawn as the generator will draw them, on turning cubes with the push arrow.
+   Default taken under the owner's standing go (Look A). */
+:root{ --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --fg:#e8eaf0; --muted:#9aa3b5; --acc:#19d3b0;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif; color-scheme:dark; }
+@media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){ --bg:#f3f1ea; --panel:#fff; --line:#d9d4c7; --fg:#1a1b20; --muted:#5f6472; --acc:#0c8f78; color-scheme:light; } }
+:root[data-theme="light"]{ --bg:#f3f1ea; --panel:#fff; --line:#d9d4c7; --fg:#1a1b20; --muted:#5f6472; --acc:#0c8f78; color-scheme:light; }
+:root[data-theme="dark"]{ --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --fg:#e8eaf0; --muted:#9aa3b5; --acc:#19d3b0; color-scheme:dark; }
+body{ background:var(--bg); color:var(--fg); font-family:var(--body); margin:0; font-size:14px; line-height:1.5; }
+.wrap{ max-width:1100px; margin:0 auto; padding:28px 16px 56px; display:flex; flex-direction:column; gap:24px; }
+h1{ font-size:clamp(22px,3.4vw,30px); margin:0; } h2{ font-size:18px; margin:0; color:var(--acc); }
+.lede{ color:var(--muted); margin:0; max-width:78ch; }
+.card{ background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:14px; display:flex; flex-direction:column; gap:10px; }
+.card p{ margin:0; font-size:13px; color:var(--muted); max-width:84ch; }
+.view3d{ width:100%; aspect-ratio:3/1; background:radial-gradient(ellipse at 50% 80%,#262b36 0%,#0b0d11 70%); border-radius:4px; display:block; }
+.labels{ display:grid; grid-template-columns:repeat(3,1fr); text-align:center; font-size:12px; color:var(--muted); }
+.tex{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+.tex div{ display:flex; gap:8px; justify-content:center; align-items:end; flex-wrap:wrap; font-size:11px; color:var(--muted); }
+.tex canvas{ width:64px; height:64px; image-rendering:pixelated; border:1px solid var(--line); display:block; }
+.tex figure{ margin:0; text-align:center; }
+ol{ margin:0; padding-left:22px; } ol li{ margin-bottom:8px; max-width:84ch; } ol b{ color:var(--fg); }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>The Mobile Engine's facing: three looks</h1>
+  <p class="lede">An engine pushes toward the side you placed it from, as every thruster does from MB-15a on (D97). So its two ends must read at a glance: the end that leads (toward the push) and the end that blows. The arrow beside each cube is the push. The sides keep today's gold vent band.</p>
+</header>
+
+<section class="card">
+  <canvas class="view3d" id="engines"></canvas>
+  <div class="labels"><span>A nozzle and grille (default)</span><span>B chevrons</span><span>C propeller</span></div>
+  <p>A: the leading end is a dark slatted grille, the other end a dark round nozzle in a gold ring, sooted. B: both ends plain plate; gold chevrons on the four sides point the way it pushes. C: the blowing end carries a painted four-blade propeller on a dark disc, the leading end a teal ring.</p>
+</section>
+
+<section class="card">
+  <h2>The 16 px faces</h2>
+  <div class="tex">
+    <div><figure><canvas id="tA_front" width="16" height="16"></canvas>leads</figure><figure><canvas id="tA_back" width="16" height="16"></canvas>blows</figure><figure><canvas id="tA_side" width="16" height="16"></canvas>side</figure></div>
+    <div><figure><canvas id="tB_front" width="16" height="16"></canvas>leads</figure><figure><canvas id="tB_back" width="16" height="16"></canvas>blows</figure><figure><canvas id="tB_side" width="16" height="16"></canvas>side</figure></div>
+    <div><figure><canvas id="tC_front" width="16" height="16"></canvas>leads</figure><figure><canvas id="tC_back" width="16" height="16"></canvas>blows</figure><figure><canvas id="tC_side" width="16" height="16"></canvas>side</figure></div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Taken under the standing go</h2>
+  <ol>
+    <li><b>Look A</b>, nozzle and grille: the ends say it without paint on the sides, and the nozzle matches the jets' exhausts. Or B, chevrons that read from any side; or C, a propeller that says "boat".</li>
+    <li><b>Six facings</b>: placed looking down, it blows downward and pushes up; the side texture turns with it.</li>
+  </ol>
+</section>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+  const IRON=[0x5b,0x62,0x70], IRON_D=[0x3b,0x42,0x50], IRON_L=[0x8a,0x93,0xa3], GOLD=[0xff,0xd2,0x3a], DARK=[0x1b,0x1f,0x27],
+        SOOT=[0x2a,0x2c,0x30], TEAL=[0x19,0xd3,0xb0], BLADE=[0x9a,0xa3,0xb1];
+  function plate(band){
+    const p=[]; for(let y=0;y<16;y++){ const r=[]; for(let x=0;x<16;x++){ let c=(x==0||x==15||y==0||y==15)?IRON_D:IRON; if(band&&y>=6&&y<=9) c=GOLD; r.push(c);} p.push(r);}
+    for(const [x,y] of [[2,2],[13,2],[2,13],[13,13]]) p[y][x]=IRON_L; return p;
+  }
+  function disc(p,r,c,cx,cy){ for(let y=0;y<16;y++) for(let x=0;x<16;x++){ const dx=x+.5-(cx||8), dy=y+.5-(cy||8); if(dx*dx+dy*dy<=r*r) p[y][x]=c; } }
+  function ring(p,r0,r1,c){ for(let y=0;y<16;y++) for(let x=0;x<16;x++){ const dx=x+.5-8, dy=y+.5-8, d=Math.sqrt(dx*dx+dy*dy); if(d>=r0&&d<=r1) p[y][x]=c; } }
+  const T={};
+  // A: grille leads, nozzle blows
+  T.A_front=(()=>{ const p=plate(false); for(let y=3;y<=12;y++) for(let x=3;x<=12;x++) p[y][x]=(y%2==1)?DARK:IRON_D; return p; })();
+  T.A_back=(()=>{ const p=plate(false); disc(p,6.5,GOLD); disc(p,5.2,SOOT); disc(p,3.4,DARK); return p; })();
+  T.A_side=plate(true);
+  // B: chevrons on the sides, pointing toward the push (left on the texture)
+  T.B_front=plate(false);
+  T.B_back=(()=>{ const p=plate(false); disc(p,5,SOOT); return p; })();
+  T.B_side=(()=>{ const p=plate(false); for(let k=0;k<2;k++){ for(let i=0;i<5;i++){ const x=4+k*5+i; if(x<15){ p[3+i][x]=GOLD; p[12-i][x]=GOLD; } } } return p; })();
+  // C: propeller blows, teal ring leads
+  T.C_front=(()=>{ const p=plate(false); ring(p,4.2,5.4,TEAL); return p; })();
+  T.C_back=(()=>{ const p=plate(false); disc(p,6.5,DARK); for(let i=-5;i<=5;i++){ p[8][8+i]=BLADE; p[7][8+i]=BLADE; } for(let i=-5;i<=5;i++){ p[8+i][8]=BLADE; p[8+i][7]=BLADE; } disc(p,1.6,GOLD); return p; })();
+  T.C_side=plate(true);
+
+  function toCanvas(px,canvas){ const c=canvas||document.createElement('canvas'); c.width=16; c.height=16; const g=c.getContext('2d'); const img=g.createImageData(16,16);
+    for(let y=0;y<16;y++) for(let x=0;x<16;x++){ const o=(y*16+x)*4, v=px[y][x]; img.data[o]=v[0]; img.data[o+1]=v[1]; img.data[o+2]=v[2]; img.data[o+3]=255; } g.putImageData(img,0,0); return c; }
+  for(const k of Object.keys(T)) toCanvas(T[k], document.getElementById('t'+k));
+
+  const canvas=document.getElementById('engines');
+  const renderer=new THREE.WebGLRenderer({canvas, antialias:true}); renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
+  const scene=new THREE.Scene(); const cam=new THREE.PerspectiveCamera(30,3,0.1,100); cam.position.set(0,3.2,9.5); cam.lookAt(0,0,0);
+  scene.add(new THREE.HemisphereLight(0xdfe6f5,0x1a1d24,0.9)); const sun=new THREE.DirectionalLight(0xffffff,0.8); sun.position.set(3,6,5); scene.add(sun);
+  function mat(px){ const t=new THREE.CanvasTexture(toCanvas(px)); t.magFilter=THREE.NearestFilter; t.minFilter=THREE.NearestFilter; return new THREE.MeshStandardMaterial({map:t, roughness:.7, metalness:.2}); }
+  const groups=[];
+  ['A','B','C'].forEach((k,i)=>{
+    // the push is toward +x of the group; box faces: +x, -x, +y, -y, +z, -z
+    const side=mat(T[k+'_side']);
+    const sideRot=(()=>{ const m=side.clone(); m.map=side.map.clone(); m.map.needsUpdate=true; m.map.center.set(.5,.5); m.map.rotation=Math.PI/2; return m; })();
+    const mats=[mat(T[k+'_front']), mat(T[k+'_back']), sideRot, sideRot, side, side];
+    const g=new THREE.Group(); const cube=new THREE.Mesh(new THREE.BoxGeometry(1.4,1.4,1.4), mats); g.add(cube);
+    const arrow=new THREE.ArrowHelper(new THREE.Vector3(1,0,0), new THREE.Vector3(0.75,0,0), 1.1, 0x19d3b0, 0.35, 0.22); g.add(arrow);
+    g.position.x=(i-1)*3.4; scene.add(g); groups.push(g);
+  });
+  function size(){ const w=canvas.clientWidth, h=canvas.clientHeight; renderer.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix(); }
+  window.addEventListener('resize', size); size();
+  function frame(t){ groups.forEach((g,i)=>{ g.rotation.y=t*0.0005+i*0.6; g.rotation.x=0.25*Math.sin(t*0.0004+i); }); renderer.render(scene,cam); requestAnimationFrame(frame); }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

@@ -1,6 +1,8 @@
 package com.mrgregles.bsp_mobile.network;
 
+import com.mrgregles.bsp_mobile.construct.BuildOverlay;
 import com.mrgregles.bsp_mobile.construct.CoreService;
+import com.mrgregles.bsp_mobile.construct.RateLimit;
 import com.mrgregles.bsp_mobile.construct.HelmService;
 import com.mrgregles.bsp_mobile.construct.LockService;
 import com.mrgregles.bsp_mobile.construct.PlanService;
@@ -15,7 +17,7 @@ import java.util.function.Supplier;
 
 /** Client to server: what the player did on the core's screen. The server checks reach and acts, then answers with a fresh view. */
 public record CoreActionPacket(BlockPos pos, Action action, String text) {
-    public enum Action { REFRESH, ASSEMBLE, RELEASE, RENAME, UPGRADE, UNLOCK, STEAL, ANCHOR, PLAN_ADD, PLAN_REMOVE, PLAN_CRUISE, PLAN_GO, PLAN_STOP }
+    public enum Action { REFRESH, ASSEMBLE, RELEASE, RENAME, UPGRADE, UNLOCK, STEAL, ANCHOR, PLAN_ADD, PLAN_REMOVE, PLAN_CRUISE, PLAN_GO, PLAN_STOP, OVERLAY }
 
     public void encode(FriendlyByteBuf buf) {
         buf.writeBlockPos(pos);
@@ -38,7 +40,12 @@ public record CoreActionPacket(BlockPos pos, Action action, String text) {
     public void handle(Supplier<NetworkEvent.Context> ctx) {
         ServerPlayer player = ctx.get().getSender();
         ctx.get().setPacketHandled(true);
-        if (player == null || !(player.level() instanceof ServerLevel level) || !CoreService.canReach(player, level, pos)) {
+        if (player == null || !(player.level() instanceof ServerLevel level)) {
+            return;
+        }
+        // every answer gathers the construct again: a refresh at most every 10 ticks, another action every 4 (MB-22b)
+        RateLimit limit = action == Action.REFRESH ? RateLimit.CORE_VIEW : RateLimit.CORE_ACTION;
+        if (!limit.allow(player, level.getGameTime()) || !CoreService.canReach(player, level, pos)) {
             return;
         }
         CoreService.Outcome outcome = switch (action) {
@@ -54,6 +61,7 @@ public record CoreActionPacket(BlockPos pos, Action action, String text) {
             case PLAN_CRUISE -> PlanService.setCruise(level, pos, player, parseInt(text));
             case PLAN_GO -> PlanService.go(level, pos, player);
             case PLAN_STOP -> PlanService.stop(level, pos, player);
+            case OVERLAY -> BuildOverlay.toggleCore(level, pos, player);
             case REFRESH -> null;
         };
         String note = outcome == null ? "" : outcome.ok() ? action.name().toLowerCase(java.util.Locale.ROOT) + ".ok" : "fail." + outcome.reason();

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "bsp_mobile:item/mobile_repair_wrench"
+  }
+}

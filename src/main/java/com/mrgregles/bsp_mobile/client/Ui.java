@@ -33,26 +33,75 @@ final class Ui {
         return (int) Math.ceil(font.width(s) * scale);
     }
 
-    /** The text cut to fit {@code maxW} (in drawn units at {@code scale}), with an ellipsis when cut. */
-    static String fit(Font font, String s, int maxW, float scale) {
-        int room = (int) (maxW / scale);
-        if (font.width(s) <= room) {
-            return s;
+    /**
+     * Strings already fitted or wrapped, by text, width and scale (MB-22e, audit F1): each is worked out once and drawn
+     * from here every frame after. Cleared when the resources (and so the font) reload.
+     */
+    private static final int MEMO_SIZE = 2048;
+    private static final java.util.Map<String, Object> MEMO = new java.util.LinkedHashMap<>(256, 0.75f, true) {
+        @Override
+        protected boolean removeEldestEntry(java.util.Map.Entry<String, Object> eldest) {
+            return size() > MEMO_SIZE;
         }
-        String dots = "…";
-        return font.plainSubstrByWidth(s, Math.max(0, room - font.width(dots))) + dots;
+    };
+
+    /** Forgets every fitted and wrapped string (the font may have changed). */
+    static void forget() {
+        MEMO.clear();
     }
 
-    /** The text broken into lines no wider than {@code maxW} at {@code scale}; line breaks in the text are kept. */
-    static List<String> wrap(Font font, String s, int maxW, float scale) {
-        List<String> out = new ArrayList<>();
-        if (s.isEmpty()) {
-            return out;
+    private static String memoKey(char kind, String s, int maxW, float scale) {
+        return kind + "" + maxW + "|" + Float.floatToIntBits(scale) + "|" + s;
+    }
+
+    /** The text cut to fit {@code maxW} (in drawn units at {@code scale}), with an ellipsis when cut; worked out once. */
+    static String fit(Font font, String s, int maxW, float scale) {
+        String key = memoKey('f', s, maxW, scale);
+        Object known = MEMO.get(key);
+        if (known instanceof String str) {
+            return str;
         }
+        int room = (int) (Math.max(0, maxW) / scale);
+        String out;
+        if (font.width(s) <= room) {
+            out = s;
+        } else {
+            String dots = "…";
+            out = font.plainSubstrByWidth(s, Math.max(0, room - font.width(dots))) + dots;
+        }
+        MEMO.put(key, out);
+        return out;
+    }
+
+    /** The text broken into lines no wider than {@code maxW} at {@code scale}; line breaks in the text are kept; worked out once. */
+    @SuppressWarnings("unchecked")
+    static List<String> wrap(Font font, String s, int maxW, float scale) {
+        if (s.isEmpty()) {
+            return List.of();
+        }
+        String key = memoKey('w', s, maxW, scale);
+        Object known = MEMO.get(key);
+        if (known instanceof List<?> list) {
+            return (List<String>) list;
+        }
+        List<String> out = new ArrayList<>();
         for (FormattedText line : font.getSplitter().splitLines(s, (int) (maxW / scale), Style.EMPTY)) {
             out.add(line.getString());
         }
+        out = List.copyOf(out);
+        MEMO.put(key, out);
         return out;
+    }
+
+    /** Draws the text from {@code x}, cut to {@code maxW}. */
+    static void textTo(GuiGraphics g, Font font, String s, int x, int y, int colour, float scale, int maxW) {
+        text(g, font, fit(font, s, maxW, scale), x, y, colour, scale);
+    }
+
+    /** Draws the text ending at {@code right}, cut to {@code maxW}. */
+    static void textRight(GuiGraphics g, Font font, String s, int right, int y, int colour, float scale, int maxW) {
+        String f = fit(font, s, maxW, scale);
+        text(g, font, f, right - width(font, f, scale), y, colour, scale);
     }
 
     static void frame(GuiGraphics g, int x, int y, int w, int h, int colour) {

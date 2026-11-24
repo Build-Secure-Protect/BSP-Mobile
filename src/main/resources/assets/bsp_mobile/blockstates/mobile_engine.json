@@ -1,7 +1,28 @@
 {
   "variants": {
-    "": {
+    "facing=north": {
       "model": "bsp_mobile:block/mobile_engine"
+    },
+    "facing=east": {
+      "model": "bsp_mobile:block/mobile_engine",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "bsp_mobile:block/mobile_engine",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "bsp_mobile:block/mobile_engine",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "bsp_mobile:block/mobile_engine",
+      "x": 270,
+      "y": 180
+    },
+    "facing=down": {
+      "model": "bsp_mobile:block/mobile_engine",
+      "x": 90
     }
   }
 }

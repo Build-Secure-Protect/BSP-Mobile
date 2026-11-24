@@ -1,0 +1,1082 @@
+{
+  "variants": {
+    "facing=north,roll=north,slice=1": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_1"
+    },
+    "facing=north,roll=east,slice=1": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_1"
+    },
+    "facing=north,roll=south,slice=1": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_1"
+    },
+    "facing=north,roll=west,slice=1": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_1"
+    },
+    "facing=east,roll=north,slice=1": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_1",
+      "y": 90
+    },
+    "facing=east,roll=east,slice=1": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_1",
+      "y": 90
+    },
+    "facing=east,roll=south,slice=1": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_1",
+      "y": 90
+    },
+    "facing=east,roll=west,slice=1": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_1",
+      "y": 90
+    },
+    "facing=south,roll=north,slice=1": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_1",
+      "y": 180
+    },
+    "facing=south,roll=east,slice=1": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_1",
+      "y": 180
+    },
+    "facing=south,roll=south,slice=1": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_1",
+      "y": 180
+    },
+    "facing=south,roll=west,slice=1": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_1",
+      "y": 180
+    },
+    "facing=west,roll=north,slice=1": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_1",
+      "y": 270
+    },
+    "facing=west,roll=east,slice=1": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_1",
+      "y": 270
+    },
+    "facing=west,roll=south,slice=1": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_1",
+      "y": 270
+    },
+    "facing=west,roll=west,slice=1": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_1",
+      "y": 270
+    },
+    "facing=up,roll=north,slice=1": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_1",
+      "x": 270,
+      "y": 180
+    },
+    "facing=up,roll=east,slice=1": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_1",
+      "x": 270,
+      "y": 270
+    },
+    "facing=up,roll=south,slice=1": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_1",
+      "x": 270
+    },
+    "facing=up,roll=west,slice=1": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_1",
+      "x": 270,
+      "y": 90
+    },
+    "facing=down,roll=north,slice=1": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_1",
+      "x": 90
+    },
+    "facing=down,roll=east,slice=1": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_1",
+      "x": 90,
+      "y": 90
+    },
+    "facing=down,roll=south,slice=1": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_1",
+      "x": 90,
+      "y": 180
+    },
+    "facing=down,roll=west,slice=1": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_1",
+      "x": 90,
+      "y": 270
+    },
+    "facing=north,roll=north,slice=2": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_2"
+    },
+    "facing=north,roll=east,slice=2": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_2"
+    },
+    "facing=north,roll=south,slice=2": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_2"
+    },
+    "facing=north,roll=west,slice=2": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_2"
+    },
+    "facing=east,roll=north,slice=2": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_2",
+      "y": 90
+    },
+    "facing=east,roll=east,slice=2": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_2",
+      "y": 90
+    },
+    "facing=east,roll=south,slice=2": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_2",
+      "y": 90
+    },
+    "facing=east,roll=west,slice=2": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_2",
+      "y": 90
+    },
+    "facing=south,roll=north,slice=2": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_2",
+      "y": 180
+    },
+    "facing=south,roll=east,slice=2": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_2",
+      "y": 180
+    },
+    "facing=south,roll=south,slice=2": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_2",
+      "y": 180
+    },
+    "facing=south,roll=west,slice=2": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_2",
+      "y": 180
+    },
+    "facing=west,roll=north,slice=2": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_2",
+      "y": 270
+    },
+    "facing=west,roll=east,slice=2": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_2",
+      "y": 270
+    },
+    "facing=west,roll=south,slice=2": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_2",
+      "y": 270
+    },
+    "facing=west,roll=west,slice=2": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_2",
+      "y": 270
+    },
+    "facing=up,roll=north,slice=2": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_2",
+      "x": 270,
+      "y": 180
+    },
+    "facing=up,roll=east,slice=2": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_2",
+      "x": 270,
+      "y": 270
+    },
+    "facing=up,roll=south,slice=2": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_2",
+      "x": 270
+    },
+    "facing=up,roll=west,slice=2": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_2",
+      "x": 270,
+      "y": 90
+    },
+    "facing=down,roll=north,slice=2": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_2",
+      "x": 90
+    },
+    "facing=down,roll=east,slice=2": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_2",
+      "x": 90,
+      "y": 90
+    },
+    "facing=down,roll=south,slice=2": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_2",
+      "x": 90,
+      "y": 180
+    },
+    "facing=down,roll=west,slice=2": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_2",
+      "x": 90,
+      "y": 270
+    },
+    "facing=north,roll=north,slice=3": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_3"
+    },
+    "facing=north,roll=east,slice=3": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_3"
+    },
+    "facing=north,roll=south,slice=3": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_3"
+    },
+    "facing=north,roll=west,slice=3": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_3"
+    },
+    "facing=east,roll=north,slice=3": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_3",
+      "y": 90
+    },
+    "facing=east,roll=east,slice=3": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_3",
+      "y": 90
+    },
+    "facing=east,roll=south,slice=3": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_3",
+      "y": 90
+    },
+    "facing=east,roll=west,slice=3": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_3",
+      "y": 90
+    },
+    "facing=south,roll=north,slice=3": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_3",
+      "y": 180
+    },
+    "facing=south,roll=east,slice=3": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_3",
+      "y": 180
+    },
+    "facing=south,roll=south,slice=3": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_3",
+      "y": 180
+    },
+    "facing=south,roll=west,slice=3": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_3",
+      "y": 180
+    },
+    "facing=west,roll=north,slice=3": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_3",
+      "y": 270
+    },
+    "facing=west,roll=east,slice=3": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_3",
+      "y": 270
+    },
+    "facing=west,roll=south,slice=3": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_3",
+      "y": 270
+    },
+    "facing=west,roll=west,slice=3": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_3",
+      "y": 270
+    },
+    "facing=up,roll=north,slice=3": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_3",
+      "x": 270,
+      "y": 180
+    },
+    "facing=up,roll=east,slice=3": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_3",
+      "x": 270,
+      "y": 270
+    },
+    "facing=up,roll=south,slice=3": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_3",
+      "x": 270
+    },
+    "facing=up,roll=west,slice=3": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_3",
+      "x": 270,
+      "y": 90
+    },
+    "facing=down,roll=north,slice=3": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_3",
+      "x": 90
+    },
+    "facing=down,roll=east,slice=3": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_3",
+      "x": 90,
+      "y": 90
+    },
+    "facing=down,roll=south,slice=3": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_3",
+      "x": 90,
+      "y": 180
+    },
+    "facing=down,roll=west,slice=3": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_3",
+      "x": 90,
+      "y": 270
+    },
+    "facing=north,roll=north,slice=4": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_4"
+    },
+    "facing=north,roll=east,slice=4": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_4"
+    },
+    "facing=north,roll=south,slice=4": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_4"
+    },
+    "facing=north,roll=west,slice=4": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_4"
+    },
+    "facing=east,roll=north,slice=4": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_4",
+      "y": 90
+    },
+    "facing=east,roll=east,slice=4": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_4",
+      "y": 90
+    },
+    "facing=east,roll=south,slice=4": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_4",
+      "y": 90
+    },
+    "facing=east,roll=west,slice=4": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_4",
+      "y": 90
+    },
+    "facing=south,roll=north,slice=4": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_4",
+      "y": 180
+    },
+    "facing=south,roll=east,slice=4": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_4",
+      "y": 180
+    },
+    "facing=south,roll=south,slice=4": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_4",
+      "y": 180
+    },
+    "facing=south,roll=west,slice=4": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_4",
+      "y": 180
+    },
+    "facing=west,roll=north,slice=4": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_4",
+      "y": 270
+    },
+    "facing=west,roll=east,slice=4": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_4",
+      "y": 270
+    },
+    "facing=west,roll=south,slice=4": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_4",
+      "y": 270
+    },
+    "facing=west,roll=west,slice=4": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_4",
+      "y": 270
+    },
+    "facing=up,roll=north,slice=4": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_4",
+      "x": 270,
+      "y": 180
+    },
+    "facing=up,roll=east,slice=4": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_4",
+      "x": 270,
+      "y": 270
+    },
+    "facing=up,roll=south,slice=4": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_4",
+      "x": 270
+    },
+    "facing=up,roll=west,slice=4": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_4",
+      "x": 270,
+      "y": 90
+    },
+    "facing=down,roll=north,slice=4": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_4",
+      "x": 90
+    },
+    "facing=down,roll=east,slice=4": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_4",
+      "x": 90,
+      "y": 90
+    },
+    "facing=down,roll=south,slice=4": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_4",
+      "x": 90,
+      "y": 180
+    },
+    "facing=down,roll=west,slice=4": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_4",
+      "x": 90,
+      "y": 270
+    },
+    "facing=north,roll=north,slice=5": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_5"
+    },
+    "facing=north,roll=east,slice=5": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_5"
+    },
+    "facing=north,roll=south,slice=5": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_5"
+    },
+    "facing=north,roll=west,slice=5": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_5"
+    },
+    "facing=east,roll=north,slice=5": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_5",
+      "y": 90
+    },
+    "facing=east,roll=east,slice=5": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_5",
+      "y": 90
+    },
+    "facing=east,roll=south,slice=5": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_5",
+      "y": 90
+    },
+    "facing=east,roll=west,slice=5": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_5",
+      "y": 90
+    },
+    "facing=south,roll=north,slice=5": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_5",
+      "y": 180
+    },
+    "facing=south,roll=east,slice=5": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_5",
+      "y": 180
+    },
+    "facing=south,roll=south,slice=5": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_5",
+      "y": 180
+    },
+    "facing=south,roll=west,slice=5": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_5",
+      "y": 180
+    },
+    "facing=west,roll=north,slice=5": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_5",
+      "y": 270
+    },
+    "facing=west,roll=east,slice=5": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_5",
+      "y": 270
+    },
+    "facing=west,roll=south,slice=5": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_5",
+      "y": 270
+    },
+    "facing=west,roll=west,slice=5": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_5",
+      "y": 270
+    },
+    "facing=up,roll=north,slice=5": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_5",
+      "x": 270,
+      "y": 180
+    },
+    "facing=up,roll=east,slice=5": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_5",
+      "x": 270,
+      "y": 270
+    },
+    "facing=up,roll=south,slice=5": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_5",
+      "x": 270
+    },
+    "facing=up,roll=west,slice=5": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_5",
+      "x": 270,
+      "y": 90
+    },
+    "facing=down,roll=north,slice=5": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_5",
+      "x": 90
+    },
+    "facing=down,roll=east,slice=5": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_5",
+      "x": 90,
+      "y": 90
+    },
+    "facing=down,roll=south,slice=5": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_5",
+      "x": 90,
+      "y": 180
+    },
+    "facing=down,roll=west,slice=5": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_5",
+      "x": 90,
+      "y": 270
+    },
+    "facing=north,roll=north,slice=6": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_6"
+    },
+    "facing=north,roll=east,slice=6": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_6"
+    },
+    "facing=north,roll=south,slice=6": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_6"
+    },
+    "facing=north,roll=west,slice=6": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_6"
+    },
+    "facing=east,roll=north,slice=6": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_6",
+      "y": 90
+    },
+    "facing=east,roll=east,slice=6": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_6",
+      "y": 90
+    },
+    "facing=east,roll=south,slice=6": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_6",
+      "y": 90
+    },
+    "facing=east,roll=west,slice=6": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_6",
+      "y": 90
+    },
+    "facing=south,roll=north,slice=6": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_6",
+      "y": 180
+    },
+    "facing=south,roll=east,slice=6": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_6",
+      "y": 180
+    },
+    "facing=south,roll=south,slice=6": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_6",
+      "y": 180
+    },
+    "facing=south,roll=west,slice=6": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_6",
+      "y": 180
+    },
+    "facing=west,roll=north,slice=6": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_6",
+      "y": 270
+    },
+    "facing=west,roll=east,slice=6": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_6",
+      "y": 270
+    },
+    "facing=west,roll=south,slice=6": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_6",
+      "y": 270
+    },
+    "facing=west,roll=west,slice=6": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_6",
+      "y": 270
+    },
+    "facing=up,roll=north,slice=6": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_6",
+      "x": 270,
+      "y": 180
+    },
+    "facing=up,roll=east,slice=6": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_6",
+      "x": 270,
+      "y": 270
+    },
+    "facing=up,roll=south,slice=6": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_6",
+      "x": 270
+    },
+    "facing=up,roll=west,slice=6": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_6",
+      "x": 270,
+      "y": 90
+    },
+    "facing=down,roll=north,slice=6": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_6",
+      "x": 90
+    },
+    "facing=down,roll=east,slice=6": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_6",
+      "x": 90,
+      "y": 90
+    },
+    "facing=down,roll=south,slice=6": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_6",
+      "x": 90,
+      "y": 180
+    },
+    "facing=down,roll=west,slice=6": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_6",
+      "x": 90,
+      "y": 270
+    },
+    "facing=north,roll=north,slice=7": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_7"
+    },
+    "facing=north,roll=east,slice=7": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_7"
+    },
+    "facing=north,roll=south,slice=7": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_7"
+    },
+    "facing=north,roll=west,slice=7": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_7"
+    },
+    "facing=east,roll=north,slice=7": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_7",
+      "y": 90
+    },
+    "facing=east,roll=east,slice=7": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_7",
+      "y": 90
+    },
+    "facing=east,roll=south,slice=7": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_7",
+      "y": 90
+    },
+    "facing=east,roll=west,slice=7": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_7",
+      "y": 90
+    },
+    "facing=south,roll=north,slice=7": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_7",
+      "y": 180
+    },
+    "facing=south,roll=east,slice=7": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_7",
+      "y": 180
+    },
+    "facing=south,roll=south,slice=7": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_7",
+      "y": 180
+    },
+    "facing=south,roll=west,slice=7": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_7",
+      "y": 180
+    },
+    "facing=west,roll=north,slice=7": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_7",
+      "y": 270
+    },
+    "facing=west,roll=east,slice=7": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_7",
+      "y": 270
+    },
+    "facing=west,roll=south,slice=7": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_7",
+      "y": 270
+    },
+    "facing=west,roll=west,slice=7": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_7",
+      "y": 270
+    },
+    "facing=up,roll=north,slice=7": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_7",
+      "x": 270,
+      "y": 180
+    },
+    "facing=up,roll=east,slice=7": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_7",
+      "x": 270,
+      "y": 270
+    },
+    "facing=up,roll=south,slice=7": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_7",
+      "x": 270
+    },
+    "facing=up,roll=west,slice=7": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_7",
+      "x": 270,
+      "y": 90
+    },
+    "facing=down,roll=north,slice=7": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_7",
+      "x": 90
+    },
+    "facing=down,roll=east,slice=7": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_7",
+      "x": 90,
+      "y": 90
+    },
+    "facing=down,roll=south,slice=7": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_7",
+      "x": 90,
+      "y": 180
+    },
+    "facing=down,roll=west,slice=7": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_7",
+      "x": 90,
+      "y": 270
+    },
+    "facing=north,roll=north,slice=8": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_8"
+    },
+    "facing=north,roll=east,slice=8": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_8"
+    },
+    "facing=north,roll=south,slice=8": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_8"
+    },
+    "facing=north,roll=west,slice=8": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_8"
+    },
+    "facing=east,roll=north,slice=8": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_8",
+      "y": 90
+    },
+    "facing=east,roll=east,slice=8": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_8",
+      "y": 90
+    },
+    "facing=east,roll=south,slice=8": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_8",
+      "y": 90
+    },
+    "facing=east,roll=west,slice=8": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_8",
+      "y": 90
+    },
+    "facing=south,roll=north,slice=8": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_8",
+      "y": 180
+    },
+    "facing=south,roll=east,slice=8": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_8",
+      "y": 180
+    },
+    "facing=south,roll=south,slice=8": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_8",
+      "y": 180
+    },
+    "facing=south,roll=west,slice=8": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_8",
+      "y": 180
+    },
+    "facing=west,roll=north,slice=8": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_8",
+      "y": 270
+    },
+    "facing=west,roll=east,slice=8": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_8",
+      "y": 270
+    },
+    "facing=west,roll=south,slice=8": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_8",
+      "y": 270
+    },
+    "facing=west,roll=west,slice=8": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_8",
+      "y": 270
+    },
+    "facing=up,roll=north,slice=8": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_8",
+      "x": 270,
+      "y": 180
+    },
+    "facing=up,roll=east,slice=8": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_8",
+      "x": 270,
+      "y": 270
+    },
+    "facing=up,roll=south,slice=8": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_8",
+      "x": 270
+    },
+    "facing=up,roll=west,slice=8": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_8",
+      "x": 270,
+      "y": 90
+    },
+    "facing=down,roll=north,slice=8": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_8",
+      "x": 90
+    },
+    "facing=down,roll=east,slice=8": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_8",
+      "x": 90,
+      "y": 90
+    },
+    "facing=down,roll=south,slice=8": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_8",
+      "x": 90,
+      "y": 180
+    },
+    "facing=down,roll=west,slice=8": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_8",
+      "x": 90,
+      "y": 270
+    },
+    "facing=north,roll=north,slice=9": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_9"
+    },
+    "facing=north,roll=east,slice=9": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_9"
+    },
+    "facing=north,roll=south,slice=9": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_9"
+    },
+    "facing=north,roll=west,slice=9": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_9"
+    },
+    "facing=east,roll=north,slice=9": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_9",
+      "y": 90
+    },
+    "facing=east,roll=east,slice=9": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_9",
+      "y": 90
+    },
+    "facing=east,roll=south,slice=9": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_9",
+      "y": 90
+    },
+    "facing=east,roll=west,slice=9": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_9",
+      "y": 90
+    },
+    "facing=south,roll=north,slice=9": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_9",
+      "y": 180
+    },
+    "facing=south,roll=east,slice=9": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_9",
+      "y": 180
+    },
+    "facing=south,roll=south,slice=9": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_9",
+      "y": 180
+    },
+    "facing=south,roll=west,slice=9": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_9",
+      "y": 180
+    },
+    "facing=west,roll=north,slice=9": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_9",
+      "y": 270
+    },
+    "facing=west,roll=east,slice=9": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_9",
+      "y": 270
+    },
+    "facing=west,roll=south,slice=9": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_9",
+      "y": 270
+    },
+    "facing=west,roll=west,slice=9": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_9",
+      "y": 270
+    },
+    "facing=up,roll=north,slice=9": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_9",
+      "x": 270,
+      "y": 180
+    },
+    "facing=up,roll=east,slice=9": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_9",
+      "x": 270,
+      "y": 270
+    },
+    "facing=up,roll=south,slice=9": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_9",
+      "x": 270
+    },
+    "facing=up,roll=west,slice=9": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_9",
+      "x": 270,
+      "y": 90
+    },
+    "facing=down,roll=north,slice=9": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_9",
+      "x": 90
+    },
+    "facing=down,roll=east,slice=9": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_9",
+      "x": 90,
+      "y": 90
+    },
+    "facing=down,roll=south,slice=9": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_9",
+      "x": 90,
+      "y": 180
+    },
+    "facing=down,roll=west,slice=9": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_9",
+      "x": 90,
+      "y": 270
+    },
+    "facing=north,roll=north,slice=10": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_10"
+    },
+    "facing=north,roll=east,slice=10": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_10"
+    },
+    "facing=north,roll=south,slice=10": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_10"
+    },
+    "facing=north,roll=west,slice=10": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_10"
+    },
+    "facing=east,roll=north,slice=10": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_10",
+      "y": 90
+    },
+    "facing=east,roll=east,slice=10": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_10",
+      "y": 90
+    },
+    "facing=east,roll=south,slice=10": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_10",
+      "y": 90
+    },
+    "facing=east,roll=west,slice=10": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_10",
+      "y": 90
+    },
+    "facing=south,roll=north,slice=10": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_10",
+      "y": 180
+    },
+    "facing=south,roll=east,slice=10": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_10",
+      "y": 180
+    },
+    "facing=south,roll=south,slice=10": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_10",
+      "y": 180
+    },
+    "facing=south,roll=west,slice=10": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_10",
+      "y": 180
+    },
+    "facing=west,roll=north,slice=10": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_10",
+      "y": 270
+    },
+    "facing=west,roll=east,slice=10": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_10",
+      "y": 270
+    },
+    "facing=west,roll=south,slice=10": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_10",
+      "y": 270
+    },
+    "facing=west,roll=west,slice=10": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_10",
+      "y": 270
+    },
+    "facing=up,roll=north,slice=10": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_10",
+      "x": 270,
+      "y": 180
+    },
+    "facing=up,roll=east,slice=10": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_10",
+      "x": 270,
+      "y": 270
+    },
+    "facing=up,roll=south,slice=10": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_10",
+      "x": 270
+    },
+    "facing=up,roll=west,slice=10": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_10",
+      "x": 270,
+      "y": 90
+    },
+    "facing=down,roll=north,slice=10": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_10",
+      "x": 90
+    },
+    "facing=down,roll=east,slice=10": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_10",
+      "x": 90,
+      "y": 90
+    },
+    "facing=down,roll=south,slice=10": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_10",
+      "x": 90,
+      "y": 180
+    },
+    "facing=down,roll=west,slice=10": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_10",
+      "x": 90,
+      "y": 270
+    },
+    "facing=north,roll=north,slice=11": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_11"
+    },
+    "facing=north,roll=east,slice=11": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_11"
+    },
+    "facing=north,roll=south,slice=11": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_11"
+    },
+    "facing=north,roll=west,slice=11": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_11"
+    },
+    "facing=east,roll=north,slice=11": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_11",
+      "y": 90
+    },
+    "facing=east,roll=east,slice=11": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_11",
+      "y": 90
+    },
+    "facing=east,roll=south,slice=11": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_11",
+      "y": 90
+    },
+    "facing=east,roll=west,slice=11": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_11",
+      "y": 90
+    },
+    "facing=south,roll=north,slice=11": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_11",
+      "y": 180
+    },
+    "facing=south,roll=east,slice=11": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_11",
+      "y": 180
+    },
+    "facing=south,roll=south,slice=11": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_11",
+      "y": 180
+    },
+    "facing=south,roll=west,slice=11": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_11",
+      "y": 180
+    },
+    "facing=west,roll=north,slice=11": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_11",
+      "y": 270
+    },
+    "facing=west,roll=east,slice=11": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_11",
+      "y": 270
+    },
+    "facing=west,roll=south,slice=11": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_11",
+      "y": 270
+    },
+    "facing=west,roll=west,slice=11": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_11",
+      "y": 270
+    },
+    "facing=up,roll=north,slice=11": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_11",
+      "x": 270,
+      "y": 180
+    },
+    "facing=up,roll=east,slice=11": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_11",
+      "x": 270,
+      "y": 270
+    },
+    "facing=up,roll=south,slice=11": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_11",
+      "x": 270
+    },
+    "facing=up,roll=west,slice=11": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_11",
+      "x": 270,
+      "y": 90
+    },
+    "facing=down,roll=north,slice=11": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_11",
+      "x": 90
+    },
+    "facing=down,roll=east,slice=11": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_11",
+      "x": 90,
+      "y": 90
+    },
+    "facing=down,roll=south,slice=11": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_11",
+      "x": 90,
+      "y": 180
+    },
+    "facing=down,roll=west,slice=11": {
+      "model": "bsp_mobile:block/mobile_jet_engine_medium_part_11",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

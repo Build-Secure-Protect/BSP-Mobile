@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fuel Concepts</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* MB-15h mock-ups for BSP-Mobile: the Mobile Fuel Tank and the Mobile Fuel Line (D92). Three looks each. Defaults
+   taken under the owner's standing go (every Look A). */
+:root{ --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --fg:#e8eaf0; --muted:#9aa3b5; --acc:#19d3b0;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif; color-scheme:dark; }
+@media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){ --bg:#f3f1ea; --panel:#fff; --line:#d9d4c7; --fg:#1a1b20; --muted:#5f6472; --acc:#0c8f78; color-scheme:light; } }
+:root[data-theme="light"]{ --bg:#f3f1ea; --panel:#fff; --line:#d9d4c7; --fg:#1a1b20; --muted:#5f6472; --acc:#0c8f78; color-scheme:light; }
+:root[data-theme="dark"]{ --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --fg:#e8eaf0; --muted:#9aa3b5; --acc:#19d3b0; color-scheme:dark; }
+body{ background:var(--bg); color:var(--fg); font-family:var(--body); margin:0; font-size:14px; line-height:1.5; }
+.wrap{ max-width:1100px; margin:0 auto; padding:28px 16px 56px; display:flex; flex-direction:column; gap:24px; }
+h1{ font-size:clamp(22px,3.4vw,30px); margin:0; } h2{ font-size:18px; margin:0; color:var(--acc); } h3{ font-size:15px; margin:0; }
+.lede{ color:var(--muted); margin:0; max-width:80ch; }
+.card{ background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:14px; display:flex; flex-direction:column; gap:10px; }
+.card p{ margin:0; font-size:13px; color:var(--muted); max-width:86ch; }
+.view3d{ width:100%; aspect-ratio:3/1; background:radial-gradient(ellipse at 50% 80%,#262b36 0%,#0b0d11 70%); border-radius:4px; display:block; }
+.labels{ display:grid; grid-template-columns:repeat(3,1fr); text-align:center; font-size:12px; color:var(--muted); }
+ol{ margin:0; padding-left:22px; } ol li{ margin-bottom:8px; max-width:86ch; } ol b{ color:var(--fg); }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Fuel: the Mobile Fuel Tank and the Mobile Fuel Line</h1>
+  <p class="lede">Engines and jets burn fuel (D92). They draw it from Fuel Tanks joined to them through Fuel Lines (a tank or line touching a part, or touching a line that does, joins it). Cut a line and the engines past the cut starve. A tank holds eight buckets of one fuel; below half health it leaks, and broken with fuel in it, it bursts into fire.</p>
+</header>
+<section class="card"><h3>Mobile Fuel Tank</h3>
+  <p>A: an upright iron drum: hoops top and bottom, a gold and black hazard band, a glass gauge on each side showing the level in five steps. B: a horizontal cylinder in a cradle. C: a teal-seamed cube with a round filler cap on top.</p>
+  <canvas class="view3d" id="tank"></canvas><div class="labels"><span>A drum and gauge (default)</span><span>B cradle</span><span>C capped cube</span></div>
+</section>
+<section class="card"><h3>Mobile Fuel Line</h3>
+  <p>A: a dark iron pipe a third of a block thick with gold couplings, joining whatever touches it on any side. B: a copper pipe. C: a braided black hose.</p>
+  <canvas class="view3d" id="line"></canvas><div class="labels"><span>A iron pipe (default)</span><span>B copper</span><span>C hose</span></div>
+</section>
+<section class="card">
+  <h2>Taken under the standing go</h2>
+  <ol>
+    <li><b>Tank Look A</b>; 8,000 mB; filled and emptied with buckets or any mod's pipes; the fuels and their worth are in the server config (lava 1 a millibucket, diesel and gasoline 4, biodiesel 3, refined fuel 5; mods that are not installed are skipped); recipe Iron Ingots round a Bucket.</li>
+    <li><b>Line Look A</b>; recipe Iron Ingot, Gold Nugget, Iron Ingot in a row, making 8.</li>
+    <li><b>Burn</b>: at full throttle an engine burns 10 a second, a jet 20, a Medium 120, a Large 400 (a full tank of lava runs an engine 13 minutes); balloons and floaters burn nothing; the HELM tab shows the fuel aboard, how long it lasts at this throttle, and any engine left without. A server can switch fuel off (<code>fuel.required</code>).</li>
+  </ol>
+</section>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+  const C={iron:0x5b6270, ironD:0x3b4250, ironL:0x8a93a3, dark:0x1b1f27, gold:0xffd23a, teal:0x19d3b0, copper:0xb87333, glass:0x9fd3ff, fuel:0xff8a1d};
+  function m(c,o){ return new THREE.MeshStandardMaterial(Object.assign({color:c, roughness:.6, metalness:.35},o||{})); }
+  function cyl(r,h,mat,g,x,y,z,rx,rz){ const c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,24),mat); c.position.set(x||0,y||0,z||0); c.rotation.x=rx||0; c.rotation.z=rz||0; g.add(c); return c; }
+  function box(w,h,d,mat,g,x,y,z){ const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat); b.position.set(x||0,y||0,z||0); g.add(b); return b; }
+  function scene(id, builders){
+    const canvas=document.getElementById(id); const r=new THREE.WebGLRenderer({canvas, antialias:true}); r.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
+    const s=new THREE.Scene(); const cam=new THREE.PerspectiveCamera(30,3,.1,100); cam.position.set(0,3,9.5); cam.lookAt(0,0,0);
+    s.add(new THREE.HemisphereLight(0xdfe6f5,0x1a1d24,.9)); const sun=new THREE.DirectionalLight(0xffffff,.8); sun.position.set(3,6,5); s.add(sun);
+    const gs=builders.map((b,i)=>{ const g=new THREE.Group(); b(g); g.position.x=(i-1)*3.4; s.add(g); return g; });
+    function size(){ const w=canvas.clientWidth,h=canvas.clientHeight; r.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix(); }
+    window.addEventListener('resize',size); size();
+    (function f(t){ gs.forEach((g,i)=>{ g.rotation.y=t*0.0005+i; }); r.render(s,cam); requestAnimationFrame(f); })(0);
+  }
+  scene('tank',[
+    g=>{ cyl(.7,1.5,m(C.iron),g); cyl(.74,.12,m(C.ironD),g,0,.68); cyl(.74,.12,m(C.ironD),g,0,-.68); cyl(.72,.18,m(C.gold),g,0,.3); box(.2,.9,.05,m(C.glass,{transparent:true,opacity:.6}),g,0,-.1,.71); box(.16,.5,.04,m(C.fuel,{emissive:C.fuel,emissiveIntensity:.3}),g,0,-.3,.72); },
+    g=>{ cyl(.6,1.5,m(C.iron),g,0,.1,0,0,Math.PI/2); box(1.3,.2,.6,m(C.ironD),g,0,-.65); cyl(.15,.2,m(C.gold),g,0,.75); },
+    g=>{ box(1.4,1.4,1.4,m(C.iron),g); for(const y of [-.35,.35]) box(1.42,.06,1.42,m(C.teal),g,0,y); cyl(.25,.15,m(C.ironL),g,0,.76); }
+  ]);
+  scene('line',[
+    g=>{ box(2.6,.45,.45,m(C.ironD),g); box(.45,.45,1.4,m(C.ironD),g,0,0,.5); for(const x of [-1.1,1.1]) box(.12,.58,.58,m(C.gold),g,x); box(.58,.58,.12,m(C.gold),g,0,0,1.1); },
+    g=>{ box(2.6,.4,.4,m(C.copper),g); box(.4,.4,1.4,m(C.copper),g,0,0,.5); },
+    g=>{ cyl(.2,2.6,m(C.dark,{roughness:.95,metalness:0}),g,0,0,0,0,Math.PI/2); cyl(.2,1.4,m(C.dark,{roughness:.95,metalness:0}),g,0,0,.5,Math.PI/2); }
+  ]);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<title>Wrench Binding Screen</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* MD-7, C8 for BSP-Mobile: the Engineer's Wrench binding screen, opened by using the wrench on a part: bind it to one of
+   the sixteen dye channels (D85, beside the dyes per Q2), mark it as steering, reverse it, and pick its Look where the
+   family has more than one (DS31, DR8). Three layouts at GUI pixel size (480 x 270): A Column, B Tabs, C Pop-up. */
+:root{ --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --fg:#e8eaf0; --muted:#9aa3b5; --acc:#19d3b0; --body:"IBM Plex Sans",system-ui,sans-serif; color-scheme:dark; }
+@media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){ --bg:#f3f1ea; --panel:#fff; --line:#d9d4c7; --fg:#1a1b20; --muted:#5f6472; --acc:#0c8f78; color-scheme:light; } }
+:root[data-theme="light"]{ --bg:#f3f1ea; --panel:#fff; --line:#d9d4c7; --fg:#1a1b20; --muted:#5f6472; --acc:#0c8f78; color-scheme:light; }
+:root[data-theme="dark"]{ --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --fg:#e8eaf0; --muted:#9aa3b5; --acc:#19d3b0; color-scheme:dark; }
+body{ background:var(--bg); color:var(--fg); font-family:var(--body); font-size:14px; line-height:1.5; }
+.wrap{ max-width:1100px; margin:0 auto; padding-block:28px 56px; padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px)); display:flex; flex-direction:column; gap:20px; }
+h1{ font-family:Oswald,Arial Narrow,sans-serif; font-weight:600; font-size:clamp(22px,3.4vw,30px); margin:0; } h2{ font-family:Oswald,Arial Narrow,sans-serif; font-weight:400; font-size:19px; margin:0; } h2 small{ font-family:var(--body); font-size:13px; color:var(--acc); margin-left:6px; }
+.lede{ color:var(--muted); margin:0; max-width:80ch; } .card{ background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:14px; display:flex; flex-direction:column; gap:10px; min-width:0; }
+.card p{ margin:0; color:var(--muted); font-size:13px; max-width:92ch; } .card p b{ color:var(--fg); font-weight:500; }
+.controls{ display:flex; flex-wrap:wrap; gap:10px 20px; align-items:center; font-size:13px; color:var(--muted); } .controls label{ display:flex; gap:8px; align-items:center; } .controls input,.controls select{ accent-color:var(--acc); }
+.controls select{ background:var(--panel); color:var(--fg); border:1px solid var(--line); border-radius:4px; padding:3px 6px; font:inherit; }
+canvas.gui{ width:100%; max-width:960px; aspect-ratio:16/9; image-rendering:pixelated; border-radius:4px; display:block; border:1px solid var(--line); cursor:pointer; }
+</style>
+<div class="wrap">
+<header><h1>The wrench binding screen: three layouts</h1>
+<p class="lede">MD-7, C8. Use the Engineer's Wrench on a part to open it. Bind the part to one of the <b>sixteen dye channels</b> (the same choice dyeing it gives, D85; the wrench sits beside the dyes), mark it as <b>steering</b>, <b>reverse</b> it, and choose its <b>Look</b> where the family has more than one (DS31, DR8). A passive part (a pontoon) has no channel, so those rows are dimmed and only the Look stays. Choose the part below; click a screen to change its channel.</p></header>
+<div class="controls"><label for="part">Part <select id="part"><option value="jet">Directional Jet (T4)</option><option value="prop">Air Propeller (T2)</option><option value="pont">Pontoon (T1, passive)</option></select></label><label for="steer"><input id="steer" type="checkbox" checked> Steering</label><label for="rev"><input id="rev" type="checkbox"> Reversed</label></div>
+<section class="card"><h2>A · Column <small>default</small></h2><p>The same frame as the Throttle screen (DS51): the <b>4×4 dye grid</b> on the left, the part's <b>name, tier and icon</b> at the top, and on the right the <b>STEERING</b> and <b>REVERSED</b> switches, the <b>LOOK</b> row with &lt; &gt; arrows, and DONE. One screen, everything at once.</p><canvas class="gui" id="cA" width="480" height="270"></canvas></section>
+<section class="card"><h2>B · Tabs</h2><p>Three <b>tabs</b>, CHANNEL, OPTIONS and LOOK, cycling here by themselves. The LOOK tab shows each style as a <b>picture tile</b> to click, so a family with several looks has room to grow. Cleaner per page; one more click to reach each part.</p><canvas class="gui" id="cB" width="480" height="270"></canvas></section>
+<section class="card"><h2>C · Pop-up</h2><p>No full screen: a <b>small panel beside the crosshair</b> with a leader line to the part in the world. A row of chips, two toggles and the look. Quick for wiring many parts; the world stays in view.</p><canvas class="gui" id="cC" width="480" height="270"></canvas></section>
+</div>
+<script>
+(function(){
+  'use strict';
+  const C = { panel:'#10151C', teal:'#19D3B0', gold:'#FFD23A', muted:'#9AA3B5', dim:'#2A2F3A', white:'#E8EAF0', slot:'#0C0E12' };
+  const TIER = { 1:'#E0A040', 2:'#B7C27A', 3:'#FFD23A', 4:'#19D3B0' };
+  const DYES = [['white','#F9FFFE'],['orange','#F9801D'],['magenta','#C74EBD'],['light blue','#3AB3DA'],['yellow','#FED83D'],['lime','#80C71F'],['pink','#F38BAA'],['gray','#474F52'],['light gray','#9D9D97'],['cyan','#169C9C'],['purple','#8932B8'],['blue','#3C44AA'],['brown','#835432'],['green','#5E7C16'],['red','#B02E26'],['black','#1D1D21']];
+  const PARTS = {
+    jet: { name:'DIRECTIONAL JET', tier:4, passive:false, looks:['STANDARD'], body:'#e9ecef', trim:'#7F64B6' },
+    prop:{ name:'AIR PROPELLER', tier:2, passive:false, looks:['STANDARD'], body:'#5b6236', trim:'#a9adb2' },
+    pont:{ name:'PONTOON', tier:1, passive:true, looks:['A  SHIP HULL', 'B  FORTRESS FLOAT'], body:'#6e4c2a', trim:'#8a8f96' } };
+  const ch = { A:1, B:9, C:4 }; let lookI = 0;
+  const partEl = document.getElementById('part'), steerEl = document.getElementById('steer'), revEl = document.getElementById('rev');
+  partEl.addEventListener('input', () => lookI = 0);
+  function txt(x, s, px, py, col, align){ x.fillStyle = col || C.white; x.font = '8px monospace'; x.textAlign = align || 'left'; x.textBaseline = 'top'; x.fillText(s, px, py); }
+  function key(x, px, py, w, label, on, off){ x.fillStyle = off ? '#1a1f27' : on ? C.teal : C.dim; x.fillRect(px, py, w, 12); txt(x, label, px + w/2, py + 2, off ? '#4a5160' : on ? C.panel : C.white, 'center'); }
+  function chip(x, px, py, i, sel, off){ x.globalAlpha = off ? .25 : 1; x.fillStyle = DYES[i][1]; x.fillRect(px, py, 10, 10); if (sel && !off){ x.strokeStyle = C.white; x.strokeRect(px - 1.5, py - 1.5, 13, 13); } x.globalAlpha = 1; }
+  // a 16 x 16 item-style icon of the part, drawn at 2x
+  function icon(x, px, py, P, s){ s = s || 2; x.fillStyle = C.slot; x.fillRect(px, py, 16*s + 4, 16*s + 4); const o = (a, b, w, h, c) => { x.fillStyle = c; x.fillRect(px + 2 + a*s, py + 2 + b*s, w*s, h*s); };
+    if (P === PARTS.jet){ o(2,5,12,6,P.body); o(1,4,2,8,P.trim); o(13,5,2,6,'#3a3d44'); o(14,6,1,4,'#19D3B0'); o(4,6,8,1,'#c9ced6'); o(5,10,6,1,'#9aa0aa'); }
+    else if (P === PARTS.prop){ o(6,6,4,4,P.body); o(7,1,2,5,P.trim); o(7,10,2,5,P.trim); o(1,7,5,2,P.trim); o(10,7,5,2,P.trim); o(7,7,2,2,'#c9a227'); }
+    else { o(1,7,14,6,P.body); o(1,7,14,1,'#8a6a44'); o(2,12,12,1,'#4a3220'); o(3,8,1,4,P.trim); o(12,8,1,4,P.trim); o(0,10,16,1,'#3c6a8a'); } }
+  function frame0(x){ x.fillStyle = '#05070a'; x.fillRect(0, 0, 480, 270); }
+  function panel(x, px, py, w, h){ x.fillStyle = C.panel; x.fillRect(px, py, w, h); x.strokeStyle = C.dim; x.strokeRect(px + .5, py + .5, w - 1, h - 1); }
+  function drawA(x){ const P = PARTS[partEl.value], off = P.passive; frame0(x); const px = 120, py = 60; panel(x, px, py, 240, 150);
+    txt(x, 'WRENCH', px + 8, py + 6, C.teal); icon(x, px + 8, py + 18, P); txt(x, P.name, px + 48, py + 22, C.white); txt(x, 'TIER ' + P.tier, px + 48, py + 32, TIER[P.tier]); txt(x, off ? 'PASSIVE: NO CHANNEL' : 'CHANNEL ' + DYES[ch.A][0].toUpperCase(), px + 48, py + 42, off ? C.muted : C.white);
+    for (let i=0;i<16;i++) chip(x, px + 10 + (i % 4)*14, py + 64 + Math.floor(i/4)*14, i, i === ch.A, off);
+    const rx = px + 82; txt(x, 'STEERING', rx, py + 66, off ? '#4a5160' : C.muted); key(x, rx + 90, py + 64, 56, steerEl.checked ? 'ON' : 'OFF', steerEl.checked, off);
+    txt(x, 'REVERSED', rx, py + 84, off ? '#4a5160' : C.muted); key(x, rx + 90, py + 82, 56, revEl.checked ? 'ON' : 'OFF', revEl.checked, off);
+    const many = P.looks.length > 1; txt(x, 'LOOK', rx, py + 104, C.muted); key(x, rx + 30, py + 102, 12, '<', false, !many); txt(x, P.looks[lookI % P.looks.length], rx + 90, py + 104, many ? C.white : C.muted, 'center'); key(x, rx + 134, py + 102, 12, '>', false, !many);
+    key(x, rx + 90, py + 130, 56, 'DONE'); }
+  function drawB(x, T){ const P = PARTS[partEl.value], off = P.passive; frame0(x); const px = 120, py = 60; panel(x, px, py, 240, 150); const tabs = off ? ['LOOK'] : ['CHANNEL', 'OPTIONS', 'LOOK']; const t = tabs.length === 1 ? 0 : Math.floor(T/2.5) % 3;
+    tabs.forEach((n, i) => { const w = 60, tx = px + 4 + i*(w + 2); x.fillStyle = i === t ? C.panel : '#0c1016'; x.fillRect(tx, py - 12, w, 13); x.strokeStyle = i === t ? C.teal : C.dim; x.strokeRect(tx + .5, py - 11.5, w - 1, 12); if (i === t){ x.fillStyle = C.panel; x.fillRect(tx + 1, py - 1, w - 2, 3); } txt(x, n, tx + w/2, py - 9, i === t ? C.teal : C.muted, 'center'); });
+    icon(x, px + 196, py + 8, P, 1.5); txt(x, P.name, px + 8, py + 8, C.white); txt(x, 'TIER ' + P.tier, px + 8, py + 18, TIER[P.tier]);
+    const tab = tabs[t];
+    if (tab === 'CHANNEL'){ for (let i=0;i<16;i++) chip(x, px + 12 + (i % 8)*18, py + 44 + Math.floor(i/8)*18, i, i === ch.B); txt(x, DYES[ch.B][0].toUpperCase(), px + 12, py + 88, C.white); txt(x, 'Same channel as dyeing the part', px + 12, py + 100, C.muted); }
+    else if (tab === 'OPTIONS'){ txt(x, 'STEERING', px + 12, py + 46, C.muted); key(x, px + 100, py + 44, 56, steerEl.checked ? 'ON' : 'OFF', steerEl.checked); txt(x, 'Turns with the helm\'s yaw', px + 12, py + 58, '#5f6878');
+      txt(x, 'REVERSED', px + 12, py + 78, C.muted); key(x, px + 100, py + 76, 56, revEl.checked ? 'ON' : 'OFF', revEl.checked); txt(x, 'Pushes the other way', px + 12, py + 90, '#5f6878'); }
+    else { P.looks.forEach((l, i) => { const tx = px + 12 + i*84, ty = py + 40, sel = i === lookI % P.looks.length; x.fillStyle = C.slot; x.fillRect(tx, ty, 76, 64); x.strokeStyle = sel ? C.teal : C.dim; x.strokeRect(tx + .5, ty + .5, 75, 63); icon(x, tx + 20, ty + 6, P, 2); if (i === 1){ x.fillStyle = '#4b4f57'; x.fillRect(tx + 22, ty + 30, 32, 4); } txt(x, l.replace(/^[AB]  /, ''), tx + 38, ty + 50, sel ? C.white : C.muted, 'center'); });
+      if (P.looks.length === 1) txt(x, 'One look for this family', px + 100, py + 66, C.muted); }
+    key(x, px + 176, py + 130, 56, 'DONE'); }
+  function drawC(x, T){ const P = PARTS[partEl.value], off = P.passive; const g = x.createLinearGradient(0, 0, 0, 270); g.addColorStop(0, '#7fa9d8'); g.addColorStop(1, '#b9d2ea'); x.fillStyle = g; x.fillRect(0, 0, 480, 270);
+    x.fillStyle = '#6e4c2a'; x.fillRect(60, 196, 360, 60); x.fillStyle = '#5a3d22'; for (let i=0;i<9;i++) x.fillRect(60 + i*40, 196, 1, 60); const bx = 196, by = 150; x.fillStyle = 'rgba(0,0,0,.25)'; x.fillRect(bx - 2, by + 46, 52, 4); icon(x, bx, by, P, 3); x.strokeStyle = C.teal; x.strokeRect(bx - .5, by - .5, 53, 53);
+    x.fillStyle = C.white; x.fillRect(239, 134, 2, 2); x.fillRect(236, 135, 8, 0); x.fillRect(239, 131, 2, 8); x.fillRect(235, 134, 10, 2);
+    const qx = 262, qy = 70, w = 184, h = 74; x.strokeStyle = C.teal; x.beginPath(); x.moveTo(bx + 52, by + 4); x.lineTo(qx, qy + h - 6); x.stroke(); x.fillStyle = 'rgba(16,21,28,.92)'; x.fillRect(qx, qy, w, h); x.strokeStyle = C.dim; x.strokeRect(qx + .5, qy + .5, w - 1, h - 1); x.fillStyle = TIER[P.tier]; x.fillRect(qx, qy, 2, h);
+    txt(x, P.name, qx + 7, qy + 4, C.white); for (let i=0;i<16;i++) chip(x, qx + 7 + i*10.6, qy + 16, i, i === ch.C, off);
+    if (off) txt(x, 'PASSIVE: NO CHANNEL', qx + 7, qy + 30, C.muted); else { txt(x, DYES[ch.C][0].toUpperCase(), qx + 7, qy + 30, C.white); }
+    key(x, qx + 7, qy + 42, 66, 'STEER ' + (steerEl.checked ? 'ON' : 'OFF'), steerEl.checked, off); key(x, qx + 79, qy + 42, 66, 'REV ' + (revEl.checked ? 'ON' : 'OFF'), revEl.checked, off);
+    const many = P.looks.length > 1; txt(x, 'LOOK ' + P.looks[lookI % P.looks.length].replace(/^[AB]  /, ''), qx + 7, qy + 60, many ? C.white : C.muted); if (many) txt(x, 'R-CLICK', qx + w - 6, qy + 60, '#5f6878', 'right');
+    txt(x, 'Sneak + use to close', 240, 258, 'rgba(255,255,255,.7)', 'center'); }
+  const cs = { A:document.getElementById('cA'), B:document.getElementById('cB'), C:document.getElementById('cC') }; const xs = {}; for (const k in cs){ xs[k] = cs[k].getContext('2d'); xs[k].imageSmoothingEnabled = false; cs[k].addEventListener('click', () => { ch[k] = (ch[k] + 1) % 16; lookI++; }); }
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; let T = 0, last = performance.now();
+  function frame(now){ T += Math.min(.05, (now - last)/1000)*(reduce ? 0 : 1); last = now; drawA(xs.A); drawB(xs.B, reduce ? 0 : T); drawC(xs.C, T); requestAnimationFrame(frame); }
+  requestAnimationFrame(frame);
+})();
+</script>

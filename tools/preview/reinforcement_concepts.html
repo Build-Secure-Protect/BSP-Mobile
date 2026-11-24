@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reinforcement Concepts</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* MB-15g mock-ups for BSP-Mobile: the Mobile Structural Frame block and Mobile Hull Plating (D90). Three looks each,
+   16 px faces on turning cubes. Defaults taken under the owner's standing go (every Look A). */
+:root{ --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --fg:#e8eaf0; --muted:#9aa3b5; --acc:#19d3b0;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif; color-scheme:dark; }
+@media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){ --bg:#f3f1ea; --panel:#fff; --line:#d9d4c7; --fg:#1a1b20; --muted:#5f6472; --acc:#0c8f78; color-scheme:light; } }
+:root[data-theme="light"]{ --bg:#f3f1ea; --panel:#fff; --line:#d9d4c7; --fg:#1a1b20; --muted:#5f6472; --acc:#0c8f78; color-scheme:light; }
+:root[data-theme="dark"]{ --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --fg:#e8eaf0; --muted:#9aa3b5; --acc:#19d3b0; color-scheme:dark; }
+body{ background:var(--bg); color:var(--fg); font-family:var(--body); margin:0; font-size:14px; line-height:1.5; }
+.wrap{ max-width:1100px; margin:0 auto; padding:28px 16px 56px; display:flex; flex-direction:column; gap:24px; }
+h1{ font-size:clamp(22px,3.4vw,30px); margin:0; } h2{ font-size:18px; margin:0; color:var(--acc); } h3{ font-size:15px; margin:0; }
+.lede{ color:var(--muted); margin:0; max-width:80ch; }
+.card{ background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:14px; display:flex; flex-direction:column; gap:10px; }
+.card p{ margin:0; font-size:13px; color:var(--muted); max-width:86ch; }
+.view3d{ width:100%; aspect-ratio:3/1; background:radial-gradient(ellipse at 50% 80%,#262b36 0%,#0b0d11 70%); border-radius:4px; display:block; }
+.labels{ display:grid; grid-template-columns:repeat(3,1fr); text-align:center; font-size:12px; color:var(--muted); }
+ol{ margin:0; padding-left:22px; } ol li{ margin-bottom:8px; max-width:86ch; } ol b{ color:var(--fg); }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Reinforcement: the Structural Frame and Hull Plating</h1>
+  <p class="lede">Speed strains a construct (D89): the bigger it is and the weaker its blocks, the lower the speed it can take. Two ways to make it stronger (D90): Structural Frame blocks built into it, and Hull Plating put over any block aboard (another mod's machine too), which doubles that block's health and triples its strength. The frame's dye colours and borrowed looks (Framed Blocks style) come later (F3); these are the plain forms.</p>
+</header>
+<section class="card"><h3>Mobile Structural Frame</h3>
+  <p>A: a dark iron block with a raised lighter lattice (a cross brace on every face) and riveted corners. B: an open girder (light I-beams round the edges, see-through middle). C: a block of stacked Tetrium plates with teal seams.</p>
+  <canvas class="view3d" id="frame"></canvas><div class="labels"><span>A lattice (default)</span><span>B girder</span><span>C plates</span></div>
+</section>
+<section class="card"><h3>Mobile Hull Plating, laid over an oak plank</h3>
+  <p>A: a riveted iron rim round each face with the block showing through the middle. B: diagonal iron straps across each face. C: a full grey sheet with rivets (the block hidden).</p>
+  <canvas class="view3d" id="plate"></canvas><div class="labels"><span>A riveted rim (default)</span><span>B straps</span><span>C sheet</span></div>
+</section>
+<section class="card">
+  <h2>Taken under the standing go</h2>
+  <ol>
+    <li><b>Frame Look A</b>, the lattice: strength 10 against a plank's 1.5; 70 health; recipe Iron Bars round a Tetrium Ingot with Iron Ingots at the corners, making 4.</li>
+    <li><b>Plating Look A</b>, the riveted rim, so the block underneath still reads; right-click a block aboard with a plate to fit it (one plate a block, used up); breaking the block loses its plate; recipe Iron Ingots round a Magnatite Ingot, making 8.</li>
+    <li><b>The strain</b>: the safe speed is 30 blocks a second for a construct of 50 blocks of strength 1, times the root of its average strength, less as it grows (the fifth root of its size), more in thin air; hard turns and stops strain it too (3 g, by the same rule). Past it, the leading face loses health each second, the weakest blocks first; at four fifths a creak and a gold line on the HELM tab warn first.</li>
+  </ol>
+</section>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+  const IRON=[0x5b,0x62,0x70], IRON_D=[0x3b,0x42,0x50], IRON_L=[0x8a,0x93,0xa3], DARK=[0x1b,0x1f,0x27], TEAL=[0x19,0xd3,0xb0], TET=[0x6e,0x88,0x96], OAK=[0xa2,0x82,0x4e], OAK_D=[0x7a,0x60,0x38];
+  function grid(f){ const p=[]; for(let y=0;y<16;y++){ const r=[]; for(let x=0;x<16;x++) r.push(f(x,y)); p.push(r);} return p; }
+  const oak=grid((x,y)=> (y%4==3)?OAK_D:OAK);
+  const T={
+    frameA:grid((x,y)=>{ if(x==0||y==0||x==15||y==15) return IRON_L; if(Math.abs(x-y)<=1||Math.abs(x+y-15)<=1) return IRON_L; if((x==2||x==13)&&(y==2||y==13)) return IRON_L; return IRON_D; }),
+    frameB:grid((x,y)=>{ if(x<=2||x>=13||y<=1||y>=14) return IRON_L; return null; }),
+    frameC:grid((x,y)=> (y%5==4)?TEAL:((x+y)%7==0?IRON_L:TET)),
+    plateA:grid((x,y)=>{ if(x<=1||y<=1||x>=14||y>=14) return ((x==1||x==14)&&(y==1||y==14))?IRON_L:IRON; return oak[y][x]; }),
+    plateB:grid((x,y)=>{ if(Math.abs(x-y)<=1||Math.abs(x+y-15)<=1) return IRON; return oak[y][x]; }),
+    plateC:grid((x,y)=> ((x==2||x==13)&&(y==2||y==13))?IRON_L:IRON)
+  };
+  function tex(px){ const c=document.createElement('canvas'); c.width=16;c.height=16; const g=c.getContext('2d'); const img=g.createImageData(16,16);
+    for(let y=0;y<16;y++) for(let x=0;x<16;x++){ const o=(y*16+x)*4, v=px[y][x]; if(v){ img.data[o]=v[0]; img.data[o+1]=v[1]; img.data[o+2]=v[2]; img.data[o+3]=255; } } g.putImageData(img,0,0);
+    const t=new THREE.CanvasTexture(c); t.magFilter=THREE.NearestFilter; t.minFilter=THREE.NearestFilter; return new THREE.MeshStandardMaterial({map:t, transparent:true, alphaTest:.5, side:THREE.DoubleSide, roughness:.7, metalness:.2}); }
+  function scene(id, mats){
+    const canvas=document.getElementById(id); const r=new THREE.WebGLRenderer({canvas, antialias:true}); r.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
+    const s=new THREE.Scene(); const cam=new THREE.PerspectiveCamera(30,3,.1,100); cam.position.set(0,3,9.5); cam.lookAt(0,0,0);
+    s.add(new THREE.HemisphereLight(0xdfe6f5,0x1a1d24,.9)); const sun=new THREE.DirectionalLight(0xffffff,.8); sun.position.set(3,6,5); s.add(sun);
+    const gs=mats.map((m,i)=>{ const b=new THREE.Mesh(new THREE.BoxGeometry(1.5,1.5,1.5),m); b.position.x=(i-1)*3.4; s.add(b); return b; });
+    function size(){ const w=canvas.clientWidth,h=canvas.clientHeight; r.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix(); }
+    window.addEventListener('resize',size); size();
+    (function f(t){ gs.forEach((g,i)=>{ g.rotation.y=t*0.0005+i; g.rotation.x=.3; }); r.render(s,cam); requestAnimationFrame(f); })(0);
+  }
+  scene('frame',[tex(T.frameA),tex(T.frameB),tex(T.frameC)]);
+  scene('plate',[tex(T.plateA),tex(T.plateB),tex(T.plateC)]);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,323 @@
+<title>Multiblock Build Methods</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Design question 2 (DS9) for BSP-Mobile: three ways to build a multiblock part, shown on the Large Jet (3 x 3 x 5).
+   A baked slices (each block carries its part of the shell, as the jets are built today), B one renderer model (the
+   filler blocks are empty and the controller draws the whole engine every frame), C hybrid (baked body, renderer-drawn
+   round rims). The toggles show what differs in game: light per block, a damage overlay on one block, the view from far
+   away, and the block grid. Layout: a dark workshop board, one wide 3D stage, a control strip, then a comparison table. */
+:root{
+  --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --fg:#e8eaf0; --muted:#9aa3b5; --acc:#19d3b0; --warn:#ffd23a; --stage:#0b0d11; --stage-hi:#262b36;
+  --display:"Oswald","Arial Narrow",system-ui,sans-serif; --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace; color-scheme:dark;
+}
+@media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){ --bg:#f3f1ea; --panel:#ffffff; --line:#d9d4c7; --fg:#1a1b20; --muted:#5f6472; --acc:#0c8f78; --warn:#9a6a00; --stage:#1a1d24; --stage-hi:#343a47; color-scheme:light; } }
+:root[data-theme="light"]{ --bg:#f3f1ea; --panel:#ffffff; --line:#d9d4c7; --fg:#1a1b20; --muted:#5f6472; --acc:#0c8f78; --warn:#9a6a00; --stage:#1a1d24; --stage-hi:#343a47; color-scheme:light; }
+:root[data-theme="dark"]{ --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --fg:#e8eaf0; --muted:#9aa3b5; --acc:#19d3b0; --warn:#ffd23a; --stage:#0b0d11; --stage-hi:#262b36; color-scheme:dark; }
+body{ background:var(--bg); color:var(--fg); font-family:var(--body); font-size:14px; line-height:1.5; }
+.wrap{ max-width:1100px; margin:0 auto; padding-block:28px 56px; padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px)); display:flex; flex-direction:column; gap:22px; }
+h1{ font-family:var(--display); font-weight:600; letter-spacing:.02em; font-size:clamp(22px,3.4vw,30px); margin:0; text-wrap:balance; }
+h2{ font-size:17px; margin:0; color:var(--acc); text-wrap:balance; }
+.lede{ color:var(--muted); margin:0; max-width:78ch; }
+.card{ background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:14px; display:flex; flex-direction:column; gap:12px; min-width:0; }
+.card p{ margin:0; color:var(--muted); font-size:13px; max-width:90ch; }
+.card p b{ color:var(--fg); font-weight:500; }
+.view3d{ width:100%; max-width:100%; aspect-ratio:2.4/1; display:block; border-radius:4px; background:radial-gradient(ellipse at 50% 85%, var(--stage-hi) 0%, var(--stage) 70%); touch-action:none; cursor:grab; }
+.labels{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; text-align:center; font-size:12px; color:var(--muted); }
+.labels b{ display:block; color:var(--fg); font-family:var(--display); font-weight:400; letter-spacing:.04em; font-size:14px; }
+.controls{ display:flex; flex-wrap:wrap; gap:10px 22px; align-items:center; font-size:13px; color:var(--muted); }
+.controls label{ display:flex; align-items:center; gap:8px; cursor:pointer; }
+.controls input[type=range]{ width:160px; accent-color:var(--acc); }
+.controls input[type=checkbox]{ accent-color:var(--acc); width:16px; height:16px; }
+.controls select{ font:inherit; background:var(--bg); color:var(--fg); border:1px solid var(--line); border-radius:4px; padding:3px 6px; }
+.controls output{ color:var(--fg); font-family:var(--mono); min-width:4ch; font-variant-numeric:tabular-nums; }
+:focus-visible{ outline:2px solid var(--acc); outline-offset:2px; }
+.status{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; font-size:12px; }
+.status div{ border:1px solid var(--line); border-radius:4px; padding:6px 8px; color:var(--muted); min-height:3.2em; }
+.status div b{ color:var(--warn); font-weight:500; }
+.tablewrap{ overflow-x:auto; }
+table{ border-collapse:collapse; font-size:13px; min-width:720px; width:100%; }
+th,td{ border:1px solid var(--line); padding:6px 9px; text-align:left; vertical-align:top; }
+th{ color:var(--muted); font-weight:500; }
+td:first-child{ color:var(--fg); white-space:nowrap; }
+td.good{ color:var(--acc); } td.bad{ color:var(--warn); }
+.tex{ display:flex; flex-wrap:wrap; gap:14px; }
+.tex figure{ margin:0; text-align:center; font-size:11px; color:var(--muted); }
+.tex canvas{ width:64px; height:64px; image-rendering:pixelated; border:1px solid var(--line); display:block; }
+ol{ margin:0; padding-left:22px; } ol li{ margin-bottom:6px; max-width:90ch; } ol b{ color:var(--fg); }
+@media (max-width:600px){ .labels,.status{ grid-template-columns:1fr; text-align:left; } .view3d{ aspect-ratio:1.4/1; } }
+</style>
+
+<div class="wrap">
+<header>
+  <h1>How a multiblock part is built: three ways, side by side</h1>
+  <p class="lede">Question 2 (DS9). The same Large Jet, 3 wide, 3 tall and 5 long, built three ways. The fan, the glow and the smoke look the same in all three, because a renderer always draws moving parts. What differs is the shell: how it is lit, whether damage can show on one block of it, what you see from far away, and how round it can be. Use the toggles to see each difference. Drag the stage to turn the engines.</p>
+</header>
+
+<section class="card">
+  <canvas class="view3d" id="stage" aria-label="Three Large Jets built three ways"></canvas>
+  <div class="labels">
+    <span><b>A · Baked slices</b>default: as the jets are built today</span>
+    <span><b>B · One renderer model</b>the filler blocks are empty</span>
+    <span><b>C · Hybrid</b>baked body, renderer-drawn round rims</span>
+  </div>
+  <div class="controls">
+    <label for="throttle">Throttle <input id="throttle" type="range" min="0" max="100" value="60"><output id="throttleOut">60 %</output></label>
+    <label for="light">Light <select id="light"><option value="day">Daylight</option><option value="torch">Dark hangar, one torch by the intake</option></select></label>
+    <label for="hit"><input id="hit" type="checkbox"> Damage the top-right middle block (below 50 % health)</label>
+    <label for="far"><input id="far" type="checkbox"> Seen from more than 64 blocks away</label>
+    <label for="grid"><input id="grid" type="checkbox"> Show the 45 blocks</label>
+  </div>
+  <div class="status" aria-live="polite">
+    <div id="sA">Shell baked into the chunk like any block.</div>
+    <div id="sB">Whole engine drawn by the controller every frame.</div>
+    <div id="sC">Body baked; intake rim and nozzle drawn by the controller.</div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>What each way means in game</h2>
+  <div class="tablewrap">
+  <table>
+    <tr><th></th><th>A · Baked slices (default)</th><th>B · One renderer model</th><th>C · Hybrid</th></tr>
+    <tr><td>Shapes</td><td>Boxes only, turned in 22.5° steps, so round parts are octagons (two boxes per ring)</td><td class="good">Any shape: smooth 32-sided rings, curved cowlings, any angle</td><td>Octagon body; the rims you look at most are smooth</td></tr>
+    <tr><td>Light</td><td class="good">Each block is lit by its own light level, so a torch lights the front and the back sits in shadow</td><td class="bad">One light level for the whole engine, taken at the controller, so the back glows as bright as the front in a dark hangar</td><td>Body per block; the rims take the controller's level</td></tr>
+    <tr><td>Damage on one block</td><td class="good">The crack and soot overlay draws on the hit block's slice, like any block aboard (A2)</td><td class="bad">Nothing to draw on: the hit block is empty. Showing damage would need the renderer to draw it per section (more code, more data sent)</td><td>Cracks show on the body; not on the rims</td></tr>
+    <tr><td>From far away</td><td class="good">The shell stays as long as the chunk is drawn; only the fan stops (block renderers stop at 64 blocks)</td><td class="bad">The whole engine disappears past 64 blocks, so a big ship loses its engines at a distance</td><td>The body stays; rims, fan and glow go</td></tr>
+    <tr><td>Cost per frame</td><td class="good">Baked once into the chunk mesh; close to free, however many engines</td><td class="bad">Every engine is redrawn every frame; a flying base with dozens of big parts adds up</td><td>Mostly baked; a few rims per engine each frame</td></tr>
+    <tr><td>Changing look by state</td><td>A new model per state (formed, damaged) through a block property</td><td class="good">Free: the renderer can swap anything at any time, even move shell parts (opening nozzle petals)</td><td>Rims and moving parts free; body by property</td></tr>
+    <tr><td>Breaking one block</td><td colspan="3">The same in all three: each block has its own outline and hit box (the fillers stay real blocks), and D78 decides what breaking does.</td></tr>
+  </table>
+  </div>
+  <p><b>My recommendation stays A</b>, with <b>C allowed part by part</b> where a round silhouette is the point of the part (a ducted fan's ring, a T4 or T5 sci-fi rim) and the part is small enough that the far-away and lighting differences hardly show. B only for a part whose shell itself has to move.</p>
+</section>
+
+<section class="card">
+  <h2>The 16 px faces used here</h2>
+  <p>Drawn with wear and depth (DS6): a five-tone ramp, seams and rivets on a 2-pixel grid, chipped edges, an oil streak below the seam, a scorched nozzle, and the damage overlay for health below 50 %. These are stand-ins for this comparison; the jets' real faces come with the propulsion mock-ups.</p>
+  <div class="tex" id="texRow"></div>
+</section>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+  'use strict';
+  // ---- seeded random, so the textures look the same on every load ----------------------------------------------
+  function rng(seed){ let a = seed >>> 0; return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function px(ctx, x, y, c, a){ ctx.globalAlpha = a === undefined ? 1 : a; ctx.fillStyle = c; ctx.fillRect(x, y, 1, 1); ctx.globalAlpha = 1; }
+  function canvas16(draw, seed){ const c = document.createElement('canvas'); c.width = c.height = 16; const ctx = c.getContext('2d'); draw(ctx, rng(seed)); return c; }
+  function ramp(ctx, r, tones, weights){ for (let y=0;y<16;y++) for (let x=0;x<16;x++){ let v = r(), i = 0, acc = weights[0]; while (v > acc && i < tones.length-1){ i++; acc += weights[i]; } px(ctx, x, y, tones[i]); } }
+
+  // nacelle: light painted aluminium, worn
+  const nacelleC = canvas16((ctx, r) => {
+    ramp(ctx, r, ['#e2e6ec','#d0d6df','#c0c7d1','#aeb6c2','#99a2b0'], [.14,.38,.3,.13,.05]);
+    for (let x=0;x<16;x++){ px(ctx, x, 7, '#8d96a5'); px(ctx, x, 6, '#eef1f5', .7); }           // a horizontal seam with its lit lip
+    for (let y=0;y<16;y++){ px(ctx, 11, y, '#939cab'); px(ctx, 12, y, '#e6eaef', .5); }         // a vertical seam
+    for (let x=1;x<16;x+=4){ px(ctx, x, 8, '#6c7484'); px(ctx, x, 9, '#c8ced8', .6); }          // rivets below the seam
+    for (let y=1;y<16;y+=4){ px(ctx, 10, y, '#6c7484'); }
+    for (const [x,y] of [[0,0],[1,0],[15,3],[0,12],[15,15],[14,15],[5,15]]) px(ctx, x, y, '#7a8291'); // chipped edges
+    for (let y=8;y<15;y++) px(ctx, 4, y, '#5d574e', .55 - (y-8)*.07);                             // oil streak from the seam
+    for (let y=9;y<13;y++) px(ctx, 5, y, '#5d574e', .25);
+  }, 11);
+  // the intake lip: dark rubbered metal, scuffed where the air hits it
+  const lipC = canvas16((ctx, r) => {
+    ramp(ctx, r, ['#3d424b','#33373f','#2a2e35','#22252b'], [.15,.35,.35,.15]);
+    for (let x=0;x<16;x++){ px(ctx, x, 0, '#59606b'); px(ctx, x, 15, '#191b20'); }
+    for (const [x,y] of [[3,1],[4,1],[9,2],[12,1],[13,1],[6,3]]) px(ctx, x, y, '#6b727e', .8);
+  }, 23);
+  // the nozzle: heat-blued then scorched toward its lip
+  const nozzleC = canvas16((ctx, r) => {
+    const bands = [['#6a5646','#5f4d40'],['#5d5260','#544a58'],['#4a5676','#435070'],['#3a3f52','#33384a'],['#26282e','#1f2126']];
+    for (let y=0;y<16;y++){ const b = bands[Math.min(4, Math.floor(y/3.2))]; for (let x=0;x<16;x++) px(ctx, x, y, r() < .55 ? b[0] : b[1]); }
+    for (let i=0;i<14;i++) px(ctx, Math.floor(r()*16), 12 + Math.floor(r()*4), '#0f1013', .8);    // soot flecks at the lip
+    for (let y=0;y<16;y+=4) px(ctx, 7, y, '#7d6a58', .6);                                          // a weld line
+  }, 37);
+  const ductC = canvas16((ctx, r) => { ramp(ctx, r, ['#2e3137','#282b30','#212328','#1a1c20'], [.2,.35,.3,.15]); }, 41);
+  const bladeC = canvas16((ctx, r) => {
+    ramp(ctx, r, ['#a7afbb','#949dab','#828b99','#6f7886'], [.2,.35,.3,.15]);
+    for (let y=0;y<16;y++){ px(ctx, 0, y, '#c9cfd8'); px(ctx, 15, y, '#5a6270'); }
+  }, 53);
+  // the damage overlay for health below 50 %: cracks, soot and a scorch, on a clear ground
+  const crackC = canvas16((ctx, r) => {
+    const lines = [[7,2],[7,3],[8,4],[8,5],[9,6],[9,7],[8,8],[7,9],[7,10],[6,11],[10,7],[11,8],[12,8],[13,9],[5,9],[4,10],[3,10],[8,11],[9,12],[9,13]];
+    for (let i=0;i<22;i++){ const x = 4 + Math.floor(r()*9), y = 4 + Math.floor(r()*9); px(ctx, x, y, '#1b1612', .35); }
+    for (const [x,y] of lines){ px(ctx, x, y, '#0e0c0b', .95); px(ctx, x+1, y, '#d9c7a8', .25); }
+  }, 67);
+
+  const row = document.getElementById('texRow');
+  for (const [c, name] of [[nacelleC,'nacelle'],[lipC,'intake lip'],[nozzleC,'nozzle'],[ductC,'duct'],[bladeC,'blade'],[crackC,'damage, below 50 %']]){
+    const f = document.createElement('figure'), k = document.createElement('canvas'); k.width = k.height = 16;
+    if (name.startsWith('damage')){ const g = k.getContext('2d'); g.drawImage(nacelleC, 0, 0); g.drawImage(c, 0, 0); } else k.getContext('2d').drawImage(c, 0, 0);
+    f.appendChild(k); f.appendChild(document.createTextNode(name)); row.appendChild(f);
+  }
+
+  if (typeof THREE === 'undefined'){ document.getElementById('sA').textContent = 'The 3D view needs three.js from cdnjs, which did not load.'; return; }
+
+  function tex(c, rx, ry){ const t = new THREE.CanvasTexture(c); t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx||1, ry||1); return t; }
+  const T = { nacelle:tex(nacelleC), lip:tex(lipC), nozzle:tex(nozzleC), duct:tex(ductC), blade:tex(bladeC), crack:tex(crackC) };
+
+  // ---- the scene ---------------------------------------------------------------------------------------------------
+  const cv = document.getElementById('stage');
+  const renderer = new THREE.WebGLRenderer({ canvas:cv, antialias:true, alpha:true });
+  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(30, 2.4, .1, 200);
+  const amb = new THREE.AmbientLight(0xffffff, .55); scene.add(amb);
+  const sun = new THREE.DirectionalLight(0xffffff, .75); sun.position.set(4, 9, 7); scene.add(sun);
+  const rim = new THREE.DirectionalLight(0x9fb4ff, .25); rim.position.set(-6, 3, -8); scene.add(rim);
+
+  const SPACING = 5.3, R = 1.42, TAN = Math.tan(Math.PI/8);
+  // cells: ix 0..2 across, iy 0..2 up, iz 0..4 from the exhaust (0) to the intake (4); the engine's centre is the origin
+  function cellOf(x, y, z){ return [Math.max(0,Math.min(2,Math.floor(x+1.5))), Math.max(0,Math.min(2,Math.floor(y+1.5))), Math.max(0,Math.min(4,Math.floor(z+2.5)))]; }
+  const TORCH = [-1, 0, 5];                               // a torch on the floor, left of the intake, outside the engine
+  const CONTROLLER = [1, 0, 4];                           // the bottom middle block of the intake end, where the item was placed
+  function lightAt(c){ const d = Math.abs(c[0]-TORCH[0]) + Math.abs(c[1]-TORCH[1]) + Math.abs(c[2]-TORCH[2]); const lv = Math.max(0, 14 - d); return .06 + .94 * Math.pow(lv/15, 1.5); }
+  const HIT = [2, 2, 2];                                  // the top-right block of the middle slice
+
+  function mat(map, color, extra){ return new THREE.MeshStandardMaterial(Object.assign({ map, color:color||0xffffff, roughness:.62, metalness:.25 }, extra||{})); }
+
+  // every lit thing is registered with the cell its light comes from, so the light toggle can shade it
+  function makeBuild(key){
+    const g = new THREE.Group(), lit = [], fans = [], glows = [], rendered = [], cracks = [];
+    function reg(mesh, cell, isRendered){ mesh.userData.base = mesh.material.color.clone(); lit.push({ mesh, cell }); if (isRendered) rendered.push(mesh); return mesh; }
+
+    // an octagon tube built from eight plates, cut at every block boundary along z (the baked way)
+    function bakedTube(r, z0, z1, t, map, mapEnd, opts){
+      const w = 2*r*TAN + .002;
+      for (let i=0;i<8;i++){
+        const a = i*Math.PI/4, cx = Math.cos(a)*(r - t/2), cy = Math.sin(a)*(r - t/2);
+        let za = z0;
+        while (za < z1 - 1e-6){
+          const zb = Math.min(z1, Math.floor(za + 2.5 + 1e-6) - 2.5 + 1);
+          const len = zb - za, zc = (za + zb)/2;
+          const m = new THREE.Mesh(new THREE.BoxGeometry(w, t, len), mat(map, opts && opts.tint));
+          m.position.set(cx, cy, zc); m.rotation.z = a - Math.PI/2;
+          const cell = cellOf(Math.cos(a)*r*.8, Math.sin(a)*r*.8, zc);
+          g.add(reg(m, cell, false));
+          if (opts && opts.crackable){ const o = new THREE.Mesh(new THREE.BoxGeometry(w+.012, t+.012, len+.004), new THREE.MeshBasicMaterial({ map:T.crack, transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-2 })); o.position.copy(m.position); o.rotation.copy(m.rotation); o.visible = false; o.userData.cell = cell; g.add(o); cracks.push(o); }
+          za = zb;
+        }
+      }
+    }
+    // a smooth ring or tube drawn by the renderer: any number of sides
+    function smoothTube(r0, r1, z0, z1, map, sides, rx){
+      const geo = new THREE.CylinderGeometry(r1, r0, z1 - z0, sides, 1, true);
+      const m = new THREE.Mesh(geo, mat(tex(map === T.nozzle ? nozzleC : map === T.lip ? lipC : nacelleC, rx||8, 1), null, { side:THREE.DoubleSide }));
+      m.rotation.x = Math.PI/2; m.position.z = (z0 + z1)/2; g.add(reg(m, CONTROLLER, true)); return m;
+    }
+    function bakedRing(r, z0, z1, map){ bakedTube(r, z0, z1, .14, map, null, {}); }
+    function disc(r, z, map, sides, isRendered, cell){ const m = new THREE.Mesh(new THREE.CircleGeometry(r, sides, Math.PI/8), mat(map, null, { side:THREE.DoubleSide })); m.position.z = z; g.add(reg(m, isRendered ? CONTROLLER : cell, isRendered)); return m; }
+
+    // the shell
+    if (key === 'A'){
+      bakedTube(R, -1.5, 2.3, .12, T.nacelle, null, { crackable:true });
+      bakedRing(R + .03, 2.3, 2.5, T.lip);
+      bakedTube(.78, -2.45, -1.5, .1, T.nozzle, null, {});
+      disc(1.32, -1.49, T.duct, 8, false, [1,1,1]);           // the bypass exit plate
+      disc(1.3, 1.55, T.duct, 8, false, [1,1,3]);             // the duct behind the fan
+    } else if (key === 'B'){
+      smoothTube(R*1.01, R*.98, -1.5, 2.3, T.nacelle, 32, 9);
+      smoothTube(R*1.04, R*1.04, 2.3, 2.5, T.lip, 32, 9);
+      smoothTube(.86, .74, -2.45, -1.5, T.nozzle, 32, 5);
+      disc(R*.97, -1.49, T.duct, 32, true); disc(R*.95, 1.55, T.duct, 32, true);
+    } else {
+      bakedTube(R, -1.5, 2.3, .12, T.nacelle, null, { crackable:true });
+      smoothTube(R*1.05, R*1.05, 2.3, 2.5, T.lip, 32, 9);
+      smoothTube(.86, .74, -2.45, -1.5, T.nozzle, 32, 5);
+      disc(1.32, -1.49, T.duct, 8, false, [1,1,1]); disc(1.3, 1.55, T.duct, 8, false, [1,1,3]);
+    }
+    // a pylon strip along the top, baked in A and C, drawn in B
+    const py = new THREE.Mesh(new THREE.BoxGeometry(.5, .08, 3.4), mat(T.lip)); py.position.set(0, R + .04, .2); g.add(reg(py, key === 'B' ? CONTROLLER : [1,2,2], key === 'B'));
+
+    // the moving parts: always the renderer's
+    const fan = new THREE.Group(); fan.position.z = 1.95;
+    for (let i=0;i<16;i++){ const b = new THREE.Mesh(new THREE.BoxGeometry(.26, 1.02, .03), mat(T.blade, null, { metalness:.6, roughness:.35 })); b.position.y = .26 + .51; b.rotation.y = .55; const arm = new THREE.Group(); arm.add(b); arm.rotation.z = i*Math.PI*2/16; fan.add(arm); reg(b, CONTROLLER, true); }
+    const spin = new THREE.Mesh(new THREE.ConeGeometry(.3, .55, 16), mat(null, 0xeef1f5)); spin.rotation.x = Math.PI/2; spin.position.z = .25; fan.add(spin); reg(spin, CONTROLLER, true);
+    g.add(fan); fans.push(fan);
+    const gl = new THREE.Mesh(new THREE.CircleGeometry(.62, 24), new THREE.MeshBasicMaterial({ color:0xff9a2a, transparent:true, opacity:.9, side:THREE.DoubleSide })); gl.position.z = -2.0; g.add(gl); glows.push(gl); rendered.push(gl);
+    const plug = new THREE.Mesh(new THREE.ConeGeometry(.32, .7, 16), mat(T.nozzle)); plug.rotation.x = -Math.PI/2; plug.position.z = -2.2; g.add(reg(plug, CONTROLLER, true));
+
+    // the block grid: 45 cells
+    const grid = new THREE.Group();
+    const edges = new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 1, 1)), lm = new THREE.LineBasicMaterial({ color:0x19d3b0, transparent:true, opacity:.45 });
+    for (let x=0;x<3;x++) for (let y=0;y<3;y++) for (let z=0;z<5;z++){ const l = new THREE.LineSegments(edges, lm); l.position.set(x-1, y-1, z-2); grid.add(l); }
+    grid.visible = false; g.add(grid);
+
+    // the hit block's smoke, the same in all three (particles are their own thing)
+    const smoke = []; const sm = new THREE.SpriteMaterial({ map:tex(puffC()), color:0x8a8f99, transparent:true, opacity:.5, depthWrite:false });
+    for (let i=0;i<14;i++){ const s = new THREE.Sprite(sm.clone()); s.visible = false; s.userData.t = i/14; g.add(s); smoke.push(s); }
+
+    // the torch on the floor by the intake (only in the dark hangar), turning with its engine
+    const torch = new THREE.Group(); const stick = new THREE.Mesh(new THREE.BoxGeometry(.12,.6,.12), mat(null, 0x7a5a32)); stick.position.y = .3; torch.add(stick);
+    const flame = new THREE.Mesh(new THREE.BoxGeometry(.14,.14,.14), new THREE.MeshBasicMaterial({ color:0xffd27a })); flame.position.y = .66; torch.add(flame);
+    torch.position.set(TORCH[0] - 1, -1.5, TORCH[2] - 2); torch.visible = false; g.add(torch);
+
+    g.position.y = 1.5;
+    return { g, lit, fans, glows, rendered, cracks, grid, smoke, torch, key };
+  }
+  function puffC(){ const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'); const gr = x.createRadialGradient(16,16,2,16,16,15); gr.addColorStop(0,'rgba(255,255,255,1)'); gr.addColorStop(1,'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0,0,32,32); return c; }
+
+  const builds = ['A','B','C'].map((k, i) => { const b = makeBuild(k); b.g.position.x = (i - 1) * SPACING; scene.add(b.g); return b; });
+
+  // a floor of blocks under them, so the light and the size read
+  const floorT = tex(canvas16((ctx, r) => { ramp(ctx, r, ['#5a5f69','#50555e','#474b54','#3e424a'], [.2,.35,.3,.15]); for (let i=0;i<16;i++){ px(ctx, i, 0, '#2c2f35'); px(ctx, 0, i, '#2c2f35'); } }, 79), 15, 6);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(15, 6), mat(floorT)); floor.rotation.x = -Math.PI/2; floor.userData.base = floor.material.color.clone(); scene.add(floor);
+
+  // ---- controls ----------------------------------------------------------------------------------------------------
+  const ui = { throttle:document.getElementById('throttle'), out:document.getElementById('throttleOut'), light:document.getElementById('light'), hit:document.getElementById('hit'), far:document.getElementById('far'), grid:document.getElementById('grid') };
+  const status = { A:document.getElementById('sA'), B:document.getElementById('sB'), C:document.getElementById('sC') };
+  function apply(){
+    ui.out.textContent = ui.throttle.value + ' %';
+    const torchOn = ui.light.value === 'torch', far = ui.far.checked, hit = ui.hit.checked;
+    amb.intensity = torchOn ? .9 : .55; sun.intensity = torchOn ? .35 : .75; rim.intensity = torchOn ? .1 : .25;
+    floor.material.color.copy(floor.userData.base).multiplyScalar(torchOn ? .25 : 1);
+    for (const b of builds){
+      b.torch.visible = torchOn;
+      for (const { mesh, cell } of b.lit){ const k = torchOn ? lightAt(cell) : 1; mesh.material.color.copy(mesh.userData.base).multiplyScalar(k); }
+      for (const m of b.rendered) m.visible = !far;
+      for (const f of b.fans) f.visible = !far;
+      for (const o of b.cracks) o.visible = hit && o.userData.cell[0] === HIT[0] && o.userData.cell[1] === HIT[1] && o.userData.cell[2] === HIT[2];
+      b.grid.visible = ui.grid.checked;
+    }
+    const lines = {
+      A:[ far ? 'Far away: the shell stays; the fan and glow stop.' : 'Shell baked into the chunk like any block.', torchOn ? 'Lit block by block: the back sits in shadow.' : '', hit ? '<b>Cracks show on the hit block.</b>' : '' ],
+      B:[ far ? '<b>Far away: the whole engine is gone.</b>' : 'Whole engine drawn by the controller every frame.', torchOn ? '<b>One light level for all of it: the back glows as bright as the front.</b>' : '', hit ? '<b>No cracks: the hit block is empty.</b> Smoke still rises.' : '' ],
+      C:[ far ? 'Far away: the body stays; the rims, fan and glow go.' : 'Body baked; intake rim and nozzle drawn by the controller.', torchOn ? 'Body lit per block; the rims take the controller’s light.' : '', hit ? 'Cracks show on the body.' : '' ]
+    };
+    for (const k of ['A','B','C']) status[k].innerHTML = lines[k].filter(Boolean).join(' ');
+  }
+  for (const el of [ui.throttle, ui.light, ui.hit, ui.far, ui.grid]) el.addEventListener('input', apply);
+  apply();
+
+  // ---- dragging to turn ------------------------------------------------------------------------------------------
+  let yaw = -.62, drag = null, idle = 0;
+  cv.addEventListener('pointerdown', e => { drag = { x:e.clientX, yaw }; cv.setPointerCapture(e.pointerId); cv.style.cursor = 'grabbing'; });
+  cv.addEventListener('pointermove', e => { if (drag){ yaw = drag.yaw + (e.clientX - drag.x) * .01; idle = 0; } });
+  const end = () => { drag = null; cv.style.cursor = 'grab'; };
+  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+
+  // ---- sizing and the loop -----------------------------------------------------------------------------------------
+  function size(){ const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); camera.aspect = w/h; const narrow = w/h < 2;
+    camera.fov = narrow ? 40 : 26; camera.position.set(0, narrow ? 6.5 : 5.2, narrow ? 17 : 15.5); camera.lookAt(0, 1.4, 0); camera.updateProjectionMatrix(); }
+  window.addEventListener('resize', size); size();
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let last = performance.now(), spinA = 0, t = 0;
+  function frame(now){
+    const dt = Math.min(.05, (now - last)/1000); last = now; t += dt; idle += dt;
+    const th = ui.throttle.value/100;
+    spinA += dt * (1.2 + th*20) * (reduce ? .15 : 1);
+    if (!drag && idle > 4 && !reduce) yaw += Math.sin(t*.3) * dt * .08;
+    for (const b of builds){
+      b.g.rotation.y = yaw;
+      for (const f of b.fans) f.rotation.z = spinA;
+      for (const gl of b.glows){ const k = .15 + th*.85; gl.material.opacity = .25 + k*.7; gl.material.color.setRGB(1, .45 + k*.35, .1 + k*.25); }
+      const hit = ui.hit.checked; const hx = HIT[0]-1 + .3, hy = HIT[1]-1 + .2, hz = HIT[2]-2;
+      for (const s of b.smoke){ s.visible = hit; if (!hit) continue; const p = (s.userData.t + t*.25) % 1; s.position.set(hx + Math.sin(p*7 + s.userData.t*9)*.15, hy + .4 + p*2.4, hz - p*.6); const sc = .35 + p*1.1; s.scale.set(sc, sc, 1); s.material.opacity = .55 * (1 - p); }
+    }
+    renderer.render(scene, camera);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>

@@ -1,5 +1,6 @@
 package com.mrgregles.bsp_mobile.construct;
 
+import com.mrgregles.bsp_mobile.compat.ValkyrienSkiesBridge;
 import com.mrgregles.bsp_mobile.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -69,6 +70,7 @@ public class MobileCoreBlock extends BaseEntityBlock {
         }
         return createTickerHelper(type, ModBlocks.MOBILE_CORE_ENTITY.get(), (lvl, pos, st, be) -> {
             LockService.tick((ServerLevel) lvl, be);
+            HelmService.tickCore((ServerLevel) lvl, be);
             PlanService.tick((ServerLevel) lvl, be);
         });
     }
@@ -84,7 +86,9 @@ public class MobileCoreBlock extends BaseEntityBlock {
             if (held.is(ModBlocks.MOBILE_CORE_LOCK.get()) && LockService.lock(server, pos, sp, held).ok()) {
                 return InteractionResult.CONSUME;
             }
-            CoreService.open(sp, server, pos);
+            if (RateLimit.CORE_VIEW.allow(sp, server.getGameTime())) {
+                CoreService.open(sp, server, pos); // a full gather: at most one every 10 ticks a player (MB-22b)
+            }
         }
         return InteractionResult.CONSUME;
     }
@@ -108,11 +112,18 @@ public class MobileCoreBlock extends BaseEntityBlock {
         return super.getDestroyProgress(state, player, level, pos);
     }
 
-    /** A core destroyed while its construct is assembled breaks the construct up (D45); a release or removal by this mod does not count. */
+    /**
+     * A core destroyed while its construct is assembled breaks the construct up (D45); a release or removal by this mod
+     * does not count. A locked core that goes by any means but this mod's moves leaves its lock beside it (D161): mined,
+     * broken by a machine, set to air by an admin.
+     */
     @Override
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
         if (!state.is(newState.getBlock()) && level instanceof ServerLevel server && level.getBlockEntity(pos) instanceof MobileCoreBlockEntity be) {
             CoreService.coreDestroyed(server, be);
+            if (be.locked() && !moved && !ValkyrienSkiesBridge.movingBlocks()) {
+                popResource(level, pos, new ItemStack(ModBlocks.MOBILE_CORE_LOCK.get()));
+            }
         }
         super.onRemove(state, level, pos, newState, moved);
     }
@@ -126,15 +137,6 @@ public class MobileCoreBlock extends BaseEntityBlock {
     @Override
     public int getSignal(BlockState state, BlockGetter level, BlockPos pos, net.minecraft.core.Direction direction) {
         return level.getBlockEntity(pos) instanceof MobileCoreBlockEntity be ? be.signal() : 0;
-    }
-
-    /** A mined locked core drops its lock beside the core item. */
-    @Override
-    public void playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
-        if (!level.isClientSide && level.getBlockEntity(pos) instanceof MobileCoreBlockEntity be && be.locked()) {
-            popResource(level, pos, new ItemStack(ModBlocks.MOBILE_CORE_LOCK.get()));
-        }
-        super.playerWillDestroy(level, pos, state, player);
     }
 
     @Override

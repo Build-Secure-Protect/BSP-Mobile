@@ -4,7 +4,164 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-11-24
+
+### Changed
+- Built against BSP-Core 1.23.0, so the older BSP-Core jars are no longer needed to build it. It still runs with the BSP-Core versions it ran with before.
+
 ### Added
+- The constructs' particles, drawn with the game's own sprites as stand-ins until the design's arrive:
+  - Every particle id of the design's list is registered (20 types; `particles/` from `tools/gen_particles.py`). Debris, fabric and dust are chips of the block's own texture.
+  - Running parts smoke and glow by their throttle. Engines puff exhaust and steam; jets throw a flame and exhaust, with a heat shimmer at full throttle. Propellers and lift fans leave an air wash, and lift rotors, lift fans and jets blowing down raise dust or spray from the ground below. Screws trail bubbles and foam, paddlewheels splash, and driven wheels kick up the ground's dust. Starving parts sputter black puffs.
+  - Damaged blocks show their band, whatever mod the block is from: sparks below three quarters of health, grey smoke below a half, and below a quarter black smoke, fire, falling chips and embers on fuelled parts. A leaking tank drips its fuel's colour and a cut fuel line sprays.
+  - A block lost to damage throws a burst of its own chips and a puff of smoke. A balloon tile throws shreds of its fabric.
+  - Particles start with the construct's own speed, so smoke trails behind a moving construct. They follow the player's particle setting. Running effects stop at 64 blocks and damage effects carry to 128. Each construct may have 400 alive and all of them 1,500 (`effects.maxParticles` and `effects.maxPerConstruct` in the client config). Past that, the farthest parts' effects go first, and exhaust before damage smoke.
+- The remaining sounds, on stand-ins:
+  - Damaged blocks rattle now and then below three quarters of their health and strain below a half. Below a quarter they burn, with a fire loop that counts as one of the construct's four loops, even while it is parked.
+  - A holed balloon hisses and a leaking tank trickles.
+  - A lost part breaks, a lost balloon tile pops and a lost tank bursts. The crew aboard hear an alarm when a part is lost.
+  - The hull creaks under strain and groans near its limit.
+  - The throttle's handle and the fuel valve clack as they move.
+  - A screw is heard farther by a listener under water, and several parts of one kind on a construct play as one loop, slightly louder.
+- The parts' sounds, on the game's own sounds as stand-ins until the design's arrive:
+  - Every sound id of the design's list is registered (51 events, in `sounds.json` from `tools/gen_sounds.py`).
+  - Each running family on a live construct plays one loop at its nearest member, its pitch following the throttle (0.6 idle to 1.4 full) and quieter while idling. Only the four loudest per construct play.
+  - A start sound as a family begins to run, a stop as it ends, a sputter now and then while it starves.
+  - The damage, tank, balloon, hull, alarm and lever sounds are registered for the next step.
+- The old jets moved onto their new ids.
+  - The small jet's id is now `mobile_small_jet_t3`; the old `mobile_jet_engine` blocks in worlds, saved constructs and schematics become it (facing, roll and channel kept), and old item stacks follow.
+  - An old Medium or Large jet becomes a Built Jet of the same box (2×2×3 or 3×3×5) when set down or when its chunk loads, with D113's re-facing first on an old construct.
+  - The Medium and Large are crafted no more and are out of the creative tab; their items still place and re-form.
+  - The test vehicles use the new id.
+- The Lift Fan (T3): tiles that join into a fan panel up to 5 by 5 and 1 or 2 thick, placed looking the way it blows (down to lift).
+  - Fans are as big as the short side, repeated along the long side; corners and spare rows are housing plates.
+  - Each fan tile pushes 300 kN and burns as a Built Jet tile. At 2 thick the fans run deeper and push and burn half as much again.
+  - The flight computer shares its lift out. Its channel is the whole panel's.
+  - It has stand-in looks (fan and plate) until the design's Armoured panel arrives.
+- The Vectoring Nozzle (T3): place one on each exhaust tile of a Built Jet. The whole jet's push then swings sideways with A and D, up to 20 degrees, to turn the construct. It has a stand-in look until the design's arrives.
+- The Built Jet (T3): jet tiles that join into one jet up to 6 long and 3 by 3 across, placed looking the way the exhaust should point.
+  - Each tile takes its stage from its place: 2 long is an intake and a turbine; 3 long adds combustion; 4 and more a nozzle at the exhaust and more combustion.
+  - Each tile pushes 250 kN and burns its share. A 2×2×3 jet matches the old Medium.
+  - A 2-long jet pushes only with a Combustion Chamber fitted (use the item on it); breaking the jet gives the chamber back once.
+  - Its channel, STEER and REV are the whole jet's.
+  - It has stand-in looks per stage until the design's Turbofan arrives.
+- STEER and REV on the Engineer's Wrench, for engines, jets, propellers and paddlewheels (a grown part takes them on every tile).
+  - REV makes the part push the other way; on a dye channel one dye can then drive two engines opposite ways, to turn on the spot.
+  - STEER adds the helm's A and D to the part's throttle by which way its push turns the construct, so engines and jets either side steer by thrust as well as the helm's own turn.
+  - The pop-up's keys light teal while on.
+- The gyros: the Gyro (T2), the Gyro 2×2×2 (T2), the Large Gyro 3×3×3 (T3) and the Control Moment Gyro 2×2×2 (T4).
+  - Each adds steadying against pitch and roll beyond the core's own gyroscope: 500, 4,000, 15,000 and 40,000 kN·m a radian of tilt, with damping against the spin.
+  - The steadying doesn't grow with the construct, so it counts most on big or lopsided builds.
+  - A redstone signal on any of its blocks lowers it, to nothing at full strength.
+  - The bigger ones are a cube that grows the way you look, to your right and up, and mining any block breaks the whole gyro once.
+  - They need no engine and burn nothing. They have stand-in looks (the core's cage round its heart) until the design's rings arrive.
+- The Lift Rotor (T3): a 2×2 gearbox with a rotor 5 blocks across above its mast, placed on the face it should lift from.
+  - A Mobile Engine touching its base turns it, pushes nothing itself, and burns for it; four engine tiles give full lift (2,000 kN at sea level, thinning with the air), fewer in proportion.
+  - The two layers above the base, the mast and the disc, must stay clear of the hull, or it stops.
+  - The flight computer shares its lift out as it does an up-facing jet's.
+  - Mining any block of the base breaks the whole rotor and drops it once.
+  - A dye or the wrench sets its channel. It has a stand-in look until the design's arrives.
+- The Marine Propeller and the Large Marine Propeller (T2): the Air Propeller's rules under water.
+  - Place one on a Mobile Engine's face: it pulls the way it faces with 100 kN (screw) or 350 kN (Large), by how deep its hub lies in the water, not thinning with the air.
+  - The screw sweeps no wider than its block; the Large's 3-wide disc must be clear.
+  - Two looks, Cast Bronze (when placed) and Scimitar, switched with the Engineer's Wrench's LOOK.
+  - Both have stand-in looks until the design's housings and blades arrive.
+- The Small and Large Paddlewheels: wheels 3 or 5 across whose tiles are the axle; up to three side by side join into one wheel.
+  - A Mobile Engine touching the wheel turns it, pushes nothing itself, and burns for the wheel.
+  - Full thrust takes an engine tile per tile of a Small wheel, two per tile of a Large.
+  - It pushes the way its placer faced (60 or 150 kN a tile), by how deep its bottom paddles lie in the water.
+  - Each tile's disc must be clear of the hull (water is fine), or that tile stops; the pre-flight check's "Propellers and wheels free to turn" names a blocked or unturned wheel.
+  - A dye or the wrench sets the whole wheel's channel, and the wrench's LOOK fits or takes off the paddle box.
+  - Both have stand-in looks until the design's stern wheel arrives.
+- The Light and Heavy Air Propellers: place one on a Mobile Engine's face and the engine turns it.
+  - It pulls the way it faces with 120 kN (Light) or 400 kN (Heavy) at sea level, less in thin air.
+  - A Heavy needs an engine of two tiles for full thrust.
+  - The engine turning it pushes nothing itself and burns for the propeller.
+  - It sweeps a disc 3 or 5 blocks across: a block of the construct in it, or no engine, and it doesn't turn.
+  - The pre-flight check has a new line, "Propellers free to turn".
+  - A dye or the wrench sets its channel. It shows in the HELM tab's table, the build overlay and its tooltip card.
+  - Both have stand-in looks until the design's arrive.
+- The Mobile Fuel Valve: a fuel line that shuts.
+  - Right-click it with an empty hand to open or shut it; a redstone signal holds it shut.
+  - Shut, the line splits there and the engines past it starve.
+  - Crafted from a fuel line and a lever.
+- The Mobile Flow Gauge: a fuel line that reads the flow through its network.
+  - A comparator beside it gives 0 to 15 against full throttle; right-click it with an empty hand for millibuckets a second.
+  - Crafted from a fuel line and a comparator.
+- Both use stand-in looks until the design's gate valve and dial arrive: the line's arms round a bigger hub, gold while the valve passes, red while it is shut.
+- Part tooltip cards: hovering a part (engine, jets, balloon, pontoon, wing, fuel tank, wheel, track) shows a dark card with a tier-coloured top edge in place of the usual tooltip.
+  - The top shows the name, a T1 badge and a grey line saying what drives the part.
+  - Each figure has a bar filled against the best of its kind, read from the live config.
+  - Shift adds the sizes it grows to (or a jet's three sizes) with the main figure at each, then the item's own lines on how it is used.
+- The Fuel Tank's screen: right-click a tank with an empty hand. Buckets and blocks in hand still fill it or build against it.
+  - A flow line runs PIPES → TANK → ENGINES, with dashes moving while fuel flows in or out, and the fill and drain rates on the arrows.
+  - Below it are rows for FUEL, RATING (its worth a millibucket), LEVEL (for the whole drum), FILL and DRAIN, and a DONE key.
+- The build overlay: use the Engineer's Wrench on nothing, or OVERLAY on the core's HELM tab, to switch it on or off for a construct.
+  - Rings that face you mark the centre of mass (gold), lift (teal) and buoyancy (blue).
+  - Dashed teal arrows come out of every engine and jet by its force, and a dashed gold arrow shows the net thrust from the centre of mass.
+  - A red bar runs from mass to lift with an UNBALANCED tag when they're 1.5 blocks or more apart.
+  - It's drawn through the hull, and its figures go only to players who have it on. It stops when you go 96 blocks away.
+- The Helm HUD: while you sit at a helm, a small panel in the bottom-left corner above the chat line shows:
+  - FUEL: how full the tanks are, and the minutes left at this burn.
+  - BURN: the fuel used a second.
+  - LIFT: the lift aboard against the weight, as two thin bars and a percentage (gold under 100%).
+  - Speed and climb, and the height above the ground.
+  - STRESS: a bar that turns gold, then red, before the hull is hurt.
+  - Warnings stack above the panel, gold or red: out of fuel, low fuel, too heavy to lift, unbalanced (which way it rolls), overstress, rough air.
+- The pre-flight check: MAKE LIVE on the HELM tab opens a PRE-FLIGHT CHECK panel in place of the old "Sure?" second click. CHECK on the key row opens it any time.
+  - Each check shows a teal tick or a cross: lift for the weight, thrusters on one channel pulling together, tanks joined to engines, and fuel aboard.
+  - A red cross means it will fall or can't go; a gold one means something aboard is wasted. A failing check shows one line on what to do.
+  - MAKE LIVE (teal when all pass) or MAKE LIVE ANYWAY (gold) makes it live; BACK or Esc closes the panel. No check stops it going live.
+- The HELM tab's parts table: the info box now shows a FUEL line, a row per engine, jet, wing, balloon and pontoon, and a WEATHER line. DETAILS on the key row brings back the notes, and PARTS switches back.
+  - FUEL: how full the tanks are, the minutes left at this throttle and the burn a second, in gold below a quarter, under two minutes or with an engine starved.
+  - Each row: the part and its number (a grown part counts once), its channel's dye or a dash, its output now, and its health (its weakest block's), gold under half and red under a quarter. The list scrolls with the mouse wheel.
+  - WEATHER: CALM, or TURBULENT with the speed past which rough air drags.
+- The Throttle screen: right-click a side of a Mobile Throttle (its top keeps its quick steps).
+  - The sixteen dye chips in a 4 x 4 grid choose its channel.
+  - A tall bar, clicked or dragged, or its - and + keys, sets the handle. It's teal, and gold while HOLD steers it.
+  - HOLD switches on (holding the height the construct has then) and off.
+  - TARGET moves the held height a block at a time, ten with Shift.
+  - DONE closes it.
+  The throttle's held height now reaches the client for the screen.
+- GameTests: the screen's asks done on the server: channel, handle, no target without HOLD, HOLD holding the height, the target moving by 3 and by no more than 10, the handle taking it off HOLD, and nothing for a block that is not a throttle.
+- The Engineer's Wrench, T1 to T5. T1 is two Iron Ingots and a Copper Ingot on a Stick; each tier above is the one below with three Iron, Gold, Tetrium or Magnatite Ingots.
+  - Use it on a part to open a small panel beside the crosshair, with a line to the part. The world stays in view and the camera holds still while it's open.
+  - The panel shows the part's name and the sixteen dye chips: click one to put the part on that channel (the whole part for a grown one; a jet through any of its blocks), the ringed one again to give it back to the helm. It also shows the channel's name, or PASSIVE: NO CHANNEL, and the part's LOOK (click it: a pontoon hull's cask or sponson).
+  - From T2, a FACE and TURN row points a Mobile Engine: its front any of six ways, and a quarter turn about it, the whole engine at once.
+  - Sneak-use cycles the look without the panel. Esc, a click outside, or sneak and right-click closes it.
+  - Its reach is 5 blocks at T1 and one more each tier, and it remembers the channel it last set.
+  - STEER and REV are shown dimmed until the propulsor rules. The wrench uses the Repair Wrench's picture until the design's spanners arrive.
+- GameTests: nothing without a wrench in hand; a T1 wrench putting a whole engine on a channel and remembering it, but not pointing it; a T2 wrench pointing the engine up and turning it, its channel kept; a jet set through its filler; a pontoon taking no channel and its hull turning sponson; nothing twenty blocks away.
+- Damaged blocks aboard a construct show their damage: below three quarters of their health, below a half and below a quarter, the block is drawn again with a crack overlay the way a block being mined is, so it works on every block, any mod's included. Within 32 blocks, at most 256 blocks a frame. Until the design's three overlays arrive, the game's own crack stages stand in.
+- The state sync: four times a second, when anything changed, and every five seconds regardless, the server tells the players near a construct what its parts and machines are doing: each engine, jet, wheel, track, balloon and floater off, idle, running or starving, with its throttle, its channel's value and how fast it turns; each fuel tank's level, fuel and whether it leaks; each fuel line's fuel and whether fuel flows through it. Renderers and models read it on the client. Jet fans now spool up with their own throttle, windmill at idle, and stand still on a parked construct or with no fuel.
+- GameTests: a part's state from the construct, its fuel and its throttle; the packet sent on change and every five seconds; an assembled construct's engine, tank and line listed and read back.
+- Ground: the Mobile Wheel (Iron Ingots over Black Wool round an Iron Ingot) and the Mobile Track (Iron Ingots over two Wheels and a Tetrium Ingot, makes 2) go at the bottom of a construct. Each has a spring under it that holds the construct off the ground by how far it is pressed (no collision box of its own), drives along the helm's heading (a wheel 20 kN, a track 30, no fuel) and grips across within its load; wheels ahead of the centre of mass steer with A and D; tracks grip half again as hard and skid round on the helm's turn. The test vehicle `test_car` (a deck on four wheels).
+- GameTests: a wheel bears by how far it is pressed and nothing out of reach or without ground, drives along the heading, grips back against a slide within its load, a front wheel steers and a track does not; the ground under a wheel on stone and on a slab; wheels and tracks listed as parts, with no collision box.
+- Mobile Damage Control (a Glass Pane over Redstone, Iron Ingots and a Tetrium Ingot): a slanted desk with a glowing screen. Right-click it aboard a construct to see the construct as a small turning model, every block coloured by its health (teal sound, gold, orange, red failing), beside its hull, engines, fuel, controls and lift with counts, average health and bars; click a kind to show only it, drag the model to turn it. The screen asks for fresh figures every two seconds while it is open.
+- GameTests: the sums by kind and the colours; the view of an assembled construct by kind with a damaged engine, packed and read back.
+- Fuel: engines and jets burn fuel from Mobile Fuel Tanks (Iron Ingots round a Bucket; eight buckets of one fuel; buckets or any mod's pipes fill them) joined to them by Mobile Fuel Lines (Iron Ingot, Gold Nugget, Iron Ingot, makes 8) or touching them. At full throttle an engine burns 10 a second, a jet 20, a Medium 120, a Large 400, in the fuel's worth (lava 1 a millibucket; diesel and gasoline 4, biodiesel 3, refined fuel 5, ethylene 3 when those mods are installed: `fuel.fluids`). An engine joined to no tank, or to a dry one, pushes nothing; cut a line and the engines past the cut starve. A tank below half its health leaks; broken with fuel in it, it bursts into fire. The HELM tab shows the fuel aboard, how long it lasts at this throttle, and any engine left without. `fuel.required` false lets engines run for nothing.
+- The test vehicles carry fuel tanks (full of lava in the `/mobile paste` files; empty in the WorldEdit schematics), and `test_jet` fuel lines under its deck.
+- GameTests: a tank takes only fuel, burns by worth and shows its level; an engine draws through lines, one alone starves, and cutting the line starves the engine past it.
+- Speed strains a construct: it can take about 30 blocks a second at 50 blocks of planks' strength, less as it grows, more as its blocks are stronger and higher up in thin air; hard turns and stops strain it too. From four fifths of its limit it creaks and the HELM tab warns in gold; past it, its leading face loses health each second, the weakest blocks first. The HELM tab shows the speed it is built to take.
+- The Mobile Structural Frame (Iron Bars round a Tetrium Ingot with Iron Ingots at the corners, makes 4): an iron lattice block ten times a plank's strength. Mobile Hull Plating (Iron Ingots round a Magnatite Ingot, makes 8): right-click any block aboard to fit a riveted iron rim over it, doubling its health and tripling its strength; lost with the block.
+- GameTests: strengths, the safe speed falling with size and rising with strength and height, the strain, the leading face weakest first; plating fitted and used up, doubling health, tripling strength in the construct's figure, and going with its block (its damage too).
+- Block health aboard constructs: every block has health from its hardness (20 plus 10 a point: oak planks 40, stone 35, an iron block 70). Impacts dent the blocks round the contact they do not knock off; a blast takes health from every block of a construct within its reach, by distance, and the blocks it would break aboard come down a few a tick under a cloud of dust and smoke instead of all at once; an arrow or other projectile takes health from the block it hits; a running engine or jet wears slowly by its throttle, down to a quarter. A block at no health breaks (wreckage drops an item three times in ten); the core and the helms are hurt but never broken this way. A part's push follows its health and below a quarter it sputters. Damaged blocks smoke for everyone nearby: grey below three quarters, heavier below a half, black with sparks below a quarter; a hit throws chips. Health is kept on the core and saved with it. Server config under `damage` (`dropChance`, `settlePerTick`, `blastPerRadius`, `projectile`, `dentPerSpeed`, `engineWear`, `repairPerUse`).
+- The Mobile Repair Wrench (Iron Ingots and a Tetrium Ingot on a diagonal, 250 uses): right-click a damaged block aboard to give it back 20 health; sneak and right-click to read a block's health.
+- GameTests: health from hardness, the smoke bands, a part sputtering below a quarter, a blast's falloff; damage adding up on the core, saved with it and kept out of the clients' update, a block breaking at none, the core never breaking, mending, a damaged engine's output; the dust cloud settling four blocks a tick; a blast beside a construct taking health from its blocks.
+- Rough air: when the server's average tick time passes 40 ms, constructs faster than 20 blocks a second meet headwinds on the excess speed (the faster, the harder) and gusts across, easing as the server recovers; the HELM tab shows it as weather. Server config `drive.turbulenceStart`, `turbulenceSpan`, `turbulenceSpeed`, and `turbulenceTest` to try it at a fixed roughness.
+- GameTests: the roughness follows the tick time, the excess speed is held back harder the faster a construct goes, slow constructs are spared, fast ones are buffeted.
+- The ground sensor: every half second a construct reads the ground beneath it (the world's surface, water counting as ground, the first block below it under an overhang, or the top of another construct beneath, whichever is higher) and the highest ground along its course for the next three seconds of its speed. The HELM tab shows the height above the ground. The autopilot's cruise height is now held by the flight computer above the highest ground ahead, so it climbs before a hill rather than into it and holds its height smoothly instead of tapping the keys.
+- GameTests: water counts as ground, the look-ahead finds a pillar along the course, and a construct below is ground for another but never for itself.
+- Water and wings: a Mobile Floater is lifted by the water where it stands, by how deep it lies (60 kN wholly under, server config `parts.floaterLift`), so floaters placed to one side make a construct list; the hull floats by the engine's own Archimedes (`drive.hullBuoyancy`, 1.0: wood floats, stone needs floaters). Wings lift at a camber of 6 degrees when flown level (`parts.wingCamber`), and with no balloon or lift jet aboard, space at the helm raises the nose and V (or sprint and space) lowers it while the gyroscope gives way, so a winged construct climbs by its angle of attack.
+- GameTests: a floater's lift by depth and off the centre, the water's surface found over a floater, floaters not counted as lift, and the elevator with and without wings or lift.
+- Channels: sixteen, one per dye colour. Right-click a Mobile Engine, Mobile Balloon or any block of a jet with a dye to put it on that channel (the dye is not used up), with the same dye again to give it back to the helm. A part on a channel runs at the channel's power instead of the helm's keys, and its band (the balloon's fabric) shows the colour.
+- The Mobile Throttle (a Lever over Iron Ingots and a Tetrium Ingot): a half-height quadrant whose handle sets one channel's power in ten steps from anywhere aboard. Right-click the front half of its top to open it a tenth, the back half to close it; right-click with a dye to choose its channel; sneak and right-click to switch HOLD, which hands the channel's lifters to the flight computer to hold the height the construct had then, the handle showing what they run at and the lamp gold (red while the lift falls short).
+- The Mobile Channel Receiver (Iron Ingots, Redstone and a Comparator): the redstone signal it receives, over fifteen, is its channel's power; its plate glows in the channel's colour while powered.
+- GameTests: dyeing a part on and off a channel (a jet through any of its blocks), the bus read from throttles and receivers with the strongest source winning and HOLD's height, the throttle's steps and HOLD, a channel running its parts and a held channel climbing to its height; the new recipes.
+- The parts' weights for Valkyrien Skies (`data/bsp_mobile/vs_mass`): core 3,000 kg, helm 800, engine 2,000, floater 300, balloon 50, wing 150, jets 1,200 (Small) and 800 or 700 a block (Medium, Large).
+- GameTests: thrust from where a part stands (a part off the centre turns the construct, a backward jet answers only S, engines reverse at half, a channelled or dead part), a construct short of lift falling at the rate the shortfall leaves and the world's gravity, holding, climbing, descending and the ceiling, more weight taking more throttle, lifters balancing about the centre of mass and a one-sided lift tipping, the top speed, terminal speed, the cap and the thin air, the gyroscope and the turn, the world's figures read from the engine's data, an engine and a vertical jet pushing the right way from the right place, a vertical jet's cells after a quarter turn, and the cache gathering only after a change.
+- The jet engine family, the first of the models pass: the Mobile Jet Engine is a shaped turbofan now (an octagonal nacelle with a dark intake lip, a fan with a spinner cone, a core nozzle and a pylon plate) facing the way it is placed, the intake toward you; the Mobile Jet Engine, Medium (2 wide, 2 tall, 3 long, six small jets' worth: +48 acceleration, +16 top speed, carries 600 blocks) and the Mobile Jet Engine, Large (3 by 3 by 5, twenty small jets' worth: +160, +24, carries 2,000) are multiblocks placed as one item each, built away from you from the block you place, refused where the footprint is not free, and broken as one (any block of them mined, blown up or knocked off drops the item once). The fan turns whenever the construct is live, idling slowly and spooling up with the construct's speed, the Large's turbine wheel counter-turning behind it, and the exhaust glows amber with the spin; parked engines stand still. Recipes: the Medium from four small jets round a Blaze Rod with Magnatite at the corners, the Large from four Mediums round a Netherite Ingot with Tetrium at the corners. Figures in the server config under `parts` (`jetMedium...`, `jetLarge...`).
+- GameTests: a multiblock jet fills its footprint away from its placer and a blocked footprint refuses it; breaking any block of one drops its item once and removes the whole; jets are counted by size at their controllers and add their own power; the new recipes.
 - The autopilot: the core's PLAN tab keeps a flight plan of up to 16 waypoints (ADD HERE takes your own position, REMOVE drops the last) and a cruise height above the ground; GO flies the construct from a helm aboard the way a driver would (turning toward the next waypoint, thrusting once lined up, climbing or descending to the cruise height with the lift aboard), so every rule of driving holds; a waypoint counts within 4 blocks; at the last one the construct stops, parks itself and the core gives a redstone pulse for two seconds. A driver taking a helm, STOP, or a closed region stops the plan. The plan travels with the core.
 - GameTests: the steering (bearings, turning, the thrust cone, half thrust when close, climbing and descending to the cruise height), the plan kept on the core and surviving a reload with its cap of 16 and the lock's rule, and a running plan thrusting toward its waypoint, freeing the construct and stopping when a driver takes the helm.
 - `/mobile` for operators and BSP-Core admins: `list` (every construct on the server with its id, name, owner, blocks, tier, place and state), `remove <id>` (sets it down where it stands; `remove <id> delete` removes it with its blocks), `tp <id>`, `limits` (the counts, caps and switches as read), `save <id> <name>` (the construct as a structure file under `config/bsp_mobile/constructs/`), `paste <name>` (sets a saved construct down where you look and assembles it, owned by you, parked) and `files`. Admin actions go to the server log.
@@ -27,13 +184,120 @@ All notable changes to this project are documented in this file. The format is b
 - The Mobile Core's tiers can be bought at the core. The UPGRADE tab shows the ladder with each step's price in Shatter Coins, the coins the viewer carries, and BUY (a second click within three seconds confirms). Whoever stands at the core may buy; the coins are taken from the buyer with change. The prices are in the server config (`tiers.prices`, one entry per step as `<coin tier>:<count>`; Tier II 6 Gold, Tier III 3 Diamond, Tier IV 2 Netherite, Tier V 1 Illyrium Shatter Coin by default).
 - The Mobile Core is crafted from three parts, each with its own shaped recipe: the Mobile Core Processor (Tetrium Ingots, Redstone, a Diamond), the Mobile Core GPS (a Compass, Tetrium Ingots, Glass Panes) and the Mobile Core Gyroscope (Magnatite Ingots, Iron Bars, a Gold Ingot). The core takes the three parts with Iron Bars, a Tetrium Ingot and an Amethyst Block. The parts sit beside the core in the Functional Blocks tab.
 - GameTests: a tier bought with change, a refusal when the buyer is short, the top tier, and the four recipes.
+- The HELM tab shows the keys the server is receiving from the driver (W, S, A, D, space, sprint), so a key that does nothing can be told from a key that never arrives; with `drive.keyReadout` on in the server config the driver sees the same line above the hotbar.
+- Three test vehicles under `docs/vehicles/` (from `tools/gen_test_vehicles.py`), each as a WorldEdit schematic and as a saved construct for `/mobile paste`: a raft for driving and floating, an airship on three balloons, and a jet with wings. Each has its core, a helm facing north with the driver's place behind it, and the parts its test needs.
 
 ### Changed
+- Built and tested against BSP-Core 1.21.1 and BSP Region Guard 0.7.2, the versions the pack carries. The supported ranges are unchanged (BSP-Core 1.4.5 or newer, Region Guard 0.5.0 or newer).
+- The Mobile Helm, the Mobile Throttle and the Mobile Fuel Line carry their tier in their ids, as the other parts do: `mobile_helm_t1`, `mobile_throttle_t1`, `mobile_fuel_line_t1`. Worlds, saved constructs and items from before keep them: an old block becomes the T1 block on its first tick or when its chunk loads, with its facing, handle, HOLD, channel, hold height and joined sides; old stacks load as the T1 items. Schematics saved by WorldEdit before the change lose them.
+- The Mobile Engine grows to fit. Engines facing and turned the same way side by side join into one engine, up to three cylinders long and two banks wide (a V), one tile thick, and every tile still pushes where it stands.
+  - It can now sit any of 24 ways: its six facings, each with a quarter turn about its front (the plinth under, beside or over it). Placed facing up or down, its top points back toward whoever placed it. The Engineer's Wrench will turn it.
+  - Its plinth's bays alternate hatch and louvre down the cylinders.
+  - Its dye channel is now kept by the engine's tiles, the same for the whole engine. **Engines saved on a channel load on the helm's and need dyeing again.**
+  - Engines turned by the old-engine pass join the engines beside them that now match.
+  - Until the design's engine arrives, every tile keeps the old look whatever its turn.
+- GameTests: the turn stepping the top round the front, and the 24 ways all different and square; a V of six with its places and bays, the limits of three cylinders, two banks and one tile thick, engines facing or turned differently staying apart, three engines facing up making one, and one dye putting the whole V on red with every tile pushing.
+- The Mobile Floater is now the Mobile Pontoon, and it grows to fit. Pontoons side by side join into one hull, up to three tiles each way. The water still lifts each tile where it stands, by how deep it lies, so a hull lists if it sits unevenly.
+  - Its bow faces the way its placer looked.
+  - A hull has one look: cask (for floating fortresses, the default) or sponson (for ships). When tiles join, the hull takes the look most of them had. The Engineer's Wrench will switch it.
+  - Its id is now `mobile_pontoon_t1`. Floaters in older worlds, saved constructs, ships and schematics become pontoons when set down or when their chunk loads, and old items load as the new item. The HELM tab counts pontoons.
+  - Until the design's casks and sponsons arrive, every tile keeps the floater's look.
+- GameTests: three sponson pontoons and a cask one joining into one sponson hull, each tile floating as a part; a floater under its old id renewed as the T1 pontoon and joining the one beside it.
+- The Mobile Wing grows to fit. Wings side by side join into one wing, up to three tiles of span and three of chord; its leading edge faces the way its placer looked.
+  - Placed while sneaking, a wing stands upright as a fin: its span runs up and it lifts sideways, so it steadies the construct against sliding and yawing. Fins have no camber and join only other fins.
+  - Each wing reaches the aerodynamics with its own lift direction.
+  - Its id is now `mobile_wing_t1`. Wings in older worlds, saved constructs, ships and schematics become the new wing when set down or when their chunk loads, and old items load as the new item.
+  - A fin shows the wing's slab stood on its edge until the design's pieces arrive.
+- GameTests: a 3 x 2 wing's span and chord places, a fin beside it staying apart, a wing lifting up and a fin across its plane, three fins stacked into one; a wing under its old id renewed and joining the wing beside it.
+- The Mobile Balloon grows to fit. Balloons side by side join into one envelope, up to three tiles each way; a lone balloon is a gas cell.
+  - The envelope shares one dye channel: a dye on any tile puts the whole envelope on it, and balloons that join take the channel most of them had.
+  - A tile below half its health goes slack.
+  - Its nose is the way its placer looked.
+  - Its id is now `mobile_balloon_t1`. Balloons in older worlds, saved constructs, ships and schematics become the new balloon when set down or when their chunk loads, keeping their channel. Old items load as the new item.
+  - Until the design's envelope arrives, every tile keeps the old look.
+- GameTests: eight balloons making one envelope that a single dye puts on orange (the drive maths reading it from every tile), a broken tile leaving the rest on orange, slack below half health; an old stack loading as the new balloon, and a balloon under its old id renewed with its channel both when set down and by a loaded chunk's scan.
+- The Mobile Fuel Tank grows to fit. Tanks placed side by side join into one drum on a square base, up to three tiles each way, the largest drums first.
+  - A drum holds eight buckets a tile and takes one fuel. It fills from the bottom and empties from the top through any of its tiles.
+  - Breaking a tile leaves the largest drums the rest still make, with no fuel lost.
+  - A tank faces whoever places it (the side its sight glass will be on).
+  - Its id is now `mobile_fuel_tank_t1`. Tanks in older worlds, saved constructs and schematics become the new tank on their first tick, keeping their fuel, and old items load as the new item.
+  - Until the design's drum arrives, every tile keeps the old look, and the tank's side no longer shows its level. The level now travels by the state sync, for the sight glass.
+- GameTests:
+  - a 2 x 2 x 2 drum's tiles and their places; growing to 2 x 2 x 3; splitting at four high; a pair that makes no square base staying apart;
+  - filling from the bottom, water refused, draining through any tile, and a broken corner leaving a drum and three single tanks with no fuel lost;
+  - a tank under its old id becoming the T1 tank with its fuel and joining the tank above.
+- Every part pushes from where it stands and the way it faces. A Mobile Engine or a jet pushes toward the side it was placed from (its intake), any of six ways: placed looking down it blows downward and lifts. Engines push 40 kN and run backward at half on S; jets push 500 kN (Medium 3,000, Large 10,000) and do not reverse; a balloon lifts 200 kN where it stands, less in thin air. An engine or jet off the centre of mass turns the construct as it pushes, and lift off the centre tips it. The helm alone pushes nothing: W runs the parts that point the way the helm faces (sprint for full throttle, W alone at 60 per cent), S backs on the engines, A and D turn.
+- Lift is real: a construct gets the lift its balloons and downward jets make, and falls at the world's gravity less what that lift covers. The helm's flight computer opens the lift as far as the weight needs (more blocks aboard, more throttle) to hold the height, climb at 6 blocks a second on space or descend, and shares it between the lifters so it balances about the centre of mass where it can; a construct whose centre of mass lies outside its lifters leans toward the unsupported side.
+- Speed comes from thrust against drag: the air's drag grows with the square of the speed and thins with height, so more engines go faster but not in proportion and a heavy construct gathers speed slowly; falling constructs stop speeding up at a terminal speed; a server-wide cap of 50 blocks a second holds everything. Gravity, sea level and the air come from Valkyrien Skies' own figures for each world.
+- A construct's core and helms are remembered instead of being searched for in its shipyard box (by the running autopilot every tick, and by every impact in every world).
+- What a construct carries is gathered when it changes (a part, helm or block placed or removed aboard, or its mass changing) instead of every two seconds per helm and per core.
+- The HELM tab shows the weight in tonnes, the lift it can hold up, the thrust ahead, the estimated top speed, how far the lift stands off the centre of mass, and how hard the lift is working.
+- The test vehicles: the engines face so they push north; `test_airship` has four balloons at the corners; `test_jet` has two lift jets under its deck.
+- Server config: `drive.acceleration`, `drive.maxSpeed`, `drive.drag`, `drive.buoyancy`, `parts.floaterBuoyancy` and the parts' acceleration, speed and lift figures and `parts.gravity` are gone; `drive.hullDrag`, `airDrag`, `fallDrag`, `speedCap`, `climbSpeed`, `cruiseThrottle` and `parts.engineThrust`, `jetThrust`, `jetMediumThrust`, `jetLargeThrust` (kilonewtons) and `balloonLift` (kilonewtons) replace them.
+- The HELM tab's anchor is gone: MAKE LIVE (through the pre-flight check, which says when the lift aboard cannot carry the mass) hands a parked construct to the physics, PARK holds it still again, and the lines say what live means. The state chip reads Live when the construct is free and standing. Taking a helm and GO still make it live without asking; the tab says so in gold.
+- A live construct with lift parts holds its height on its own: the standing lift comes from the core, whether or not a helm stands aboard, and jets hold a construct up like balloons do (they no longer sink slowly with no input). The lift line reads "holds its height when live" in teal, or "will fall when live" in gold when the parts cannot carry the mass.
+- KEEP OUTLINE on the CORE tab leaves the outline drawn after the screen closes, until the key is pressed again, the core is more than 64 blocks away, the dimension changes or the player logs out. The outline always shows while the screen is open.
+- Taking a helm turns the driver to face the way the helm faces, and the HELM tab says which way W drives.
+- Valkyrien Skies' own ship-down key (V by default, under its Driving controls) descends, beside sprint with space.
 - Canary's point-of-interest module is turned off wherever this mod is installed (a `canary.overrides.properties` inside the jar, which Canary honours over the user's config): that module replaces the search Valkyrien Skies patches so that beds, job sites and hives aboard a construct count from where they are drawn, and with both on the game stopped on world load. The dev runs carry Canary so the tests prove the override on every run. Valkyrien Skies is upstream 2.4.11 again.
 - BSP-Core is a required mod (its Shatter Coins buy the tiers and its metals craft the parts). Valkyrien Skies and Kotlin for Forge remain required.
 - The Mobile Core: a block (an iron cage round a glass heart, with a ring the client draws grey when not assembled, teal when parked and gold and turning when moving) that gathers every block touching the structure round it, through faces, edges and corners, up to its tier's allowance (200 blocks at Tier I; the ladder is in the server config), and turns them into a construct standing where they were built. Air and liquids are not gathered; bedrock and anything that cannot be mined, another Mobile Core, the blocks in the tag `bsp_mobile:never_mobile` (BSP-Core's admin blocks and Anti Totem blocks) and the config's list, and the blocks the engine lists as unmovable are refused with their reason. The core cannot be moved by pistons, is mined like an iron block, and keeps the construct's name and tier on its dropped item. While its construct is assembled it cannot be mined.
 - The core's screen (right-click): CORE with the construct's name (typed on the screen), its state, the allowance with the tier, what was left out, what is aboard (totems, chests, machines, the owner), ASSEMBLE or RELEASE (a second click within three seconds confirms a release, which is refused while the construct moves) and SHOW OUTLINE; BLOCKS, the kinds of block the core takes with their counts, refused kinds first in red; UPGRADE, the tier ladder (buying comes later). While the screen is open the blocks the core takes are outlined in teal in the world and the refused ones in red.
 - Releasing puts every block back into the world where the construct stands, turned to the nearest 90 degrees, block entities and their contents with them; nothing moves when a target cell is not free.
 - The server config `serverconfig/bsp_mobile-server.toml`: the tier allowances, extra block ids a core never takes, and the speed above which a construct counts as moving.
-- The project: a Forge 1.20.1 mod that requires Valkyrien Skies 2 (2.4.11 or newer) and Kotlin for Forge, with BSP-Core optional. One bridge class reaches Valkyrien Skies (assemble a block set into a construct, find the construct at a block, project a shipyard position into the world, remove a construct); nothing else in the mod sees the engine.
+- The project: a Forge 1.20.1 mod that requires Valkyrien Skies 2 (2.4.11 or newer) and Kotlin for Forge, and BSP-Core (D21: a dependency it always needs). One bridge class reaches Valkyrien Skies (assemble a block set into a construct, find the construct at a block, project a shipyard position into the world, remove a construct); nothing else in the mod sees the engine.
 - GameTests: the mod loads beside Valkyrien Skies and BSP-Core, and eight blocks become a construct where they stood and can be taken back out.
+
+### Fixed
+- GameTests: checks that waited a fixed few ticks for a block's own tick now wait for the test's area to tick first; the registered-block check can fail again; a failed test removes its construct and blueprint file and puts Region Guard's flag back as it found it; new tests for the packets' reach, the admin commands refused to a player who is not an operator, the anchor's refusals, stand-ins renewed as their chunk loads, and the old small jet set down.
+- Every screen's text is fitted and wrapped once and drawn from there after, rather than worked out again every frame; the Blocks tab's rows are built once a view, and a part card's own lines once while the same item is shown.
+- Labels and figures on the core's screen, the wrench's pop-up, the throttle and tank screens, the Helm HUD and the part cards are cut with "…" where they would run into the next thing, in any language.
+- The Engineer's Wrench's pop-up sits beside the crosshair, or below it on a small window, never over the part being worked on.
+- In-game text reads as if it had always been: the old jets' tooltips, the derelict construct's message, the HELM tab's fuel line and the core's note are reworded.
+- The parts' sound loops carry as far as they should (a jet to 64 blocks, a screw under water to 40); they were all heard to 16 blocks. Idling is quieter than running again, and two of a kind play slightly louder. A loop fades out instead of cutting off, a part's stop sound plays when its construct parks, and a construct that comes back running plays its start again.
+- The core's screen no longer sends the name back when someone renames the core; the cruise height is sent on Enter or when its box loses focus, not a keystroke at a time (typing 250 no longer orders the autopilot to 2 and 25 on the way); the screen closes by itself once its core is gone or out of reach.
+- The outline is boxed square to the construct's blocks at any angle; it collapsed into slabs on a construct turned off the four directions.
+- The effects pass turns each construct's blocks into the world with one matrix a tick, and checks the damage sounds every ten ticks at the same rate; plating draws at most 512 blocks a frame.
+- A leaking tank drips on a parked construct too, as it hisses.
+- The gyros' stand-in cage is see-through, so its heart shows.
+- The core's screen counts Lift Fan panels among the jets.
+- The Mobile Engine, the Built Jet and the Paddlewheel keep STEER and REV in their block entities rather than their block states: the Built Jet had 98,304 block states (now 24,576), which cost memory and load time on every client and server. Switches set on these parts in a world from before are off again.
+- A volley of blasts on a big construct is settled over several ticks within a budget instead of all at once; the harm is the same.
+- Fuel tanks, balloons and other grown tiles strung out far (a long diagonal) stay loose tiles instead of stalling the server while they are sorted into boxes.
+- An old Medium or Large jet across a chunk edge is no longer read (or broken) while the next chunk is not loaded.
+- What parts burn is worked out once a second, not every tick, on a construct out of fuel.
+- A construct stopped while the physics tick ran no longer shows its parts running afterwards; nothing waiting from one world (an assembly, a break-up, a blast's harm, lost blocks) is carried into the next; other mods' ships are forgotten as they go.
+- A Mobile Engine turns one propulsor: an engine touching several propellers, rotors or paddlewheels turns the one at the lowest position, and the others stand still (the pre-flight check counts them as having no engine). Before, one engine gave every one of them full thrust.
+- The engine turning a propeller, rotor or paddlewheel no longer counts as blocking its disc, so an engine beside a propeller's hub turns it.
+- A part that pushes nothing burns nothing and shows idle: a Built Jet too short to work, a propulsor whose disc is blocked or that has no engine.
+- A construct lifted only by Lift Fans is held up by its core with no helm aboard, as other lifters are.
+- Dyeing a grown part or setting it with the Engineer's Wrench takes effect on a live construct at once (it used to wait up to 30 seconds).
+- Paddlewheels set one behind another, and fins side by side, keep the facing they were placed with; they were turned a quarter to make a box fit.
+- A fuelled tank knocked off by an impact bursts, as one broken by damage does.
+- Inside a region closed to constructs, parts on a dye channel no longer push the construct forward (as the helm's W already did not); lift, HOLD and backing out still work. With no helm aboard, channel parts push no way level there.
+- A construct's lock covers its parts: aboard a locked construct only those the lock admits move a throttle (its top or its screen), use the Engineer's Wrench, dye a part or a receiver, or turn a valve by hand. Anyone may still read the tank's screen, the gauges and the core's screen.
+- A driver the lock no longer admits (the core locked after they sat down, or stolen from under them) steps away from the helm within two seconds.
+- A locked Mobile Core is never broken by a blast, on a construct or not; broken any other way, it leaves its lock beside it.
+- Opening or refreshing a core's screen, a core action and the Damage Control console are limited per player, and the throttle screen to six asks a tick, so a modified client cannot flood the server with full counts of a construct.
+- `/mobile remove` forgets the construct and moves its blocks' health and plating with them, as the release key does.
+- A Built Jet's Combustion Chamber could be doubled: breaking a chambered jet's middle without drops (by hand, in creative, or by damage) left both halves holding it, and each gave a chamber back when mined. The chamber now leaves with whichever tile goes, so what is left of the jet holds none.
+- Pistons can no longer push a gyro or a lift rotor apart (a moved controller kept its full strength alone).
+- A modified client could make the server load or generate any chunk by naming a far-away core in a core-screen request; the reach and the chunk are checked before the block is looked at.
+- Every `ResourceLocation` is built the 1.20.1 way, so the mod no longer needs a late Forge 47 build for the newer factory.
+- A fuel tank bursting while a blast's wreckage came down could crash the server; bursts now go off on the next tick, one after another, so a row of tanks can no longer chain in one go.
+- A Medium or Large jet engine dropped a free item whenever its construct was assembled, released or split; an engine now breaks (and drops once) only when one of its blocks is really gone.
+- Releasing and assembling a construct again no longer mends every block and strips its plating: health and plating go with their blocks.
+- Helms break from damage like other blocks (only the core never does); fuel is billed by the average throttle over each second, so a redstone clock cannot dodge it; blasts that break no blocks (mobGriefing off) leave hulls alone and are handled after every mod that protects blocks; only arrows, tridents and fireballs harm a hull, arrows by their own damage and speed; the Damage Control screen's requests need a console and come at most every 30 ticks.
+- Several helms aboard no longer fight: the driven one commands, else the first still standing. A construct no longer keeps its last command after whatever sent it stops (40 server ticks); what is kept about a construct is forgotten when it is released, broken up or gone, and when the server stops. Strain no longer jumps when a construct loads again at rest; impact cooldowns survive a world reopened.
+- Faster with many constructs: cores are looked for only in their own world and never by loading chunks, other mods' ships are not searched every hit, a blast's harm is worked out only inside the construct's box, a throttle on HOLD and a tank's gauge no longer make the construct count its blocks again, and plating is drawn exactly over its block.
+- The network protocol is 18 (the blocks lost to damage; before that the state sync, the wrench, the throttle screen, the HELM tab's parts table, the pre-flight check, the Helm HUD, the build overlay, the tank's screen, the wrench's STEER and REV): an older client is refused at login instead of failing on a packet.
+- GameTests: a burst waits a tick, a moved jet drops nothing and a broken one drops once, commands go stale by ticks, the projectile rule, health and plating through a release.
+- Mobile Engines and jets built before engines had a facing are turned once, when their construct is first gathered: its engines to push along its helm's heading, its jets to stand on their nozzles and blow downward as they used to lift. A Medium or Large jet with no room below to stand is left lying. A construct with any engine or jet already facing another way is left alone.
+- The ground sensor reads a hill or cliff taller than the construct by its top instead of as an overhang, so the autopilot climbs over it rather than into it.
+- A wheel's spring is set by its share of the construct's weight, so a heavy car no longer sinks onto its hull and a light one no longer jitters; on a construct pitched and rolled at once, wheels drive along the ground.
+- Mining a jet's block without a pickaxe no longer drops the jet; a blast that breaks one drops it with the blast's usual losses.
+- The Damage Control screen closes once its console is out of reach, broken or released, instead of showing old figures. A malformed core screen packet can no longer crash the client.
+- The test vehicles' fuel lines are joined by the generator itself.
+- GameTests: old engines and jets turned (a Medium standing where it fits, left lying where it does not, a newer construct left alone, the first gather of an assembled one); a cliff, a roof and the look-ahead toward a cliff; wheel springs by weight and the heading on a tilted construct; a jet's drop by hand, with a pickaxe, in a plain blast and in a decaying one.
+- A driven construct rights itself and stops spinning: a levelling torque turns it back toward level and its pitch and roll are damped, so a tipped airship no longer tumbles for good. Both in the server config under `drive` (`levelling`, `spinDamping`; 0 turns either off).
+- Lift is counted in blocks against the blocks aboard, as the words always said. It was compared with the engine's own mass units, where an oak plank weighs 500 and a stone block 2,500, so no number of balloons ever lifted a construct. A balloon carries 40 blocks and a jet engine 100, whatever the blocks weigh; the HELM tab's lift line now reads "of the N blocks aboard".

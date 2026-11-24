@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "C",
+    "F"
+  ],
+  "key": {
+    "C": {
+      "item": "minecraft:comparator"
+    },
+    "F": {
+      "item": "bsp_mobile:mobile_fuel_line_t1"
+    }
+  },
+  "result": {
+    "item": "bsp_mobile:mobile_flow_gauge",
+    "count": 1
+  }
+}

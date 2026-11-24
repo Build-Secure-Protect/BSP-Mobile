@@ -60,7 +60,7 @@ public class CompatGameTests {
         h.succeed();
     }
 
-    @GameTest(template = EMPTY)
+    @GameTest(template = EMPTY, timeoutTicks = 300) // above its 200-tick poll, so it fails with its own message (MB-22g)
     public void a_bed_is_found_by_the_point_of_interest_search_with_canary_loaded(GameTestHelper h) {
         BlockPos foot = new BlockPos(11, 2, 11);
         BlockPos head = foot.north();

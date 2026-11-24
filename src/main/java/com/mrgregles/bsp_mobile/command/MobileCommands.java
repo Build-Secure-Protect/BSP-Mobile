@@ -102,18 +102,15 @@ public final class MobileCommands {
         String name = e.core().name();
         if (delete) {
             ValkyrienSkiesBridge.remove(e.level(), id, true);
+            com.mrgregles.bsp_mobile.construct.Constructs.forgetAll(id);
             log(src, "deleted construct #" + id + " (" + name + ")");
             src.sendSuccess(() -> t("deleted", id, name), true);
             return 1;
         }
-        ValkyrienSkiesBridge.Release done = ValkyrienSkiesBridge.release(e.level(), id);
+        com.mrgregles.bsp_mobile.construct.CoreService.Outcome done = com.mrgregles.bsp_mobile.construct.CoreService.setDown(e.level(), id, e.core().getBlockPos());
         if (!done.ok()) {
             src.sendFailure(t("remove_failed", id, done.reason()));
             return 0;
-        }
-        BlockPos corePos = done.moved().get(e.core().getBlockPos());
-        if (corePos != null && e.level().getBlockEntity(corePos) instanceof com.mrgregles.bsp_mobile.construct.MobileCoreBlockEntity moved) {
-            moved.setShipId(0);
         }
         log(src, "set construct #" + id + " (" + name + ") down");
         src.sendSuccess(() -> t("removed", id, name), true);

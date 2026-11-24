@@ -1,0 +1,62 @@
+<title>HELM Tab Additions</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* MD-7, C4 for BSP-Mobile: the HELM tab of the core's screen gains a parts list (each thruster, its channel, output and
+   health), fuel, and the weather line (turbulence when the server is busy). Three layouts of the tab at GUI pixel size
+   (a 300 x 200 panel in a 480 x 270 window), in the BSP palette: A Table, B Groups, C Plan. */
+:root{ --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --fg:#e8eaf0; --muted:#9aa3b5; --acc:#19d3b0; --body:"IBM Plex Sans",system-ui,sans-serif; color-scheme:dark; }
+@media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){ --bg:#f3f1ea; --panel:#fff; --line:#d9d4c7; --fg:#1a1b20; --muted:#5f6472; --acc:#0c8f78; color-scheme:light; } }
+:root[data-theme="light"]{ --bg:#f3f1ea; --panel:#fff; --line:#d9d4c7; --fg:#1a1b20; --muted:#5f6472; --acc:#0c8f78; color-scheme:light; }
+:root[data-theme="dark"]{ --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --fg:#e8eaf0; --muted:#9aa3b5; --acc:#19d3b0; color-scheme:dark; }
+body{ background:var(--bg); color:var(--fg); font-family:var(--body); font-size:14px; line-height:1.5; }
+.wrap{ max-width:1100px; margin:0 auto; padding-block:28px 56px; padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px)); display:flex; flex-direction:column; gap:20px; }
+h1{ font-family:Oswald,Arial Narrow,sans-serif; font-weight:600; font-size:clamp(22px,3.4vw,30px); margin:0; } h2{ font-family:Oswald,Arial Narrow,sans-serif; font-weight:400; font-size:19px; margin:0; } h2 small{ font-family:var(--body); font-size:13px; color:var(--acc); margin-left:6px; }
+.lede{ color:var(--muted); margin:0; max-width:80ch; } .card{ background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:14px; display:flex; flex-direction:column; gap:10px; min-width:0; }
+.card p{ margin:0; color:var(--muted); font-size:13px; max-width:92ch; } .card p b{ color:var(--fg); font-weight:500; }
+.controls{ display:flex; flex-wrap:wrap; gap:10px 20px; align-items:center; font-size:13px; color:var(--muted); } .controls label{ display:flex; gap:8px; align-items:center; } .controls input{ accent-color:var(--acc); }
+canvas.gui{ width:100%; max-width:960px; aspect-ratio:16/9; image-rendering:pixelated; border-radius:4px; display:block; border:1px solid var(--line); }
+</style>
+<div class="wrap">
+<header><h1>The HELM tab: parts, fuel and weather</h1>
+<p class="lede">MD-7, C4. The core screen's HELM tab gains three things: a <b>parts list</b> (every thrusting or lifting part, its channel colour, its output now and its health), <b>fuel</b> (the bus, its minutes left, FE in and out), and the <b>weather</b> line (calm, or turbulence when the server is busy, D94). The existing tab's keys (MAKE LIVE, PARK and the rest) stay where they are. Three layouts at GUI pixel size; the values move.</p></header>
+<div class="controls"><label for="turb"><input id="turb" type="checkbox"> Turbulence (the server is busy)</label><label for="hurt"><input id="hurt" type="checkbox" checked> A damaged jet</label></div>
+<section class="card"><h2>A · Table <small>default</small></h2><p>The fuel line on top, then a <b>table of parts</b>, one row each: kind, channel dot, an output bar and the health % (gold under 50, red under 25), scrolling when long; the weather line at the foot. Every row the same shape, easy to scan.</p><canvas class="gui" id="cA" width="480" height="270"></canvas></section>
+<section class="card"><h2>B · Groups</h2><p>Parts <b>grouped by kind</b> (Jets × 4, Balloons × 6, Lift Fans × 1) with one total bar and the weakest health per group; click a group to open its rows. Short even on a big construct.</p><canvas class="gui" id="cB" width="480" height="270"></canvas></section>
+<section class="card"><h2>C · Plan</h2><p>A small <b>top-down plan</b> of the construct with a dot for every part, coloured by health and ringed in its channel colour; the selected part's details beside it, fuel and weather under it. Shows where the damaged part is.</p><canvas class="gui" id="cC" width="480" height="270"></canvas></section>
+</div>
+<script>
+(function(){
+  'use strict';
+  const C = { panel:'#10151C', teal:'#19D3B0', gold:'#FFD23A', muted:'#9AA3B5', dim:'#2A2F3A', red:'#E5484D', white:'#E8EAF0', slot:'#0C0E12' };
+  const DYE = { red:'#B02E26', blue:'#3C44AA', green:'#5E7C16', yellow:'#FED83D' };
+  const PARTS = [ { k:'Jet', ch:'red', p:[-1.5,-3] }, { k:'Jet', ch:'red', p:[1.5,-3] }, { k:'Jet', ch:'blue', p:[-2.4,1] }, { k:'Jet', ch:'blue', p:[2.4,1] }, { k:'Lift Fan', ch:'green', p:[0,0] },
+    { k:'Balloon', ch:'-', p:[-1,2.6] }, { k:'Balloon', ch:'-', p:[1,2.6] }, { k:'Balloon', ch:'-', p:[-1,-1] }, { k:'Balloon', ch:'-', p:[1,-1] }, { k:'Balloon', ch:'-', p:[-1,-.2] }, { k:'Balloon', ch:'-', p:[1,-.2] } ];
+  function txt(x, s, px, py, col, align){ x.fillStyle = col || C.white; x.font = '8px monospace'; x.textAlign = align || 'left'; x.textBaseline = 'top'; x.fillText(s, px, py); }
+  function bar(x, px, py, w, h, f, col){ x.fillStyle = C.dim; x.fillRect(px, py, w, h); x.fillStyle = col; x.fillRect(px, py, Math.max(0, Math.min(w, w*f)), h); }
+  const hcol = h => h < .25 ? C.red : h < .5 ? C.gold : C.teal;
+  function frameUI(x, title){ x.fillStyle = '#05070a'; x.fillRect(0, 0, 480, 270); const px = 90, py = 35; x.fillStyle = C.panel; x.fillRect(px, py, 300, 200); x.strokeStyle = C.dim; x.strokeRect(px + .5, py + .5, 299, 199);
+    ['CORE', 'HELM', 'PLAN', 'CREW'].forEach((t, i) => { const on = t === 'HELM'; x.fillStyle = on ? C.teal : C.dim; x.fillRect(px + 6 + i*44, py + 4, 40, 11); txt(x, t, px + 26 + i*44, py + 6, on ? C.panel : C.muted, 'center'); }); return [px, py]; }
+  function state(T, hurt, turb){ return { bus:.58, mins:13, feIn:1240, feOut:1640 + Math.round(80*Math.sin(T)), parts:PARTS.map((p, i) => ({ ...p, out:p.k === 'Balloon' ? 1 : .55 + .35*Math.sin(T*.7 + i), hp:hurt && i === 2 ? .22 : hurt && i === 6 ? .46 : .9 - .05*(i % 3) })), turb }; }
+  function fuelLine(x, px, py, s){ txt(x, 'FUEL', px, py, C.muted); bar(x, px + 26, py + 1, 70, 5, s.bus, C.teal); txt(x, Math.round(s.bus*100) + '% ' + s.mins + 'm  +' + s.feIn + ' -' + s.feOut, px + 100, py, s.feOut > s.feIn ? C.gold : C.teal); }
+  function weather(x, px, py, s){ txt(x, 'WEATHER', px, py, C.muted); txt(x, s.turb ? 'TURBULENT: more drag over 20 b/s' : 'CALM', px + 44, py, s.turb ? C.gold : C.teal); }
+  function drawA(x, s){ const [px, py] = frameUI(x); fuelLine(x, px + 8, py + 22, s); txt(x, 'PART', px + 8, py + 36, C.muted); txt(x, 'CH', px + 84, py + 36, C.muted); txt(x, 'OUTPUT', px + 104, py + 36, C.muted); txt(x, 'HEALTH', px + 250, py + 36, C.muted);
+    s.parts.slice(0, 10).forEach((p, i) => { const y = py + 47 + i*12; x.fillStyle = i % 2 ? C.slot : 'transparent'; if (i % 2) x.fillRect(px + 6, y - 2, 288, 12); txt(x, p.k + ' ' + (i + 1), px + 8, y); if (p.ch !== '-'){ x.fillStyle = DYE[p.ch]; x.fillRect(px + 86, y + 1, 6, 6); } else txt(x, '-', px + 87, y, C.muted);
+      bar(x, px + 104, y + 2, 130, 4, p.out, C.teal); txt(x, Math.round(p.hp*100) + '%', px + 286, y, hcol(p.hp), 'right'); });
+    x.fillStyle = C.dim; x.fillRect(px + 294, py + 45, 2, 120); x.fillStyle = C.muted; x.fillRect(px + 294, py + 45, 2, 70); weather(x, px + 8, py + 186, s); }
+  function drawB(x, s){ const [px, py] = frameUI(x); fuelLine(x, px + 8, py + 22, s); const groups = {}; s.parts.forEach(p => { (groups[p.k] = groups[p.k] || []).push(p); });
+    let y = py + 38; Object.entries(groups).forEach(([k, list], gi) => { const open = gi === 0, worst = Math.min(...list.map(p => p.hp)), out = list.reduce((a, p) => a + p.out, 0)/list.length;
+      x.fillStyle = C.slot; x.fillRect(px + 6, y - 2, 288, 13); txt(x, (open ? 'v ' : '> ') + k + ' x ' + list.length, px + 8, y); bar(x, px + 104, y + 2, 130, 4, out, C.teal); txt(x, 'min ' + Math.round(worst*100) + '%', px + 290, y, hcol(worst), 'right'); y += 15;
+      if (open) list.forEach((p, i) => { txt(x, '  #' + (i + 1), px + 8, y, C.muted); if (p.ch !== '-'){ x.fillStyle = DYE[p.ch]; x.fillRect(px + 44, y + 1, 6, 6); } bar(x, px + 104, y + 2, 130, 3, p.out, C.teal); txt(x, Math.round(p.hp*100) + '%', px + 290, y, hcol(p.hp), 'right'); y += 11; }); });
+    weather(x, px + 8, py + 186, s); }
+  function drawC(x, s, T){ const [px, py] = frameUI(x); const cx = px + 70, cy = py + 100; x.fillStyle = C.slot; x.fillRect(px + 8, py + 22, 124, 148); x.strokeStyle = C.dim; x.strokeRect(cx - 40.5, cy - 60.5, 80, 120);
+    s.parts.forEach((p, i) => { const dx = cx + p.p[0]*14, dy = cy - p.p[1]*14; if (p.ch !== '-'){ x.fillStyle = DYE[p.ch]; x.fillRect(dx - 4, dy - 4, 8, 8); } x.fillStyle = hcol(p.hp); x.fillRect(dx - 2, dy - 2, 4, 4); });
+    const sel = s.parts[2], sdx = cx + sel.p[0]*14, sdy = cy - sel.p[1]*14; x.strokeStyle = C.white; x.strokeRect(sdx - 6.5, sdy - 6.5, 13, 13);
+    txt(x, sel.k.toUpperCase() + ' 3', px + 142, py + 26, C.white); txt(x, 'CHANNEL', px + 142, py + 40, C.muted); x.fillStyle = DYE[sel.ch]; x.fillRect(px + 190, py + 41, 6, 6); txt(x, 'OUTPUT', px + 142, py + 52, C.muted); bar(x, px + 190, py + 54, 90, 4, sel.out, C.teal);
+    txt(x, 'HEALTH', px + 142, py + 64, C.muted); txt(x, Math.round(sel.hp*100) + '%', px + 190, py + 64, hcol(sel.hp)); fuelLine(x, px + 8, py + 176, s); weather(x, px + 8, py + 188, s); }
+  const cs = ['cA', 'cB', 'cC'].map(id => { const x = document.getElementById(id).getContext('2d'); x.imageSmoothingEnabled = false; return x; });
+  const hurt = document.getElementById('hurt'), turb = document.getElementById('turb'); const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let T = 0, last = performance.now();
+  function frame(now){ T += Math.min(.05, (now - last)/1000)*(reduce ? 0 : 1); last = now; const s = state(T, hurt.checked, turb.checked); drawA(cs[0], s); drawB(cs[1], s); drawC(cs[2], s, T); requestAnimationFrame(frame); }
+  requestAnimationFrame(frame);
+})();
+</script>

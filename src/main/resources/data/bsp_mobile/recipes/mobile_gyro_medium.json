@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "YY",
+    "YY"
+  ],
+  "key": {
+    "Y": {
+      "item": "bsp_mobile:mobile_gyro"
+    }
+  },
+  "result": {
+    "item": "bsp_mobile:mobile_gyro_medium",
+    "count": 1
+  }
+}

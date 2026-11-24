@@ -1,5 +1,7 @@
 package com.mrgregles.bsp_mobile.network;
 
+import com.mrgregles.bsp_mobile.construct.HelmTable;
+import com.mrgregles.bsp_mobile.construct.Preflight;
 import com.mrgregles.bsp_mobile.construct.Prices;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
@@ -21,7 +23,8 @@ import java.util.function.Supplier;
  * The helm (MB-4): {@code driverName} (empty when nobody drives), {@code helms} aboard, the compass {@code heading}
  * (-1 without a construct), the {@code topSpeed} with the totem's cap, whether the construct is {@code anchored}, and
  * whether its core stands in a {@code closedRegion} (D50: it may only back out). The parts aboard (D52) by count,
- * the lift they carry against the construct's {@code mass}, its {@code height} and its {@code ceiling} (-1 when uncapped).
+ * the lift aboard and the construct's weight in tonnes ({@code liftCapacity}, {@code mass}: MB-15a), its {@code height} and its {@code ceiling} (-1 when uncapped);
+ * {@code flight} the rest of the flight figures (MB-15 on); {@code table} the HELM tab's parts table (MB-19c, {@link HelmTable}); {@code checks} the pre-flight check (MB-19d, {@link Preflight}; empty unassembled).
  * The flight plan (D63): the waypoints as packed positions, the cruise height, the next waypoint, whether it runs, and
  * the distance to the next waypoint (-1 without one).
  */
@@ -32,13 +35,52 @@ public record CoreViewPacket(BlockPos pos, boolean open, String name, int tier, 
                              int stealTotal, boolean stealOutside, String driverName, int helms, int heading, double topSpeed, boolean anchored,
                              boolean closedRegion, int engines, int floaters, int balloons, int wings, int jets, double liftCapacity,
                              double mass, int height, int ceiling, long[] plan, int cruise, int planNext, boolean planRunning, int planDistance,
-                             String note) {
+                             int keys, Flight flight, List<Row> table, List<Check> checks, String note) {
+    /** Bits of {@code keys}: the driver's keys as the server receives them from the engine (B10). */
+    public static final int KEY_W = 1, KEY_S = 2, KEY_A = 4, KEY_D = 8, KEY_SPACE = 16, KEY_SPRINT = 32, KEY_DOWN = 64;
     public static final int MAX_KINDS = 512;
     private static final int MAX_COINS = 16;
 
     public record Refused(String block, int reason, int count) {}
 
     public record Kind(String block, int count) {}
+
+    /** A row of the parts table: {@link HelmTable}'s kind, its number, channel (-1 none), output and health in hundredths. */
+    public record Row(int kind, int number, int channel, int output, int health) {}
+
+    /** A pre-flight check: {@link Preflight.Check}'s ordinal, whether it passes, and its hint's figures. */
+    public record Check(int check, boolean ok, int a, int b) {}
+
+    /**
+     * The flight figures (MB-15a): the full thrust along the helm's facing (kilonewtons), how far the lift's centre
+     * stands from the centre of mass across (blocks; -1 without lift or unassembled), and the share of the helm's lift
+     * the flight computer is using now (-1 when not live), and the height above the ground beneath (MB-15d; -1 unknown), the air's roughness (MB-15e, 0 to 1), the strain (MB-15g; past 1 the hull is hurt) and the speed it can take here, and the fuel aboard and
+ * burnt a second (worth; fuel -1 when none is needed) with the engines left without (MB-15h), and how full the tanks are (MB-19c; 0 to 1, -1 without a tank) and the speed past which rough air bites (blocks a second).
+     */
+    public record Flight(double thrust, double balance, double liftUse, double aboveGround, double rough, double strain, double safeSpeed,
+                         double fuel, double burn, int starved, double fill, double roughSpeed) {
+        public static final Flight NONE = new Flight(0, -1, -1, -1, 0, 0, 0, -1, 0, 0, -1, 0);
+
+        void encode(FriendlyByteBuf buf) {
+            buf.writeDouble(thrust);
+            buf.writeDouble(balance);
+            buf.writeDouble(liftUse);
+            buf.writeDouble(aboveGround);
+            buf.writeDouble(rough);
+            buf.writeDouble(strain);
+            buf.writeDouble(safeSpeed);
+            buf.writeDouble(fuel);
+            buf.writeDouble(burn);
+            buf.writeVarInt(starved);
+            buf.writeDouble(fill);
+            buf.writeDouble(roughSpeed);
+        }
+
+        static Flight decode(FriendlyByteBuf buf) {
+            return new Flight(buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readDouble(),
+                    buf.readDouble(), buf.readDouble(), buf.readVarInt(), buf.readDouble(), buf.readDouble());
+        }
+    }
 
     public void encode(FriendlyByteBuf buf) {
         buf.writeBlockPos(pos);
@@ -99,6 +141,27 @@ public record CoreViewPacket(BlockPos pos, boolean open, String name, int tier, 
         buf.writeVarInt(planNext);
         buf.writeBoolean(planRunning);
         buf.writeVarInt(planDistance + 1);
+        buf.writeVarInt(keys);
+        flight.encode(buf);
+        int rows = Math.min(table.size(), HelmTable.MAX);
+        buf.writeVarInt(rows);
+        for (int i = 0; i < rows; i++) {
+            Row r = table.get(i);
+            buf.writeByte(r.kind());
+            buf.writeVarInt(r.number());
+            buf.writeByte(r.channel());
+            buf.writeByte(r.output());
+            buf.writeByte(r.health());
+        }
+        int n = Math.min(checks.size(), Preflight.Check.values().length);
+        buf.writeVarInt(n);
+        for (int i = 0; i < n; i++) {
+            Check c = checks.get(i);
+            buf.writeVarInt(c.check());
+            buf.writeBoolean(c.ok());
+            buf.writeVarInt(c.a());
+            buf.writeVarInt(c.b());
+        }
         buf.writeUtf(note, 256);
     }
 
@@ -113,7 +176,7 @@ public record CoreViewPacket(BlockPos pos, boolean open, String name, int tier, 
     }
 
     private static List<Prices.Coins> readCoins(FriendlyByteBuf buf) {
-        int n = Math.min(buf.readVarInt(), MAX_COINS);
+        int n = Math.max(0, Math.min(buf.readVarInt(), MAX_COINS));
         List<Prices.Coins> out = new ArrayList<>(n);
         for (int i = 0; i < n; i++) {
             out.add(new Prices.Coins(buf.readUtf(32), buf.readVarInt(), buf.readVarInt()));
@@ -129,12 +192,12 @@ public record CoreViewPacket(BlockPos pos, boolean open, String name, int tier, 
         boolean tooMany = buf.readBoolean();
         int state = buf.readVarInt();
         double speed = buf.readDouble();
-        int n = Math.min(buf.readVarInt(), MAX_KINDS);
+        int n = Math.max(0, Math.min(buf.readVarInt(), MAX_KINDS));
         List<Refused> refused = new ArrayList<>(n);
         for (int i = 0; i < n; i++) {
             refused.add(new Refused(buf.readUtf(256), buf.readVarInt(), buf.readVarInt()));
         }
-        int k = Math.min(buf.readVarInt(), MAX_KINDS);
+        int k = Math.max(0, Math.min(buf.readVarInt(), MAX_KINDS));
         List<Kind> kinds = new ArrayList<>(k);
         for (int i = 0; i < k; i++) {
             kinds.add(new Kind(buf.readUtf(256), buf.readVarInt()));
@@ -163,11 +226,23 @@ public record CoreViewPacket(BlockPos pos, boolean open, String name, int tier, 
         int cruise = buf.readVarInt(), planNext = buf.readVarInt();
         boolean planRunning = buf.readBoolean();
         int planDistance = buf.readVarInt() - 1;
+        int keys = buf.readVarInt();
+        Flight flight = Flight.decode(buf);
+        int rows = Math.max(0, Math.min(buf.readVarInt(), HelmTable.MAX));
+        List<Row> table = new ArrayList<>(rows);
+        for (int i = 0; i < rows; i++) {
+            table.add(new Row(buf.readByte(), buf.readVarInt(), buf.readByte(), buf.readByte(), buf.readByte()));
+        }
+        int checkCount = Math.max(0, Math.min(buf.readVarInt(), Preflight.Check.values().length));
+        List<Check> checks = new ArrayList<>(checkCount);
+        for (int i = 0; i < checkCount; i++) {
+            checks.add(new Check(buf.readVarInt(), buf.readBoolean(), buf.readVarInt(), buf.readVarInt()));
+        }
         String note = buf.readUtf(256);
         return new CoreViewPacket(pos, open, name, tier, allowance, count, tooMany, state, speed, refused, kinds, totems, chests, machines,
                 ownerName, owner, nextAllowance, tiers, coins, prices, worth, carried, locked, admitted, thiefName, stealLeft, stealTotal, stealOutside,
                 driverName, helms, heading, topSpeed, anchored, closedRegion, engines, floaters, balloons, wings, jets, liftCapacity, mass, height, ceiling,
-                plan, cruise, planNext, planRunning, planDistance, note);
+                plan, cruise, planNext, planRunning, planDistance, keys, flight, table, checks, note);
     }
 
     public void handle(Supplier<NetworkEvent.Context> ctx) {

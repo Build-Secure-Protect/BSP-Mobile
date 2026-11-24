@@ -1,0 +1,15 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "bsp_mobile:block/mobile_jet_nacelle",
+    "nacelle": "bsp_mobile:block/mobile_jet_nacelle",
+    "lip": "bsp_mobile:block/mobile_jet_lip",
+    "duct": "bsp_mobile:block/mobile_jet_duct",
+    "turbine": "bsp_mobile:block/mobile_jet_turbine",
+    "nozzle": "bsp_mobile:block/mobile_jet_nozzle",
+    "pylon": "bsp_mobile:block/mobile_jet_pylon",
+    "band": "bsp_mobile:block/mobile_jet_band",
+    "blade": "bsp_mobile:block/mobile_jet_blade"
+  },
+  "elements": []
+}

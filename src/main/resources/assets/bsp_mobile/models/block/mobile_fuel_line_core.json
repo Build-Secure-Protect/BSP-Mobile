@@ -1,0 +1,42 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "bsp_mobile:block/mobile_fuel_line",
+    "line": "bsp_mobile:block/mobile_fuel_line",
+    "gold": "bsp_mobile:block/mobile_throttle_lamp_hold"
+  },
+  "elements": [
+    {
+      "from": [
+        5,
+        5,
+        5
+      ],
+      "to": [
+        11,
+        11,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#line"
+        },
+        "south": {
+          "texture": "#line"
+        },
+        "east": {
+          "texture": "#line"
+        },
+        "west": {
+          "texture": "#line"
+        },
+        "up": {
+          "texture": "#line"
+        },
+        "down": {
+          "texture": "#line"
+        }
+      }
+    }
+  ]
+}

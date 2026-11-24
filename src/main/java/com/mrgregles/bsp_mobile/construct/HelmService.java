@@ -53,7 +53,7 @@ public final class HelmService {
         }
         Direction facing = be.facing();
         BlockPos standAt = pos.relative(facing.getOpposite());
-        CoreService.Aboard aboardNow = CoreService.aboard(level, Gather.gather(level, core.get().getBlockPos(), Tiers.allowance(core.get().tier())));
+        ConstructCache.Entry aboardNow = ConstructCache.of(level, core.get());
         Optional<UUID> seat = ValkyrienSkiesBridge.mount(level, c.id(), standAt, facing, player);
         if (seat.isEmpty()) {
             return Outcome.failed("engine");
@@ -64,6 +64,11 @@ public final class HelmService {
         be.setParts(aboardNow.parts());
         ValkyrienSkiesBridge.setParked(level, c.id(), false);
         return new Outcome(true, "", c.id(), null);
+    }
+
+    /** True when the construct's core is locked against this driver (D160): its lock no longer admits them. */
+    public static boolean lockedOut(ServerLevel level, long shipId, ServerPlayer driver) {
+        return ConstructCache.coreFor(level, shipId).map(core -> !Access.admitted(level, core, driver)).orElse(false);
     }
 
     /** The helm is removed or its construct released: the driver steps off and the construct stops being driven from it. */
@@ -86,27 +91,23 @@ public final class HelmService {
             return;
         }
         be.setShipId(c.id());
-        if (be.refreshDue(REFRESH_TICKS) || be.corePos() == null) {
-            Optional<MobileCoreBlockEntity> core = CoreService.coreOf(level, c.id());
-            if (core.isPresent()) {
-                MobileCoreBlockEntity k = core.get();
-                CoreService.Aboard aboard = CoreService.aboard(level, Gather.gather(level, k.getBlockPos(), Tiers.allowance(k.tier())));
-                be.setCore(k.getBlockPos(), aboard.rules());
-                be.setClosedRegion(Where.closedRegion(level, k.getBlockPos()));
-                Parts was = be.parts();
-                be.setParts(aboard.parts());
-                if (!was.wingPositions().equals(aboard.parts().wingPositions())) {
-                    List<BlockPos> gone = new ArrayList<>(was.wingPositions());
-                    gone.removeAll(aboard.parts().wingPositions());
-                    ValkyrienSkiesBridge.setWings(level, c.id(), aboard.parts().wingPositions(), gone, MobileConfig.partsWingLift(), MobileConfig.partsWingDrag());
-                }
-                be.setCeiling(aboard.rules().capped() ? ceiling(level, c, aboard.rules()) : Integer.MAX_VALUE);
-            } else {
-                be.setCore(null, ConstructRules.FREE);
-                be.setClosedRegion(false);
-                be.setParts(Parts.NONE);
-                be.setCeiling(Integer.MAX_VALUE);
+        // what is aboard comes from the cache, gathered again only when the construct changes (MB-15a)
+        Optional<ConstructCache.Entry> entry = ConstructCache.forShip(level, c.id());
+        boolean refresh = false;
+        if (entry.isPresent()) {
+            ConstructCache.Entry k = entry.get();
+            be.setCore(k.corePos(), k.rules());
+            be.setParts(k.parts());
+            if (be.refreshDue(REFRESH_TICKS)) {
+                refresh = true;
+                be.setClosedRegion(Where.closedRegion(level, k.corePos()));
+                be.setCeiling(k.rules().capped() ? ceiling(level, c, k.rules()) : Integer.MAX_VALUE);
             }
+        } else {
+            be.setCore(null, ConstructRules.FREE);
+            be.setClosedRegion(false);
+            be.setParts(Parts.NONE);
+            be.setCeiling(Integer.MAX_VALUE);
         }
         // the driver, if still seated
         Optional<ServerPlayer> driver = ValkyrienSkiesBridge.driverOf(level, be.seat());
@@ -114,11 +115,44 @@ public final class HelmService {
             ValkyrienSkiesBridge.removeSeat(level, c.id(), be.seat());
             be.clearSeat();
         }
+        // every two seconds: a driver the lock no longer admits (locked after they sat, or stolen from under them) steps away (D160)
+        if (refresh && driver.isPresent() && lockedOut(level, c.id(), driver.get())) {
+            driver.get().displayClientMessage(net.minecraft.network.chat.Component.translatable("message.bsp_mobile.helm.locked_out"), true);
+            ValkyrienSkiesBridge.removeSeat(level, c.id(), be.seat());
+            be.clearSeat();
+            driver = Optional.empty();
+        }
         Inputs in = driver.isPresent() || be.autopilot() ? ValkyrienSkiesBridge.inputs(level.getServer(), c.id()) : Inputs.NONE;
-        Drive.Command cmd = command(in, be.facing(), be.parts(), be.rules(), be.closedRegion(), c.positionInWorld().y, be.ceiling());
+        if (driver.isPresent() && MobileConfig.driveKeyReadout() && level.getGameTime() % 5 == 0) {
+            driver.get().displayClientMessage(net.minecraft.network.chat.Component.translatable("message.bsp_mobile.helm.keys", keysOf(in)), true);
+        }
+        // one helm commands the construct: the driven one, else the first (MB-16c); the others only keep their seats
+        if (entry.isPresent() && !leader(level, entry.get()).equals(be.getBlockPos())) {
+            be.setStillTicks(0);
+            return;
+        }
+        Channels.Bus bus = Channels.read(level, be.parts().controls());
+        if (be.autopilot() && !Double.isNaN(be.autoHoldY())) {
+            bus = new Channels.Bus(bus.values(), bus.holdMask(), be.autoHoldY()); // the autopilot's height wins (D87)
+        }
+        Parts parts = withHealth(level, entry, be.parts());
+        Drive.Command cmd = command(in, be.facing(), parts, be.rules(), be.closedRegion(), c.positionInWorld().y, be.ceiling(), ValkyrienSkiesBridge.air(level), bus,
+                Water.sample(level, parts.thrusters()), Ground.sample(level, parts.thrusters()));
+        if (entry.isPresent() && driver.isPresent()) {
+            HelmHud.send(level, driver.get(), c, entry.get(), be.facing()); // the Helm HUD (MB-19e)
+        }
+        if (entry.isPresent()) {
+            wear(level, c.id(), parts); // once per construct: the commanding helm's ticker
+            ConstructCache.knownCore(level, c.id()).ifPresent(core -> {
+                Stress.check(level, c.id(), entry.get(), core);
+                Fuel.tick(level, c.id(), entry.get(), core, ValkyrienSkiesBridge.driveStats(c.id()).throttles());
+            });
+        }
         ValkyrienSkiesBridge.drive(level, c.id(), cmd);
-        if (driver.isPresent() || be.autopilot()) {
-            if (cmd.driving() && c.parked()) {
+        // a channel at work (a throttle open or holding, a receiver powered) drives the construct as a driver would (D101)
+        boolean channels = active(bus);
+        if (driver.isPresent() || be.autopilot() || channels) {
+            if ((cmd.driving() || channels) && c.parked()) {
                 ValkyrienSkiesBridge.setParked(level, c.id(), false);
             }
             be.setStillTicks(0);
@@ -138,11 +172,164 @@ public final class HelmService {
         }
     }
 
-    /** The helm's command from the driver's keys and what is aboard (D37, D52 to D55); client-free, for the tests. */
-    public static Drive.Command command(Inputs in, Direction facing, Parts parts, ConstructRules rules, boolean closedRegion, double y, double ceilingY) {
-        return new Drive.Command(Where.clampForward(in.forward(), closedRegion), in.left(), in.sprint(), in.up(), facing.getStepX(), facing.getStepZ(),
-                parts.accel(), Math.min(parts.maxSpeed(), rules.maxSpeed()), MobileConfig.driveTurnRate(), MobileConfig.driveDrag(), parts.buoyancy(),
-                parts.liftCapacity(), parts.hovers(), MobileConfig.partsClimb(), MobileConfig.partsGravity(), y, ceilingY);
+    /** The parts with their outputs from their health (MB-15f, D92). */
+    static Parts withHealth(ServerLevel level, Optional<ConstructCache.Entry> entry, Parts parts) {
+        if (entry.isEmpty()) {
+            return parts;
+        }
+        Optional<MobileCoreBlockEntity> core = ConstructCache.knownCore(level, entry.get().shipId());
+        if (core.isEmpty()) {
+            return parts;
+        }
+        List<Drive.Part> outs = Health.apply(level, core.get(), parts.thrusters(), level.getGameTime() / 20.0);
+        // a part without fuel pushes nothing (MB-15h)
+        if (MobileConfig.fuelRequired()) {
+            long id = entry.get().shipId();
+            for (int i = 0; i < outs.size(); i++) {
+                if (Fuel.dry(id, i) && Fuel.rateOf(id, i, outs.get(i), level) > 0) {
+                    if (outs == parts.thrusters()) {
+                        outs = new ArrayList<>(outs);
+                    }
+                    outs.set(i, outs.get(i).withOutput(0));
+                }
+            }
+        }
+        return outs == parts.thrusters() ? parts : new Parts(parts.engines(), parts.floaters(), parts.balloons(), parts.wings(), parts.jets(), parts.jetsMedium(),
+                parts.jetsLarge(), parts.wingPositions(), parts.blocks(), outs, parts.controls());
+    }
+
+    /** Once a second, a running engine or jet wears by its throttle, down to a quarter of its health and no further (D91). */
+    static void wear(ServerLevel level, long id, Parts parts) {
+        if (level.getGameTime() % 20 != 0) {
+            return;
+        }
+        double[] t = ValkyrienSkiesBridge.driveStats(id).throttles();
+        Optional<MobileCoreBlockEntity> core = ConstructCache.knownCore(level, id);
+        if (core.isEmpty()) {
+            return;
+        }
+        for (int i = 0; i < Math.min(t.length, parts.thrusters().size()); i++) {
+            Drive.Part p = parts.thrusters().get(i);
+            if (t[i] == 0 || p.block() == 0 || (p.kind() != Drive.Kind.ENGINE && p.kind() != Drive.Kind.JET)) {
+                continue;
+            }
+            BlockPos at = BlockPos.of(p.block());
+            if (Health.fraction(level, core.get(), at) > 0.25) {
+                Health.damage(level, id, at, (float) (Math.abs(t[i]) * MobileConfig.damageEngineWear()), false);
+            }
+        }
+    }
+
+    /** The helm that commands a construct: the first with a driver, else the first aboard (MB-16c). */
+    public static BlockPos leader(ServerLevel level, ConstructCache.Entry e) {
+        for (BlockPos p : e.helmAt()) {
+            if (level.getBlockEntity(p) instanceof HelmBlockEntity h && h.hasDriver()) {
+                return p;
+            }
+        }
+        for (BlockPos p : e.helmAt()) {
+            if (level.getBlockEntity(p) instanceof HelmBlockEntity) {
+                return p; // the first helm still standing (MB-16e)
+            }
+        }
+        return BlockPos.ZERO;
+    }
+
+    /** True when any channel is open or held. */
+    public static boolean active(Channels.Bus bus) {
+        if (bus.holdMask() != 0) {
+            return true;
+        }
+        for (float v : bus.values()) {
+            if (v > 0) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** The keys an input carries, as "W · A" or "none" (the diagnostic readout, B10). */
+    public static String keysOf(Inputs in) {
+        StringBuilder sb = new StringBuilder();
+        String[] names = {"W", "S", "A", "D", "space", "sprint", "down (V)"};
+        boolean[] on = {in.forward() > 0, in.forward() < 0, in.left() > 0, in.left() < 0, in.up() > 0, in.sprint(), in.up() < 0};
+        for (int i = 0; i < names.length; i++) {
+            if (on[i]) {
+                sb.append(sb.length() == 0 ? "" : " · ").append(names[i]);
+            }
+        }
+        return sb.length() == 0 ? "none" : sb.toString();
+    }
+
+    /**
+     * The helm's command from the driver's keys and what is aboard (D37, D52 to D55, MB-15a): the parts that push, the
+     * world's gravity and the air's density at this height, the caps; client-free, for the tests.
+     */
+    public static Drive.Command command(Inputs in, Direction facing, Parts parts, ConstructRules rules, boolean closedRegion, double y, double ceilingY,
+                                        ValkyrienSkiesBridge.Air air) {
+        return command(in, facing, parts, rules, closedRegion, y, ceilingY, air, Channels.Bus.NONE, Drive.NO_WATER);
+    }
+
+    /** As above with the channels' state from the control blocks aboard (MB-15b). */
+    public static Drive.Command command(Inputs in, Direction facing, Parts parts, ConstructRules rules, boolean closedRegion, double y, double ceilingY,
+                                        ValkyrienSkiesBridge.Air air, Channels.Bus bus, float[] water) {
+        return command(in, facing, parts, rules, closedRegion, y, ceilingY, air, bus, water, Drive.NO_WATER);
+    }
+
+    /** As above with the ground under each wheel (MB-15j). */
+    public static Drive.Command command(Inputs in, Direction facing, Parts parts, ConstructRules rules, boolean closedRegion, double y, double ceilingY,
+                                        ValkyrienSkiesBridge.Air air, Channels.Bus bus, float[] water, float[] ground) {
+        List<Drive.Part> push = closedRegion ? Where.closedChannels(parts.thrusters(), facing) : parts.thrusters(); // D164
+        return new Drive.Command(push, parts.blocks(), Where.clampForward(in.forward(), closedRegion), in.left(), in.up(), in.sprint(),
+                facing.getStepX(), facing.getStepZ(), air.gravity(), Drive.airDensity(y, air.seaLevel(), air.maxY()), y, ceilingY,
+                rules.maxSpeed(), parts.buoyancy(), MobileConfig.driveTuning(), bus.values(), bus.holdMask(), bus.holdY(), water, parts.wings() > 0,
+                Turbulence.level(), Turbulence.phase(), MobileConfig.driveTurbulenceSpeed(), ground);
+    }
+
+    /**
+     * The core's ticker (D53 amended, B6): the standing lift and buoyancy of every live construct with parts, helm or
+     * not, so a balloon raft or a construct hanging on jets holds its height with nobody aboard. While a helm stands
+     * aboard its own ticker sends the command instead (the driver's keys on top of the same lift).
+     */
+    public static void tickCore(ServerLevel level, MobileCoreBlockEntity be) {
+        if (!be.isAssembled()) {
+            stopCoreDriving(be);
+            return;
+        }
+        ConstructCache.Entry entry = ConstructCache.of(level, be);
+        boolean closed = be.aboardRefreshDue(REFRESH_TICKS) || be.aboardParts() == null ? Where.closedRegion(level, be.getBlockPos()) : be.aboardClosed();
+        be.setAboard(entry.parts(), entry.rules(), entry.helms(), closed);
+        if (be.helmsAboard() > 0 || !be.aboardParts().any()) {
+            stopCoreDriving(be);
+            return;
+        }
+        Construct c = ValkyrienSkiesBridge.construct(level.getServer(), be.shipId()).orElse(null);
+        if (c == null) {
+            stopCoreDriving(be);
+            return;
+        }
+        Channels.Bus bus = Channels.read(level, be.aboardParts().controls());
+        Parts parts = withHealth(level, Optional.of(entry), be.aboardParts());
+        if (be.aboardClosed()) {
+            parts = parts.withThrusters(Where.closedChannels(parts.thrusters(), null)); // no helm: no channel pushes level (D164)
+        }
+        Drive.Command cmd = command(Inputs.NONE, Direction.NORTH, parts, be.aboardRules(), be.aboardClosed(), c.positionInWorld().y,
+                be.aboardRules().capped() ? ceiling(level, c, be.aboardRules()) : Integer.MAX_VALUE, ValkyrienSkiesBridge.air(level), bus,
+                Water.sample(level, parts.thrusters()), Ground.sample(level, parts.thrusters()));
+        wear(level, be.shipId(), parts);
+        Stress.check(level, be.shipId(), entry, be);
+        Fuel.tick(level, be.shipId(), entry, be, ValkyrienSkiesBridge.driveStats(be.shipId()).throttles());
+        if (c.parked() && active(bus)) {
+            ValkyrienSkiesBridge.setParked(level, be.shipId(), false); // a channel at work frees it (D101)
+        }
+        be.setCoreDriving(ValkyrienSkiesBridge.drive(level, be.shipId(), cmd));
+    }
+
+    private static void stopCoreDriving(MobileCoreBlockEntity be) {
+        if (be.coreDriving()) {
+            ValkyrienSkiesBridge.stopDriving(be.shipId());
+            be.setCoreDriving(false);
+        }
     }
 
     /** The height a capped construct may not climb past: the ground beneath its position plus the cap (D55). */
@@ -177,8 +364,23 @@ public final class HelmService {
         return new Outcome(true, "", be.shipId(), null);
     }
 
-    /** The helms in a construct's shipyard box. */
+    /** The helms aboard a construct: from the cache (MB-15e), or a search of its shipyard box when it has no core. */
     public static List<HelmBlockEntity> helmsOf(ServerLevel level, long shipId) {
+        Optional<ConstructCache.Entry> entry = ConstructCache.forShip(level, shipId);
+        if (entry.isPresent()) {
+            List<HelmBlockEntity> out = new ArrayList<>(entry.get().helms());
+            for (BlockPos p : entry.get().helmAt()) {
+                if (level.getBlockEntity(p) instanceof HelmBlockEntity h) {
+                    out.add(h);
+                }
+            }
+            return out;
+        }
+        return helmsInBox(level, shipId);
+    }
+
+    /** The helms in a construct's shipyard box, by search. */
+    static List<HelmBlockEntity> helmsInBox(ServerLevel level, long shipId) {
         List<HelmBlockEntity> out = new ArrayList<>();
         Construct c = ValkyrienSkiesBridge.construct(level.getServer(), shipId).orElse(null);
         if (c == null || c.shipyardMin() == null || c.shipyardMax() == null) {

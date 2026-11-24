@@ -1,0 +1,43 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "bsp_mobile:block/mobile_wheel_hub",
+    "hub": "bsp_mobile:block/mobile_wheel_hub",
+    "tyre": "bsp_mobile:block/mobile_wheel_tyre",
+    "box": "bsp_mobile:block/mobile_structural_frame"
+  },
+  "elements": [
+    {
+      "from": [
+        3,
+        3,
+        3
+      ],
+      "to": [
+        13,
+        13,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#tyre"
+        },
+        "south": {
+          "texture": "#tyre"
+        },
+        "up": {
+          "texture": "#tyre"
+        },
+        "down": {
+          "texture": "#tyre"
+        },
+        "east": {
+          "texture": "#hub"
+        },
+        "west": {
+          "texture": "#hub"
+        }
+      }
+    }
+  ]
+}

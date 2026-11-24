@@ -1,0 +1,285 @@
+<title>Balloon Concepts</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* MD-3, B2.1 for BSP-Mobile: the Mobile Balloon (T1 canvas, T2 doped silver; the roster: Gas Cell 1x1x1, the Envelope
+   grown to any box (DS21), the Rigid Cell at T2-T3: gas cells in a girder frame), in three looks: A Netted Gasbag (rope
+   netting woven into the fabric, a rope load band), B Ribbed Envelope (gores, leather strap bands with brass grommets,
+   brass strap rings at every tile; T2 red bands), C Framed Cells (ring frames and stringers of light girder over taut
+   panels). The envelope is baked: an eight-sided body with stepped nose and tail so it reads round. Deflating sags it
+   and swaps in a wrinkle layer; popped, it bursts into shreds of its own fabric. */
+:root{
+  --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --fg:#e8eaf0; --muted:#9aa3b5; --acc:#19d3b0; --stage:#0b0d11; --stage-hi:#262b36;
+  --display:"Oswald","Arial Narrow",system-ui,sans-serif; --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace; color-scheme:dark;
+}
+@media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){ --bg:#f3f1ea; --panel:#ffffff; --line:#d9d4c7; --fg:#1a1b20; --muted:#5f6472; --acc:#0c8f78; --stage:#1a1d24; --stage-hi:#343a47; color-scheme:light; } }
+:root[data-theme="light"]{ --bg:#f3f1ea; --panel:#ffffff; --line:#d9d4c7; --fg:#1a1b20; --muted:#5f6472; --acc:#0c8f78; --stage:#1a1d24; --stage-hi:#343a47; color-scheme:light; }
+:root[data-theme="dark"]{ --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --fg:#e8eaf0; --muted:#9aa3b5; --acc:#19d3b0; --stage:#0b0d11; --stage-hi:#262b36; color-scheme:dark; }
+body{ background:var(--bg); color:var(--fg); font-family:var(--body); font-size:14px; line-height:1.5; }
+.wrap{ max-width:1100px; margin:0 auto; padding-block:28px 56px; padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px)); display:flex; flex-direction:column; gap:22px; }
+h1{ font-family:var(--display); font-weight:600; letter-spacing:.02em; font-size:clamp(22px,3.4vw,30px); margin:0; text-wrap:balance; }
+h2{ font-family:var(--display); font-weight:400; letter-spacing:.03em; font-size:19px; margin:0; }
+h2 small{ font-family:var(--body); font-size:13px; color:var(--acc); margin-left:6px; }
+.lede{ color:var(--muted); margin:0; max-width:80ch; }
+.card{ background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:14px; display:flex; flex-direction:column; gap:12px; min-width:0; }
+.card p{ margin:0; color:var(--muted); font-size:13px; max-width:92ch; }
+.card p b{ color:var(--fg); font-weight:500; }
+.controls{ display:flex; flex-wrap:wrap; gap:10px 20px; align-items:center; font-size:13px; color:var(--muted); }
+.controls label{ display:flex; align-items:center; gap:8px; }
+.controls select{ font:inherit; background:var(--panel); color:var(--fg); border:1px solid var(--line); border-radius:4px; padding:3px 6px; }
+.controls input[type=range]{ width:140px; accent-color:var(--acc); }
+.controls output{ color:var(--fg); font-family:var(--mono); min-width:4ch; font-variant-numeric:tabular-nums; }
+:focus-visible{ outline:2px solid var(--acc); outline-offset:2px; }
+.view3d{ width:100%; max-width:100%; aspect-ratio:2.3/1; display:block; border-radius:4px; background:radial-gradient(ellipse at 50% 85%, var(--stage-hi) 0%, var(--stage) 70%); touch-action:none; cursor:grab; }
+.labels{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; text-align:center; font-size:12px; color:var(--muted); }
+.labels b{ display:block; color:var(--fg); font-family:var(--display); font-weight:400; letter-spacing:.04em; font-size:14px; }
+.looks{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+.looks .card{ gap:8px; }
+.faces{ display:flex; flex-wrap:wrap; gap:12px; }
+.faces figure{ margin:0; text-align:center; font-size:11px; color:var(--muted); }
+.faces canvas{ width:56px; height:56px; image-rendering:pixelated; border:1px solid var(--line); display:block; }
+.tablewrap{ overflow-x:auto; }
+table{ border-collapse:collapse; font-size:13px; width:100%; min-width:760px; }
+th,td{ border:1px solid var(--line); padding:6px 9px; text-align:left; vertical-align:top; }
+th{ color:var(--muted); font-weight:500; } td:first-child{ color:var(--fg); }
+ol{ margin:0; padding-left:22px; } ol li{ margin-bottom:6px; max-width:92ch; } ol b{ color:var(--fg); }
+@media (max-width:760px){ .looks{ grid-template-columns:1fr; } .labels{ font-size:11px; } .view3d{ aspect-ratio:1.5/1; } }
+</style>
+
+<div class="wrap">
+<header>
+  <h1>The Mobile Balloon: three looks in the sky</h1>
+  <p class="lede">MD-3, B2.1. Lift that acts where the balloon is, so lopsided balloons roll the construct and losing one tilts it. The roster's three: the <b>Gas Cell</b> (one block), the <b>Envelope</b> (balloon tiles placed together join into one rounded envelope of any size) and the <b>Rigid Cell</b> (T2–T3: gas cells inside a girder frame, slower to deflate when holed). T1 is <b>canvas</b>, T2 <b>doped silver fabric</b>. A balloon has no engine, so its states are its health: whole, scuffed, <b>deflating</b> (it sags and wrinkles, a hole hisses), and <b>popped</b>. Each floats over a small stand-in hull on rigging lines, bobbing in the wind. Drag to turn.</p>
+</header>
+
+<section class="card">
+  <div class="controls">
+    <label for="variant">Size <select id="variant"><option value="cell">Gas Cell, 1 block</option><option value="env325" selected>Envelope, 3 × 2 × 5</option><option value="env437">Envelope, 4 × 3 × 7</option><option value="rigid335">Rigid Cell, 3 × 3 × 5 (T2)</option></select></label>
+    <label for="tier">Fabric <select id="tier"><option value="1" selected>T1 · canvas</option><option value="2">T2 · doped silver</option></select></label>
+    <label for="state">State <select id="state"><option value="whole" selected>Whole</option><option value="b1">Scuffed, below 75 %</option><option value="b2">Deflating, below 50 %</option><option value="b3">Deflating badly, below 25 %</option><option value="pop">Popped (bursts every 4 s)</option></select></label>
+    <label for="rigging"><input id="rigging" type="checkbox" checked> Rigging lines to the hull</label>
+  </div>
+  <canvas class="view3d" id="stage" aria-label="Three balloon looks over stand-in hulls"></canvas>
+  <div class="labels"><span><b>A · Netted Gasbag</b>default</span><span><b>B · Ribbed Envelope</b></span><span><b>C · Framed Cells</b></span></div>
+</section>
+
+<div class="looks">
+  <section class="card"><h2>A · Netted Gasbag <small>default</small></h2>
+    <p>The airship's gasbag in a <b>net of rope</b>: diamond netting woven across the fabric with knots at the crossings, a <b>rope load band</b> round the belly, and the rigging lines hanging from it to the hull. The most steampunk, and the net hides the tile seams so a big envelope reads as one bag.</p></section>
+  <section class="card"><h2>B · Ribbed Envelope</h2>
+    <p>The balloonist's envelope: vertical <b>gores</b> with stitched seams, a <b>leather strap band</b> with brass grommets, and a raised strap ring at every block along it. At T2 the straps become <b>red bands</b> on silver, like a racing airship.</p></section>
+  <section class="card"><h2>C · Framed Cells</h2>
+    <p>The rigid airship's skin: taut panels between <b>ring frames and stringers of light girder</b>, so you see the cells inside the frame (the research's Hindenburg reference). Reads as engineered; at T2 it is the natural partner of the Rigid Cell.</p></section>
+</div>
+
+<section class="card">
+  <h2>How each is built</h2>
+  <ol>
+    <li><b>Baked</b>: every balloon tile carries its slice of the envelope (DS9). The body is eight-sided (chamfered edges) and the nose and tail step inward over the end tiles, so the envelope reads rounded at any size; the fabric's pattern is the same on every face, so tiles join seamlessly (DS21's grow rule).</li>
+    <li><b>Deflating</b> (bands 2 and 3): the envelope's tiles swap to a slack model (lower, a little wider at the belly) and a wrinkle layer; a hole hisses <code>balloon.hiss</code> with thin wisps. <b>Popped</b>: the tile is gone in a burst of <code>fabric_shred</code> particles in its own fabric and a <code>balloon.pop</code>; the Rigid Cell's frame stays.</li>
+    <li><b>Rigging</b>: lines drawn from the belly straight down to the hull blocks below (vertical, so each is a plain box), only where a hull block is there (a multipart piece).</li>
+    <li>The damage overlay (DS26) sits on the Rigid Cell's frame; the fabric shows its damage by sagging and wrinkling instead.</li>
+  </ol>
+  <div class="faces" id="faces"></div>
+</section>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+  'use strict';
+  // ---- 16 px faces in the T1 style (the tier sheet's painters) --------------------------------------------------
+  function rng(seed){ let a = seed >>> 0; return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function px(ctx, x, y, c, a){ if (x < 0 || y < 0 || x > 15 || y > 15) return; ctx.globalAlpha = a === undefined ? 1 : Math.max(0, Math.min(1, a)); ctx.fillStyle = c; ctx.fillRect(x, y, 1, 1); ctx.globalAlpha = 1; }
+  function field(r, cells){ const g = []; for (let i=0;i<=cells;i++){ g.push([]); for (let j=0;j<=cells;j++) g[i].push(r()*2-1); }
+    return (x, y) => { const fx = x/16*cells, fy = y/16*cells, ix = Math.floor(fx), iy = Math.floor(fy), tx = fx-ix, ty = fy-iy;
+      return (g[iy][ix]*(1-tx) + g[iy][ix+1]*tx)*(1-ty) + (g[iy+1][ix]*(1-tx) + g[iy+1][ix+1]*tx)*ty; }; }
+  function mottle(ctx, r, ramp, mid, spread){ const f = field(r, 4); for (let y=0;y<16;y++) for (let x=0;x<16;x++){ let v = mid + f(x,y)*spread + (r()-.5)*1.1; v = Math.max(0, Math.min(ramp.length-1, Math.round(v))); px(ctx, x, y, ramp[v]); } }
+  function bevel(ctx, ramp){ for (let i=0;i<16;i++){ px(ctx, i, 0, ramp[4], .6); px(ctx, 0, i, ramp[3], .45); px(ctx, i, 15, ramp[0], .75); px(ctx, 15, i, ramp[0], .55); } }
+  function rivet(ctx, x, y, ramp){ px(ctx, x, y, ramp[0]); px(ctx, x-1, y-1, ramp[4], .7); px(ctx, x+1, y+1, ramp[0], .35); }
+  function streaks(ctx, r, n, col, a, y0){ for (let i=0;i<n;i++){ const x = Math.floor(r()*16), s = y0, len = 3 + Math.floor(r()*5); for (let k=0;k<len;k++) px(ctx, x, s+k, col, a*(1 - k/len)); } }
+  function c16(draw, seed){ const c = document.createElement('canvas'); c.width = c.height = 16; draw(c.getContext('2d'), rng(seed)); return c; }
+  const R = { spruce:['#3b2614','#4f331b','#634124','#77502e','#8a6038'], iron:['#2a2b2f','#3a3b40','#4c4e54','#606269','#777a82'],
+    brass:['#5e4415','#80601f','#a5802c','#c9a145','#e8c96e'], copper:['#4b2412','#6d3519','#8f4a22','#b0622f','#cf8148'], steel:['#5a5f66','#70767e','#878d95','#9ea4ac','#b8bdc4'] };
+  const FACES = {
+    spruce: c16((ctx, r) => { const f = field(r, 4); for (let k=0;k<4;k++){ const off = (r()-.5)*1.6, joint = 2 + Math.floor(r()*12);
+        for (let y=4*k;y<4*k+4;y++) for (let x=0;x<16;x++){ let v = 2 + off + f(x,y)*.7 + (r()-.5)*.9; if ((x*3 + k*5 + y) % 9 === 0 && r() < .7) v -= 1.2; v = Math.max(0, Math.min(4, Math.round(v))); px(ctx, x, y, R.spruce[v]); }
+        for (let x=0;x<16;x++) px(ctx, x, 4*k+3, R.spruce[0], .85); px(ctx, joint, 4*k, R.spruce[0]); px(ctx, joint, 4*k+1, R.spruce[0]); }
+      for (const sx of [3, 11]){ for (let y=0;y<16;y++){ px(ctx, sx, y, R.iron[2]); px(ctx, sx+1, y, R.iron[1]); px(ctx, sx-1, y, R.iron[0], .5); } for (let y=1;y<16;y+=4) rivet(ctx, sx, y, R.iron); }
+      for (let y=12;y<16;y++) for (let x=0;x<16;x++) if (r() < .5) px(ctx, x, y, '#141210', .1*(y-11)); }, 11),
+    brass: c16((ctx, r) => { mottle(ctx, r, R.brass, 2.4, .9); for (let y=0;y<16;y++){ px(ctx, 5, y, R.brass[4], .55); px(ctx, 12, y, R.brass[1], .4); }
+      for (let x=0;x<16;x++){ px(ctx, x, 2, R.brass[4], .6); px(ctx, x, 13, R.brass[0], .5); } bevel(ctx, R.brass); for (let i=0;i<3;i++) px(ctx, Math.floor(r()*16), 12 + Math.floor(r()*4), '#4f9a7f', .85); }, 12),
+    copper: c16((ctx, r) => { mottle(ctx, r, R.copper, 2.2, 1); for (let x=0;x<16;x++){ px(ctx, x, 3, R.copper[4], .55); px(ctx, x, 4, R.copper[0], .45); px(ctx, x, 12, R.copper[4], .5); px(ctx, x, 13, R.copper[0], .45); }
+      for (let x=2;x<16;x+=4){ rivet(ctx, x, 8, R.copper); } bevel(ctx, R.copper); streaks(ctx, r, 3, '#5fa58a', .55, 9); for (let i=0;i<5;i++) px(ctx, Math.floor(r()*16), Math.floor(r()*16), '#4f9a7f', .6); }, 13),
+    iron: c16((ctx, r) => { mottle(ctx, r, R.iron, 2, 1.1); for (let x=0;x<16;x++){ px(ctx, x, 7, R.iron[0]); px(ctx, x, 8, R.iron[4], .5); } for (let x=2;x<16;x+=4){ rivet(ctx, x, 5, R.iron); rivet(ctx, x, 11, R.iron); }
+      bevel(ctx, R.iron); streaks(ctx, r, 2, '#6a3a1c', .5, 9); }, 14),
+    soot: c16((ctx, r) => { mottle(ctx, r, ['#121214','#1a1a1d','#232326','#2d2d31','#38383c'], 2, 1); bevel(ctx, ['#0c0c0e','#151517','#1e1e21','#28282c','#38383c']); }, 15),
+    steel: c16((ctx, r) => { mottle(ctx, r, R.steel, 2.4, .8); for (let y=0;y<16;y++){ px(ctx, 4, y, R.steel[4], .5); px(ctx, 11, y, R.steel[0], .4); } }, 16),
+    glow: c16((ctx, r) => { for (let y=0;y<16;y++) for (let x=0;x<16;x++){ const d = Math.hypot(x-7.5, y-9); const k = Math.max(0, 1 - d/10); const v = Math.round(90 + 165*k*(.8 + r()*.2)); px(ctx, x, y, `rgb(${v},${v},${v})`); }
+      for (let x=1;x<15;x+=3) for (let y=10;y<15;y++) px(ctx, x, y, '#2a2a2a', .6); }, 17)
+  };
+  // DS26 overlays: A's cracks and soot on band 1; A with C's edge wear on bands 2 and 3
+  function walk(r, x, y, n, d, wob){ const p = []; for (let i=0;i<n;i++){ p.push([x, y]); x += d[0] + (r() < wob ? (r() < .5 ? -1 : 1) : 0); y += d[1] + (r() < wob*.5 ? (r() < .5 ? -1 : 1) : 0); } return p; }
+  function crack(ctx, pts, a){ for (const [x,y] of pts){ px(ctx, x, y, '#0e0c0b', a); px(ctx, x+1, y, '#d9c7a8', .3*a); } }
+  function sootP(ctx, r, cx, cy, rad, a){ for (let y=0;y<16;y++) for (let x=0;x<16;x++){ const d = Math.hypot(x-cx, y-cy)/rad; if (d < 1 && r() < .8) px(ctx, x, y, '#141210', a*(1-d)); } }
+  function corner(ctx, cx, cy, n){ const sx = cx === 0 ? 1 : -1, sy = cy === 0 ? 1 : -1; for (let i=0;i<n;i++) for (let j=0;j<n-i;j++) px(ctx, cx + sx*i, cy + sy*j, '#070707', .9); for (let i=0;i<=n;i++) px(ctx, cx + sx*i, cy + sy*(n-i), '#d9c7a8', .4); }
+  const OVER = [
+    c16((ctx, r) => { crack(ctx, walk(r, 11, 3, 5, [0,1], .5), .85); sootP(ctx, r, 1, 15, 4, .3); }, 31),
+    c16((ctx, r) => { const m = walk(r, 9, 1, 10, [0,1], .6); crack(ctx, m, .95); crack(ctx, walk(r, m[4][0], m[4][1], 5, [1,0], .5), .9); sootP(ctx, r, 0, 16, 7, .45);
+      for (const [x,y] of [[0,0],[15,0],[0,15],[15,15]]) corner(ctx, x, y, 3); crack(ctx, walk(r, 0, 7, 4, [1,0], .4), .85); }, 32),
+    c16((ctx, r) => { for (const [x,y,d] of [[8,0,[0,1]],[0,6,[1,0]],[15,9,[-1,0]],[5,15,[0,-1]]]) crack(ctx, walk(r, x, y, 9, d, .55), .95); sootP(ctx, r, 3, 13, 8, .6); sootP(ctx, r, 13, 3, 6, .45);
+      for (const [x,y] of [[0,0],[15,0],[0,15],[15,15]]) corner(ctx, x, y, 4); }, 33)
+  ];
+  const facesEl = document.getElementById('faces');
+  for (const [k, label] of [['spruce','spruce on straps'],['brass','brass'],['copper','copper'],['iron','iron'],['soot','sooted iron'],['steel','rods'],['glow','firebox (glow layer)']]){
+    const f = document.createElement('figure'), c = document.createElement('canvas'); c.width = c.height = 16; const g = c.getContext('2d'); g.drawImage(FACES[k], 0, 0);
+    if (k === 'glow'){ g.globalCompositeOperation = 'multiply'; g.fillStyle = '#ff8a2a'; g.fillRect(0, 0, 16, 16); }
+    f.appendChild(c); f.appendChild(document.createTextNode(label)); facesEl.appendChild(f);
+  }
+  if (typeof THREE === 'undefined') return;
+
+  // ---- three.js helpers in pixels (16 to the block) --------------------------------------------------------------
+  const P = 1/16, TAN = Math.tan(Math.PI/8);
+  function tex(c){ const t = new THREE.CanvasTexture(c); t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; }
+  const M = {}; for (const k of ['spruce','brass','copper','iron','soot','steel']) M[k] = new THREE.MeshStandardMaterial({ map:tex(FACES[k]), roughness:k === 'brass' || k === 'steel' ? .45 : .75, metalness:k === 'spruce' ? 0 : .35 });
+  const OM = OVER.map(c => new THREE.MeshBasicMaterial({ map:tex(c), transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-2 }));
+  // a box whose faces keep 16 texels to the block, as a block model's faces do
+  function uvBox(w, h, d){ const g = new THREE.BoxGeometry(w*P, h*P, d*P); const uv = g.attributes.uv; const dims = [[d,h],[d,h],[w,d],[w,d],[w,h],[w,h]];
+    for (let f=0;f<6;f++) for (let i=0;i<4;i++){ const j = f*4 + i; uv.setXY(j, uv.getX(j)*dims[f][0]/16, uv.getY(j)*dims[f][1]/16); } return g; }
+
+  // ---- the Mobile Balloon (B2.1): Gas Cell 1x1x1, the Envelope grown to any box (DS21), the Rigid Cell (T2-T3) ---------
+  const RB = { canvas:['#a8977a','#b9a888','#c9b996','#d8c9a6','#e6d9b7'], silver:['#7f868e','#979ea6','#aeb5bc','#c4cad0','#d8dde2'], rope:'#6b5132', ropeLight:'#8a6d45' };
+  function fabric(ramp, seed, pattern){ return c16((ctx, r) => {
+    for (let y=0;y<16;y++) for (let x=0;x<16;x++){ let v = 2.6 + ((x + y) % 2 ? .25 : -.25) + (r()-.5)*1; px(ctx, x, y, ramp[Math.max(0, Math.min(4, Math.round(v)))]); }   // a weave
+    pattern(ctx, r, ramp); for (let i=0;i<4;i++) px(ctx, Math.floor(r()*16), Math.floor(r()*16), '#7a6a52', .35); }, seed); }
+  const PAT = {
+    A:(ctx, r, ramp) => { for (let i=0;i<16;i++){ px(ctx, i, i, RB.rope); px(ctx, i, (i + 8) % 16, RB.rope); px(ctx, 15 - i, i, RB.rope); px(ctx, 15 - i, (i + 8) % 16, RB.rope); }   // rope netting diamonds
+      for (const [x,y] of [[0,0],[8,8],[0,8],[8,0]]){ px(ctx, x, y, '#4a3820'); px(ctx, x+1, y, RB.ropeLight, .7); } for (let x=0;x<16;x++) px(ctx, x, 15, ramp[0], .35); },
+    B:(ctx, r, ramp) => { for (let y=0;y<16;y++){ px(ctx, 0, y, ramp[0]); px(ctx, 1, y, ramp[4], .5); px(ctx, 8, y, ramp[0], .8); px(ctx, 9, y, ramp[4], .4); }       // gores, a strap band and grommets
+      for (let x=0;x<16;x++){ px(ctx, x, 6, '#5a3b20'); px(ctx, x, 7, '#6e4a28'); px(ctx, x, 8, '#5a3b20'); } for (const x of [3, 12]) px(ctx, x, 7, '#c9a145'); },
+    C:(ctx, r, ramp) => { for (let x=0;x<16;x++){ px(ctx, x, 0, ramp[1]); px(ctx, x, 1, ramp[4], .4); } for (let y=0;y<16;y++){ px(ctx, 0, y, ramp[1]); } for (let y=4;y<12;y++) for (let x=4;x<12;x++) if (r() < .25) px(ctx, x, y, ramp[4], .35); }
+  };
+  const FB = {}; for (const k of ['A','B','C']){ FB[k + '1'] = fabric(RB.canvas, 101 + k.charCodeAt(0), PAT[k]); FB[k + '2'] = fabric(RB.silver, 111 + k.charCodeAt(0), (ctx, r, ramp) => { PAT[k](ctx, r, ramp); if (k === 'B') for (let x=0;x<16;x++){ px(ctx, x, 6, '#a4322a'); px(ctx, x, 7, '#c23b30'); px(ctx, x, 8, '#a4322a'); } }); }
+  FB.wrinkle = c16((ctx, r) => { for (let i=0;i<6;i++){ let x = Math.floor(r()*16), y = Math.floor(r()*6); for (let k=0;k<10;k++){ px(ctx, x, y, '#1a140c', .45); px(ctx, x + 1, y, '#ffffff', .18); y += 1; x += r() < .5 ? 1 : 0; } } }, 121);
+  FB.timber = c16((ctx, r) => { mottle(ctx, r, R.spruce, 2.2, .9); for (let x=0;x<16;x++){ px(ctx, x, 0, R.spruce[4], .5); px(ctx, x, 15, R.spruce[0]); } for (const y of [3, 12]) rivet(ctx, 8, y, R.iron); }, 122);
+  FB.girder = c16((ctx, r) => { mottle(ctx, r, ['#6e7379','#878c93','#9fa5ac','#b6bcc3','#ccd2d8'], 2.4, .9); for (let y=3;y<13;y+=5) for (let x=5;x<11;x++) px(ctx, x, y + 1, '#2a2d33'); bevel(ctx, ['#6e7379','#878c93','#9fa5ac','#b6bcc3','#ccd2d8']); }, 123);
+  const MB = {}; for (const k in FB) MB[k] = new THREE.MeshStandardMaterial({ map:tex(FB[k]), roughness:.85, metalness:k === 'girder' ? .35 : 0, transparent:k === 'wrinkle', depthWrite:k !== 'wrinkle' });
+  const ropeM = new THREE.MeshStandardMaterial({ color:0x6b5132, roughness:.9 });
+
+  function buildBalloon(look, tier, W, H, L, rigid){
+    const g = new THREE.Group(), env = new THREE.Group(), baked = [], frame = []; g.add(env);
+    const fab = MB[look + tier], hx = W*8 - (rigid ? 2.5 : .5), hy = H*8 - (rigid ? 2.5 : .5), cz = L*8;
+    function bk(w, h, d, mat, x, y, z, rz, parent){ const m = new THREE.Mesh(uvBox(w, h, d), mat); m.position.set(x*P, y*P, z*P); if (rz) m.rotation.z = rz; (parent || g).add(m); baked.push(m); return m; }
+    // the envelope: an eight-sided body along its length (rounded by chamfers) with stepped ends; one fabric everywhere
+    function body(z0, z1, ax, ay){ const c = Math.min(ax, ay)*(1 - TAN)*1.15, d = z1 - z0, zc = (z0 + z1)/2, t = 1.4;
+      bk(2*(ax - c), 2*ay, d, fab, 0, 0, zc, 0, env); bk(2*ax, 2*(ay - c), d, fab, 0, 0, zc, 0, env);              // solid: two crossed boxes and the four chamfers
+      for (const [sx, sy] of [[1,1],[-1,1],[1,-1],[-1,-1]]){ const n = t/2/Math.SQRT2; bk(c*Math.SQRT2 + .3, t, d, fab, sx*(ax - c/2 - n), sy*(ay - c/2 - n), zc, -sx*sy*Math.PI/4, env); } }
+    function cap(z, ax, ay, d){ const c = Math.min(ax, ay)*(1 - TAN)*1.15; bk(2*ax - 1, 2*(ay - c), d, fab, 0, 0, z, 0, env); bk(2*(ax - c), 2*ay - 1, d, fab, 0, 0, z, 0, env); }
+    const steps = L === 1 ? [[2.5, 3], [5, 2.5]] : [[2.5, 4], [5.5, 3.5], [9, 3]];   // [inset, length] for the nose and tail steps
+    const endLen = steps.reduce((a, s) => a + s[1], 0);
+    body(-cz + endLen, cz - endLen, hx, hy);
+    for (const dir of [1, -1]){ let z = cz - endLen; for (const [ins, len] of steps){ const ax = Math.max(2, hx - ins), ay = Math.max(2, hy - ins); const za = dir > 0 ? z : -z - len, zb = za + len; body(za, zb, ax, ay); z += len; }
+      const last = steps[steps.length - 1]; cap(dir*(cz - .7), Math.max(2, hx - last[0]), Math.max(2, hy - last[0]), 1.4); }
+    // look details: A a rope load band round the belly; B brass strap rings at every tile; C ring frames over the fabric
+    if (look === 'A') for (const sy of [-1]) bk(2*hx + .6, 1, 2*cz - 2*endLen + 2, ropeM, 0, sy*(hy*.55), 0, 0, env);
+    if (look === 'B') for (let k=1;k<L;k++){ const z = -cz + k*16; body(z - .8, z + .8, hx + .5, hy + .5); }
+    if (look === 'C') for (let k=0;k<=L;k++){ const z = Math.max(-cz + endLen, Math.min(cz - endLen, -cz + k*16)); const ring = new THREE.Group(); env.add(ring); const save = fab;
+      const c = Math.min(hx, hy)*(1 - TAN)*1.15; for (const [w, h, x, y] of [[2*(hx - c), .9, 0, hy + .3], [2*(hx - c), .9, 0, -hy - .3], [.9, 2*(hy - c), hx + .3, 0], [.9, 2*(hy - c), -hx - .3, 0]]) bk(w, h, 1.2, MB.girder, x, y, z, 0, env); }
+    // the rigid frame (T2-T3): an open lattice box around a slightly smaller envelope, posts at every tile edge
+    if (rigid){ const fm = look === 'A' ? MB.timber : look === 'B' ? M.iron : MB.girder, X = W*8, Y = H*8, Z = L*8;
+      for (const sx of [-1, 1]) for (const sy of [-1, 1]) bk(2, 2, 2*Z, fm, sx*(X - 1), sy*(Y - 1), 0);
+      for (let k=0;k<=L;k++){ const z = Math.max(-Z + 1, Math.min(Z - 1, -Z + k*16)); for (const sy of [-1, 1]) bk(2*X, 2, 2, fm, 0, sy*(Y - 1), z); for (const sx of [-1, 1]) bk(2, 2*Y, 2, fm, sx*(X - 1), 0, z); }
+      for (let k=0;k<L;k++){ const z = -Z + 8 + k*16; for (const sx of [-1, 1]){ const br = bk(1.2, Math.min(2*Y, 16)*Math.SQRT2*.95, 1.2, fm, sx*(X - 1), 0, z); br.rotation.x = (k % 2 ? 1 : -1)*Math.PI/4; } } }   // braces on the long sides, one axis each
+    // the wrinkle layer for a deflating envelope (swapped in by damage band), and the rigging lines down to the hull
+    const wrinkles = []; for (const m of baked.slice()) if (m.parent === env){ const w = new THREE.Mesh(m.geometry, MB.wrinkle); w.position.copy(m.position); w.rotation.copy(m.rotation); w.scale.setScalar(1.02); w.visible = false; env.add(w); wrinkles.push(w); }
+    const overlays = [[], [], []];
+    for (const m of baked){ if (m.parent === env) continue; m.updateMatrix(); const geo = m.geometry.clone(); geo.applyMatrix4(m.matrix);
+      const pos = geo.attributes.position, nor = geo.attributes.normal, uv = geo.attributes.uv;
+      for (let i=0;i<pos.count;i++){ const nx = Math.abs(nor.getX(i)), ny = Math.abs(nor.getY(i)), nz = Math.abs(nor.getZ(i));
+        pos.setXYZ(i, pos.getX(i) + nor.getX(i)*.004, pos.getY(i) + nor.getY(i)*.004, pos.getZ(i) + nor.getZ(i)*.004);
+        const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+        if (nx >= ny && nx >= nz) uv.setXY(i, z, y); else if (ny >= nz) uv.setXY(i, x, z); else uv.setXY(i, x, y); }
+      for (let b=0;b<3;b++){ const o = new THREE.Mesh(geo, OM[b]); o.visible = false; g.add(o); overlays[b].push(o); } }
+    function setBand(band, popped, T){
+      // deflating: the envelope sags (lower and wider at the belly), the wrinkles come in; popped: it is gone
+      env.visible = !popped; const sag = band === 2 ? .06 : band === 3 ? .15 : 0;
+      env.scale.set(1 + sag*.25, 1 - sag + Math.sin(T*1.3)*sag*.05, 1 - sag*.15); env.position.y = -sag*H*8*P;
+      for (const w of wrinkles) w.visible = band >= 2 && !popped;
+      for (let b=0;b<3;b++) for (const o of overlays[b]) o.visible = band === b + 1;
+    }
+    return { g, env, setBand, hx, hy, cz, W, H, L, rigid };
+  }
+
+  // ---- the stage: three balloons over stand-in hulls, in the sky -------------------------------------------------------
+  const cv = document.getElementById('stage');
+  const renderer = new THREE.WebGLRenderer({ canvas:cv, antialias:true }); renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); renderer.setClearColor(0x9cc3e6, 1);
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, 2.3, .1, 400);
+  scene.fog = new THREE.Fog(0x9cc3e6, 30, 90);
+  scene.add(new THREE.AmbientLight(0xffffff, .62)); const sun = new THREE.DirectionalLight(0xfff4e0, .85); sun.position.set(-6, 10, 7); scene.add(sun);
+  const back = new THREE.DirectionalLight(0xb4cfff, .3); back.position.set(6, 2, -7); scene.add(back);
+  const puffT = new THREE.CanvasTexture((() => { const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'); const gr = x.createRadialGradient(16,16,2,16,16,15); gr.addColorStop(0,'rgba(255,255,255,1)'); gr.addColorStop(1,'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0,0,32,32); return c; })());
+  for (let i=0;i<14;i++){ const s = new THREE.Sprite(new THREE.SpriteMaterial({ map:puffT, color:0xffffff, transparent:true, opacity:.75, depthWrite:false })); s.position.set((Math.random()-.5)*70, -4 + Math.random()*16, -30 - Math.random()*25); s.scale.set(8 + Math.random()*8, 3 + Math.random()*3, 1); scene.add(s); }
+  const plankM = new THREE.MeshStandardMaterial({ map:tex(c16((ctx, r) => { const PL = ['#5c3f22','#6e4c2a','#7f5a33','#8f683c','#9e7645']; for (let k=0;k<4;k++){ const off = (r()-.5)*1.4; for (let y=4*k;y<4*k+4;y++) for (let x=0;x<16;x++) px(ctx, x, y, PL[Math.max(0, Math.min(4, Math.round(2 + off + (r()-.5)*.9)))]); for (let x=0;x<16;x++) px(ctx, x, 4*k+3, PL[0], .9); } }, 124)), roughness:.8 });
+  const ui = { v:document.getElementById('variant'), tier:document.getElementById('tier'), state:document.getElementById('state'), rig:document.getElementById('rigging') };
+  const sprites = [], shreds = [];
+  function puff(x, y, z, col, size, life, v, op, grow){ const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map:puffT, color:col, transparent:true, depthWrite:false, opacity:op })); sp.position.set(x, y, z); sp.scale.set(size, size, 1); scene.add(sp); sprites.push({ sp, age:0, life, v, size, op, grow }); }
+  const world = new THREE.Group(); scene.add(world);
+  let rigs = [], yaw = -.55, drag = null, fit = { halfW:6, h:4 };
+
+  function rebuild(){
+    for (const r of rigs) world.remove(r.outer); rigs = [];
+    const v = ui.v.value, tier = ui.tier.value === '2' ? 2 : 1, dims = { cell:[1,1,1], env325:[3,2,5], env437:[4,3,7], rigid335:[3,3,5] }[v], rigid = v === 'rigid335';
+    if (rigid){ ui.tier.value = '2'; } const T2 = rigid ? 2 : tier;
+    const [W, H, L] = dims, spread = Math.max(W, 3) + 2.4;
+    ['A','B','C'].forEach((look, i) => {
+      const outer = new THREE.Group(); outer.position.set((i - 1)*spread, 0, 0); world.add(outer);
+      const bal = buildBalloon(look, T2, W, H, L, rigid); const gap = 1.6; bal.g.position.set(0, gap + H/2, 0); outer.add(bal.g);
+      // a stand-in hull: a small plank deck with a rail; rigging lines drop from the belly to the deck
+      const hullL = Math.max(3, L), hullW = Math.max(2, W - 1);
+      const deck = new THREE.Mesh(uvBox(hullW*16, 8, hullL*16), plankM); deck.position.y = -.25; outer.add(deck);
+      const keel = new THREE.Mesh(uvBox((hullW - 1)*16 + 4, 8, (hullL - 1)*16), plankM); keel.position.y = -.75; outer.add(keel);
+      const lines = new THREE.Group(); outer.add(lines);
+      for (const sx of [-1, 1]) for (let k=0;k<Math.max(2, Math.min(4, L)); k++){ const z = (-L/2 + .5 + k*(L - 1)/Math.max(1, Math.max(2, Math.min(4, L)) - 1))*(L > 1 ? 1 : 0);
+        const x = sx*Math.min(bal.hx*P*.75, hullW/2 - .1); const h = gap + H/2 - bal.hy*P*.55; const ln = new THREE.Mesh(new THREE.BoxGeometry(.04, h, .04), ropeM); ln.position.set(x, h/2, z*.9); lines.add(ln); }
+      rigs.push({ outer, bal, lines, phase:i*1.3, H, W, L });
+    });
+    fit = { halfW:spread + Math.max(W, 3)/2 + .6, h:1.6 + H + 1 };
+  }
+  cv.addEventListener('pointerdown', e => { drag = { x:e.clientX, yaw }; cv.setPointerCapture(e.pointerId); cv.style.cursor = 'grabbing'; });
+  cv.addEventListener('pointermove', e => { if (drag) yaw = drag.yaw + (e.clientX - drag.x)*.01; });
+  const endDrag = () => { drag = null; cv.style.cursor = 'grab'; }; cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', endDrag);
+  for (const el of [ui.v, ui.tier]) el.addEventListener('input', rebuild);
+  function size(){ const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); camera.aspect = w/h; camera.fov = w/h < 1.8 ? 44 : 30; camera.updateProjectionMatrix(); }
+  window.addEventListener('resize', size); size(); rebuild();
+
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let last = performance.now(), T = 0;
+  function frame(now){
+    const dt = Math.min(.05, (now - last)/1000); last = now; T += dt;
+    const st = ui.state.value, band = st === 'b1' ? 1 : st === 'b2' ? 2 : st === 'b3' ? 3 : 0, popLoop = st === 'pop', popped = popLoop && (T % 4) > 1.6;
+    if (!drag && !reduce) yaw += Math.sin(T*.25)*dt*.05;
+    world.rotation.y = yaw;
+    for (const r of rigs){
+      // creak in the wind: a slow bob and roll, more when deflating
+      const bob = reduce ? 0 : Math.sin(T*.8 + r.phase)*.06*(1 + band*.3); r.outer.position.y = bob; r.outer.rotation.z = reduce ? 0 : Math.sin(T*.6 + r.phase)*.015*(1 + band);
+      r.bal.setBand(band, popped, T); r.lines.visible = ui.rig.checked && !popped;
+      const c = new THREE.Vector3(); r.bal.g.getWorldPosition(c);
+      // a hole hisses: thin white wisps from the side, more at band 3
+      if (band >= 2 && Math.random() < dt*(band === 2 ? 4 : 9)) puff(c.x + r.bal.hx*P*.95, c.y + r.bal.hy*P*.2, c.z + (Math.random()-.5)*r.L*.5, 0xffffff, .2, 1, new THREE.Vector3(1.4, .3, 0), .45, 2.2);
+      if (popLoop){ if (popped && !r.burst){ r.burst = true; const fabC = r.bal.env.children[0].material.map.image;
+          for (let i=0;i<46;i++){ const m = new THREE.Mesh(new THREE.PlaneGeometry(.12 + Math.random()*.14, .3 + Math.random()*.3), new THREE.MeshStandardMaterial({ map:r.bal.env.children[0].material.map, side:THREE.DoubleSide, roughness:.9 }));
+            m.position.set(c.x + (Math.random()-.5)*r.W, c.y + (Math.random()-.5)*r.H, c.z + (Math.random()-.5)*r.L); scene.add(m); const out = m.position.clone().sub(c).normalize().multiplyScalar(2 + Math.random()*3);
+            shreds.push({ m, v:out.add(new THREE.Vector3(0, 1.5, 0)), w:new THREE.Vector3(Math.random()*6, Math.random()*6, Math.random()*6), age:0, life:2.4 }); }
+          for (let i=0;i<6;i++) puff(c.x, c.y, c.z, 0xffffff, 1.2, .8, new THREE.Vector3((Math.random()-.5)*3, (Math.random()-.5)*3, (Math.random()-.5)*3), .5, 2); }
+        if (!popped) r.burst = false; }
+    }
+    for (let i=sprites.length-1;i>=0;i--){ const p = sprites[i]; p.age += dt; const k = p.age/p.life; p.sp.position.addScaledVector(p.v, dt); p.v.multiplyScalar(.97); const sc = p.size*(1 + k*p.grow); p.sp.scale.set(sc, sc, 1); p.sp.material.opacity = p.op*(1 - k);
+      if (k >= 1){ scene.remove(p.sp); p.sp.material.dispose(); sprites.splice(i, 1); } }
+    for (let i=shreds.length-1;i>=0;i--){ const s = shreds[i]; s.age += dt; s.v.y -= 2.2*dt; s.v.multiplyScalar(.97); s.m.position.addScaledVector(s.v, dt); s.m.rotation.x += s.w.x*dt; s.m.rotation.y += s.w.y*dt;
+      if (s.age >= s.life){ scene.remove(s.m); s.m.geometry.dispose(); s.m.material.dispose(); shreds.splice(i, 1); } }
+    const tH = Math.tan(camera.fov*Math.PI/360), dist = Math.max(fit.halfW/(tH*camera.aspect), fit.h/tH*.62) + 2;
+    camera.position.set(0, fit.h*.5 + dist*.18, dist); camera.lookAt(0, fit.h*.42, 0);
+    renderer.render(scene, camera); requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>

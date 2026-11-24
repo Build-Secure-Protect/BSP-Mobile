@@ -1,0 +1,271 @@
+<title>Combustor Concepts</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* MD-5, B5.4 for BSP-Mobile: the Combustor (T2 olive, T3 yellow; burns liquid fuel from the tanks into the Engine Bus;
+   the Combustion Bank: a row of cells sharing one intake manifold, a stack per cell, DS21), in three looks: A Burner
+   Can (a horizontal can on a cradle, a round sight window), B Boxed Furnace (a riveted box with louvres, a wide window,
+   a capped stack), C Finned Column (an upright finned can, a porthole, copper side pipes). A blue flame in each window by
+   the throttle, heat-blued stack tips, a temperature gauge per cell, the manifold in the Flanged line's style (DS39). */
+:root{
+  --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --fg:#e8eaf0; --muted:#9aa3b5; --acc:#19d3b0; --stage:#0b0d11; --stage-hi:#262b36;
+  --display:"Oswald","Arial Narrow",system-ui,sans-serif; --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace; color-scheme:dark;
+}
+@media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){ --bg:#f3f1ea; --panel:#ffffff; --line:#d9d4c7; --fg:#1a1b20; --muted:#5f6472; --acc:#0c8f78; --stage:#1a1d24; --stage-hi:#343a47; color-scheme:light; } }
+:root[data-theme="light"]{ --bg:#f3f1ea; --panel:#ffffff; --line:#d9d4c7; --fg:#1a1b20; --muted:#5f6472; --acc:#0c8f78; --stage:#1a1d24; --stage-hi:#343a47; color-scheme:light; }
+:root[data-theme="dark"]{ --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --fg:#e8eaf0; --muted:#9aa3b5; --acc:#19d3b0; --stage:#0b0d11; --stage-hi:#262b36; color-scheme:dark; }
+body{ background:var(--bg); color:var(--fg); font-family:var(--body); font-size:14px; line-height:1.5; }
+.wrap{ max-width:1100px; margin:0 auto; padding-block:28px 56px; padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px)); display:flex; flex-direction:column; gap:22px; }
+h1{ font-family:var(--display); font-weight:600; letter-spacing:.02em; font-size:clamp(22px,3.4vw,30px); margin:0; text-wrap:balance; }
+h2{ font-family:var(--display); font-weight:400; letter-spacing:.03em; font-size:19px; margin:0; }
+h2 small{ font-family:var(--body); font-size:13px; color:var(--acc); margin-left:6px; }
+.lede{ color:var(--muted); margin:0; max-width:80ch; }
+.card{ background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:14px; display:flex; flex-direction:column; gap:12px; min-width:0; }
+.card p{ margin:0; color:var(--muted); font-size:13px; max-width:92ch; }
+.card p b{ color:var(--fg); font-weight:500; }
+.controls{ display:flex; flex-wrap:wrap; gap:10px 20px; align-items:center; font-size:13px; color:var(--muted); }
+.controls label{ display:flex; align-items:center; gap:8px; }
+.controls select{ font:inherit; background:var(--panel); color:var(--fg); border:1px solid var(--line); border-radius:4px; padding:3px 6px; }
+.controls input[type=range]{ width:140px; accent-color:var(--acc); }
+.controls output{ color:var(--fg); font-family:var(--mono); min-width:4ch; font-variant-numeric:tabular-nums; }
+:focus-visible{ outline:2px solid var(--acc); outline-offset:2px; }
+.view3d{ width:100%; max-width:100%; aspect-ratio:2.3/1; display:block; border-radius:4px; background:radial-gradient(ellipse at 50% 85%, var(--stage-hi) 0%, var(--stage) 70%); touch-action:none; cursor:grab; }
+.labels{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; text-align:center; font-size:12px; color:var(--muted); }
+.labels b{ display:block; color:var(--fg); font-family:var(--display); font-weight:400; letter-spacing:.04em; font-size:14px; }
+.looks{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+.looks .card{ gap:8px; }
+.faces{ display:flex; flex-wrap:wrap; gap:12px; }
+.faces figure{ margin:0; text-align:center; font-size:11px; color:var(--muted); }
+.faces canvas{ width:56px; height:56px; image-rendering:pixelated; border:1px solid var(--line); display:block; }
+.tablewrap{ overflow-x:auto; }
+table{ border-collapse:collapse; font-size:13px; width:100%; min-width:760px; }
+th,td{ border:1px solid var(--line); padding:6px 9px; text-align:left; vertical-align:top; }
+th{ color:var(--muted); font-weight:500; } td:first-child{ color:var(--fg); }
+ol{ margin:0; padding-left:22px; } ol li{ margin-bottom:6px; max-width:92ch; } ol b{ color:var(--fg); }
+@media (max-width:760px){ .looks{ grid-template-columns:1fr; } .labels{ font-size:11px; } .view3d{ aspect-ratio:1.5/1; } }
+</style>
+
+<div class="wrap">
+<header>
+  <h1>The Combustor: three looks with a blue flame</h1>
+  <p class="lede">MD-5, B5.4. The T2–T3 power source that burns liquid fuel from the tanks into the Engine Bus (each fuel rated by BSP's own table). The <b>Combustion Bank</b> is a row of cells that share one <b>intake manifold</b> along the back, each with its own stack (DS21). Every cell shows a <b>blue flame through a sight window</b>, has a <b>heat-blued stack tip</b> and a <b>temperature gauge</b>. The manifold is in the fuel line's Flanged style. Drag to turn.</p>
+</header>
+
+<section class="card">
+  <div class="controls">
+    <label for="variant">Size <select id="variant"><option value="1">Combustor, 1 block</option><option value="3" selected>Combustion Bank, 3 cells</option><option value="4">Combustion Bank, 4 cells</option></select></label>
+    <label for="tier">Tier <select id="tier"><option value="2" selected>T2 · olive drab</option><option value="3">T3 · yellow and galvanised</option></select></label>
+    <label for="state">State <select id="state"><option value="off">Off</option><option value="idle">Idle (pilot flame)</option><option value="run" selected>Running</option><option value="starve">Starving (flame flickers out)</option><option value="b1">Damaged, below 75 %</option><option value="b2">Damaged, below 50 %</option><option value="b3">Damaged, below 25 %</option><option value="dead">Destroyed</option></select></label>
+    <label for="throttle">Burn rate <input id="throttle" type="range" min="0" max="100" value="70"></label>
+  </div>
+  <canvas class="view3d" id="stage" aria-label="Three combustor looks"></canvas>
+  <div class="labels"><span><b>A · Burner Can</b>default</span><span><b>B · Boxed Furnace</b></span><span><b>C · Finned Column</b></span></div>
+</section>
+
+<div class="looks">
+  <section class="card"><h2>A · Burner Can <small>default</small></h2>
+    <p>A <b>horizontal combustion can</b> on a cradle, banded at both ends, with a <b>round sight window</b> on its face, a stack rising from the back and the gauge on top.</p></section>
+  <section class="card"><h2>B · Boxed Furnace</h2>
+    <p>A <b>riveted box</b> with <b>louvred sides</b>, a wide rectangular window, rails top and bottom and a <b>capped stack</b>. Stacks neatly into rows and walls.</p></section>
+  <section class="card"><h2>C · Finned Column</h2>
+    <p>An <b>upright can ringed with cooling fins</b>, a porthole, copper pipes up its sides and a short stack. The most "engine room", and it hints at the jets' combustion section.</p></section>
+</div>
+
+<section class="card">
+  <h2>How each is built</h2>
+  <ol>
+    <li><b>Baked</b> (DS9): the body, cradle or base, fins or louvres, stack and its blued tip, the window frame, the gauge ring and each tile's share of the manifold. The damage overlay covers them.</li>
+    <li><b>Emissive</b>: the flame behind the window, a small pilot when idle and growing with the burn rate (an <code>.mcmeta</code> flicker); when starving it flickers out.</li>
+    <li><b>The renderer's</b>: the gauge needles. <b>Effects</b> (MD-1d): <code>exhaust_smoke</code> from each stack by the burn rate, a blue heat haze over the tips at full burn, <code>sputter_puff</code> when starving, the <code>combustor.loop</code> rumble. Its screen (fuel, rating, burn rate, output, heat) is part of C5.</li>
+  </ol>
+  <div class="faces" id="faces"></div>
+</section>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+  'use strict';
+  // ---- 16 px faces in the T1 style (the tier sheet's painters) --------------------------------------------------
+  function rng(seed){ let a = seed >>> 0; return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function px(ctx, x, y, c, a){ if (x < 0 || y < 0 || x > 15 || y > 15) return; ctx.globalAlpha = a === undefined ? 1 : Math.max(0, Math.min(1, a)); ctx.fillStyle = c; ctx.fillRect(x, y, 1, 1); ctx.globalAlpha = 1; }
+  function field(r, cells){ const g = []; for (let i=0;i<=cells;i++){ g.push([]); for (let j=0;j<=cells;j++) g[i].push(r()*2-1); }
+    return (x, y) => { const fx = x/16*cells, fy = y/16*cells, ix = Math.floor(fx), iy = Math.floor(fy), tx = fx-ix, ty = fy-iy;
+      return (g[iy][ix]*(1-tx) + g[iy][ix+1]*tx)*(1-ty) + (g[iy+1][ix]*(1-tx) + g[iy+1][ix+1]*tx)*ty; }; }
+  function mottle(ctx, r, ramp, mid, spread){ const f = field(r, 4); for (let y=0;y<16;y++) for (let x=0;x<16;x++){ let v = mid + f(x,y)*spread + (r()-.5)*1.1; v = Math.max(0, Math.min(ramp.length-1, Math.round(v))); px(ctx, x, y, ramp[v]); } }
+  function bevel(ctx, ramp){ for (let i=0;i<16;i++){ px(ctx, i, 0, ramp[4], .6); px(ctx, 0, i, ramp[3], .45); px(ctx, i, 15, ramp[0], .75); px(ctx, 15, i, ramp[0], .55); } }
+  function rivet(ctx, x, y, ramp){ px(ctx, x, y, ramp[0]); px(ctx, x-1, y-1, ramp[4], .7); px(ctx, x+1, y+1, ramp[0], .35); }
+  function streaks(ctx, r, n, col, a, y0){ for (let i=0;i<n;i++){ const x = Math.floor(r()*16), s = y0, len = 3 + Math.floor(r()*5); for (let k=0;k<len;k++) px(ctx, x, s+k, col, a*(1 - k/len)); } }
+  function c16(draw, seed){ const c = document.createElement('canvas'); c.width = c.height = 16; draw(c.getContext('2d'), rng(seed)); return c; }
+  const R = { spruce:['#3b2614','#4f331b','#634124','#77502e','#8a6038'], iron:['#2a2b2f','#3a3b40','#4c4e54','#606269','#777a82'],
+    brass:['#5e4415','#80601f','#a5802c','#c9a145','#e8c96e'], copper:['#4b2412','#6d3519','#8f4a22','#b0622f','#cf8148'], steel:['#5a5f66','#70767e','#878d95','#9ea4ac','#b8bdc4'] };
+  const FACES = {
+    spruce: c16((ctx, r) => { const f = field(r, 4); for (let k=0;k<4;k++){ const off = (r()-.5)*1.6, joint = 2 + Math.floor(r()*12);
+        for (let y=4*k;y<4*k+4;y++) for (let x=0;x<16;x++){ let v = 2 + off + f(x,y)*.7 + (r()-.5)*.9; if ((x*3 + k*5 + y) % 9 === 0 && r() < .7) v -= 1.2; v = Math.max(0, Math.min(4, Math.round(v))); px(ctx, x, y, R.spruce[v]); }
+        for (let x=0;x<16;x++) px(ctx, x, 4*k+3, R.spruce[0], .85); px(ctx, joint, 4*k, R.spruce[0]); px(ctx, joint, 4*k+1, R.spruce[0]); }
+      for (const sx of [3, 11]){ for (let y=0;y<16;y++){ px(ctx, sx, y, R.iron[2]); px(ctx, sx+1, y, R.iron[1]); px(ctx, sx-1, y, R.iron[0], .5); } for (let y=1;y<16;y+=4) rivet(ctx, sx, y, R.iron); }
+      for (let y=12;y<16;y++) for (let x=0;x<16;x++) if (r() < .5) px(ctx, x, y, '#141210', .1*(y-11)); }, 11),
+    brass: c16((ctx, r) => { mottle(ctx, r, R.brass, 2.4, .9); for (let y=0;y<16;y++){ px(ctx, 5, y, R.brass[4], .55); px(ctx, 12, y, R.brass[1], .4); }
+      for (let x=0;x<16;x++){ px(ctx, x, 2, R.brass[4], .6); px(ctx, x, 13, R.brass[0], .5); } bevel(ctx, R.brass); for (let i=0;i<3;i++) px(ctx, Math.floor(r()*16), 12 + Math.floor(r()*4), '#4f9a7f', .85); }, 12),
+    copper: c16((ctx, r) => { mottle(ctx, r, R.copper, 2.2, 1); for (let x=0;x<16;x++){ px(ctx, x, 3, R.copper[4], .55); px(ctx, x, 4, R.copper[0], .45); px(ctx, x, 12, R.copper[4], .5); px(ctx, x, 13, R.copper[0], .45); }
+      for (let x=2;x<16;x+=4){ rivet(ctx, x, 8, R.copper); } bevel(ctx, R.copper); streaks(ctx, r, 3, '#5fa58a', .55, 9); for (let i=0;i<5;i++) px(ctx, Math.floor(r()*16), Math.floor(r()*16), '#4f9a7f', .6); }, 13),
+    iron: c16((ctx, r) => { mottle(ctx, r, R.iron, 2, 1.1); for (let x=0;x<16;x++){ px(ctx, x, 7, R.iron[0]); px(ctx, x, 8, R.iron[4], .5); } for (let x=2;x<16;x+=4){ rivet(ctx, x, 5, R.iron); rivet(ctx, x, 11, R.iron); }
+      bevel(ctx, R.iron); streaks(ctx, r, 2, '#6a3a1c', .5, 9); }, 14),
+    soot: c16((ctx, r) => { mottle(ctx, r, ['#121214','#1a1a1d','#232326','#2d2d31','#38383c'], 2, 1); bevel(ctx, ['#0c0c0e','#151517','#1e1e21','#28282c','#38383c']); }, 15),
+    steel: c16((ctx, r) => { mottle(ctx, r, R.steel, 2.4, .8); for (let y=0;y<16;y++){ px(ctx, 4, y, R.steel[4], .5); px(ctx, 11, y, R.steel[0], .4); } }, 16),
+    glow: c16((ctx, r) => { for (let y=0;y<16;y++) for (let x=0;x<16;x++){ const d = Math.hypot(x-7.5, y-9); const k = Math.max(0, 1 - d/10); const v = Math.round(90 + 165*k*(.8 + r()*.2)); px(ctx, x, y, `rgb(${v},${v},${v})`); }
+      for (let x=1;x<15;x+=3) for (let y=10;y<15;y++) px(ctx, x, y, '#2a2a2a', .6); }, 17)
+  };
+  // DS26 overlays: A's cracks and soot on band 1; A with C's edge wear on bands 2 and 3
+  function walk(r, x, y, n, d, wob){ const p = []; for (let i=0;i<n;i++){ p.push([x, y]); x += d[0] + (r() < wob ? (r() < .5 ? -1 : 1) : 0); y += d[1] + (r() < wob*.5 ? (r() < .5 ? -1 : 1) : 0); } return p; }
+  function crack(ctx, pts, a){ for (const [x,y] of pts){ px(ctx, x, y, '#0e0c0b', a); px(ctx, x+1, y, '#d9c7a8', .3*a); } }
+  function sootP(ctx, r, cx, cy, rad, a){ for (let y=0;y<16;y++) for (let x=0;x<16;x++){ const d = Math.hypot(x-cx, y-cy)/rad; if (d < 1 && r() < .8) px(ctx, x, y, '#141210', a*(1-d)); } }
+  function corner(ctx, cx, cy, n){ const sx = cx === 0 ? 1 : -1, sy = cy === 0 ? 1 : -1; for (let i=0;i<n;i++) for (let j=0;j<n-i;j++) px(ctx, cx + sx*i, cy + sy*j, '#070707', .9); for (let i=0;i<=n;i++) px(ctx, cx + sx*i, cy + sy*(n-i), '#d9c7a8', .4); }
+  const OVER = [
+    c16((ctx, r) => { crack(ctx, walk(r, 11, 3, 5, [0,1], .5), .85); sootP(ctx, r, 1, 15, 4, .3); }, 31),
+    c16((ctx, r) => { const m = walk(r, 9, 1, 10, [0,1], .6); crack(ctx, m, .95); crack(ctx, walk(r, m[4][0], m[4][1], 5, [1,0], .5), .9); sootP(ctx, r, 0, 16, 7, .45);
+      for (const [x,y] of [[0,0],[15,0],[0,15],[15,15]]) corner(ctx, x, y, 3); crack(ctx, walk(r, 0, 7, 4, [1,0], .4), .85); }, 32),
+    c16((ctx, r) => { for (const [x,y,d] of [[8,0,[0,1]],[0,6,[1,0]],[15,9,[-1,0]],[5,15,[0,-1]]]) crack(ctx, walk(r, x, y, 9, d, .55), .95); sootP(ctx, r, 3, 13, 8, .6); sootP(ctx, r, 13, 3, 6, .45);
+      for (const [x,y] of [[0,0],[15,0],[0,15],[15,15]]) corner(ctx, x, y, 4); }, 33)
+  ];
+  const facesEl = document.getElementById('faces');
+  for (const [k, label] of [['spruce','spruce on straps'],['brass','brass'],['copper','copper'],['iron','iron'],['soot','sooted iron'],['steel','rods'],['glow','firebox (glow layer)']]){
+    const f = document.createElement('figure'), c = document.createElement('canvas'); c.width = c.height = 16; const g = c.getContext('2d'); g.drawImage(FACES[k], 0, 0);
+    if (k === 'glow'){ g.globalCompositeOperation = 'multiply'; g.fillStyle = '#ff8a2a'; g.fillRect(0, 0, 16, 16); }
+    f.appendChild(c); f.appendChild(document.createTextNode(label)); facesEl.appendChild(f);
+  }
+  if (typeof THREE === 'undefined') return;
+
+  // ---- three.js helpers in pixels (16 to the block) --------------------------------------------------------------
+  const P = 1/16, TAN = Math.tan(Math.PI/8);
+  function tex(c){ const t = new THREE.CanvasTexture(c); t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; }
+  const M = {}; for (const k of ['spruce','brass','copper','iron','soot','steel']) M[k] = new THREE.MeshStandardMaterial({ map:tex(FACES[k]), roughness:k === 'brass' || k === 'steel' ? .45 : .75, metalness:k === 'spruce' ? 0 : .35 });
+  const OM = OVER.map(c => new THREE.MeshBasicMaterial({ map:tex(c), transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-2 }));
+  // a box whose faces keep 16 texels to the block, as a block model's faces do
+  function uvBox(w, h, d){ const g = new THREE.BoxGeometry(w*P, h*P, d*P); const uv = g.attributes.uv; const dims = [[d,h],[d,h],[w,d],[w,d],[w,h],[w,h]];
+    for (let f=0;f<6;f++) for (let i=0;i<4;i++){ const j = f*4 + i; uv.setXY(j, uv.getX(j)*dims[f][0]/16, uv.getY(j)*dims[f][1]/16); } return g; }
+
+  // ---- the jets (B1.6): built jets of any box (DS21, DS23, DS25), the lift fan (DS24), the vectoring nozzle --------
+  const RJ = { yellow:['#8f6d0a','#b38b0f','#d2a514','#e8bb22','#f5cf45'], galv:['#7d848b','#959ca3','#a9b0b6','#bcc2c8','#ced3d8'], white:['#a9afb8','#c3c8cf','#d8dce2','#e8ebef','#f5f7f9'],
+    tetrium:['#37275F','#543D86','#7F64B6','#a189d4','#C0ABEC'], graphite:['#16181d','#1f2228','#292d34','#343942','#40464f'], black:['#141517','#1b1c1f','#222427','#2a2c30','#33363b'],
+    blued:['#2a2a3e','#3a3a55','#4d4a6e','#655c86','#7d6f9a'], ti:['#5a6170','#6b7280','#7f8693','#9aa3b1','#b4bcc8'] };
+  function paint(ramp, seed, opts){ return c16((ctx, r) => { mottle(ctx, r, ramp, opts && opts.mid || 2.2, 1);
+    if (!opts || opts.seam !== false){ for (let x=0;x<16;x++){ px(ctx, x, 7, ramp[0]); px(ctx, x, 8, ramp[4], .5); } for (let x=2;x<16;x+=4) rivet(ctx, x, 10, ramp); }
+    bevel(ctx, ramp); if (opts && opts.chips) for (let i=0;i<6;i++){ const x = Math.floor(r()*16), y = r() < .5 ? Math.floor(r()*2) : 14 + Math.floor(r()*2); px(ctx, x, y, opts.chips); }
+    if (opts && opts.soot) for (let y=10;y<16;y++) for (let x=0;x<16;x++) if (r() < .5) px(ctx, x, y, '#141210', .07*(y-9)); }, seed); }
+  const FJ = {
+    yellow: paint(RJ.yellow, 81, { chips:'#9ea3a8', soot:true }), galv: paint(RJ.galv, 82, {}), white: c16((ctx, r) => { mottle(ctx, r, RJ.white, 3.2, .55); for (let x=0;x<16;x++) px(ctx, x, 5, '#7d848f'); for (let y=5;y<16;y++) px(ctx, 10, y, '#7d848f'); bevel(ctx, RJ.white); for (let y=11;y<16;y++) for (let x=0;x<16;x++) if (r() < .5) px(ctx, x, y, '#5b5e66', .06*(y-10)); }, 83),
+    tetrium: paint(RJ.tetrium, 84, {}), graphite: c16((ctx, r) => { mottle(ctx, r, RJ.graphite, 1.6, .6); for (let y=2;y<14;y++) for (let x=2;x<14;x++){ const m = (y-2) % 3; px(ctx, x, y, m === 0 ? RJ.graphite[3] : m === 1 ? RJ.graphite[1] : '#08090b'); } bevel(ctx, RJ.graphite); }, 85),
+    hazard: c16((ctx, r) => { for (let y=0;y<16;y++) for (let x=0;x<16;x++){ const yel = ((x + y) >> 2) % 2 === 0; const ramp = yel ? RJ.yellow : RJ.black; px(ctx, x, y, ramp[Math.max(0, Math.min(4, Math.round(2 + (r()-.5)*1.4)))]); } bevel(ctx, RJ.yellow); }, 86),
+    lip: paint(RJ.black, 87, { seam:false }), soot: c16((ctx, r) => { mottle(ctx, r, ['#121214','#1a1a1d','#232326','#2d2d31','#38383c'], 2, 1); for (let i=0;i<8;i++) px(ctx, Math.floor(r()*16), Math.floor(r()*16), '#4a3a2e', .6); }, 88),
+    blued: c16((ctx, r) => { for (let y=0;y<16;y++){ const ramp = y < 6 ? RJ.ti : y < 11 ? RJ.blued : ['#3a2a1e','#4a3426','#5a3e2c','#6a4a34','#7a563c']; for (let x=0;x<16;x++) px(ctx, x, y, ramp[Math.max(0, Math.min(4, Math.round(2 + (r()-.5)*1.4)))]); } bevel(ctx, RJ.ti); }, 89),
+    ti: paint(RJ.ti, 90, { seam:false })
+  };
+  const MJ = {}; for (const k in FJ) MJ[k] = new THREE.MeshStandardMaterial({ map:tex(FJ[k]), roughness:k === 'white' ? .55 : .45, metalness:k === 'white' || k === 'hazard' ? .1 : .4 });
+  const TIERS = { 3:{ body:MJ.yellow, trim:MJ.galv, detail:MJ.hazard, vent:MJ.graphite, glow:0xff9f1a, core:0xfff0c0 }, 4:{ body:MJ.white, trim:MJ.tetrium, detail:MJ.tetrium, vent:MJ.graphite, glow:0x19d3b0, core:0xe8fffb } };
+
+  // rocket-nozzle cooling tubes: vertical tubes, hot toward the exit
+  FJ.tubes = c16((ctx, r) => { for (let y=0;y<16;y++){ const ramp = y < 5 ? RJ.ti : y < 11 ? RJ.blued : ['#3a2a1e','#4a3426','#5a3e2c','#6a4a34','#7a563c'];
+      for (let x=0;x<16;x++){ const edge = x % 2 === 0; px(ctx, x, y, edge ? ramp[0] : ramp[Math.max(1, Math.min(4, Math.round(3 + (r()-.5)*1.2)))]); } } }, 93);
+  MJ.tubes = new THREE.MeshStandardMaterial({ map:tex(FJ.tubes), roughness:.45, metalness:.5 });
+  MJ.copperPipe = M.copper;
+
+  // an axis-aligned pipe run through the points (px), with flanged joints; every piece is a plain box (one-axis rule)
+  function pipeRun(bk, pts, mat, r, joint){ r = r || .6; for (let i=0;i<pts.length-1;i++){ const [a, b] = [pts[i], pts[i+1]]; const d = [b[0]-a[0], b[1]-a[1], b[2]-a[2]], L = Math.abs(d[0]) + Math.abs(d[1]) + Math.abs(d[2]);
+      bk(Math.abs(d[0]) || 2*r, Math.abs(d[1]) || 2*r, Math.abs(d[2]) || 2*r, mat, (a[0]+b[0])/2, (a[1]+b[1])/2, (a[2]+b[2])/2); if (i > 0 && joint) bk(2*r + .6, 2*r + .6, 2*r + .6, joint, a[0], a[1], a[2]); } }
+
+  // ---- the Combustor (B5.4, T2-T3): Combustor 1x1x1; Combustion Bank, a row of cells sharing a manifold (DS21) ---------
+  const RO = ['#3c4224','#4a512c','#586135','#67713f','#78834b'];
+  const OLV = new THREE.MeshStandardMaterial({ map:tex(c16((ctx, r) => { mottle(ctx, r, RO, 2.2, 1); for (let x=0;x<16;x++){ px(ctx, x, 7, RO[0]); px(ctx, x, 8, RO[4], .5); } for (let x=2;x<16;x+=4){ rivet(ctx, x, 3, RO); rivet(ctx, x, 12, RO); } bevel(ctx, RO); }, 211)), roughness:.6, metalness:.3 });
+  const CK = { 2:{ body:OLV, trim:M.iron, pipe:new THREE.MeshStandardMaterial({ map:tex(c16((ctx, r) => mottle(ctx, r, ['#454b53','#555c65','#666e78','#7a828c','#8e96a0'], 2.3, .9), 212)), roughness:.45, metalness:.5 }) }, 3:{ body:MJ.yellow, trim:MJ.galv, pipe:MJ.galv } };
+  const flameT = tex(c16((ctx, r) => { for (let y=0;y<16;y++) for (let x=0;x<16;x++){ const d = Math.hypot(x - 7.5, (y - 11)*1.4), k = Math.max(0, 1 - d/9); const b = Math.round(60 + 195*k); px(ctx, x, y, `rgb(${Math.round(b*.45)},${Math.round(b*.7)},${b})`); } }, 213));
+  function buildComb(look, tier, n){
+    const K = CK[tier], g = new THREE.Group(), baked = [], flames = [], stacks = [], needles = [];
+    function bk(w, h, d, mat, x, y, z, ry, rz, rx){ const m = new THREE.Mesh(uvBox(w, h, d), mat); m.position.set(x*P, y*P, z*P); if (ry) m.rotation.y = ry; if (rz) m.rotation.z = rz; if (rx) m.rotation.x = rx; g.add(m); baked.push(m); return m; }
+    function oct(axis, r, a0, a1, mat, x, y, z){ for (const a of [0, Math.PI/4, Math.PI/2, 3*Math.PI/4]){ const L = a1 - a0; if (axis === 'y') bk(2*r, L, 2*r*TAN, mat, x, (a0 + a1)/2, z, a); else if (axis === 'x') bk(L, 2*r, 2*r*TAN, mat, (a0 + a1)/2, y, z, 0, 0, a); else bk(2*r, 2*r*TAN, L, mat, x, y, (a0 + a1)/2, 0, a); } }
+    const X = n*8;
+    for (let i=0;i<n;i++){ const cx = -X + 8 + i*16;
+      let win = { y:7, z:8.4, w:4, h:3 }, stackTop;
+      if (look === 'A'){ bk(12, 2, 12, K.trim, cx, 1, 0); for (const sz of [-1, 1]) bk(10, 3, 1.4, K.trim, cx, 3, sz*4);           // a cradle
+        oct('z', 5.6, -7, 7, K.body, cx, 8.5, 0); oct('z', 6, -7.6, -6.4, K.trim, cx, 8.5, 0); oct('z', 6, 6.4, 7.6, K.trim, cx, 8.5, 0);
+        win = { y:8.5, z:7.7, w:4.4, h:4.4, round:true }; oct('y', 1.6, 13, 20, K.pipe, cx, 0, -3); stackTop = [cx, 20.5, -3]; }
+      if (look === 'B'){ bk(14, 13, 14, K.body, cx, 6.5, 0); bk(15, 1.4, 15, K.trim, cx, 13.5, 0); bk(15, 1.4, 15, K.trim, cx, .7, 0);
+        for (const sx of [-1, 1]) for (let y=3;y<12;y+=2.4) bk(.8, 1, 9, K.trim, cx + sx*7.2, y, 0);                                   // louvres
+        win = { y:7.5, z:7.2, w:6, h:3.2 }; oct('y', 1.8, 14, 21, K.pipe, cx, 0, -3); oct('y', 2.6, 21, 22.2, K.trim, cx, 0, -3); stackTop = [cx, 22.6, -3]; }
+      if (look === 'C'){ oct('y', 5.4, 0, 13, K.body, cx, 0, 0); for (const y of [3, 6, 9]) oct('y', 6, y, y + .8, K.trim, cx, 0, 0); oct('y', 3.6, 13, 15, K.trim, cx, 0, 0);
+        win = { y:7.5, z:5.6, w:3.4, h:3.4, round:true }; oct('y', 1.5, 15, 20, K.pipe, cx, 0, 0); stackTop = [cx, 20.4, 0];
+        for (const sx of [-1, 1]) bk(1, 9, 1, M.copper, cx + sx*5.8, 7, 2.4); }
+      // the sight window onto the flame, and the stack's heat-blued tip
+      bk(win.w + 2, win.h + 2, .8, K.trim, cx, win.y, win.z - .3);
+      const fm = new THREE.MeshBasicMaterial({ map:flameT, color:0xffffff }); const f = new THREE.Mesh(uvBox(win.w, win.h, .3), fm); f.position.set(cx*P, win.y*P, (win.z + .2)*P); g.add(f); flames.push(fm);
+      oct('y', look === 'B' ? 2 : 1.8, stackTop[1] - 2.2, stackTop[1] - .4, MJ.blued, stackTop[0], 0, stackTop[2]); stacks.push(stackTop);
+      // a temperature gauge per cell
+      const gx = cx + 4, gy = look === 'C' ? 11 : look === 'A' ? 13.5 : 11, gz = look === 'C' ? 4.8 : look === 'A' ? 3 : 7.3;
+      for (const a of [0, Math.PI/4, Math.PI/2, 3*Math.PI/4]) bk(3.6, 3.6*TAN, .6, M.brass, gx, gy, gz, 0, a);
+      const nd = new THREE.Group(); nd.position.set(gx*P, gy*P, (gz + .4)*P); g.add(nd); const nm = new THREE.Mesh(uvBox(.3, 1.2, .2), new THREE.MeshBasicMaterial({ color:0xd8322c })); nm.position.y = .5*P; nd.add(nm); needles.push(nd);
+    }
+    // the shared intake manifold along the back (Flanged fuel line, DS39) with a drop into each cell
+    oct('x', 1.6, -X + 1, X - 1, K.pipe, 0, 4, -7); for (let i=0;i<n;i++){ const cx = -X + 8 + i*16; oct('x', 2.6, cx - 6.8, cx - 5.6, M.brass, 0, 4, -7); bk(1.4, 1.4, 3, K.pipe, cx, 4, -5.5); }
+    oct('x', 2.6, X - 1, X + .2, M.brass, 0, 4, -7);
+    const overlays = [[], [], []];
+    for (const m of baked){ m.updateMatrix(); const geo = m.geometry.clone(); geo.applyMatrix4(m.matrix);
+      const pos = geo.attributes.position, nor = geo.attributes.normal, uv = geo.attributes.uv;
+      for (let i=0;i<pos.count;i++){ const nx = Math.abs(nor.getX(i)), ny = Math.abs(nor.getY(i)), nz = Math.abs(nor.getZ(i));
+        pos.setXYZ(i, pos.getX(i) + nor.getX(i)*.004, pos.getY(i) + nor.getY(i)*.004, pos.getZ(i) + nor.getZ(i)*.004);
+        const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+        if (nx >= ny && nx >= nz) uv.setXY(i, z, y); else if (ny >= nz) uv.setXY(i, x, z); else uv.setXY(i, x, y); }
+      for (let b=0;b<3;b++){ const o = new THREE.Mesh(geo, OM[b]); o.visible = false; g.add(o); overlays[b].push(o); } }
+    function update(level, flick){ for (const m of flames){ const k = Math.max(.04, level*flick); m.color.setRGB(k, k, k); } for (const nd of needles) nd.rotation.z = 1.3 - 2.6*level; }
+    return { g, overlays, update, stacks };
+  }
+  // ---- the stage ----------------------------------------------------------------------------------------------------
+  const cv = document.getElementById('stage');
+  const renderer = new THREE.WebGLRenderer({ canvas:cv, antialias:true, alpha:true }); renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, 2.3, .1, 300);
+  scene.add(new THREE.AmbientLight(0xffffff, .55)); const sun = new THREE.DirectionalLight(0xffffff, .85); sun.position.set(-5, 9, 7); scene.add(sun);
+  const floorM = new THREE.MeshStandardMaterial({ map:tex(c16((ctx, r) => mottle(ctx, r, ['#2b2f35','#373c43','#454b53','#555c65','#666e78'], 2, 1), 214)), roughness:.85 }); floorM.map.repeat.set(30, 12);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(30, 12), floorM); floor.rotation.x = -Math.PI/2; scene.add(floor);
+  const puffT = new THREE.CanvasTexture((() => { const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'); const gr = x.createRadialGradient(16,16,2,16,16,15); gr.addColorStop(0,'rgba(255,255,255,1)'); gr.addColorStop(1,'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0,0,32,32); return c; })());
+  const ui = { v:document.getElementById('variant'), tier:document.getElementById('tier'), state:document.getElementById('state'), th:document.getElementById('throttle') };
+  const sprites = [], bits = [];
+  function puff(x, y, z, col, size, life, v, op, grow){ const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map:puffT, color:col, transparent:true, depthWrite:false, opacity:op })); sp.position.set(x, y, z); sp.scale.set(size, size, 1); scene.add(sp); sprites.push({ sp, age:0, life, v, size, op, grow }); }
+  function bit(x, y, z, col, size, vx, vy, vz, life){ const b = new THREE.Mesh(new THREE.BoxGeometry(size, size, size), new THREE.MeshBasicMaterial({ color:col })); b.position.set(x, y, z); scene.add(b); bits.push({ b, v:new THREE.Vector3(vx, vy, vz), age:0, life }); }
+  const world = new THREE.Group(); scene.add(world);
+  let rigs = [], yaw = -.45, drag = null, n = 1;
+  function rebuild(){ for (const r of rigs) world.remove(r.outer); rigs = []; n = +ui.v.value; const tier = +ui.tier.value, spread = n + 1.8;
+    ['A','B','C'].forEach((look, i) => { const outer = new THREE.Group(); outer.position.set((i - 1)*spread, 0, 0); world.add(outer); const cb = buildComb(look, tier, n); outer.add(cb.g); rigs.push({ outer, cb }); }); }
+  cv.addEventListener('pointerdown', e => { drag = { x:e.clientX, yaw }; cv.setPointerCapture(e.pointerId); cv.style.cursor = 'grabbing'; });
+  cv.addEventListener('pointermove', e => { if (drag) yaw = drag.yaw + (e.clientX - drag.x)*.01; });
+  const endDrag = () => { drag = null; cv.style.cursor = 'grab'; }; cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', endDrag);
+  for (const el of [ui.v, ui.tier]) el.addEventListener('input', rebuild);
+  function size(){ const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); camera.aspect = w/h; camera.fov = w/h < 1.8 ? 44 : 30; camera.updateProjectionMatrix(); }
+  window.addEventListener('resize', size); size(); rebuild();
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let last = performance.now(), T = 0;
+  function frame(now){
+    const dt = Math.min(.05, (now - last)/1000); last = now; T += dt;
+    const st = ui.state.value, th = ui.th.value/100; let level = 0;
+    if (st === 'idle') level = .2; if (st === 'run' || st === 'b1' || st === 'b2' || st === 'b3') level = .25 + .75*th;
+    if (st === 'starve'){ const p = (T % 4.5)/3; level = p < 1 ? (.25 + .75*th)*(1 - p) : 0; }
+    const dead = st === 'dead', broken = dead && (T % 4) > 2.2; if (dead && !broken) level = .25 + .75*th;
+    const band = st === 'b1' ? 1 : st === 'b2' ? 2 : st === 'b3' ? 3 : 0, flick = st === 'starve' ? (Math.sin(T*23)*Math.sin(T*7) > 0 ? 1 : .2) : .9 + .1*Math.sin(T*17);
+    if (!drag && !reduce) yaw += Math.sin(T*.25)*dt*.05; world.rotation.y = yaw;
+    for (const r of rigs){
+      r.outer.visible = !broken; r.cb.update(level, flick);
+      for (let b=0;b<3;b++) for (const o of r.cb.overlays[b]) o.visible = band === b + 1;
+      for (const s of r.cb.stacks){ const p = new THREE.Vector3(s[0]*P, s[1]*P, s[2]*P); r.cb.g.localToWorld(p);
+        if (!broken && level > .05 && Math.random() < dt*(2 + 8*level)) puff(p.x, p.y, p.z, st === 'starve' ? 0x141416 : 0xb4b8be, .14 + .18*level, 1.6, new THREE.Vector3(-.1, .6 + .8*level, 0), .45, 2.2);
+        if (!broken && level > .8 && Math.random() < dt*12) puff(p.x, p.y + .05, p.z, 0x9fc8ff, .12, .3, new THREE.Vector3(0, 1.2, 0), .5, .4); }
+      const c = new THREE.Vector3(); r.outer.getWorldPosition(c);
+      if (!broken && band >= 2 && Math.random() < dt*(band === 2 ? 5 : 8)) puff(c.x, c.y + .9, c.z, band === 2 ? 0x8d9199 : 0x18181a, .35, 2.2, new THREE.Vector3(0, .5, 0), .7, 1.6);
+      if (!broken && band === 1 && Math.random() < dt*.8) for (let i=0;i<5;i++) bit(c.x, c.y + .6, c.z + .3, 0xfff2c0, .03, (Math.random()-.5)*2, 1 + Math.random(), (Math.random()-.5)*2, .5);
+      if (dead){ if (broken && !r.burst){ r.burst = true; for (let i=0;i<20;i++) bit(c.x, c.y + .5, c.z, [0x586135, 0x9fc8ff, 0x555c65, 0xd2a514][i%4], .07, (Math.random()-.5)*3, 1 + Math.random()*2.5, (Math.random()-.5)*3, 1.4); } if (!broken) r.burst = false; }
+    }
+    for (let i=sprites.length-1;i>=0;i--){ const p = sprites[i]; p.age += dt; const kk = p.age/p.life; p.sp.position.addScaledVector(p.v, dt); const sc = p.size*(1 + kk*p.grow); p.sp.scale.set(sc, sc, 1); p.sp.material.opacity = p.op*(1 - kk); if (kk >= 1){ scene.remove(p.sp); p.sp.material.dispose(); sprites.splice(i, 1); } }
+    for (let i=bits.length-1;i>=0;i--){ const p = bits[i]; p.age += dt; p.v.y -= 9*dt; p.b.position.addScaledVector(p.v, dt); if (p.b.position.y < .03){ p.b.position.y = .03; p.v.multiplyScalar(.3); } if (p.age >= p.life){ scene.remove(p.b); p.b.geometry.dispose(); p.b.material.dispose(); bits.splice(i, 1); } }
+    const halfW = (n + 1.8) + n/2 + .6, tH = Math.tan(camera.fov*Math.PI/360), dist = Math.max(halfW/(tH*camera.aspect), 1.6/tH*.62)*.78 + .8;
+    camera.position.set(0, .9 + dist*.25, dist); camera.lookAt(0, .55, 0);
+    renderer.render(scene, camera); requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>

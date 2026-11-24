@@ -1,0 +1,297 @@
+<title>Part Variant Roster</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* MD-1b for BSP-Mobile: the variant roster (DS7, DS21). Every part family's compact block, its grow-to-fit form and its
+   single-purpose variants, for the owner's approval before any family's three mock-ups. The 3D stage shows the
+   grow-to-fit rule on massing blocks coloured by tile piece (not the final look): pick a family, drag the sizes, and
+   each tile takes its piece from its place in the box. Layout: a dark workshop board; the stage first, then the roster
+   table by section, then the shared rules and the open questions. */
+:root{
+  --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --fg:#e8eaf0; --muted:#9aa3b5; --acc:#19d3b0; --warn:#ffd23a; --stage:#0b0d11; --stage-hi:#262b36;
+  --display:"Oswald","Arial Narrow",system-ui,sans-serif; --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace; color-scheme:dark;
+}
+@media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){ --bg:#f3f1ea; --panel:#ffffff; --line:#d9d4c7; --fg:#1a1b20; --muted:#5f6472; --acc:#0c8f78; --warn:#9a6a00; --stage:#1a1d24; --stage-hi:#343a47; color-scheme:light; } }
+:root[data-theme="light"]{ --bg:#f3f1ea; --panel:#ffffff; --line:#d9d4c7; --fg:#1a1b20; --muted:#5f6472; --acc:#0c8f78; --warn:#9a6a00; --stage:#1a1d24; --stage-hi:#343a47; color-scheme:light; }
+:root[data-theme="dark"]{ --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --fg:#e8eaf0; --muted:#9aa3b5; --acc:#19d3b0; --warn:#ffd23a; --stage:#0b0d11; --stage-hi:#262b36; color-scheme:dark; }
+body{ background:var(--bg); color:var(--fg); font-family:var(--body); font-size:14px; line-height:1.5; }
+.wrap{ max-width:1100px; margin:0 auto; padding-block:28px 56px; padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px)); display:flex; flex-direction:column; gap:22px; }
+h1{ font-family:var(--display); font-weight:600; letter-spacing:.02em; font-size:clamp(22px,3.4vw,30px); margin:0; text-wrap:balance; }
+h2{ font-family:var(--display); font-weight:400; letter-spacing:.03em; font-size:19px; margin:0; }
+.lede{ color:var(--muted); margin:0; max-width:80ch; }
+.card{ background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:14px; display:flex; flex-direction:column; gap:12px; min-width:0; }
+.card p{ margin:0; color:var(--muted); font-size:13px; max-width:92ch; }
+.card p b{ color:var(--fg); font-weight:500; }
+.view3d{ width:100%; max-width:100%; aspect-ratio:2.3/1; display:block; border-radius:4px; background:radial-gradient(ellipse at 50% 85%, var(--stage-hi) 0%, var(--stage) 70%); touch-action:none; cursor:grab; }
+.controls{ display:flex; flex-wrap:wrap; gap:10px 20px; align-items:center; font-size:13px; color:var(--muted); }
+.controls label{ display:flex; align-items:center; gap:8px; }
+.controls select{ font:inherit; background:var(--panel); color:var(--fg); border:1px solid var(--line); border-radius:4px; padding:3px 6px; }
+.controls input[type=range]{ width:120px; accent-color:var(--acc); }
+.controls output{ color:var(--fg); font-family:var(--mono); min-width:2ch; font-variant-numeric:tabular-nums; }
+.controls label.off{ opacity:.35; }
+:focus-visible{ outline:2px solid var(--acc); outline-offset:2px; }
+.legend{ display:flex; flex-wrap:wrap; gap:6px 16px; font-size:12px; color:var(--muted); }
+.legend span{ display:flex; align-items:center; gap:6px; }
+.legend i{ width:12px; height:12px; border-radius:2px; display:block; }
+#famNote{ color:var(--fg); font-size:13px; }
+.tablewrap{ overflow-x:auto; }
+table{ border-collapse:collapse; font-size:13px; width:100%; min-width:860px; }
+th,td{ border:1px solid var(--line); padding:6px 9px; text-align:left; vertical-align:top; }
+th{ color:var(--muted); font-weight:500; }
+td:first-child{ color:var(--fg); }
+td small{ color:var(--muted); display:block; font-size:11px; }
+tr.sec td{ background:transparent; color:var(--acc); font-family:var(--display); letter-spacing:.04em; font-size:14px; border-left:none; border-right:none; padding-top:12px; }
+.grow{ color:var(--acc); }
+ol{ margin:0; padding-left:22px; } ol li{ margin-bottom:7px; max-width:92ch; } ol b{ color:var(--fg); }
+@media (max-width:600px){ .view3d{ aspect-ratio:1.3/1; } }
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Every part family: compact, grown, and built for a job</h1>
+  <p class="lede">MD-1b (DS7, DS21). The roster says which variants each family gets before any of them is designed: a <b>compact</b> one-block part, a <b>grow-to-fit</b> form where the shape allows it (tiles join into any box you place, up to a cap per tier), and <b>purpose</b> variants built for one job. Round discs (propellers, rotors, wheels, gyro rings) keep fixed sizes. The stage below shows the grow rule on massing blocks coloured by tile piece. These are shapes, not looks: each family's three look mock-ups come in MD-2 onward.</p>
+</header>
+
+<section class="card">
+  <h2>Grow to fit, live</h2>
+  <div class="controls">
+    <label for="fam">Family <select id="fam">
+      <option value="liftfan">Lift Fan panel (jets)</option>
+      <option value="jet">Built Jet (jets)</option>
+      <option value="engine">Inline / V Engine</option>
+      <option value="paddle">Paddlewheel (width)</option>
+      <option value="balloon">Balloon envelope</option>
+      <option value="pontoon">Pontoon float</option>
+      <option value="wing">Wing</option>
+      <option value="tank">Fuel Tank</option>
+      <option value="firebox">Boiler Firebox</option>
+      <option value="throttle">Throttle bank</option>
+    </select></label>
+    <label for="sw" id="lw">Wide <input id="sw" type="range" min="1" max="9" value="5"><output id="ow">5</output></label>
+    <label for="sh" id="lh">Tall <input id="sh" type="range" min="1" max="5" value="1"><output id="oh">1</output></label>
+    <label for="sl" id="ll">Long <input id="sl" type="range" min="1" max="9" value="5"><output id="ol">5</output></label>
+  </div>
+  <canvas class="view3d" id="stage" aria-label="Grow-to-fit demonstration"></canvas>
+  <div class="legend" id="legend"></div>
+  <p id="famNote"></p>
+</section>
+
+<section class="card">
+  <h2>The roster</h2>
+  <p>P1 families first, in the order they will be designed. <span class="grow">Teal</span> marks a grow-to-fit form. Tier follows DS18 and the style DS22.</p>
+  <div class="tablewrap">
+  <table>
+    <tr><th>Family</th><th>Tier</th><th>Compact</th><th>Grow to fit</th><th>Built for a job</th></tr>
+    <tr class="sec"><td colspan="5">Propulsion (MD-2)</td></tr>
+    <tr><td>Mobile Engine <small>B1.1</small></td><td>T1 steam</td><td>Compact Engine 1×1×1, one cylinder</td><td class="grow">Inline Engine 1×1×N, one cylinder per tile; V-Engine 2×1×N, two banks</td><td>None: it drives the propeller or paddlewheel on its shaft</td></tr>
+    <tr><td>Air Propeller <small>B1.3</small></td><td>T1 wood, T2 metal</td><td>none</td><td>none (a round disc stays fixed)</td><td>Light 3×3, two blades · Heavy 5×5, three blades · Contra-rotating 5×5, two discs turning opposite ways (T2), with no twist on the construct</td></tr>
+    <tr><td>Paddlewheel <small>B1.4</small></td><td>T1</td><td>none</td><td class="grow">Diameter 3 or 5, width along the axle 1 to N</td><td>Paddle box, the half-round housing, as a cover over any wheel</td></tr>
+    <tr><td>Marine Propeller <small>B1.5</small></td><td>T2+</td><td>Screw 1×1×1, three blades</td><td>none</td><td>Large Screw 3×3 · Ducted Screw 3×3 in a nozzle ring (T3, strong at low speed) · Azimuth Pod 1×2, a screw on a pod that turns with A and D (T3–T4)</td></tr>
+    <tr><td>Jets <small>B1.6</small></td><td>T3–T4</td><td>Small Jet 1×1×1 (exists)</td><td class="grow">Built Jet: width and height 1 to N, length 2 to N. 2 long is intake and turbine with a Combustion Chamber installed inside; 3 long adds a combustion block; 4 long and more adds a nozzle and further combustion segments (DS23). A square intake has one round fan, an oblong one a 1×1 fan per tile (DS25) · Lift Fan: a flat panel, any width and length, 1 or 2 thick; fans as big as fit, a 2-thick panel's fans deeper, not stacked (DS24)</td><td>Vectoring Nozzle: a nozzle that swings with the controls, fitted to any built jet (the 1×1×2 with one is the old Vector Thruster idea)</td></tr>
+    <tr><td>Lift Rotor <small>B1.7</small></td><td>T3, T4 ducted</td><td>none</td><td>none (round)</td><td>Rotor, four blades 5 wide on a 2×2 hub · Coaxial Rotor, two rotors stacked turning opposite ways (heavy lift, no twist) · Ducted Fan 5×5 in a ring (T4)</td></tr>
+    <tr class="sec"><td colspan="5">Lift and buoyancy (MD-3)</td></tr>
+    <tr><td>Balloon <small>B2.1</small></td><td>T1 canvas, T2 doped silver</td><td>Gas Cell 1×1×1</td><td class="grow">Envelope: any box of balloon tiles joins into one netted envelope</td><td>Rigid Cell (T2–T3): gas cells inside a girder frame, slower to deflate when holed</td></tr>
+    <tr><td>Pontoon <small>B2.3</small></td><td>T1 barrel, T2–T3 steel</td><td>Barrel 1×1×1</td><td class="grow">Float: any box of tiles joins into one float, with a bow and a stern</td><td>Landing Float (P2, your water landing gear): a stepped float on struts, 1 or 2 wide, any length</td></tr>
+    <tr class="sec"><td colspan="5">Control surfaces and stability (MD-4)</td></tr>
+    <tr><td>Wing <small>B3.1</small></td><td>T1–T4</td><td>Wing slab 1×1</td><td class="grow">Span by chord: tiles join into one wing, with a leading edge, a trailing edge and tips</td><td>none</td></tr>
+    <tr><td>Rudder, Elevator, Flap <small>B3.2</small></td><td>T1+</td><td>One tile each</td><td class="grow">The hinge line grows to N tiles long and 1 or 2 deep, and the whole surface moves as one</td><td>Ship's Rudder (T1, water), a tall board 1×2 or 1×3 at the stern</td></tr>
+    <tr><td>Gyro Stabiliser <small>B3.3</small></td><td>T2+</td><td>Gyro 1×1×1</td><td>none (rings stay fixed)</td><td>Large Gyro 3×3×3, its rings visible in an open frame (much stronger) · Control Moment Gyro 2×2×2 with a glowing core (T4)</td></tr>
+    <tr class="sec"><td colspan="5">Fuel and power (MD-5)</td></tr>
+    <tr><td>Fuel Tank <small>B5.1</small></td><td>T1–T4</td><td>Tank 1×1×1</td><td class="grow">Square base 1 to N wide, any height, as Create's tanks grow; the sight glass runs the full height</td><td>Pressure Sphere 3×3×3 (T4)</td></tr>
+    <tr><td>Fuel Line <small>B5.2</small></td><td>T1+</td><td>Line, joins its neighbours</td><td class="grow">Runs any length and turns any corner</td><td>Valve (a lever shuts it) · Junction · Flow Gauge · Armoured Line (T4)</td></tr>
+    <tr><td>Firebox <small>B5.3</small></td><td>T1</td><td>Firebox 1×1×1</td><td class="grow">Boiler Firebox: 2×2 base, 1 to N tall, one door per front tile, more grates and more output</td><td>none</td></tr>
+    <tr><td>Combustor <small>B5.4</small></td><td>T2–T3</td><td>Combustor 1×1×1</td><td class="grow">Combustion Bank: a row of cells sharing one intake manifold and a stack per cell</td><td>none</td></tr>
+    <tr><td>Power Coupling <small>B5.5</small></td><td>all</td><td>Coupling 1×1×1</td><td>none</td><td>Heavy Coupling 2×2×1, more cable ports, more throughput</td></tr>
+    <tr><td>Drive Coupling <small>B5.6</small></td><td>all</td><td>Coupling 1×1×1</td><td>none</td><td>Gearbox Coupling 2×2×2, up to four shafts in</td></tr>
+    <tr class="sec"><td colspan="5">Controls (MD-6)</td></tr>
+    <tr><td>Helm <small>B6.1</small></td><td>a look per tier</td><td>Helm 1×1</td><td>none</td><td>Bridge Console 3×1 (T3–T4): the helm with gauges and screens either side</td></tr>
+    <tr><td>Throttle <small>B6.2</small></td><td>all</td><td>Lever 1×1</td><td class="grow">Throttle Bank: levers side by side, 1 to N, one channel each (your F1: one per engine or one for several)</td><td>Dual Throttle 1×1, two levers</td></tr>
+    <tr><td>Mobile Core <small>B8</small></td><td>a look per tier</td><td>One block</td><td>none</td><td>None: there is one per construct, so its look grows with tier instead of size</td></tr>
+    <tr class="sec"><td colspan="5">Later (P2 and P3, named now so the plan is whole)</td></tr>
+    <tr><td colspan="5">Radial Engine 3×3×1 and twin-row 3×3×2 · RCS Thruster single and a 2×2 corner cluster · Wheels small, medium, large (DS13) · Track grows along its length, 1 or 2 wide · Landing Leg · Balloon Burner single and ring · Accumulator cell and grown bank · Frame grows like a girder · Hull Plating per tier · Reactor grows 3×3×3 to 5×5×5 · Levitator 1×1×1 and a 3×3×3 cage · Landing Pad grows · Landing Float</td></tr>
+  </table>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Rules every grown part follows</h2>
+  <ol>
+    <li><b>A box, nothing else</b>: tiles join only into a full box (no L shapes), except wings, hinge lines and fuel lines, which follow their run.</li>
+    <li><b>Same family, same tier</b>: a T3 tile never joins a T4 tile, so a grown part always wears one tier's style.</li>
+    <li><b>Each tile's model comes from its place</b>: corner, edge, face or middle, and for a jet its job along the length. The baked slices (DS9) make that a set of models per piece, written by the generator.</li>
+    <li><b>Formed or loose</b>: a box that is not complete shows the loose-tile look (A2's unformed state), so a player can see at once that a part is unfinished.</li>
+    <li><b>Caps per tier</b>: the largest box each tier allows, and how output grows with tiles, are the physics conversation's numbers (request DR2).</li>
+  </ol>
+</section>
+
+<section class="card">
+  <h2>Decided on this page</h2>
+  <ol>
+    <li><b>Built jet length (DS23).</b> 2 long and up. A stage that is not there as a block is installed inside as an item, so a small jet still takes the parts that keep it balanced: the 1×1×2 jet is intake and turbine with a Combustion Chamber inside, seen through a hatch. Today's Medium 2×2×3 and Large 3×3×5 are simply built jets of those sizes.</li>
+    <li><b>Lift fan layout (DS24).</b> Fans as big as fit, repeated along the long side, housing plates over spare rows. At 2 thick the fan gets deeper, not a second fan.</li>
+    <li><b>Oblong jets (DS25).</b> Fans never stretch: a square intake has one round fan, an oblong intake a 1×1 fan in every intake tile.</li>
+  </ol>
+</section>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+  'use strict';
+  const C = { frame:0x7d8796, edge:0x9aa3b1, corner:0x5c6573, plate:0x4b5260, duct:0x2c3440, fan:0xc9d2de,
+    intake:0x3fb6d8, combust:0xff8a2a, turbine:0xa189d4, nozzle:0xd8483a, crank:0xb8902a, cylinder:0x8a6038, tail:0x5e4415,
+    hub:0xb8902a, bearing:0x6d3519, paddle:0x8a6038, env:0xd9cdb0, envEdge:0xbfae86, envCorner:0x9c8a62,
+    bow:0x6a7c8a, mid:0x8fa3b2, stern:0x55616c, lead:0xdfe3e8, trail:0x9aa3b1, tip:0x19d3b0, root:0xbcc2c8,
+    base:0x606269, wall:0xb0622f, top:0x8f4a22, window:0x6fd0ff, door:0xff8a2a, grate:0x3a3b40,
+    lever:0xd8322c, endcap:0x454b53, rail:0x67713f, hatch:0xffd23a };
+  const NAMES = { frame:'housing edge', corner:'housing corner', plate:'housing plate', duct:'fan duct', fan:'fan (renderer)',
+    intake:'intake', combust:'combustion', turbine:'turbine', nozzle:'nozzle', crank:'crank end (output shaft)', cylinder:'cylinder', tail:'tail with flywheel',
+    hub:'hub tile', bearing:'axle bearing', paddle:'paddles (renderer)', env:'envelope face', envEdge:'envelope edge', envCorner:'envelope corner',
+    bow:'bow', mid:'middle', stern:'stern', lead:'leading edge', trail:'trailing edge', tip:'tip', root:'span',
+    base:'base', wall:'wall', top:'top', window:'sight glass', door:'firebox door', grate:'grate',
+    lever:'lever (renderer)', endcap:'end cap', rail:'quadrant', hatch:'hatch onto the installed Combustion Chamber' };
+
+  // each family: slider ranges, labels, a note, and a builder that returns tiles {x,y,z,piece} plus moving extras
+  const FAM = {
+    liftfan:{ w:[1,9,5], h:[1,2,1], l:[1,9,5], lab:['Wide','Thick','Long'], note:'A flat panel that pushes along its axis; laid face down it lifts. Fans are as big as the short side allows, repeated along the long side; spare rows become housing plates. A 2-thick panel keeps one fan per square but makes it deeper (taller blades, a longer hub) for more lift from the same deck area (DS24). Your 1 × 5 × 5 and 2 × 5 × 5 examples.' },
+    jet:{ w:[1,4,3], h:[1,4,3], l:[2,9,5], lab:['Wide','Tall','Long'], note:'Built in order from the intake. 2 long: intake and turbine, with a Combustion Chamber installed inside as an item (seen through the hatch). 3 long: intake, combustion, turbine. 4 long and more: a nozzle block, and every extra tile is another combustion segment (DS23). A square intake has one round fan; an oblong intake has a 1 × 1 fan in every intake tile, so fans never stretch (DS25). An oblong jet ends in a flat, wide exhaust.' },
+    engine:{ w:[1,2,1], h:[1,1,1], l:[1,6,4], lab:['Banks','Tall','Cylinders'], note:'An inline engine is one cylinder per tile; two wide makes a V with two banks. The crank end carries the output shaft that drives the propeller or paddlewheel in line with it; pistons pump in firing order.' },
+    paddle:{ w:[1,7,3], h:[3,5,3], l:[1,1,1], lab:['Width (axle)','Diameter','—'], note:'The wheel stays round, so its diameter is 3 or 5; its width grows along the axle. Side wheels are narrow, a stern wheel is wide. A paddle box cover fits over any of them.' },
+    balloon:{ w:[1,7,4], h:[1,5,3], l:[1,9,6], lab:['Wide','Tall','Long'], note:'Any box of balloon tiles joins into one envelope: connected textures merge the faces, rope netting runs over the top, and rigging drops to the hull below. A holed tile sags; a popped one breaks the box into loose cells.' },
+    pontoon:{ w:[1,4,1], h:[1,2,1], l:[1,9,5], lab:['Wide','Tall','Long'], note:'Tiles join into one float with a bow and a stern; a row of barrels at T1, a riveted steel float at T2 and T3.' },
+    wing:{ w:[1,9,6], h:[1,1,1], l:[1,3,2], lab:['Span','—','Chord'], note:'Wing slabs join along the span and the chord into one wing, with a rounded leading edge, a thin trailing edge and tips at the ends.' },
+    tank:{ w:[1,3,2], h:[1,6,3], l:[1,3,2], lab:['Base','Tall','—'], note:'A square base 1 to 3 wide and any height, as Create’s tanks grow. The sight glass runs the full height on the front so the level reads at a glance.' },
+    firebox:{ w:[2,2,2], h:[1,4,2], l:[2,2,2], lab:['Base','Tall','—'], note:'A 2 × 2 base that grows upward; every front tile gets its own door onto the coal bed, and the grates stack inside.' },
+    throttle:{ w:[1,8,4], h:[1,1,1], l:[1,1,1], lab:['Levers','—','—'], note:'Levers side by side in one housing, each bound to its own channel; the end caps carry the name plates.' }
+  };
+
+  function build(f, W, H, L){
+    const t = [], extra = [];
+    const add = (x, y, z, piece, sx, sy, sz) => t.push({ x, y, z, piece, sx, sy, sz });
+    if (f === 'liftfan'){
+      const s = Math.min(W, L), along = W >= L ? 'x' : 'z', n = Math.floor(Math.max(W, L)/s);
+      const covered = (x, z) => { const a = along === 'x' ? x : z, b = along === 'x' ? z : x; const k = Math.floor(a/s); if (k >= n) return false; const cx = k*s + s/2 - .5, cb = s/2 - .5; const ca = a; return Math.hypot(ca - cx, b - cb) <= s/2 - .15 || s <= 2; };
+      // housing tiles fill every layer; a duct tile is open, with only a grille plate at the bottom of the panel
+      for (let y=0;y<H;y++) for (let x=0;x<W;x++) for (let z=0;z<L;z++){
+        const edge = x === 0 || z === 0 || x === W-1 || z === L-1, corner = (x === 0 || x === W-1) && (z === 0 || z === L-1);
+        const inFan = covered(x, z) && !(corner && s > 2);
+        if (inFan){ if (y === 0) add(x, 0, z, 'duct', 1, .25, 1); continue; }
+        add(x, y, z, corner ? 'corner' : edge ? 'frame' : 'plate', 1, 1, 1);
+      }
+      for (let k=0;k<n;k++){ const c = along === 'x' ? [k*s + s/2 - .5, (L-1)/2] : [(W-1)/2, k*s + s/2 - .5]; extra.push({ kind:'fan', x:c[0], y:(H-1)/2, z:c[1], r:s*.46, axis:'y', depth:H }); }
+    } else if (f === 'jet'){
+      const piece = z => z === 0 ? 'intake' : L === 2 ? 'turbine' : z === L-1 ? (L === 3 ? 'turbine' : 'nozzle') : z === L-2 && L >= 4 ? 'turbine' : 'combust';
+      for (let z=0;z<L;z++) for (let x=0;x<W;x++) for (let y=0;y<H;y++) add(x, y, z, piece(z), 1, 1, 1);
+      if (L === 2) extra.push({ kind:'hatch', x:(W-1)/2, y:H - .5, z:1 });
+      if (W === H) extra.push({ kind:'fan', x:(W-1)/2, y:(H-1)/2, z:-.55, r:W*.46, axis:'z' });
+      else for (let x=0;x<W;x++) for (let y=0;y<H;y++) extra.push({ kind:'fan', x, y, z:-.55, r:.44, axis:'z' });
+      extra.push({ kind:'glow', x:(W-1)/2, y:(H-1)/2, z:L-.45, w:W*.8, h:H*.8, round:W === H });
+    } else if (f === 'engine'){
+      for (let x=0;x<W;x++) for (let z=0;z<L;z++){ const piece = L === 1 ? 'cylinder' : z === 0 ? 'crank' : z === L-1 ? 'tail' : 'cylinder'; add(x, 0, z, piece, .9, .9, .95); if (piece !== 'crank' || L === 1) extra.push({ kind:'piston', x, y:.45, z, phase:(z*2.1 + x*Math.PI) }); }
+      extra.push({ kind:'shaft', x:(W-1)/2, y:0, z:-.75 });
+    } else if (f === 'paddle'){
+      for (let x=0;x<W;x++) add(x, 0, 0, x === 0 || x === W-1 ? 'bearing' : 'hub', 1, .6, .6);
+      extra.push({ kind:'paddle', x:(W-1)/2, y:0, z:0, r:H/2, w:W });
+    } else if (f === 'balloon'){
+      for (let x=0;x<W;x++) for (let y=0;y<H;y++) for (let z=0;z<L;z++){ const ex = x === 0 || x === W-1, ey = y === 0 || y === H-1, ez = z === 0 || z === L-1; const c = (ex?1:0) + (ey?1:0) + (ez?1:0);
+        if (c === 0) continue; add(x, y, z, c >= 3 ? 'envCorner' : c === 2 ? 'envEdge' : 'env', 1, 1, 1); }
+    } else if (f === 'pontoon'){
+      for (let x=0;x<W;x++) for (let y=0;y<H;y++) for (let z=0;z<L;z++) add(x, y, z, L === 1 ? 'mid' : z === 0 ? 'bow' : z === L-1 ? 'stern' : 'mid', 1, 1, 1);
+    } else if (f === 'wing'){
+      for (let x=0;x<W;x++) for (let z=0;z<L;z++){ const piece = (x === 0 || x === W-1) && W > 1 ? 'tip' : z === 0 ? 'lead' : z === L-1 ? 'trail' : 'root'; add(x, 0, z, piece, 1, .45, 1); }
+    } else if (f === 'tank'){
+      for (let x=0;x<W;x++) for (let z=0;z<W;z++) for (let y=0;y<H;y++){ const piece = y === 0 ? 'base' : y === H-1 && H > 1 ? 'top' : (z === W-1 && x === Math.floor((W-1)/2)) ? 'window' : 'wall'; add(x, y, z, piece, 1, 1, 1); }
+    } else if (f === 'firebox'){
+      for (let x=0;x<2;x++) for (let z=0;z<2;z++) for (let y=0;y<H;y++) add(x, y, z, z === 1 ? 'door' : 'grate', 1, 1, 1);
+      extra.push({ kind:'stack', x:.5, y:H - .5 + .7, z:0 });
+    } else if (f === 'throttle'){
+      for (let x=0;x<W;x++){ add(x, 0, 0, W > 1 && (x === 0 || x === W-1) ? 'endcap' : 'rail', 1, .55, 1); extra.push({ kind:'lever', x, y:0, z:0, phase:x }); }
+    }
+    return { t, extra };
+  }
+
+  // ---- three.js stage ---------------------------------------------------------------------------------------------
+  const ui = { fam:document.getElementById('fam'), w:document.getElementById('sw'), h:document.getElementById('sh'), l:document.getElementById('sl'),
+    ow:document.getElementById('ow'), oh:document.getElementById('oh'), ol:document.getElementById('ol'), lw:document.getElementById('lw'), lh:document.getElementById('lh'), ll:document.getElementById('ll'),
+    legend:document.getElementById('legend'), note:document.getElementById('famNote') };
+  if (typeof THREE === 'undefined'){ ui.note.textContent = 'The 3D stage needs three.js from cdnjs, which did not load.'; return; }
+  const cv = document.getElementById('stage');
+  const renderer = new THREE.WebGLRenderer({ canvas:cv, antialias:true, alpha:true }); renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, 2.3, .1, 300);
+  scene.add(new THREE.AmbientLight(0xffffff, .55)); const sun = new THREE.DirectionalLight(0xffffff, .8); sun.position.set(-5, 10, 7); scene.add(sun);
+  const fill = new THREE.DirectionalLight(0x9fb4ff, .3); fill.position.set(6, 3, -6); scene.add(fill);
+  const grid = new THREE.GridHelper(30, 30, 0x3a4150, 0x262b36); scene.add(grid);
+  let group = new THREE.Group(), movers = [];
+  scene.add(group);
+  const edgeMat = new THREE.LineBasicMaterial({ color:0x0b0d11, transparent:true, opacity:.55 });
+  function std(c){ return new THREE.MeshStandardMaterial({ color:c, roughness:.65, metalness:.2 }); }
+
+  function rebuild(){
+    const f = ui.fam.value, F = FAM[f];
+    for (const [k, i] of [['w',0],['h',1],['l',2]]){ const r = F[k], el = ui[k]; el.min = r[0]; el.max = r[1]; if (+el.value < r[0] || +el.value > r[1] || el.dataset.fam !== f){ el.value = r[2]; } el.dataset.fam = f; ui['l'+k].classList.toggle('off', r[0] === r[1]); el.disabled = r[0] === r[1];
+      ui['l'+k].firstChild.textContent = F.lab[i] + ' '; ui['o'+k].textContent = el.value; }
+    const W = +ui.w.value, H = +ui.h.value, L = +ui.l.value;
+    scene.remove(group); group = new THREE.Group(); movers = [];
+    const { t, extra } = build(f, W, H, L), used = new Set();
+    for (const p of t){ used.add(p.piece);
+      const geo = new THREE.BoxGeometry(p.sx*.98, p.sy*.98, p.sz*.98), m = new THREE.Mesh(geo, std(C[p.piece]));
+      // a lift fan's duct tile is open above: only its bottom grille plate is solid, so the fan shows
+      const yOff = f === 'liftfan' && p.sy < 1 ? p.sy/2 - .5 : 0;
+      m.position.set(p.x, p.y + .5 + yOff, p.z); group.add(m);
+      const e = new THREE.LineSegments(new THREE.EdgesGeometry(geo), edgeMat); e.position.copy(m.position); group.add(e);
+    }
+    for (const x of extra){
+      if (x.kind === 'fan'){ used.add('fan'); const fan = new THREE.Group(); const n = x.r < .6 ? 8 : 12, deep = x.depth || 1;
+        // a deeper fan (DS24) has taller blades along its axis and a longer hub, never a second stage
+        for (let i=0;i<n;i++){ const b = new THREE.Mesh(new THREE.BoxGeometry(x.r*.22, x.r*.82, .04 + (deep - 1)*.55), std(C.fan)); b.position.y = x.r*.5; b.rotation.y = .5/deep; const a = new THREE.Group(); a.add(b); a.rotation.z = i*Math.PI*2/n; fan.add(a); }
+        const hub = new THREE.Mesh(new THREE.CylinderGeometry(x.r*.16, x.r*.16, .12 + (deep - 1)*.8, 8), std(0xeef1f5)); hub.rotation.x = Math.PI/2; fan.add(hub);
+        const holder = new THREE.Group(); holder.add(fan);
+        if (x.axis === 'y') holder.rotation.x = -Math.PI/2;
+        holder.position.set(x.x, x.y + .5, x.z);
+        group.add(holder); movers.push({ o:fan, kind:'spin', rate:6 }); }
+      if (x.kind === 'hatch'){ used.add('hatch'); const h = new THREE.Mesh(new THREE.BoxGeometry(.5, .06, .5), std(C.hatch)); h.position.set(x.x, x.y + .53, x.z); group.add(h);
+        const core = new THREE.Mesh(new THREE.BoxGeometry(.3, .02, .3), new THREE.MeshBasicMaterial({ color:0xff8a2a })); core.position.set(x.x, x.y + .57, x.z); group.add(core); movers.push({ o:core, kind:'pulse' }); }
+      if (x.kind === 'glow'){ const g = new THREE.Mesh(x.round ? new THREE.CircleGeometry(Math.min(x.w, x.h)/2, 8, Math.PI/8) : new THREE.PlaneGeometry(x.w, x.h*.5), new THREE.MeshBasicMaterial({ color:0xff9a2a, side:THREE.DoubleSide }));
+        g.position.set(x.x, x.y + .5, x.z); group.add(g); movers.push({ o:g, kind:'pulse' }); }
+      if (x.kind === 'piston'){ const p = new THREE.Mesh(new THREE.BoxGeometry(.32, .5, .32), std(0xc9d2de)); p.position.set(x.x, x.y + .8, x.z); group.add(p); movers.push({ o:p, kind:'piston', base:x.y + .8, phase:x.phase }); }
+      if (x.kind === 'shaft'){ const s = new THREE.Mesh(new THREE.CylinderGeometry(.09, .09, .6, 8), std(0xb8902a)); s.rotation.x = Math.PI/2; s.position.set(x.x, .45, x.z + .2); group.add(s); movers.push({ o:s, kind:'roll' }); }
+      if (x.kind === 'paddle'){ used.add('paddle'); const wheel = new THREE.Group(); const n = 8;
+        for (let i=0;i<n;i++){ const b = new THREE.Mesh(new THREE.BoxGeometry(x.w*.94, .08, x.r*.42), std(C.paddle)); b.position.z = x.r*.76; const a = new THREE.Group(); a.add(b); a.rotation.x = i*Math.PI*2/n; wheel.add(a); }
+        for (const side of [-1, 1]){ const rim = new THREE.Mesh(new THREE.TorusGeometry(x.r*.95, .05, 6, 8), std(0x3a3b40)); rim.rotation.y = Math.PI/2; rim.position.x = side*x.w*.47; wheel.add(rim); }
+        wheel.position.set(x.x, x.r, x.z); group.add(wheel); movers.push({ o:wheel, kind:'roll', rate:1.2 });
+        group.children.forEach(c => { if (c.position.y < 1 && c !== wheel) c.position.y += x.r - .5; }); }
+      if (x.kind === 'stack'){ const s = new THREE.Mesh(new THREE.BoxGeometry(.5, 1, .5), std(0x2a2b2f)); s.position.set(x.x, x.y + .3, x.z); group.add(s); }
+      if (x.kind === 'lever'){ used.add('lever'); const pivot = new THREE.Group(); const arm = new THREE.Mesh(new THREE.BoxGeometry(.12, .7, .12), std(0x9aa3b1)); arm.position.y = .35; const knob = new THREE.Mesh(new THREE.BoxGeometry(.24, .2, .24), std(C.lever)); knob.position.y = .72; pivot.add(arm); pivot.add(knob); pivot.position.set(x.x, .55, x.z); group.add(pivot); movers.push({ o:pivot, kind:'lever', phase:x.phase }); }
+    }
+    // centre the build on the grid and frame it
+    const box = new THREE.Box3().setFromObject(group), c = box.getCenter(new THREE.Vector3()), s = box.getSize(new THREE.Vector3());
+    group.position.set(-c.x, -box.min.y, -c.z); scene.add(group);
+    const span = Math.max(s.x, s.z, s.y*1.6, 3);
+    const flat = f === 'liftfan' || f === 'wing';           // flat parts read best from above
+    camDist = span*(flat ? 1.5 : 1.9) + 3; camH = span*(flat ? 1.7 : .9) + 1.5; lookY = s.y*.45;
+    ui.legend.innerHTML = [...used].map(p => `<span><i style="background:#${C[p].toString(16).padStart(6,'0')}"></i>${NAMES[p]}</span>`).join('');
+    ui.note.textContent = FAM[f].note + `  Shown: ${W} × ${H} × ${L}.`;
+  }
+  let camDist = 12, camH = 6, lookY = .5, yaw = .7, drag = null;
+  cv.addEventListener('pointerdown', e => { drag = { x:e.clientX, yaw }; cv.setPointerCapture(e.pointerId); cv.style.cursor = 'grabbing'; });
+  cv.addEventListener('pointermove', e => { if (drag) yaw = drag.yaw - (e.clientX - drag.x)*.01; });
+  const end = () => { drag = null; cv.style.cursor = 'grab'; }; cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+  for (const el of [ui.fam, ui.w, ui.h, ui.l]) el.addEventListener('input', rebuild);
+  function size(){ const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); camera.aspect = w/h; camera.fov = w/h < 1.8 ? 42 : 30; camera.updateProjectionMatrix(); }
+  window.addEventListener('resize', size); size(); rebuild();
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let last = performance.now(), T = 0;
+  function frame(now){ const dt = Math.min(.05, (now - last)/1000); last = now; T += dt*(reduce ? .2 : 1);
+    if (!drag && !reduce) yaw += dt*.08;
+    camera.position.set(Math.sin(yaw)*camDist, camH, Math.cos(yaw)*camDist); camera.lookAt(0, lookY, 0);
+    for (const m of movers){
+      if (m.kind === 'spin') m.o.rotation.z = T*m.rate;
+      if (m.kind === 'roll') m.o.rotation.x = T*(m.rate || 4);
+      if (m.kind === 'pulse') m.o.material.color.setRGB(1, .55 + Math.sin(T*8)*.08, .15);
+      if (m.kind === 'piston') m.o.position.y = m.base + Math.sin(T*6 + m.phase)*.12;
+      if (m.kind === 'lever') m.o.rotation.x = Math.sin(T*.8 + m.phase)*.5;
+    }
+    renderer.render(scene, camera); requestAnimationFrame(frame); }
+  requestAnimationFrame(frame);
+})();
+</script>

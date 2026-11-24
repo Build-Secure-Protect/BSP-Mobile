@@ -103,6 +103,7 @@ public final class PlanService {
         be.setPlanRunning(false, be.planNext());
         for (HelmBlockEntity h : HelmService.helmsOf(level, be.shipId())) {
             h.setAutopilot(false);
+            h.setAutoHoldY(Double.NaN);
         }
         if (be.isAssembled()) {
             ValkyrienSkiesBridge.setInputs(level.getServer(), be.shipId(), null, Inputs.NONE);
@@ -136,13 +137,19 @@ public final class PlanService {
             be.setPlanRunning(true, next);
             return;
         }
-        double cruiseY = -1;
-        if (be.cruise() > 0 && helm.parts().liftCapacity() > 0) {
-            int ground = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(pos.x), (int) Math.floor(pos.z));
-            cruiseY = Math.min(ground + be.cruise(), helm.ceiling());
+        // the cruise height above the highest ground ahead (D87), held by the flight computer rather than by keys
+        double hold = Double.NaN;
+        if (be.cruise() > 0 && helm.parts().hasLift()) {
+            Ground.Reading g = Ground.of(level, be.shipId());
+            if (!Double.isNaN(g.ahead())) {
+                hold = Math.min(g.ahead() + be.cruise(), helm.ceiling());
+            }
+        }
+        for (HelmBlockEntity h : helms) {
+            h.setAutoHoldY(hold);
         }
         int heading = HelmService.heading(level, be.shipId(), helm.facing());
-        Inputs in = Autopilot.steer(pos, heading < 0 ? 0 : heading, target, cruiseY, helm.parts().liftCapacity() > 0);
+        Inputs in = Autopilot.steer(pos, heading < 0 ? 0 : heading, target, -1, helm.parts().hasLift());
         ValkyrienSkiesBridge.setInputs(level.getServer(), be.shipId(), helm.facing(), in);
         if (c.parked()) {
             ValkyrienSkiesBridge.setParked(level, be.shipId(), false);

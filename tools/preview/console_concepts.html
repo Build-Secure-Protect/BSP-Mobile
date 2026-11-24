@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Damage Control Concepts</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* MB-15i mock-ups for BSP-Mobile: the Damage Control console (D93), the block and its screen, three of each, drawn at
+   twice the game's GUI scale in the BSP palette. Defaults taken under the owner's standing go (Look A, Layout 1). */
+:root{ --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --fg:#e8eaf0; --muted:#9aa3b5; --acc:#19d3b0;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif; color-scheme:dark; }
+@media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){ --bg:#f3f1ea; --panel:#fff; --line:#d9d4c7; --fg:#1a1b20; --muted:#5f6472; --acc:#0c8f78; color-scheme:light; } }
+:root[data-theme="light"]{ --bg:#f3f1ea; --panel:#fff; --line:#d9d4c7; --fg:#1a1b20; --muted:#5f6472; --acc:#0c8f78; color-scheme:light; }
+:root[data-theme="dark"]{ --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --fg:#e8eaf0; --muted:#9aa3b5; --acc:#19d3b0; color-scheme:dark; }
+body{ background:var(--bg); color:var(--fg); font-family:var(--body); margin:0; font-size:14px; line-height:1.5; }
+.wrap{ max-width:1100px; margin:0 auto; padding:28px 16px 56px; display:flex; flex-direction:column; gap:24px; }
+h1{ font-size:clamp(22px,3.4vw,30px); margin:0; } h2{ font-size:18px; margin:0; color:var(--acc); } h3{ font-size:15px; margin:0; }
+.lede{ color:var(--muted); margin:0; max-width:80ch; }
+.card{ background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:14px; display:flex; flex-direction:column; gap:10px; }
+.card p{ margin:0; font-size:13px; color:var(--muted); max-width:86ch; }
+.view3d{ width:100%; aspect-ratio:3/1; background:radial-gradient(ellipse at 50% 80%,#262b36 0%,#0b0d11 70%); border-radius:4px; display:block; }
+.labels{ display:grid; grid-template-columns:repeat(3,1fr); text-align:center; font-size:12px; color:var(--muted); }
+.screens{ display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:16px; }
+.mc{ width:100%; max-width:600px; aspect-ratio:300/190; background:#10151c; border:2px solid #19d3b0; position:relative; font:10px/1.2 monospace; color:#e6eaf2; overflow:hidden; }
+.mc .t{ position:absolute; color:#19d3b0; font-size:11px; }
+.mc .m{ color:#9aa3b5; }
+.box{ position:absolute; background:#0c0e12; border:1px solid #2a2f3a; }
+.bar{ height:5px; background:#2a2f3a; margin-top:2px; } .bar i{ display:block; height:100%; }
+ol{ margin:0; padding-left:22px; } ol li{ margin-bottom:8px; max-width:86ch; } ol b{ color:var(--fg); }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Damage Control: the console and its screen</h1>
+  <p class="lede">A block aboard a construct (D93). Its screen draws the construct as a small turning model, every block coloured by its health (teal sound, gold light damage, orange heavy, red failing), with a list by kind: hull, engines, fuel, controls, lift. The data is sent only while the screen is open, every two seconds.</p>
+</header>
+<section class="card"><h3>The block</h3>
+  <p>A: a slanted iron desk with a dark glass screen glowing teal and a small wireframe on it. B: a wall cabinet with three status lamps. C: a pedestal with a hologram ring above.</p>
+  <canvas class="view3d" id="block"></canvas><div class="labels"><span>A desk (default)</span><span>B cabinet</span><span>C pedestal</span></div>
+</section>
+<section class="card"><h3>The screen</h3>
+  <div class="screens">
+    <div><div class="mc">
+      <div class="t" style="left:8px;top:6px">DAMAGE CONTROL · AIRSHIP</div>
+      <div class="box" style="left:8px;top:22px;width:150px;height:150px"><canvas id="model1" width="150" height="150" style="width:100%;height:100%"></canvas></div>
+      <div style="position:absolute;left:166px;top:22px;width:126px">
+        <div>HULL <span class="m">28 · 92%</span><div class="bar"><i style="width:92%;background:#19d3b0"></i></div></div><br>
+        <div>ENGINES <span class="m">2 · 61%</span><div class="bar"><i style="width:61%;background:#ffd23a"></i></div></div><br>
+        <div>FUEL <span class="m">2 · 30%</span><div class="bar"><i style="width:30%;background:#f9801d"></i></div></div><br>
+        <div>CONTROLS <span class="m">3 · 100%</span><div class="bar"><i style="width:100%;background:#19d3b0"></i></div></div><br>
+        <div>LIFT <span class="m">4 · 88%</span><div class="bar"><i style="width:88%;background:#19d3b0"></i></div></div>
+      </div>
+      <div class="m" style="position:absolute;left:8px;bottom:6px">5 blocks need mending · click a kind to show only it</div>
+    </div><p>1 (default): the model on the left, the kinds with their counts, average health and bars on the right; clicking a kind greys the rest.</p></div>
+    <div><div class="mc">
+      <div class="t" style="left:8px;top:6px">DAMAGE CONTROL</div>
+      <div class="box" style="left:8px;top:22px;width:284px;height:120px"></div>
+      <div class="m" style="position:absolute;left:8px;top:150px">HULL 92% · ENGINES 61% · FUEL 30% · CONTROLS 100% · LIFT 88%</div>
+    </div><p>2: the model across the top, the kinds as one line under it.</p></div>
+    <div><div class="mc">
+      <div class="t" style="left:8px;top:6px">DAMAGE CONTROL</div>
+      <div class="box" style="left:8px;top:22px;width:136px;height:150px"></div><div class="box" style="left:152px;top:22px;width:140px;height:150px"></div>
+      <div class="m" style="position:absolute;left:156px;top:28px">worst first:<br>Mobile Fuel Tank 18%<br>Mobile Engine 44%<br>Oak Planks 50%</div>
+    </div><p>3: the model and a list of the worst blocks by name.</p></div>
+  </div>
+</section>
+<section class="card">
+  <h2>Taken under the standing go</h2>
+  <ol>
+    <li><b>Block Look A</b>, the desk, facing its placer; recipe a Glass Pane over Redstone, Iron Ingots and a Tetrium Ingot. Anyone may read it (it shows the hull, not the controls).</li>
+    <li><b>Screen Layout 1</b>; 300 by 190, scaled down on small windows; the model turns slowly by itself and can be dragged round; at most 8,000 blocks drawn, only their outer faces.</li>
+  </ol>
+</section>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+  const C={iron:0x5b6270, ironD:0x3b4250, dark:0x1b1f27, teal:0x19d3b0, gold:0xffd23a};
+  function m(c,o){ return new THREE.MeshStandardMaterial(Object.assign({color:c, roughness:.6, metalness:.3},o||{})); }
+  function box(w,h,d,mat,g,x,y,z,rx){ const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat); b.position.set(x||0,y||0,z||0); b.rotation.x=rx||0; g.add(b); return b; }
+  const canvas=document.getElementById('block'); const r=new THREE.WebGLRenderer({canvas, antialias:true}); r.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
+  const s=new THREE.Scene(); const cam=new THREE.PerspectiveCamera(30,3,.1,100); cam.position.set(0,3,9.5); cam.lookAt(0,0,0);
+  s.add(new THREE.HemisphereLight(0xdfe6f5,0x1a1d24,.9)); const sun=new THREE.DirectionalLight(0xffffff,.8); sun.position.set(3,6,5); s.add(sun);
+  const builders=[
+    g=>{ box(1.4,.7,1.4,m(C.iron),g,0,-.35); box(1.3,.08,.9,m(C.ironD),g,0,.15,.05,-.4); box(1.1,.04,.7,m(C.teal,{emissive:C.teal,emissiveIntensity:.5}),g,0,.2,.05,-.4); },
+    g=>{ box(1.2,1.4,.6,m(C.iron),g); for(const x of [-.35,0,.35]) box(.18,.18,.05,m(x?C.gold:C.teal,{emissive:x?C.gold:C.teal,emissiveIntensity:.6}),g,x,.4,.31); },
+    g=>{ box(.6,1,.6,m(C.iron),g,0,-.2); const ring=new THREE.Mesh(new THREE.TorusGeometry(.55,.03,8,32),m(C.teal,{emissive:C.teal,emissiveIntensity:.8})); ring.rotation.x=Math.PI/2; ring.position.y=.6; g.add(ring); }
+  ];
+  const gs=builders.map((b,i)=>{ const g=new THREE.Group(); b(g); g.position.x=(i-1)*3.4; s.add(g); return g; });
+  function size(){ const w=canvas.clientWidth,h=canvas.clientHeight; r.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix(); }
+  window.addEventListener('resize',size); size();
+  // the small model on screen 1
+  const mc=document.getElementById('model1'); const r2=new THREE.WebGLRenderer({canvas:mc, antialias:true}); r2.setSize(150,150,false);
+  const s2=new THREE.Scene(); const c2=new THREE.PerspectiveCamera(35,1,.1,100); c2.position.set(6,5,8); c2.lookAt(0,0,0); s2.add(new THREE.HemisphereLight(0xffffff,0x333333,1));
+  const model=new THREE.Group(); const cols=[0x19d3b0,0x19d3b0,0x19d3b0,0xffd23a,0xf9801d,0xd8322c];
+  for(let x=-2;x<=2;x++) for(let z=-2;z<=2;z++){ const k=Math.abs(x*7+z*3)%cols.length; box(.95,.95,.95,new THREE.MeshLambertMaterial({color:(x==2&&z>0)?cols[3+((z)%3)]:0x19d3b0}),model,x,0,z); }
+  for(const [x,z] of [[-2,-2],[2,-2],[-2,2],[2,2]]){ box(.95,.95,.95,new THREE.MeshLambertMaterial({color:0x19d3b0}),model,x,1,z); box(.95,.95,.95,new THREE.MeshLambertMaterial({color:z>0&&x>0?0xd8322c:0x19d3b0}),model,x,2,z); }
+  s2.add(model);
+  (function f(t){ gs.forEach((g,i)=>{ g.rotation.y=t*0.0005+i; }); model.rotation.y=t*0.0004; r.render(s,cam); r2.render(s2,c2); requestAnimationFrame(f); })(0);
+})();
+</script>
+</body>
+</html>

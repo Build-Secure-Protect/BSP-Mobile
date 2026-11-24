@@ -89,7 +89,10 @@ public class DamageGameTests {
                     return;
                 }
                 h.succeed();
-            }, () -> h.fail("the core never arrived in the shipyard"));
+            }, () -> {
+                com.mrgregles.bsp_mobile.compat.ValkyrienSkiesBridge.remove(h.getLevel(), id, true); // nothing left behind (MB-22g)
+                h.fail("the core never arrived in the shipyard");
+            });
         });
     }
 
@@ -125,5 +128,54 @@ public class DamageGameTests {
                 });
             }, () -> h.fail("the blocks never moved into the construct"));
         });
+    }
+
+    /** MB-22c (audit C3, D107): a fuelled tank knocked off by an impact bursts, as one broken by damage does. */
+    @GameTest(template = SetupGameTests.EMPTY, timeoutTicks = 1600)
+    public void a_fuelled_tank_knocked_off_bursts(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        build(h);
+        h.setBlock(new BlockPos(9, 2, 9), ModBlocks.MOBILE_FUEL_TANK.get());
+        var tank = (com.mrgregles.bsp_mobile.construct.FuelTankBlockEntity) level.getBlockEntity(h.absolutePos(new BlockPos(9, 2, 9)));
+        tank.tank().fill(new net.minecraftforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.LAVA, tank.tank().getCapacity() / 2),
+                net.minecraftforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
+        BlockPos corePos = h.absolutePos(CORE);
+        Waits.afterTicking(h, 1, () -> {
+            CoreService.Outcome a = CoreService.assemble(level, corePos);
+            if (!a.ok()) {
+                h.fail("assembly refused: " + a.reason());
+                return;
+            }
+            long id = a.shipId();
+            Waits.pollThen(h, TIMEOUT, () -> CoreService.coreOf(level, id).map(be -> be.shipId() == id).orElse(false), () -> {
+                MobileCoreBlockEntity be = CoreService.coreOf(level, id).orElseThrow();
+                BlockPos corner = be.getBlockPos().offset(-1, -1, -1);
+                int before = com.mrgregles.bsp_mobile.construct.Fuel.burstsPending();
+                List<BlockPos> broken = Damage.knock(level, id, ValkyrienSkiesBridge.toWorld(level, Vec3.atCenterOf(corner)), 1);
+                int after = com.mrgregles.bsp_mobile.construct.Fuel.burstsPending();
+                ValkyrienSkiesBridge.remove(level, id, true);
+                if (broken.size() != 1 || !broken.get(0).equals(corner) || after != before + 1) {
+                    h.fail("the tank at the contact is knocked off and its burst queued: " + broken + " bursts " + before + " -> " + after);
+                    return;
+                }
+                h.succeed();
+            }, () -> {
+                com.mrgregles.bsp_mobile.compat.ValkyrienSkiesBridge.remove(h.getLevel(), id, true); // nothing left behind (MB-22g)
+                h.fail("the core never arrived in the shipyard");
+            });
+        });
+    }
+
+    /** MB-22d (audit D4): the blasts' harm settles within a budget a tick, oldest first, always at least one; the rest wait. */
+    @GameTest(template = SetupGameTests.EMPTY)
+    public void blasts_settle_within_a_budget_a_tick(GameTestHelper h) {
+        double[] five = {16, 16, 16, 16, 16};
+        if (com.mrgregles.bsp_mobile.construct.DamageEvents.settledNow(five) != 2
+                || com.mrgregles.bsp_mobile.construct.DamageEvents.settledNow(new double[]{60}) != 1
+                || com.mrgregles.bsp_mobile.construct.DamageEvents.settledNow(new double[]{4, 4, 4, 4, 4, 4}) != 6) {
+            h.fail("two blasts of radius 16 a tick (35,937 positions each against 100,000), one even if larger, small ones all");
+            return;
+        }
+        h.succeed();
     }
 }

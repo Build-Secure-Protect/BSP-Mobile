@@ -5,6 +5,7 @@ import com.mrgregles.bsp_mobile.compat.ValkyrienSkiesBridge;
 import com.mrgregles.bsp_mobile.compat.ValkyrienSkiesBridge.Construct;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
@@ -38,10 +39,15 @@ public final class Damage {
         return blocksToKnock(speed, MobileConfig.damageImpactSpeed(), MobileConfig.damageBlocksPerSpeed(), MobileConfig.damageMaxBlocks());
     }
 
+    static void forget(long shipId) {
+        COOLDOWN.remove(shipId);
+    }
+
     /** True when this construct may take an impact now; marks the cooldown when it may. */
     static boolean impactAllowed(long shipId, long gameTick) {
         Long until = COOLDOWN.get(shipId);
-        if (until != null && gameTick < until) {
+        // a clock that went back (a world reopened) does not hold the cooldown (MB-16c)
+        if (until != null && gameTick < until && until - gameTick <= MobileConfig.damageCooldownTicks()) {
             return false;
         }
         COOLDOWN.put(shipId, gameTick + MobileConfig.damageCooldownTicks());
@@ -86,10 +92,42 @@ public final class Damage {
             if (broken.size() >= count) {
                 break;
             }
+            BlockState lost = level.getBlockState(p);
+            double fuel = level.getBlockEntity(p) instanceof FuelTankBlockEntity tank ? tank.energy() : 0;
             if (level.destroyBlock(p, true)) {
+                Losses.note(level, shipId, p, lost);
                 broken.add(p);
+                Fuel.burst(level, p, fuel); // a fuelled tank knocked off bursts as one broken by damage (D107; queued for the next tick)
             }
         }
         return broken;
+    }
+
+    /**
+     * The blocks around an impact that stay on lose health (MB-15f): the eight nearest the contact, each by
+     * {@code damage.dentPerSpeed} for every block a second over the impact speed, less with distance.
+     */
+    public static void dent(ServerLevel level, long shipId, Vec3 contactWorld, double speed) {
+        double over = speed - com.mrgregles.bsp_mobile.MobileConfig.damageImpactSpeed();
+        if (over <= 0) {
+            return;
+        }
+        Vec3 contact = ValkyrienSkiesBridge.toShip(level.getServer(), shipId, contactWorld).orElse(null);
+        if (contact == null) {
+            return;
+        }
+        BlockPos centre = BlockPos.containing(contact);
+        List<BlockPos> near = new ArrayList<>();
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-2, -2, -2), centre.offset(2, 2, 2))) {
+            if (!level.getBlockState(p).isAir()) {
+                near.add(p.immutable());
+            }
+        }
+        near.sort(Comparator.comparingDouble(p -> Vec3.atCenterOf(p).distanceToSqr(contact)));
+        for (int k = 0; k < Math.min(8, near.size()); k++) {
+            BlockPos p = near.get(k);
+            double fall = 1 / (1 + Vec3.atCenterOf(p).distanceTo(contact));
+            Health.damage(level, shipId, p, (float) (over * com.mrgregles.bsp_mobile.MobileConfig.damageDent() * fall));
+        }
     }
 }

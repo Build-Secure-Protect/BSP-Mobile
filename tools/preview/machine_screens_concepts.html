@@ -1,0 +1,75 @@
+<title>Machine Screens</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* MD-7, C5 for BSP-Mobile: the machine screens (Fuel Tank, Firebox, Combustor, Power Coupling, Drive Coupling) as one
+   family, styled per tier, at GUI pixel size (a 256 x 168 panel in a 480 x 270 window with the inventory below where a
+   slot is needed). Three styles: A Board (the BSP dark board, a tier strip), B Plate (a riveted plate in the tier's
+   material with round dials), C Flow (input to machine to bus as a flow line). Values are examples only. */
+:root{ --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --fg:#e8eaf0; --muted:#9aa3b5; --acc:#19d3b0; --body:"IBM Plex Sans",system-ui,sans-serif; color-scheme:dark; }
+@media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){ --bg:#f3f1ea; --panel:#fff; --line:#d9d4c7; --fg:#1a1b20; --muted:#5f6472; --acc:#0c8f78; color-scheme:light; } }
+:root[data-theme="light"]{ --bg:#f3f1ea; --panel:#fff; --line:#d9d4c7; --fg:#1a1b20; --muted:#5f6472; --acc:#0c8f78; color-scheme:light; }
+:root[data-theme="dark"]{ --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --fg:#e8eaf0; --muted:#9aa3b5; --acc:#19d3b0; color-scheme:dark; }
+body{ background:var(--bg); color:var(--fg); font-family:var(--body); font-size:14px; line-height:1.5; }
+.wrap{ max-width:1100px; margin:0 auto; padding-block:28px 56px; padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px)); display:flex; flex-direction:column; gap:20px; }
+h1{ font-family:Oswald,Arial Narrow,sans-serif; font-weight:600; font-size:clamp(22px,3.4vw,30px); margin:0; } h2{ font-family:Oswald,Arial Narrow,sans-serif; font-weight:400; font-size:19px; margin:0; } h2 small{ font-family:var(--body); font-size:13px; color:var(--acc); margin-left:6px; }
+.lede{ color:var(--muted); margin:0; max-width:80ch; } .card{ background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:14px; display:flex; flex-direction:column; gap:10px; min-width:0; }
+.card p{ margin:0; color:var(--muted); font-size:13px; max-width:92ch; } .card p b{ color:var(--fg); font-weight:500; }
+.controls{ display:flex; flex-wrap:wrap; gap:10px 20px; align-items:center; font-size:13px; color:var(--muted); } .controls label{ display:flex; gap:8px; align-items:center; }
+.controls select{ font:inherit; background:var(--panel); color:var(--fg); border:1px solid var(--line); border-radius:4px; padding:3px 6px; }
+canvas.gui{ width:100%; max-width:960px; aspect-ratio:16/9; image-rendering:pixelated; border-radius:4px; display:block; border:1px solid var(--line); }
+</style>
+<div class="wrap">
+<header><h1>The machine screens: one family, three styles</h1>
+<p class="lede">MD-7, C5. The screens of the <b>Fuel Tank</b> (fuel, its rating, level, fill and drain), the <b>Firebox</b> (fuel slot, burn bar, output), the <b>Combustor</b> (fuel and rating, burn rate, output, heat), the <b>Power Coupling</b> (FE in, to the bus) and the <b>Drive Coupling</b> (shaft speed, FE out). One layout family so they read as a set, styled per tier. Pick a machine and a tier; the values are examples, the real figures are the physics conversation's.</p></header>
+<div class="controls"><label for="mach">Machine <select id="mach"><option value="tank">Fuel Tank</option><option value="firebox">Firebox</option><option value="comb" selected>Combustor</option><option value="power">Power Coupling</option><option value="drive">Drive Coupling</option></select></label>
+<label for="tier">Tier <select id="tier"><option value="1">T1</option><option value="2" selected>T2</option><option value="3">T3</option><option value="4">T4</option></select></label></div>
+<section class="card"><h2>A · Board <small>default</small></h2><p>The BSP dark board with a <b>strip in the tier's colour</b> across the top: the machine's picture or slot on the left, labelled bars and figures on the right, keys at the foot. Matches every other BSP screen; the tier shows only in the strip.</p><canvas class="gui" id="cA" width="480" height="270"></canvas></section>
+<section class="card"><h2>B · Plate</h2><p>A <b>riveted plate in the tier's material</b> (brass and spruce, olive, yellow and black, white and Tetrium) with <b>round dials</b> for the main figures and a nameplate. The most physical, the tier unmistakable; less dense.</p><canvas class="gui" id="cB" width="480" height="270"></canvas></section>
+<section class="card"><h2>C · Flow</h2><p>A <b>flow line</b> from the input (tank, slot, cable, shaft) through the machine to the <b>Engine Bus</b>, with animated dashes and the figures on the arrows. Says what the machine does at a glance.</p><canvas class="gui" id="cC" width="480" height="270"></canvas></section>
+</div>
+<script>
+(function(){
+  'use strict';
+  const C = { panel:'#10151C', teal:'#19D3B0', gold:'#FFD23A', muted:'#9AA3B5', dim:'#2A2F3A', red:'#E5484D', white:'#E8EAF0', slot:'#0C0E12', blue:'#6fb0ff' };
+  const TIER = { 1:{ c:'#C9A145', plate:'#7f5a33', plate2:'#5c3f22', glow:'#FFB347' }, 2:{ c:'#78834B', plate:'#4a512c', plate2:'#3c4224', glow:'#FFC861' }, 3:{ c:'#E8BB22', plate:'#b38b0f', plate2:'#222427', glow:'#FF9F1A' }, 4:{ c:'#C0ABEC', plate:'#d8dce2', plate2:'#7F64B6', glow:'#19D3B0' } };
+  const M = { tank:{ name:'FUEL TANK', rows:[['FUEL', 'Diesel', null], ['RATING', '500 FE/mB', null], ['LEVEL', '6,500 / 10,000 mB', .65], ['FILL', '+40 mB/t', .3], ['DRAIN', '-25 mB/t', .2]], input:'PIPES', kind:'level' },
+    firebox:{ name:'FIREBOX', rows:[['FUEL', 'Coal x 23', null], ['BURN', '1,240 / 1,600 t', .78], ['OUTPUT', '+100 FE/t', .5], ['HEAT', 'Roaring', .9]], input:'COAL', kind:'slot' },
+    comb:{ name:'COMBUSTOR', rows:[['FUEL', 'Kerosene', null], ['RATING', '550 FE/mB', null], ['BURN', '3.0 mB/t', .45], ['OUTPUT', '+1,650 FE/t', .7], ['HEAT', '612 C', .55]], input:'TANKS', kind:'flame' },
+    power:{ name:'POWER COUPLING', rows:[['IN', '+2,048 FE/t', .6], ['TO BUS', '+2,048 FE/t', .6], ['BUS', '58 %', .58], ['STATUS', 'Flowing', null]], input:'CABLES', kind:'lamps' },
+    drive:{ name:'DRIVE COUPLING', rows:[['SHAFT', '128 RPM', .5], ['OUT', '+90 FE/t', .3], ['BUS', '58 %', .58], ['STATUS', 'Turning', null]], input:'SHAFT', kind:'shaft' } };
+  function txt(x, s, px, py, col, align, big){ x.fillStyle = col || C.white; x.font = (big ? '10px' : '8px') + ' monospace'; x.textAlign = align || 'left'; x.textBaseline = 'top'; x.fillText(s, px, py); }
+  function bar(x, px, py, w, h, f, col){ x.fillStyle = C.dim; x.fillRect(px, py, w, h); x.fillStyle = col; x.fillRect(px, py, Math.max(0, Math.min(w, w*f)), h); }
+  function back(x){ x.fillStyle = '#05070a'; x.fillRect(0, 0, 480, 270); }
+  function inventory(x, py){ for (let r=0;r<2;r++) for (let i=0;i<9;i++){ x.fillStyle = C.slot; x.fillRect(168 + i*16, py + r*16, 15, 15); } txt(x, 'INVENTORY', 168, py - 10, C.muted); }
+  function picture(x, m, px, py, T, tc){ // the machine's picture, its slot or its level, animated
+    x.fillStyle = C.slot; x.fillRect(px, py, 56, 72);
+    if (m.kind === 'level'){ x.fillStyle = C.dim; x.fillRect(px + 18, py + 6, 20, 60); x.fillStyle = '#c8a020'; const h = 60*.65 + Math.sin(T*2)*1.2; x.fillRect(px + 18, py + 66 - h, 20, h); for (let i=1;i<6;i++){ x.fillStyle = C.muted; x.fillRect(px + 40, py + 6 + i*10, 3, 1); } }
+    if (m.kind === 'slot'){ x.fillStyle = '#1b1c1f'; x.fillRect(px + 20, py + 8, 16, 16); x.fillStyle = '#222'; x.fillRect(px + 24, py + 12, 8, 8); txt(x, '23', px + 34, py + 18, C.white, 'right'); const f = .78 + .1*Math.sin(T*9); for (let i=0;i<6;i++){ x.fillStyle = i < 6*f ? (i < 2 ? '#fff0c0' : '#ff8a2a') : C.dim; x.fillRect(px + 22 + (i%3)*5, py + 46 - Math.floor(i/3)*7, 4, 6); } }
+    if (m.kind === 'flame'){ const k = .7 + .3*Math.sin(T*12); x.fillStyle = `rgba(110,170,255,${k})`; x.beginPath(); x.moveTo(px + 28, py + 18); x.quadraticCurveTo(px + 42, py + 44, px + 28, py + 60); x.quadraticCurveTo(px + 14, py + 44, px + 28, py + 18); x.fill(); x.fillStyle = '#dff0ff'; x.fillRect(px + 26, py + 44, 4, 10); }
+    if (m.kind === 'lamps'){ for (let i=0;i<8;i++){ const a = i*Math.PI/4; x.fillStyle = Math.floor(T*8) % 8 === i ? '#7dffb0' : '#2a7a4a'; x.fillRect(px + 26 + Math.cos(a)*16, py + 34 + Math.sin(a)*16, 4, 4); } x.fillStyle = tc; x.fillRect(px + 22, py + 30, 12, 12); }
+    if (m.kind === 'shaft'){ for (let i=0;i<4;i++){ const a = T*3 + i*Math.PI/2; x.fillStyle = '#8a8478'; x.fillRect(px + 26 + Math.cos(a)*14, py + 34 + Math.sin(a)*14, 5, 5); } x.fillStyle = '#c9a145'; x.fillRect(px + 23, py + 31, 10, 10); } }
+  function drawA(x, m, t, T){ back(x); const px = 112, py = 18; x.fillStyle = C.panel; x.fillRect(px, py, 256, 168); x.strokeStyle = C.dim; x.strokeRect(px + .5, py + .5, 255, 167); x.fillStyle = TIER[t].c; x.fillRect(px, py, 256, 3);
+    txt(x, m.name, px + 8, py + 8, C.teal, 'left', true); txt(x, 'T' + t, px + 248, py + 9, TIER[t].c, 'right'); picture(x, m, px + 8, py + 26, T, TIER[t].c);
+    m.rows.forEach((r, i) => { const y = py + 28 + i*20; txt(x, r[0], px + 72, y, C.muted); txt(x, r[1], px + 248, y, r[0] === 'HEAT' ? C.gold : C.white, 'right'); if (r[2] !== null) bar(x, px + 72, y + 10, 176, 4, r[2], r[0] === 'HEAT' ? C.gold : C.teal); });
+    x.fillStyle = C.dim; x.fillRect(px + 8, py + 148, 60, 13); txt(x, 'DONE', px + 38, py + 151, C.white, 'center'); if (m.kind === 'slot') inventory(x, 206); }
+  function rivets(x, px, py, w, h){ x.fillStyle = 'rgba(0,0,0,.35)'; for (let i=6;i<w;i+=16){ x.fillRect(px + i, py + 3, 2, 2); x.fillRect(px + i, py + h - 5, 2, 2); } }
+  function dial(x, cx, cy, r, f, label, value, tc){ x.fillStyle = '#f2ead8'; x.beginPath(); x.arc(cx, cy, r, 0, Math.PI*2); x.fill(); x.strokeStyle = tc; x.lineWidth = 2; x.stroke(); x.lineWidth = 1;
+    const a = Math.PI*.75 + Math.PI*1.5*Math.max(0, Math.min(1, f)); x.strokeStyle = '#a4322a'; x.beginPath(); x.moveTo(cx, cy); x.lineTo(cx + Math.cos(a)*(r - 3), cy + Math.sin(a)*(r - 3)); x.stroke(); txt(x, label, cx, cy + r + 2, '#1a1410', 'center'); txt(x, value, cx, cy + r + 11, '#1a1410', 'center'); }
+  function drawB(x, m, t, T){ back(x); const px = 112, py = 18, tt = TIER[t]; const g = x.createLinearGradient(0, py, 0, py + 168); g.addColorStop(0, tt.plate); g.addColorStop(1, tt.plate2); x.fillStyle = g; x.fillRect(px, py, 256, 168); x.strokeStyle = tt.c; x.lineWidth = 2; x.strokeRect(px + 1, py + 1, 254, 166); x.lineWidth = 1; rivets(x, px, py, 256, 168);
+    x.fillStyle = tt.c; x.fillRect(px + 70, py + 8, 116, 13); txt(x, m.name, px + 128, py + 11, '#1a1410', 'center');
+    const dials = m.rows.filter(r => r[2] !== null).slice(0, 3); dials.forEach((r, i) => dial(x, px + 50 + i*78, py + 62, 22, r[2] + (r[0] === 'HEAT' ? Math.sin(T*2)*.02 : 0), r[0], r[1], tt.c));
+    const info = m.rows.filter(r => r[2] === null); info.forEach((r, i) => { x.fillStyle = 'rgba(16,21,28,.7)'; x.fillRect(px + 12 + i*120, py + 122, 112, 14); txt(x, r[0] + ' ' + r[1], px + 16 + i*120, py + 125, C.white); });
+    x.fillStyle = 'rgba(16,21,28,.8)'; x.fillRect(px + 12, py + 146, 60, 13); txt(x, 'DONE', px + 42, py + 149, C.white, 'center'); if (m.kind === 'slot') inventory(x, 206); }
+  function drawC(x, m, t, T){ back(x); const px = 112, py = 18; x.fillStyle = C.panel; x.fillRect(px, py, 256, 168); x.strokeStyle = C.dim; x.strokeRect(px + .5, py + .5, 255, 167); txt(x, m.name, px + 8, py + 8, TIER[t].c, 'left', true);
+    const boxes = [[px + 12, m.input], [px + 100, m.name.split(' ')[0]], [px + 188, 'BUS']]; boxes.forEach(([bx, label], i) => { x.fillStyle = i === 1 ? TIER[t].c : C.dim; x.fillRect(bx, py + 50, 56, 30); txt(x, label, bx + 28, py + 61, i === 1 ? C.panel : C.white, 'center'); });
+    for (const [x0, x1] of [[px + 68, px + 100], [px + 156, px + 188]]){ for (let s=0;s<4;s++){ const d = ((T*20 + s*8) % 32); x.fillStyle = C.teal; x.fillRect(x0 + d*(x1 - x0)/32, py + 64, 3, 2); } x.fillStyle = C.teal; x.fillRect(x1 - 3, py + 62, 3, 6); }
+    const f1 = m.rows[0], f2 = m.rows.find(r => /OUT|TO BUS/.test(r[0])) || m.rows[1]; txt(x, f1[1], px + 84, py + 36, C.muted, 'center'); txt(x, f2[1], px + 172, py + 86, C.teal, 'center');
+    m.rows.forEach((r, i) => { const y = py + 104 + i*10; txt(x, r[0], px + 12, y, C.muted); txt(x, r[1], px + 244, y, C.white, 'right'); });
+    x.fillStyle = C.dim; x.fillRect(px + 12, py + 154, 56, 12); txt(x, 'DONE', px + 40, py + 156, C.white, 'center'); if (m.kind === 'slot') inventory(x, 206); }
+  const cs = ['cA', 'cB', 'cC'].map(id => { const x = document.getElementById(id).getContext('2d'); x.imageSmoothingEnabled = false; return x; });
+  const mach = document.getElementById('mach'), tier = document.getElementById('tier'); const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let T = 0, last = performance.now();
+  function frame(now){ T += Math.min(.05, (now - last)/1000)*(reduce ? 0 : 1); last = now; const m = M[mach.value], t = +tier.value; drawA(cs[0], m, t, T); drawB(cs[1], m, t, T); drawC(cs[2], m, t, T); requestAnimationFrame(frame); }
+  requestAnimationFrame(frame);
+})();
+</script>

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " G ",
+    "GYG",
+    " G "
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:gold_ingot"
+    },
+    "Y": {
+      "item": "bsp_mobile:mobile_core_gyroscope"
+    }
+  },
+  "result": {
+    "item": "bsp_mobile:mobile_gyro",
+    "count": 1
+  }
+}

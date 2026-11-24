@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Control Blocks Concepts</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* MB-15b mock-ups for BSP-Mobile: the Mobile Throttle, the Mobile Channel Receiver and the channel mark on the parts
+   (D85, D86). Three looks each; defaults taken under the owner's standing go (every Look A). */
+:root{ --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --fg:#e8eaf0; --muted:#9aa3b5; --acc:#19d3b0;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif; color-scheme:dark; }
+@media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){ --bg:#f3f1ea; --panel:#fff; --line:#d9d4c7; --fg:#1a1b20; --muted:#5f6472; --acc:#0c8f78; color-scheme:light; } }
+:root[data-theme="light"]{ --bg:#f3f1ea; --panel:#fff; --line:#d9d4c7; --fg:#1a1b20; --muted:#5f6472; --acc:#0c8f78; color-scheme:light; }
+:root[data-theme="dark"]{ --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --fg:#e8eaf0; --muted:#9aa3b5; --acc:#19d3b0; color-scheme:dark; }
+body{ background:var(--bg); color:var(--fg); font-family:var(--body); margin:0; font-size:14px; line-height:1.5; }
+.wrap{ max-width:1100px; margin:0 auto; padding:28px 16px 56px; display:flex; flex-direction:column; gap:24px; }
+h1{ font-size:clamp(22px,3.4vw,30px); margin:0; } h2{ font-size:18px; margin:0; color:var(--acc); } h3{ font-size:15px; margin:0; }
+.lede{ color:var(--muted); margin:0; max-width:80ch; }
+.card{ background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:14px; display:flex; flex-direction:column; gap:10px; }
+.card p{ margin:0; font-size:13px; color:var(--muted); max-width:86ch; }
+.view3d{ width:100%; aspect-ratio:3/1; background:radial-gradient(ellipse at 50% 80%,#262b36 0%,#0b0d11 70%); border-radius:4px; display:block; }
+.labels{ display:grid; grid-template-columns:repeat(3,1fr); text-align:center; font-size:12px; color:var(--muted); }
+ol{ margin:0; padding-left:22px; } ol li{ margin-bottom:8px; max-width:86ch; } ol b{ color:var(--fg); }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Channels: the Throttle, the Channel Receiver, and the mark on the parts</h1>
+  <p class="lede">Sixteen channels, one per dye colour (D85). A part dyed a colour runs at that channel's power instead of the helm's keys. A Throttle anywhere aboard sets a channel's power by hand, or holds the height it had when you switched HOLD on (D86). A Channel Receiver turns a redstone signal into a channel's power. Each row shows looks A (default), B and C; the channel here is orange.</p>
+</header>
+
+<section class="card"><h3>Mobile Throttle</h3>
+  <p>A: a half-height iron quadrant with a slot along its top; the handle slides from back (off) to front (full) in ten steps; a coloured plate on its front shows the channel, a lamp beside it lights gold on HOLD and red when the lift is short. B: an angled console with a vertical slider and a dial. C: a block with a big side wheel and a pointer.</p>
+  <canvas class="view3d" id="throttle"></canvas><div class="labels"><span>A quadrant slider</span><span>B console</span><span>C wheel</span></div>
+  <p>Use (Look A, no screen): right-click the front half of the top to open it a tenth, the back half to close it a tenth; sneak and right-click to switch HOLD; right-click with a dye to choose its channel.</p>
+</section>
+
+<section class="card"><h3>Mobile Channel Receiver</h3>
+  <p>A: a full iron block with a coloured plate on every face and redstone studs at the corners; the plate glows while powered. B: a slab with a short antenna. C: a slab with a coloured crystal set in it.</p>
+  <canvas class="view3d" id="receiver"></canvas><div class="labels"><span>A relay plate</span><span>B antenna</span><span>C crystal</span></div>
+</section>
+
+<section class="card"><h3>The channel on a part</h3>
+  <p>A: the part's band takes the channel's colour (the engine's gold band, the jet's teal band, the whole balloon's fabric); undyed parts keep their own colours and answer the helm. B: a coloured dot on each face. C: a coloured end cap on the leading end.</p>
+  <canvas class="view3d" id="mark"></canvas><div class="labels"><span>A band</span><span>B dot</span><span>C cap</span></div>
+</section>
+
+<section class="card">
+  <h2>Taken under the standing go</h2>
+  <ol>
+    <li><b>Throttle Look A</b>, the quadrant slider, facing the way it was placed; ten steps; HOLD on sneak; recipe from a Lever, Iron Ingots and a Tetrium Ingot. Or B or C.</li>
+    <li><b>Channel Receiver Look A</b>, the relay plate; the channel's power is the signal over fifteen; recipe from Redstone, Iron Ingots and a Comparator. Or B or C.</li>
+    <li><b>The channel on a part, Look A</b>: the band takes the colour. Right-click a part with a dye to put it on that channel, with the same dye again to give it back to the helm; the dye is not used up. Or B or C.</li>
+    <li><b>Several sources on one channel</b>: the strongest wins. A HOLD throttle makes its channel's lifters join the flight computer, holding the height it had when switched on.</li>
+  </ol>
+</section>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+  const C={iron:0x5b6270, ironD:0x3b4250, ironL:0x8a93a3, dark:0x1b1f27, gold:0xffd23a, teal:0x19d3b0, orange:0xf9801d, red:0xd8322c, violet:0xb58cff, nacelle:0xc9d0da, wood:0x8a6a3a};
+  function m(c,o){ return new THREE.MeshStandardMaterial(Object.assign({color:c, roughness:.7, metalness:.25},o||{})); }
+  function glow(c){ return new THREE.MeshStandardMaterial({color:c, emissive:c, emissiveIntensity:.8}); }
+  function box(w,h,d,mat,x,y,z,g){ const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat); b.position.set(x,y,z); g.add(b); return b; }
+  function cyl(r,h,mat,x,y,z,rx,rz,g,seg){ const c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,seg||20),mat); c.position.set(x,y,z); c.rotation.x=rx||0; c.rotation.z=rz||0; g.add(c); return c; }
+  function scene(id, builders){
+    const canvas=document.getElementById(id); const r=new THREE.WebGLRenderer({canvas, antialias:true}); r.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
+    const s=new THREE.Scene(); const cam=new THREE.PerspectiveCamera(30,3,.1,100); cam.position.set(0,3.4,9.5); cam.lookAt(0,0,0);
+    s.add(new THREE.HemisphereLight(0xdfe6f5,0x1a1d24,.9)); const sun=new THREE.DirectionalLight(0xffffff,.8); sun.position.set(3,6,5); s.add(sun);
+    const gs=builders.map((b,i)=>{ const g=new THREE.Group(); b(g); g.position.x=(i-1)*3.4; s.add(g); return g; });
+    function size(){ const w=canvas.clientWidth,h=canvas.clientHeight; r.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix(); }
+    window.addEventListener('resize',size); size();
+    (function f(t){ gs.forEach((g,i)=>{ g.rotation.y=-0.6+0.35*Math.sin(t*0.0005+i); }); if(gs.anim) gs.anim(t); r.render(s,cam); requestAnimationFrame(f); })(0);
+    return gs;
+  }
+  // Throttle
+  let handleA;
+  const th=scene('throttle',[
+    g=>{ box(1.4,.7,1.4,m(C.iron),0,-.35,0,g); box(.18,.06,1.1,m(C.dark),0,.01,0,g); handleA=box(.12,.5,.12,m(C.ironL),0,.25,0,g); box(.3,.16,.3,m(C.teal),0,.3,0,handleA);
+         box(.7,.3,.04,m(C.orange),-.2,-.35,.72,g); box(.16,.16,.06,glow(C.gold),.42,-.35,.72,g); },
+    g=>{ box(1.4,.5,1.4,m(C.ironD),0,-.45,0,g); const p=box(1.3,.08,1,m(C.iron),0,-.05,0,g); p.rotation.x=-.5; box(.08,.6,.08,m(C.dark),.25,.05,.1,g).rotation.x=-.5; box(.25,.12,.12,m(C.teal),.25,.15,.05,g); cyl(.2,.06,m(C.orange),-.3,.05,0,1.07,0,g); },
+    g=>{ box(1.2,1.2,1.2,m(C.iron),0,-.1,0,g); cyl(.55,.12,m(C.ironL),.66,-.1,0,0,Math.PI/2,g,24); box(.08,.5,.06,m(C.orange),.73,.12,0,g); box(.5,.12,.02,m(C.orange),0,.3,.61,g); }
+  ]);
+  th.anim=t=>{ if(handleA) handleA.position.z=-0.5+0.5*(1+Math.sin(t*0.0012)); };
+  // Receiver
+  scene('receiver',[
+    g=>{ box(1.4,1.4,1.4,m(C.iron),0,0,0,g); for(const [x,y,z,w,h,d] of [[0,0,.71,.7,.7,.02],[0,0,-.71,.7,.7,.02],[.71,0,0,.02,.7,.7],[-.71,0,0,.02,.7,.7],[0,.71,0,.7,.02,.7]]) box(w,h,d,glow(C.orange),x,y,z,g);
+         for(const [x,z] of [[-.55,.55],[.55,.55],[-.55,-.55],[.55,-.55]]) box(.16,.06,.16,m(C.red),x,.72,z,g); },
+    g=>{ box(1.4,.7,1.4,m(C.iron),0,-.35,0,g); cyl(.04,1.1,m(C.ironL),0,.5,0,0,0,g); box(.18,.18,.18,glow(C.orange),0,1.05,0,g); box(.5,.04,.5,m(C.orange),0,.02,0,g); },
+    g=>{ box(1.4,.7,1.4,m(C.iron),0,-.35,0,g); const c=box(.45,.6,.45,glow(C.orange),0,.2,0,g); c.rotation.y=.78; }
+  ]);
+  // Parts
+  scene('mark',[
+    g=>{ const e=new THREE.Group(); box(1,1,1,m(C.iron),0,0,0,e); box(1.02,.25,1.02,m(C.orange),0,0,0,e); e.position.x=-.7; g.add(e);
+         const b=new THREE.Group(); box(1,1,1,m(C.orange,{roughness:.9,metalness:0}),0,0,0,b); b.position.set(.7,0,0); g.add(b); },
+    g=>{ const e=new THREE.Group(); box(1,1,1,m(C.iron),0,0,0,e); box(1.02,.25,1.02,m(C.gold),0,0,0,e); box(.25,.25,.02,m(C.orange),0,.3,.51,e); e.position.x=-.7; g.add(e);
+         const b=new THREE.Group(); box(1,1,1,m(C.violet,{roughness:.9,metalness:0}),0,0,0,b); box(.25,.25,.02,m(C.orange),0,.3,.51,b); b.position.set(.7,0,0); g.add(b); },
+    g=>{ const e=new THREE.Group(); box(1,1,1,m(C.iron),0,0,0,e); box(1.02,.25,1.02,m(C.gold),0,0,0,e); box(.9,.9,.06,m(C.orange),0,0,.52,e); e.position.x=-.7; g.add(e);
+         const b=new THREE.Group(); box(1,1,1,m(C.violet,{roughness:.9,metalness:0}),0,0,0,b); box(1.02,.15,1.02,m(C.orange),0,.42,0,b); b.position.set(.7,0,0); g.add(b); }
+  ]);
+})();
+</script>
+</body>
+</html>

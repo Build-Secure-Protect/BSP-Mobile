@@ -1,0 +1,58 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "bsp_mobile:block/mobile_marine_propeller"
+      }
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "bsp_mobile:block/mobile_marine_propeller",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "bsp_mobile:block/mobile_marine_propeller",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "bsp_mobile:block/mobile_marine_propeller",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "up"
+      },
+      "apply": {
+        "model": "bsp_mobile:block/mobile_marine_propeller",
+        "x": 270,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "down"
+      },
+      "apply": {
+        "model": "bsp_mobile:block/mobile_marine_propeller",
+        "x": 90
+      }
+    }
+  ]
+}

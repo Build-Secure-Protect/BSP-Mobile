@@ -1,0 +1,303 @@
+<title>Gyro Stabiliser Concepts</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* MD-4, B3.3 for BSP-Mobile: the Gyro Stabiliser (the roster: Gyro 1x1x1 at T2, Large Gyro 3x3x3 at T3, Control Moment
+   Gyro 2x2x2 at T4), in three looks: A Brass Gimbal (an open cage with brass corner knobs), B Armillary (rings around a
+   glowing core on a stepped pedestal and an arc stand), C Housed (a box with four portholes, vents, lamps, radiator fins
+   on the Large). Nested gimbals lean against the construct's roll and pitch, less as the redstone signal rises; the
+   rotor spins. The frames are baked; the gimbals, rotor and core are the renderer's. */
+:root{
+  --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --fg:#e8eaf0; --muted:#9aa3b5; --acc:#19d3b0; --stage:#0b0d11; --stage-hi:#262b36;
+  --display:"Oswald","Arial Narrow",system-ui,sans-serif; --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace; color-scheme:dark;
+}
+@media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){ --bg:#f3f1ea; --panel:#ffffff; --line:#d9d4c7; --fg:#1a1b20; --muted:#5f6472; --acc:#0c8f78; --stage:#1a1d24; --stage-hi:#343a47; color-scheme:light; } }
+:root[data-theme="light"]{ --bg:#f3f1ea; --panel:#ffffff; --line:#d9d4c7; --fg:#1a1b20; --muted:#5f6472; --acc:#0c8f78; --stage:#1a1d24; --stage-hi:#343a47; color-scheme:light; }
+:root[data-theme="dark"]{ --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --fg:#e8eaf0; --muted:#9aa3b5; --acc:#19d3b0; --stage:#0b0d11; --stage-hi:#262b36; color-scheme:dark; }
+body{ background:var(--bg); color:var(--fg); font-family:var(--body); font-size:14px; line-height:1.5; }
+.wrap{ max-width:1100px; margin:0 auto; padding-block:28px 56px; padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px)); display:flex; flex-direction:column; gap:22px; }
+h1{ font-family:var(--display); font-weight:600; letter-spacing:.02em; font-size:clamp(22px,3.4vw,30px); margin:0; text-wrap:balance; }
+h2{ font-family:var(--display); font-weight:400; letter-spacing:.03em; font-size:19px; margin:0; }
+h2 small{ font-family:var(--body); font-size:13px; color:var(--acc); margin-left:6px; }
+.lede{ color:var(--muted); margin:0; max-width:80ch; }
+.card{ background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:14px; display:flex; flex-direction:column; gap:12px; min-width:0; }
+.card p{ margin:0; color:var(--muted); font-size:13px; max-width:92ch; }
+.card p b{ color:var(--fg); font-weight:500; }
+.controls{ display:flex; flex-wrap:wrap; gap:10px 20px; align-items:center; font-size:13px; color:var(--muted); }
+.controls label{ display:flex; align-items:center; gap:8px; }
+.controls select{ font:inherit; background:var(--panel); color:var(--fg); border:1px solid var(--line); border-radius:4px; padding:3px 6px; }
+.controls input[type=range]{ width:140px; accent-color:var(--acc); }
+.controls output{ color:var(--fg); font-family:var(--mono); min-width:4ch; font-variant-numeric:tabular-nums; }
+:focus-visible{ outline:2px solid var(--acc); outline-offset:2px; }
+.view3d{ width:100%; max-width:100%; aspect-ratio:2.3/1; display:block; border-radius:4px; background:radial-gradient(ellipse at 50% 85%, var(--stage-hi) 0%, var(--stage) 70%); touch-action:none; cursor:grab; }
+.labels{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; text-align:center; font-size:12px; color:var(--muted); }
+.labels b{ display:block; color:var(--fg); font-family:var(--display); font-weight:400; letter-spacing:.04em; font-size:14px; }
+.looks{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+.looks .card{ gap:8px; }
+.faces{ display:flex; flex-wrap:wrap; gap:12px; }
+.faces figure{ margin:0; text-align:center; font-size:11px; color:var(--muted); }
+.faces canvas{ width:56px; height:56px; image-rendering:pixelated; border:1px solid var(--line); display:block; }
+.tablewrap{ overflow-x:auto; }
+table{ border-collapse:collapse; font-size:13px; width:100%; min-width:760px; }
+th,td{ border:1px solid var(--line); padding:6px 9px; text-align:left; vertical-align:top; }
+th{ color:var(--muted); font-weight:500; } td:first-child{ color:var(--fg); }
+ol{ margin:0; padding-left:22px; } ol li{ margin-bottom:6px; max-width:92ch; } ol b{ color:var(--fg); }
+@media (max-width:760px){ .looks{ grid-template-columns:1fr; } .labels{ font-size:11px; } .view3d{ aspect-ratio:1.5/1; } }
+</style>
+
+<div class="wrap">
+<header>
+  <h1>The Gyro Stabiliser: three looks</h1>
+  <p class="lede">MD-4, B3.3. The block that keeps a construct upright: more gyros give more correction, and a redstone signal turns the correction down. Its <b>gimbal rings lean to show which way it is correcting</b>, against the deck's roll and pitch, while the rotor inside spins. The roster's three: the <b>Gyro</b> (one block, T2), the <b>Large Gyro</b> (3 × 3 × 3, rings in plain view, T3) and the <b>Control Moment Gyro</b> (2 × 2 × 2, a glowing core, T4). Here the three looks stand on a deck that rolls on the swell. Drag to turn.</p>
+</header>
+
+<section class="card">
+  <div class="controls">
+    <label for="variant">Size <select id="variant"><option value="gyro">Gyro, 1 block (T2)</option><option value="medium">Gyro, 2 × 2 × 2 (T2–T3, added for the pick)</option><option value="large" selected>Large Gyro, 3 × 3 × 3 (T3)</option><option value="cmg">Control Moment Gyro, 2 × 2 × 2 (T4)</option></select></label>
+    <label for="state">State <select id="state"><option value="off">Off</option><option value="idle">Idle</option><option value="run" selected>Running</option><option value="starve">Starving (winds down over 3 s)</option><option value="b1">Damaged, below 75 %</option><option value="b2">Damaged, below 50 %</option><option value="b3">Damaged, below 25 % (the gimbals shake)</option><option value="dead">Destroyed</option></select></label>
+    <label for="signal">Redstone signal <input id="signal" type="range" min="0" max="15" value="0"><output id="signalOut">0</output></label>
+    <label for="rock"><input id="rock" type="checkbox" checked> The deck rolls on the swell</label>
+  </div>
+  <canvas class="view3d" id="stage" aria-label="Three gyro looks on a rolling deck"></canvas>
+  <div class="labels"><span><b>A · Brass Gimbal</b>default</span><span><b>B · Armillary</b></span><span><b>C · Housed</b></span></div>
+</section>
+
+<div class="looks">
+  <section class="card"><h2>A · Brass Gimbal <small>default</small></h2>
+    <p>A ship's gyrocompass made big: an <b>open cage</b> in the tier's metal with <b>brass corner knobs</b> and bearings, two <b>brass gimbal rings</b> and a <b>flywheel rotor</b> with a brass rim. Everything moving is on show.</p></section>
+  <section class="card"><h2>B · Armillary</h2>
+    <p>An armillary sphere: thin rings at several angles around a <b>glowing core</b>, held on an <b>arc stand</b> over a stepped pedestal. The most elegant, and the core's glow reads from across a deck.</p></section>
+  <section class="card"><h2>C · Housed</h2>
+    <p>The engineer's version: a solid housing in the tier's paint with <b>a porthole on each side</b> onto the spinning gimbals, vents on top, status lamps, and <b>radiator fins</b> on the Large. The sturdiest-looking, with the motion glimpsed through glass.</p></section>
+</div>
+
+<section class="card">
+  <h2>How each is built</h2>
+  <ol>
+    <li><b>Baked</b>: the frame, pedestal or housing in the variant's tier (T2 olive, T3 galvanised and yellow, T4 white and Tetrium), the bearings, the portholes' rims, and a <b>redstone socket</b> whose lamp brightens with the signal. The damage overlay covers them.</li>
+    <li><b>The renderer's</b>: the outer gimbal (it tilts against the pitch), the inner gimbal (against the roll), the rotor spinning fast inside, the slow precession; all from the construct's attitude and the signal, on the block's centre.</li>
+    <li><b>Effects</b> (MD-1d): the soft, high <code>gyro.loop</code> whir; at band 3 the gimbals shake; destroyed, a burst of <code>debris</code>.</li>
+  </ol>
+  <div class="faces" id="faces"></div>
+</section>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+  'use strict';
+  // ---- 16 px faces in the T1 style (the tier sheet's painters) --------------------------------------------------
+  function rng(seed){ let a = seed >>> 0; return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function px(ctx, x, y, c, a){ if (x < 0 || y < 0 || x > 15 || y > 15) return; ctx.globalAlpha = a === undefined ? 1 : Math.max(0, Math.min(1, a)); ctx.fillStyle = c; ctx.fillRect(x, y, 1, 1); ctx.globalAlpha = 1; }
+  function field(r, cells){ const g = []; for (let i=0;i<=cells;i++){ g.push([]); for (let j=0;j<=cells;j++) g[i].push(r()*2-1); }
+    return (x, y) => { const fx = x/16*cells, fy = y/16*cells, ix = Math.floor(fx), iy = Math.floor(fy), tx = fx-ix, ty = fy-iy;
+      return (g[iy][ix]*(1-tx) + g[iy][ix+1]*tx)*(1-ty) + (g[iy+1][ix]*(1-tx) + g[iy+1][ix+1]*tx)*ty; }; }
+  function mottle(ctx, r, ramp, mid, spread){ const f = field(r, 4); for (let y=0;y<16;y++) for (let x=0;x<16;x++){ let v = mid + f(x,y)*spread + (r()-.5)*1.1; v = Math.max(0, Math.min(ramp.length-1, Math.round(v))); px(ctx, x, y, ramp[v]); } }
+  function bevel(ctx, ramp){ for (let i=0;i<16;i++){ px(ctx, i, 0, ramp[4], .6); px(ctx, 0, i, ramp[3], .45); px(ctx, i, 15, ramp[0], .75); px(ctx, 15, i, ramp[0], .55); } }
+  function rivet(ctx, x, y, ramp){ px(ctx, x, y, ramp[0]); px(ctx, x-1, y-1, ramp[4], .7); px(ctx, x+1, y+1, ramp[0], .35); }
+  function streaks(ctx, r, n, col, a, y0){ for (let i=0;i<n;i++){ const x = Math.floor(r()*16), s = y0, len = 3 + Math.floor(r()*5); for (let k=0;k<len;k++) px(ctx, x, s+k, col, a*(1 - k/len)); } }
+  function c16(draw, seed){ const c = document.createElement('canvas'); c.width = c.height = 16; draw(c.getContext('2d'), rng(seed)); return c; }
+  const R = { spruce:['#3b2614','#4f331b','#634124','#77502e','#8a6038'], iron:['#2a2b2f','#3a3b40','#4c4e54','#606269','#777a82'],
+    brass:['#5e4415','#80601f','#a5802c','#c9a145','#e8c96e'], copper:['#4b2412','#6d3519','#8f4a22','#b0622f','#cf8148'], steel:['#5a5f66','#70767e','#878d95','#9ea4ac','#b8bdc4'] };
+  const FACES = {
+    spruce: c16((ctx, r) => { const f = field(r, 4); for (let k=0;k<4;k++){ const off = (r()-.5)*1.6, joint = 2 + Math.floor(r()*12);
+        for (let y=4*k;y<4*k+4;y++) for (let x=0;x<16;x++){ let v = 2 + off + f(x,y)*.7 + (r()-.5)*.9; if ((x*3 + k*5 + y) % 9 === 0 && r() < .7) v -= 1.2; v = Math.max(0, Math.min(4, Math.round(v))); px(ctx, x, y, R.spruce[v]); }
+        for (let x=0;x<16;x++) px(ctx, x, 4*k+3, R.spruce[0], .85); px(ctx, joint, 4*k, R.spruce[0]); px(ctx, joint, 4*k+1, R.spruce[0]); }
+      for (const sx of [3, 11]){ for (let y=0;y<16;y++){ px(ctx, sx, y, R.iron[2]); px(ctx, sx+1, y, R.iron[1]); px(ctx, sx-1, y, R.iron[0], .5); } for (let y=1;y<16;y+=4) rivet(ctx, sx, y, R.iron); }
+      for (let y=12;y<16;y++) for (let x=0;x<16;x++) if (r() < .5) px(ctx, x, y, '#141210', .1*(y-11)); }, 11),
+    brass: c16((ctx, r) => { mottle(ctx, r, R.brass, 2.4, .9); for (let y=0;y<16;y++){ px(ctx, 5, y, R.brass[4], .55); px(ctx, 12, y, R.brass[1], .4); }
+      for (let x=0;x<16;x++){ px(ctx, x, 2, R.brass[4], .6); px(ctx, x, 13, R.brass[0], .5); } bevel(ctx, R.brass); for (let i=0;i<3;i++) px(ctx, Math.floor(r()*16), 12 + Math.floor(r()*4), '#4f9a7f', .85); }, 12),
+    copper: c16((ctx, r) => { mottle(ctx, r, R.copper, 2.2, 1); for (let x=0;x<16;x++){ px(ctx, x, 3, R.copper[4], .55); px(ctx, x, 4, R.copper[0], .45); px(ctx, x, 12, R.copper[4], .5); px(ctx, x, 13, R.copper[0], .45); }
+      for (let x=2;x<16;x+=4){ rivet(ctx, x, 8, R.copper); } bevel(ctx, R.copper); streaks(ctx, r, 3, '#5fa58a', .55, 9); for (let i=0;i<5;i++) px(ctx, Math.floor(r()*16), Math.floor(r()*16), '#4f9a7f', .6); }, 13),
+    iron: c16((ctx, r) => { mottle(ctx, r, R.iron, 2, 1.1); for (let x=0;x<16;x++){ px(ctx, x, 7, R.iron[0]); px(ctx, x, 8, R.iron[4], .5); } for (let x=2;x<16;x+=4){ rivet(ctx, x, 5, R.iron); rivet(ctx, x, 11, R.iron); }
+      bevel(ctx, R.iron); streaks(ctx, r, 2, '#6a3a1c', .5, 9); }, 14),
+    soot: c16((ctx, r) => { mottle(ctx, r, ['#121214','#1a1a1d','#232326','#2d2d31','#38383c'], 2, 1); bevel(ctx, ['#0c0c0e','#151517','#1e1e21','#28282c','#38383c']); }, 15),
+    steel: c16((ctx, r) => { mottle(ctx, r, R.steel, 2.4, .8); for (let y=0;y<16;y++){ px(ctx, 4, y, R.steel[4], .5); px(ctx, 11, y, R.steel[0], .4); } }, 16),
+    glow: c16((ctx, r) => { for (let y=0;y<16;y++) for (let x=0;x<16;x++){ const d = Math.hypot(x-7.5, y-9); const k = Math.max(0, 1 - d/10); const v = Math.round(90 + 165*k*(.8 + r()*.2)); px(ctx, x, y, `rgb(${v},${v},${v})`); }
+      for (let x=1;x<15;x+=3) for (let y=10;y<15;y++) px(ctx, x, y, '#2a2a2a', .6); }, 17)
+  };
+  // DS26 overlays: A's cracks and soot on band 1; A with C's edge wear on bands 2 and 3
+  function walk(r, x, y, n, d, wob){ const p = []; for (let i=0;i<n;i++){ p.push([x, y]); x += d[0] + (r() < wob ? (r() < .5 ? -1 : 1) : 0); y += d[1] + (r() < wob*.5 ? (r() < .5 ? -1 : 1) : 0); } return p; }
+  function crack(ctx, pts, a){ for (const [x,y] of pts){ px(ctx, x, y, '#0e0c0b', a); px(ctx, x+1, y, '#d9c7a8', .3*a); } }
+  function sootP(ctx, r, cx, cy, rad, a){ for (let y=0;y<16;y++) for (let x=0;x<16;x++){ const d = Math.hypot(x-cx, y-cy)/rad; if (d < 1 && r() < .8) px(ctx, x, y, '#141210', a*(1-d)); } }
+  function corner(ctx, cx, cy, n){ const sx = cx === 0 ? 1 : -1, sy = cy === 0 ? 1 : -1; for (let i=0;i<n;i++) for (let j=0;j<n-i;j++) px(ctx, cx + sx*i, cy + sy*j, '#070707', .9); for (let i=0;i<=n;i++) px(ctx, cx + sx*i, cy + sy*(n-i), '#d9c7a8', .4); }
+  const OVER = [
+    c16((ctx, r) => { crack(ctx, walk(r, 11, 3, 5, [0,1], .5), .85); sootP(ctx, r, 1, 15, 4, .3); }, 31),
+    c16((ctx, r) => { const m = walk(r, 9, 1, 10, [0,1], .6); crack(ctx, m, .95); crack(ctx, walk(r, m[4][0], m[4][1], 5, [1,0], .5), .9); sootP(ctx, r, 0, 16, 7, .45);
+      for (const [x,y] of [[0,0],[15,0],[0,15],[15,15]]) corner(ctx, x, y, 3); crack(ctx, walk(r, 0, 7, 4, [1,0], .4), .85); }, 32),
+    c16((ctx, r) => { for (const [x,y,d] of [[8,0,[0,1]],[0,6,[1,0]],[15,9,[-1,0]],[5,15,[0,-1]]]) crack(ctx, walk(r, x, y, 9, d, .55), .95); sootP(ctx, r, 3, 13, 8, .6); sootP(ctx, r, 13, 3, 6, .45);
+      for (const [x,y] of [[0,0],[15,0],[0,15],[15,15]]) corner(ctx, x, y, 4); }, 33)
+  ];
+  const facesEl = document.getElementById('faces');
+  for (const [k, label] of [['spruce','spruce on straps'],['brass','brass'],['copper','copper'],['iron','iron'],['soot','sooted iron'],['steel','rods'],['glow','firebox (glow layer)']]){
+    const f = document.createElement('figure'), c = document.createElement('canvas'); c.width = c.height = 16; const g = c.getContext('2d'); g.drawImage(FACES[k], 0, 0);
+    if (k === 'glow'){ g.globalCompositeOperation = 'multiply'; g.fillStyle = '#ff8a2a'; g.fillRect(0, 0, 16, 16); }
+    f.appendChild(c); f.appendChild(document.createTextNode(label)); facesEl.appendChild(f);
+  }
+  if (typeof THREE === 'undefined') return;
+
+  // ---- three.js helpers in pixels (16 to the block) --------------------------------------------------------------
+  const P = 1/16, TAN = Math.tan(Math.PI/8);
+  function tex(c){ const t = new THREE.CanvasTexture(c); t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; }
+  const M = {}; for (const k of ['spruce','brass','copper','iron','soot','steel']) M[k] = new THREE.MeshStandardMaterial({ map:tex(FACES[k]), roughness:k === 'brass' || k === 'steel' ? .45 : .75, metalness:k === 'spruce' ? 0 : .35 });
+  const OM = OVER.map(c => new THREE.MeshBasicMaterial({ map:tex(c), transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-2 }));
+  // a box whose faces keep 16 texels to the block, as a block model's faces do
+  function uvBox(w, h, d){ const g = new THREE.BoxGeometry(w*P, h*P, d*P); const uv = g.attributes.uv; const dims = [[d,h],[d,h],[w,d],[w,d],[w,h],[w,h]];
+    for (let f=0;f<6;f++) for (let i=0;i<4;i++){ const j = f*4 + i; uv.setXY(j, uv.getX(j)*dims[f][0]/16, uv.getY(j)*dims[f][1]/16); } return g; }
+
+  // ---- the jets (B1.6): built jets of any box (DS21, DS23, DS25), the lift fan (DS24), the vectoring nozzle --------
+  const RJ = { yellow:['#8f6d0a','#b38b0f','#d2a514','#e8bb22','#f5cf45'], galv:['#7d848b','#959ca3','#a9b0b6','#bcc2c8','#ced3d8'], white:['#a9afb8','#c3c8cf','#d8dce2','#e8ebef','#f5f7f9'],
+    tetrium:['#37275F','#543D86','#7F64B6','#a189d4','#C0ABEC'], graphite:['#16181d','#1f2228','#292d34','#343942','#40464f'], black:['#141517','#1b1c1f','#222427','#2a2c30','#33363b'],
+    blued:['#2a2a3e','#3a3a55','#4d4a6e','#655c86','#7d6f9a'], ti:['#5a6170','#6b7280','#7f8693','#9aa3b1','#b4bcc8'] };
+  function paint(ramp, seed, opts){ return c16((ctx, r) => { mottle(ctx, r, ramp, opts && opts.mid || 2.2, 1);
+    if (!opts || opts.seam !== false){ for (let x=0;x<16;x++){ px(ctx, x, 7, ramp[0]); px(ctx, x, 8, ramp[4], .5); } for (let x=2;x<16;x+=4) rivet(ctx, x, 10, ramp); }
+    bevel(ctx, ramp); if (opts && opts.chips) for (let i=0;i<6;i++){ const x = Math.floor(r()*16), y = r() < .5 ? Math.floor(r()*2) : 14 + Math.floor(r()*2); px(ctx, x, y, opts.chips); }
+    if (opts && opts.soot) for (let y=10;y<16;y++) for (let x=0;x<16;x++) if (r() < .5) px(ctx, x, y, '#141210', .07*(y-9)); }, seed); }
+  const FJ = {
+    yellow: paint(RJ.yellow, 81, { chips:'#9ea3a8', soot:true }), galv: paint(RJ.galv, 82, {}), white: c16((ctx, r) => { mottle(ctx, r, RJ.white, 3.2, .55); for (let x=0;x<16;x++) px(ctx, x, 5, '#7d848f'); for (let y=5;y<16;y++) px(ctx, 10, y, '#7d848f'); bevel(ctx, RJ.white); for (let y=11;y<16;y++) for (let x=0;x<16;x++) if (r() < .5) px(ctx, x, y, '#5b5e66', .06*(y-10)); }, 83),
+    tetrium: paint(RJ.tetrium, 84, {}), graphite: c16((ctx, r) => { mottle(ctx, r, RJ.graphite, 1.6, .6); for (let y=2;y<14;y++) for (let x=2;x<14;x++){ const m = (y-2) % 3; px(ctx, x, y, m === 0 ? RJ.graphite[3] : m === 1 ? RJ.graphite[1] : '#08090b'); } bevel(ctx, RJ.graphite); }, 85),
+    hazard: c16((ctx, r) => { for (let y=0;y<16;y++) for (let x=0;x<16;x++){ const yel = ((x + y) >> 2) % 2 === 0; const ramp = yel ? RJ.yellow : RJ.black; px(ctx, x, y, ramp[Math.max(0, Math.min(4, Math.round(2 + (r()-.5)*1.4)))]); } bevel(ctx, RJ.yellow); }, 86),
+    lip: paint(RJ.black, 87, { seam:false }), soot: c16((ctx, r) => { mottle(ctx, r, ['#121214','#1a1a1d','#232326','#2d2d31','#38383c'], 2, 1); for (let i=0;i<8;i++) px(ctx, Math.floor(r()*16), Math.floor(r()*16), '#4a3a2e', .6); }, 88),
+    blued: c16((ctx, r) => { for (let y=0;y<16;y++){ const ramp = y < 6 ? RJ.ti : y < 11 ? RJ.blued : ['#3a2a1e','#4a3426','#5a3e2c','#6a4a34','#7a563c']; for (let x=0;x<16;x++) px(ctx, x, y, ramp[Math.max(0, Math.min(4, Math.round(2 + (r()-.5)*1.4)))]); } bevel(ctx, RJ.ti); }, 89),
+    ti: paint(RJ.ti, 90, { seam:false })
+  };
+  const MJ = {}; for (const k in FJ) MJ[k] = new THREE.MeshStandardMaterial({ map:tex(FJ[k]), roughness:k === 'white' ? .55 : .45, metalness:k === 'white' || k === 'hazard' ? .1 : .4 });
+  const TIERS = { 3:{ body:MJ.yellow, trim:MJ.galv, detail:MJ.hazard, vent:MJ.graphite, glow:0xff9f1a, core:0xfff0c0 }, 4:{ body:MJ.white, trim:MJ.tetrium, detail:MJ.tetrium, vent:MJ.graphite, glow:0x19d3b0, core:0xe8fffb } };
+
+  // rocket-nozzle cooling tubes: vertical tubes, hot toward the exit
+  FJ.tubes = c16((ctx, r) => { for (let y=0;y<16;y++){ const ramp = y < 5 ? RJ.ti : y < 11 ? RJ.blued : ['#3a2a1e','#4a3426','#5a3e2c','#6a4a34','#7a563c'];
+      for (let x=0;x<16;x++){ const edge = x % 2 === 0; px(ctx, x, y, edge ? ramp[0] : ramp[Math.max(1, Math.min(4, Math.round(3 + (r()-.5)*1.2)))]); } } }, 93);
+  MJ.tubes = new THREE.MeshStandardMaterial({ map:tex(FJ.tubes), roughness:.45, metalness:.5 });
+  MJ.copperPipe = M.copper;
+
+  // an axis-aligned pipe run through the points (px), with flanged joints; every piece is a plain box (one-axis rule)
+  function pipeRun(bk, pts, mat, r, joint){ r = r || .6; for (let i=0;i<pts.length-1;i++){ const [a, b] = [pts[i], pts[i+1]]; const d = [b[0]-a[0], b[1]-a[1], b[2]-a[2]], L = Math.abs(d[0]) + Math.abs(d[1]) + Math.abs(d[2]);
+      bk(Math.abs(d[0]) || 2*r, Math.abs(d[1]) || 2*r, Math.abs(d[2]) || 2*r, mat, (a[0]+b[0])/2, (a[1]+b[1])/2, (a[2]+b[2])/2); if (i > 0 && joint) bk(2*r + .6, 2*r + .6, 2*r + .6, joint, a[0], a[1], a[2]); } }
+
+  // ---- the Gyro Stabiliser (B3.3): Gyro 1x1x1 (T2), Large Gyro 3x3x3 (T3), Control Moment Gyro 2x2x2 (T4) -----------------
+  const GV = { gyro:{ s:1, tier:2 }, medium:{ s:2, tier:2 }, large:{ s:3, tier:3 }, cmg:{ s:2, tier:4 } };
+  const GS = { 2:{ ring:M.brass, rotor:M.steel, core:0xffc861 }, 3:{ ring:MJ.galv, rotor:M.steel, core:0xff9f1a }, 4:{ ring:MJ.tetrium, rotor:MJ.white, core:0x19d3b0 } };
+  // tier frames and bodies
+  const RG2 = ['#3c4224','#4a512c','#586135','#67713f','#78834b'];
+  const OLIVE = new THREE.MeshStandardMaterial({ map:tex(c16((ctx, r) => { mottle(ctx, r, RG2, 2.2, 1); for (let x=2;x<16;x+=4){ rivet(ctx, x, 3, RG2); rivet(ctx, x, 12, RG2); } bevel(ctx, RG2); for (let i=0;i<5;i++){ const x = Math.floor(r()*16); px(ctx, x, 15, '#7a3420'); } }, 171)), roughness:.6, metalness:.3 });
+  GS[2].frame = OLIVE; GS[2].body = OLIVE; GS[3].frame = MJ.galv; GS[3].body = MJ.yellow; GS[4].frame = MJ.tetrium; GS[4].body = MJ.white;
+  const glassM = new THREE.MeshStandardMaterial({ color:0x9fd8e8, transparent:true, opacity:.28, roughness:.1, metalness:.2, depthWrite:false });
+
+  function buildGyro(look, vKey){
+    const V = GV[vKey], K = GS[V.tier], s = V.s, half = s*8, g = new THREE.Group(), baked = [], glows = [];
+    function bk(w, h, d, mat, x, y, z, ry){ const m = new THREE.Mesh(uvBox(w, h, d), mat); m.position.set(x*P, y*P, z*P); if (ry) m.rotation.y = ry; g.add(m); baked.push(m); return m; }
+    function octY(r, y0, y1, mat){ for (const a of [0, Math.PI/4, Math.PI/2, 3*Math.PI/4]) bk(2*r, y1 - y0, 2*r*TAN, mat, 0, (y0 + y1)/2, 0, a); }
+    const t = s === 1 ? 1.6 : 2.4;
+    // ---- baked: the frame by look
+    if (look === 'A'){                                                                                     // an open cage with brass corner knobs
+      bk(2*half, t, 2*half, K.frame, 0, t/2, 0);
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]){ bk(t, 2*half, t, K.frame, sx*(half - t/2), half, sz*(half - t/2)); bk(t + 1, t + 1, t + 1, M.brass, sx*(half - t/2), 2*half - t/2, sz*(half - t/2)); }
+      for (const sz of [-1, 1]) bk(2*half, t, t, K.frame, 0, 2*half - t/2, sz*(half - t/2)); for (const sx of [-1, 1]) bk(t, t, 2*half, K.frame, sx*(half - t/2), 2*half - t/2, 0);
+      for (const sx of [-1, 1]) bk(2.4, 2.4, 2.4, M.brass, sx*(half - t - .8), half, 0);                  // the outer ring's bearings
+    }
+    if (look === 'B'){                                                                                     // an armillary on a stepped pedestal and an arc stand
+      octY(half*.8, 0, 2, K.frame); octY(half*.55, 2, 4, K.body); octY(half*.2, 4, half*.45, K.frame);
+      for (const sx of [-1, 1]){ bk(t, half*.9, t, K.frame, sx*(half*.86), half*.62, 0); bk(t*1.6, t*1.6, t*1.6, M.brass, sx*(half*.86), half*1.05, 0); }
+      bk(half*1.72 + t, t, t, K.frame, 0, half*.2 + 1, 0);
+    }
+    if (look === 'C'){                                                                                     // a housing with portholes on four sides, vents and lamps
+      const w = 2*half;
+      bk(w, t*1.4, w, K.body, 0, t*.7, 0); bk(w, t*1.4, w, K.body, 0, w - t*.7, 0);
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) bk(half*.5, w, half*.5, K.body, sx*(half - half*.25), half, sz*(half - half*.25));
+      const pr = half*.5; for (const [nx, nz] of [[1,0],[-1,0],[0,1],[0,-1]]){ const win = new THREE.Mesh(uvBox(nx ? .4 : 2*pr, 2*pr, nz ? .4 : 2*pr), glassM); win.position.set(nx*(half - .4)*P, half*P, nz*(half - .4)*P); g.add(win);
+        for (let i=0;i<8;i++){ const a = i*Math.PI/4, side = 2*pr*TAN; const fr = new THREE.Mesh(uvBox(nx ? 1 : side + .3, side + .3, nz ? 1 : side + .3), K.frame); fr.position.set((nx*(half - .2) + (nz ? Math.cos(a)*pr : 0))*P, (half + Math.sin(a)*pr)*P, (nz*(half - .2) + (nx ? Math.cos(a)*pr : 0))*P); g.add(fr); baked.push(fr); } }
+      for (let i=0;i<3;i++) bk(w*.6, .8, 1.2, MJ.graphite, 0, w + .4, -half*.4 + i*half*.4);
+      for (const sx of [-1, 1]){ const lm = new THREE.MeshBasicMaterial({ color:K.core }); glows.push(lm); const l = new THREE.Mesh(uvBox(1.4, 1.4, 1.4), lm); l.position.set(sx*(half - 2)*P, (w - t*1.4 - 1)*P, (half + .2)*P); g.add(l); }
+      if (vKey === 'large') for (let i=0;i<5;i++) bk(.8, 3, w*.7, K.frame, -half*.5 + i*half*.25, w + 1.5, 0);   // radiator fins
+    }
+    // the redstone input: a socket on the side whose lamp shows the signal (a stronger signal, weaker correction)
+    bk(4, 4, 1, M.iron, 0, half*.45 + 2, half + .5); const rl = new THREE.MeshBasicMaterial({ color:0x3a0a08 }); const lamp = new THREE.Mesh(uvBox(2, 2, .4), rl); lamp.position.set(0, (half*.45 + 2)*P, (half + 1.1)*P); g.add(lamp);
+    // ---- the renderer's: nested gimbals (outer on x, inner on z), the spinning rotor or core
+    const cy = look === 'B' ? half*1.05 : half;
+    const outer = new THREE.Group(); outer.position.y = cy*P; g.add(outer);
+    function ring(r, thick, mat, parent, axis){ const grp = new THREE.Group(); const n = 16, side = 2*r*Math.tan(Math.PI/n);
+      for (let i=0;i<n;i++){ const a = i*2*Math.PI/n; const m = new THREE.Mesh(uvBox(side + .2, thick, thick*.8), mat); if (axis === 'y'){ m.position.set(Math.sin(a)*r*P, 0, Math.cos(a)*r*P); m.rotation.y = a; } else { m.position.set(Math.sin(a)*r*P, Math.cos(a)*r*P, 0); m.rotation.z = -a; } grp.add(m); }
+      parent.add(grp); return grp; }
+    const r1 = half - t - 1.8, r2 = r1*.78, r3 = r1*.55;
+    const o1 = ring(r1, s === 1 ? 1 : 1.6, K.ring, outer, 'z'); o1.rotation.y = Math.PI/2;
+    const inner = new THREE.Group(); outer.add(inner);
+    const o2 = ring(r2, s === 1 ? .9 : 1.4, K.ring, inner, 'z');
+    const spinG = new THREE.Group(); inner.add(spinG);
+    if (look === 'B'){ ring(r3, .8, K.ring, spinG, 'y'); const tilted = ring(r3*.92, .7, K.ring, spinG, 'z'); tilted.rotation.y = Math.PI/4; }
+    // the rotor: a flywheel disc with a rim (A, C), or a core ball (B); glowing at T4
+    const rotor = new THREE.Group(); spinG.add(rotor);
+    if (look !== 'B'){ for (const a of [0, Math.PI/4, Math.PI/2, 3*Math.PI/4]){ const d = new THREE.Mesh(uvBox(2*r3, 2*r3*TAN, s === 1 ? 1.4 : 2.4), K.rotor); d.rotation.z = a; rotor.add(d); }
+      const rim = ring(r3 + .3, s === 1 ? 1 : 1.6, look === 'A' ? M.brass : K.ring, rotor, 'z'); }
+    const coreM = new THREE.MeshBasicMaterial({ color:K.core }); glows.push(coreM);
+    const cr = look === 'B' ? r3*.55 : r3*.3; for (const a of [0, Math.PI/4, Math.PI/2, 3*Math.PI/4]){ const c = new THREE.Mesh(uvBox(2*cr, 2*cr*TAN, 2*cr*TAN*1.6), V.tier === 4 || look === 'B' ? coreM : M.brass); c.rotation.z = a; rotor.add(c); }
+    const overlays = [[], [], []];
+    for (const m of baked){ m.updateMatrix(); const geo = m.geometry.clone(); geo.applyMatrix4(m.matrix);
+      const pos = geo.attributes.position, nor = geo.attributes.normal, uv = geo.attributes.uv;
+      for (let i=0;i<pos.count;i++){ const nx = Math.abs(nor.getX(i)), ny = Math.abs(nor.getY(i)), nz = Math.abs(nor.getZ(i));
+        pos.setXYZ(i, pos.getX(i) + nor.getX(i)*.004, pos.getY(i) + nor.getY(i)*.004, pos.getZ(i) + nor.getZ(i)*.004);
+        const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+        if (nx >= ny && nx >= nz) uv.setXY(i, z, y); else if (ny >= nz) uv.setXY(i, x, z); else uv.setXY(i, x, y); }
+      for (let b=0;b<3;b++){ const o = new THREE.Mesh(geo, OM[b]); o.visible = false; g.add(o); overlays[b].push(o); } }
+    function update(spin, correctRoll, correctPitch, signal, level){
+      // the gimbals lean against the construct's tilt (how hard depends on the signal), the rotor spins fast, the rings precess slowly
+      outer.rotation.x = correctPitch; inner.rotation.z = correctRoll; rotor.rotation.z = spin*6; spinG.rotation.y = spin*.15;
+      rl.color.setRGB(.25 + .75*signal/15, .03, .02);
+      for (const m of glows){ const c = new THREE.Color(K.core); m.color.copy(c).multiplyScalar(Math.max(.08, level)); }
+    }
+    return { g, overlays, update, half, s, V };
+  }
+
+  // ---- the stage: three gyros on a rocking deck; the gimbals lean to show the correction ------------------------------
+  const cv = document.getElementById('stage');
+  const renderer = new THREE.WebGLRenderer({ canvas:cv, antialias:true, alpha:true }); renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, 2.3, .1, 300);
+  scene.add(new THREE.AmbientLight(0xffffff, .58)); const sun = new THREE.DirectionalLight(0xffffff, .85); sun.position.set(-5, 9, 7); scene.add(sun);
+  const back = new THREE.DirectionalLight(0x9fb4ff, .3); back.position.set(6, 3, -7); scene.add(back);
+  const deckM = new THREE.MeshStandardMaterial({ map:tex(c16((ctx, r) => { mottle(ctx, r, ['#2b2f35','#373c43','#454b53','#555c65','#666e78'], 2, 1); for (let x=0;x<16;x++) px(ctx, x, 0, '#1f2227'); for (let x=2;x<16;x+=4) rivet(ctx, x, 3, ['#1f2227','#2b2f35','#373c43','#454b53','#555c65']); }, 172)), roughness:.7, metalness:.3 });
+  const ui = { v:document.getElementById('variant'), state:document.getElementById('state'), sig:document.getElementById('signal'), sigOut:document.getElementById('signalOut'), rock:document.getElementById('rock') };
+  const sprites = [], bits = [];
+  const puffT = new THREE.CanvasTexture((() => { const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'); const gr = x.createRadialGradient(16,16,2,16,16,15); gr.addColorStop(0,'rgba(255,255,255,1)'); gr.addColorStop(1,'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0,0,32,32); return c; })());
+  function puff(x, y, z, col, size, life, v, op, grow){ const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map:puffT, color:col, transparent:true, depthWrite:false, opacity:op })); sp.position.set(x, y, z); sp.scale.set(size, size, 1); scene.add(sp); sprites.push({ sp, age:0, life, v, size, op, grow }); }
+  function bit(x, y, z, col, size, vx, vy, vz, life){ const b = new THREE.Mesh(new THREE.BoxGeometry(size, size, size), new THREE.MeshStandardMaterial({ color:col, roughness:.8 })); b.position.set(x, y, z); scene.add(b); bits.push({ b, v:new THREE.Vector3(vx, vy, vz), age:0, life }); }
+  const deck = new THREE.Group(); scene.add(deck); const world = new THREE.Group(); deck.add(world);
+  const plate = new THREE.Mesh(uvBox(16*16, 8, 6*16), deckM); plate.position.y = -.25; deck.add(plate);
+  let rigs = [], yaw = -.5, drag = null, s = 1;
+  function rebuild(){ for (const r of rigs) world.remove(r.outer); rigs = []; const vKey = ui.v.value; s = GV[vKey].s; const spread = s + 2.2;
+    ['A','B','C'].forEach((look, i) => { const outer = new THREE.Group(); outer.position.set((i - 1)*spread, 0, 0); world.add(outer); const gy = buildGyro(look, vKey); outer.add(gy.g); rigs.push({ outer, gy, spin:i }); }); }
+  cv.addEventListener('pointerdown', e => { drag = { x:e.clientX, yaw }; cv.setPointerCapture(e.pointerId); cv.style.cursor = 'grabbing'; });
+  cv.addEventListener('pointermove', e => { if (drag) yaw = drag.yaw + (e.clientX - drag.x)*.01; });
+  const endDrag = () => { drag = null; cv.style.cursor = 'grab'; }; cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', endDrag);
+  ui.v.addEventListener('input', rebuild); ui.sig.addEventListener('input', () => ui.sigOut.textContent = ui.sig.value);
+  function size(){ const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); camera.aspect = w/h; camera.fov = w/h < 1.8 ? 44 : 30; camera.updateProjectionMatrix(); }
+  window.addEventListener('resize', size); size(); rebuild();
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let last = performance.now(), T = 0;
+  function frame(now){
+    const dt = Math.min(.05, (now - last)/1000); last = now; T += dt;
+    const st = ui.state.value; let level = 0;
+    if (st === 'idle') level = .3; if (st === 'run' || st === 'b1' || st === 'b2' || st === 'b3') level = 1;
+    if (st === 'starve'){ const p = (T % 4.5)/3; level = Math.max(0, 1 - p); }
+    const dead = st === 'dead', broken = dead && (T % 4) > 2.2; if (dead && !broken) level = 1;
+    const band = st === 'b1' ? 1 : st === 'b2' ? 2 : st === 'b3' ? 3 : 0;
+    // the construct rolls and pitches on the swell; each gyro's gimbals lean the other way, as much as its signal allows
+    const rock = ui.rock.checked && !reduce, roll = rock ? Math.sin(T*.7)*.12 : 0, pitch = rock ? Math.sin(T*.5 + 1)*.07 : 0;
+    deck.rotation.z = roll; deck.rotation.x = pitch;
+    if (!drag && !reduce) yaw += Math.sin(T*.25)*dt*.05; world.rotation.y = yaw;
+    const sig = +ui.sig.value, k = level*(1 - sig/15);
+    for (const r of rigs){
+      r.spin += level*3*dt*(reduce ? .2 : 1); r.outer.visible = !broken;
+      r.gy.update(r.spin, -roll*3*k + (band === 3 ? Math.sin(T*19)*.08 : 0), -pitch*3*k, sig, level);
+      for (let b=0;b<3;b++) for (const o of r.gy.overlays[b]) o.visible = band === b + 1;
+      const c = new THREE.Vector3(); r.gy.g.getWorldPosition(c); const top = r.gy.s;
+      if (!broken && band === 1 && Math.random() < dt*.8) for (let i=0;i<5;i++) bit(c.x, c.y + top*.6, c.z, 0xfff2c0, .03, (Math.random()-.5)*2, 1 + Math.random(), (Math.random()-.5)*2, .5);
+      if (!broken && band >= 2 && Math.random() < dt*(band === 2 ? 5 : 8)) puff(c.x, c.y + top, c.z, band === 2 ? 0x8d9199 : 0x18181a, .3*top, 2, new THREE.Vector3(0, .5, 0), .7, 1.6);
+      if (dead){ if (broken && !r.burst){ r.burst = true; for (let i=0;i<24;i++) bit(c.x, c.y + top*.5, c.z, [0xc9a145, 0x9aa3b1, 0x7f64b6, 0x586135][i%4], .07*top, (Math.random()-.5)*3, 1 + Math.random()*2.5, (Math.random()-.5)*3, 1.6); } if (!broken) r.burst = false; }
+    }
+    for (let i=sprites.length-1;i>=0;i--){ const p = sprites[i]; p.age += dt; const kk = p.age/p.life; p.sp.position.addScaledVector(p.v, dt); const sc = p.size*(1 + kk*p.grow); p.sp.scale.set(sc, sc, 1); p.sp.material.opacity = p.op*(1 - kk); if (kk >= 1){ scene.remove(p.sp); p.sp.material.dispose(); sprites.splice(i, 1); } }
+    for (let i=bits.length-1;i>=0;i--){ const p = bits[i]; p.age += dt; p.v.y -= 9*dt; p.b.position.addScaledVector(p.v, dt); if (p.b.position.y < .03){ p.b.position.y = .03; p.v.multiplyScalar(.3); p.v.y = Math.abs(p.v.y)*.3; } if (p.age >= p.life){ scene.remove(p.b); p.b.geometry.dispose(); p.b.material.dispose(); bits.splice(i, 1); } }
+    const halfW = (s + 2.2) + s/2 + .6, tH = Math.tan(camera.fov*Math.PI/360), dist = Math.max(halfW/(tH*camera.aspect), (s + 1)/tH*.6) + 1.2;
+    camera.position.set(0, s*.6 + dist*.32, dist); camera.lookAt(0, s*.45, 0);
+    renderer.render(scene, camera); requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>

@@ -1,0 +1,131 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "bsp_mobile:block/mobile_throttle_side",
+    "top": "bsp_mobile:block/mobile_throttle_top",
+    "side": "bsp_mobile:block/mobile_throttle_side",
+    "plate": "bsp_mobile:block/mobile_control_plate",
+    "handle": "bsp_mobile:block/mobile_throttle_handle",
+    "knob": "bsp_mobile:block/mobile_throttle_knob",
+    "off": "bsp_mobile:block/mobile_throttle_lamp_off",
+    "hold": "bsp_mobile:block/mobile_throttle_lamp_hold",
+    "short": "bsp_mobile:block/mobile_throttle_lamp_short"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        8,
+        16
+      ],
+      "faces": {
+        "up": {
+          "texture": "#top"
+        },
+        "down": {
+          "texture": "#side",
+          "cullface": "down"
+        },
+        "north": {
+          "texture": "#side",
+          "uv": [
+            0,
+            8,
+            16,
+            16
+          ],
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#side",
+          "uv": [
+            0,
+            8,
+            16,
+            16
+          ],
+          "cullface": "south"
+        },
+        "east": {
+          "texture": "#side",
+          "uv": [
+            0,
+            8,
+            16,
+            16
+          ],
+          "cullface": "east"
+        },
+        "west": {
+          "texture": "#side",
+          "uv": [
+            0,
+            8,
+            16,
+            16
+          ],
+          "cullface": "west"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        2,
+        -0.25
+      ],
+      "to": [
+        10,
+        6,
+        0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#plate",
+          "uv": [
+            2,
+            2,
+            10,
+            6
+          ],
+          "tintindex": 0
+        },
+        "up": {
+          "texture": "#plate",
+          "uv": [
+            2,
+            0,
+            10,
+            1
+          ],
+          "tintindex": 0
+        },
+        "east": {
+          "texture": "#plate",
+          "uv": [
+            0,
+            2,
+            1,
+            6
+          ],
+          "tintindex": 0
+        },
+        "west": {
+          "texture": "#plate",
+          "uv": [
+            0,
+            2,
+            1,
+            6
+          ],
+          "tintindex": 0
+        }
+      }
+    }
+  ]
+}

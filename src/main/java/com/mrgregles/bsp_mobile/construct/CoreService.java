@@ -74,7 +74,7 @@ public final class CoreService {
         if (be.isAssembled() && c == null) {
             be.setShipId(0); // the construct is gone (an admin removed it, or the world lost it)
         }
-        ConstructState state = ConstructState.of(c != null, c == null ? 0 : c.speed(), MobileConfig.movingSpeed());
+        ConstructState state = ConstructState.of(c != null, c != null && c.parked(), c == null ? 0 : c.speed(), MobileConfig.movingSpeed());
         Aboard aboard = aboard(level, gather);
         List<CoreViewPacket.Refused> refused = new ArrayList<>();
         java.util.Map<String, int[]> byKind = new java.util.LinkedHashMap<>();
@@ -109,21 +109,93 @@ public final class CoreService {
             }
         }
         int heading = c == null ? -1 : HelmService.heading(level, be.shipId(), helmFacing);
-        double topSpeed = Math.min(aboard.parts().maxSpeed(), aboard.rules().maxSpeed());
         boolean anchored = c != null && c.parked();
         boolean closedRegion = Where.closedRegion(level, pos);
         Parts parts = aboard.parts();
-        double mass = c == null ? 0 : c.mass();
+        // the flight figures (MB-15a): the engine's mass in tonnes, the lift and thrust aboard, the top speed they reach, the balance
+        ValkyrienSkiesBridge.Air air = ValkyrienSkiesBridge.air(level);
+        double rho = Drive.airDensity(c == null ? pos.getY() : c.positionInWorld().y, air.seaLevel(), air.maxY());
+        double kg = c == null ? 0 : c.mass();
+        double mass = kg / 1000;
+        double liftTonnes = air.gravity() <= 0 ? 0 : parts.lift(rho) / air.gravity() / 1000;
+        net.minecraft.core.Direction forward = helmFacing == null ? net.minecraft.core.Direction.NORTH : helmFacing;
+        double thrust = parts.thrust(forward);
+        double topSpeed = Drive.topSpeed(thrust, kg, parts.blocks(), MobileConfig.driveTuning(), rho, aboard.rules().maxSpeed());
+        double balance = -1;
+        double[] liftAt = parts.liftCentre(rho);
+        if (c != null && c.massCentre() != null && !Double.isNaN(liftAt[0])) {
+            balance = Math.hypot(liftAt[0] - c.massCentre().x, liftAt[1] - c.massCentre().z);
+        }
+        ValkyrienSkiesBridge.DriveStats stats = c == null || c.parked() ? ValkyrienSkiesBridge.DriveStats.NONE : ValkyrienSkiesBridge.driveStats(be.shipId());
+        double liftUse = stats.liftAvailable() > 0 ? stats.liftNeeded() / stats.liftAvailable() : -1;
+        double above = -1;
+        if (c != null) {
+            Ground.Reading g = Ground.of(level, be.shipId());
+            above = Double.isNaN(g.below()) ? -1 : Math.max(0, c.positionInWorld().y - g.below());
+        }
+        double strain = 0, safe = 0;
+        if (c != null) {
+            Optional<ConstructCache.Entry> entry = ConstructCache.forShip(level, be.shipId());
+            if (entry.isPresent()) {
+                strain = Stress.strainOf(be.shipId());
+                safe = Stress.safeSpeed(entry.get().strength(), entry.get().parts().blocks(), rho);
+            }
+        }
+        double fuelAboard = -1, fuelBurn = 0, fuelFill = -1;
+        int starved = 0;
+        if (c != null && MobileConfig.fuelRequired()) {
+            Optional<ConstructCache.Entry> entry = ConstructCache.forShip(level, be.shipId());
+            List<Drive.Part> burners = entry.map(e -> e.parts().thrusters()).orElse(List.of());
+            boolean any = false;
+            for (int i = 0; i < burners.size(); i++) {
+                if (Fuel.rate(burners.get(i), level) > 0) {
+                    any = true;
+                    if (Fuel.dry(be.shipId(), i)) {
+                        starved++;
+                    }
+                }
+            }
+            if (any) {
+                double[] f = Fuel.state(be.shipId());
+                fuelAboard = f[0];
+                fuelBurn = f[1];
+                fuelFill = entry.map(e -> HelmTable.fill(level, e.fuel())).orElse(-1.0);
+            }
+        }
+        CoreViewPacket.Flight flight = new CoreViewPacket.Flight(thrust / 1000, balance, liftUse, above, Turbulence.level(), strain, safe, fuelAboard, fuelBurn, starved, fuelFill,
+                MobileConfig.driveTurbulenceSpeed());
+        // the HELM tab's parts table (MB-19c): outputs from the physics hook's throttles while live
+        double speedShare = topSpeed > 0 && c != null ? c.speed() / topSpeed : 0;
+        List<CoreViewPacket.Row> table = new ArrayList<>();
+        for (HelmTable.Row r : HelmTable.rows(level, be, parts, c != null && !c.parked(), stats.throttles(), speedShare)) {
+            table.add(new CoreViewPacket.Row(r.kind(), r.number(), r.channel(), r.output(), r.health()));
+        }
+        // the pre-flight check (MB-19d): for an assembled construct, the fuel networks from the cache when it has them
+        List<CoreViewPacket.Check> checks = new ArrayList<>();
+        if (c != null) {
+            Fuel.Networks nets = ConstructCache.forShip(level, be.shipId()).map(ConstructCache.Entry::fuel)
+                    .orElseGet(() -> Fuel.networks(level, gather.blocks(), parts.thrusters()));
+            for (Preflight.Result r : Preflight.run(level, parts, nets, liftTonnes, mass)) {
+                checks.add(new CoreViewPacket.Check(r.check().ordinal(), r.ok(), r.a(), r.b()));
+            }
+        }
         int height = c == null ? 0 : (int) Math.floor(c.positionInWorld().y);
         int ceiling = c == null || !aboard.rules().capped() ? -1 : HelmService.ceiling(level, c, aboard.rules());
         long[] plan = be.waypoints().stream().mapToLong(BlockPos::asLong).toArray();
+        int keys = 0;
+        if (c != null && !driverName.isEmpty()) {
+            ValkyrienSkiesBridge.Inputs in = ValkyrienSkiesBridge.inputs(level.getServer(), be.shipId());
+            keys = (in.forward() > 0 ? CoreViewPacket.KEY_W : 0) | (in.forward() < 0 ? CoreViewPacket.KEY_S : 0) | (in.left() > 0 ? CoreViewPacket.KEY_A : 0)
+                    | (in.left() < 0 ? CoreViewPacket.KEY_D : 0) | (in.up() > 0 ? CoreViewPacket.KEY_SPACE : 0) | (in.sprint() ? CoreViewPacket.KEY_SPRINT : 0)
+                    | (in.up() < 0 ? CoreViewPacket.KEY_DOWN : 0);
+        }
         CoreViewPacket view = new CoreViewPacket(pos, open, be.name(), tier, gather.allowance(), gather.count(), gather.tooMany(),
                 state.ordinal(), c == null ? 0 : c.speed(), refused, kinds, aboard.totems, aboard.chests, aboard.machines,
                 be.ownerName(), owner, nextAllowance, Tiers.count(), coins, Prices.ladder(), worth, coins ? Prices.breakdown(worth) : List.of(),
                 be.locked(), admitted, be.stealRunning() ? be.thiefName() : "", be.stealLeft(), be.stealTotal(), be.stealOutside(),
                 driverName, helms, heading, topSpeed, anchored, closedRegion,
-                parts.engines(), parts.floaters(), parts.balloons(), parts.wings(), parts.jets(), parts.liftCapacity(), mass, height, ceiling,
-                plan, be.cruise(), be.planNext(), be.planRunning(), PlanService.distanceToNext(level, be), note);
+                parts.engines(), parts.floaters(), parts.balloons(), parts.wings(), parts.jetsAll(), liftTonnes, mass, height, ceiling,
+                plan, be.cruise(), be.planNext(), be.planRunning(), PlanService.distanceToNext(level, be), keys, flight, table, checks, note);
         MobileNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), view);
         long[] taken = gather.blocks().stream().mapToLong(BlockPos::asLong).toArray();
         long[] left = gather.refused().stream().mapToLong(r -> r.pos().asLong()).toArray();
@@ -162,11 +234,13 @@ public final class CoreService {
 
     /** True when the player may act on the core at {@code pos}: it exists and is within reach where it is drawn. */
     public static boolean canReach(ServerPlayer player, ServerLevel level, BlockPos pos) {
-        if (core(level, pos).isEmpty()) {
+        // the distance and the chunk first, the block entity last: a lookup at a far or unloaded position would load the
+        // chunk, or generate it, for whoever sent the position (MB-22a)
+        Vec3 where = ValkyrienSkiesBridge.toWorld(level, Vec3.atCenterOf(pos));
+        if (player.position().distanceTo(where) > REACH + 1.0 || !level.isLoaded(pos)) {
             return false;
         }
-        Vec3 where = ValkyrienSkiesBridge.toWorld(level, Vec3.atCenterOf(pos));
-        return player.position().distanceTo(where) <= REACH + 1.0;
+        return core(level, pos).isPresent();
     }
 
     /** Assembles the core's gather into a construct, parked where it stood. */
@@ -269,13 +343,23 @@ public final class CoreService {
         if (c.speed() > MobileConfig.movingSpeed()) {
             return Outcome.failed("moving");
         }
+        return setDown(level, shipId, pos);
+    }
+
+    /**
+     * Sets a construct's blocks down in the world and forgets it: the core unmarked, the blocks' health and plating moved
+     * with them (MB-16b). The release key and {@code /mobile remove} both come here (MB-22b, audit C2).
+     */
+    public static Outcome setDown(ServerLevel level, long shipId, BlockPos corePosAboard) {
         ValkyrienSkiesBridge.Release done = ValkyrienSkiesBridge.release(level, shipId);
         if (!done.ok()) {
             return Outcome.failed(done.reason());
         }
-        BlockPos corePos = done.moved().get(pos);
+        Constructs.forgetAll(shipId);
+        BlockPos corePos = done.moved().get(corePosAboard);
         if (corePos != null && level.getBlockEntity(corePos) instanceof MobileCoreBlockEntity moved) {
             moved.setShipId(0);
+            moved.remap(done.moved(), corePosAboard); // the blocks' health and plating go with them (MB-16b)
         }
         return new Outcome(true, "", shipId, corePos);
     }
@@ -336,6 +420,12 @@ public final class CoreService {
     /** Constructs whose core was destroyed while assembled (D45), broken up on the next tick. */
     private static final List<BreakUp> BREAK_UPS = new ArrayList<>();
 
+    /** The server stopped: no assembly waiting for its core and no break-up is carried into the next world (MB-22d). */
+    public static void clearQueues() {
+        PENDING.clear();
+        BREAK_UPS.clear();
+    }
+
     private record BreakUp(ServerLevel level, long shipId, String name, @Nullable java.util.UUID owner) {}
 
     /** The core was destroyed while assembled: the construct breaks up on the next tick (not while the destroyer is still at work). */
@@ -347,6 +437,7 @@ public final class CoreService {
 
     private static void breakUp(BreakUp b) {
         ValkyrienSkiesBridge.Release done = ValkyrienSkiesBridge.release(b.level(), b.shipId());
+        Constructs.forgetAll(b.shipId()); // released or derelict, nothing drives it any more (MB-16c)
         String key = done.ok() ? "message.bsp_mobile.core.broken" : "message.bsp_mobile.core.derelict";
         if (!done.ok()) {
             BSPMobile.LOGGER.info("BSP-Mobile: construct {} ({}) lost its core and could not be set down ({}); it lies where it is", b.shipId(), b.name(), done.reason());
@@ -370,10 +461,14 @@ public final class CoreService {
                 continue;
             }
             for (ServerLevel level : server.getAllLevels()) {
-                Optional<MobileCoreBlockEntity> core = coreOf(level, id);
+                if (!ValkyrienSkiesBridge.isInLevel(level, id)) {
+                    continue; // only the construct's own world (MB-16e)
+                }
+                Optional<MobileCoreBlockEntity> core = ConstructCache.coreFor(level, id);
                 if (core.isPresent()) {
                     if (Damage.impactAllowed(id, server.getTickCount())) {
                         Damage.knock(level, id, i.contactWorld(), n);
+                        Damage.dent(level, id, i.contactWorld(), i.speed());
                     }
                     break;
                 }
@@ -390,6 +485,8 @@ public final class CoreService {
             BREAK_UPS.clear();
             now.forEach(CoreService::breakUp);
         }
+        ValkyrienSkiesBridge.serverTick(event.getServer().getTickCount());
+        Constructs.sweep(event.getServer());
         for (ValkyrienSkiesBridge.Impact i : ValkyrienSkiesBridge.drainImpacts()) {
             impact(event.getServer(), i);
         }

@@ -1,6 +1,125 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "minecraft:block/block",
   "textures": {
-    "all": "bsp_mobile:block/mobile_engine"
-  }
+    "particle": "bsp_mobile:block/mobile_engine",
+    "north": "bsp_mobile:block/mobile_engine_exhaust",
+    "south": "bsp_mobile:block/mobile_engine_intake",
+    "east": "bsp_mobile:block/mobile_engine",
+    "west": "bsp_mobile:block/mobile_engine",
+    "up": "bsp_mobile:block/mobile_engine",
+    "down": "bsp_mobile:block/mobile_engine",
+    "band": "bsp_mobile:block/mobile_part_band"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#north",
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#south",
+          "cullface": "south"
+        },
+        "east": {
+          "texture": "#east",
+          "cullface": "east"
+        },
+        "west": {
+          "texture": "#west",
+          "cullface": "west"
+        },
+        "up": {
+          "texture": "#up",
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#down",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        -0.01,
+        6,
+        0
+      ],
+      "to": [
+        16.01,
+        10,
+        16
+      ],
+      "faces": {
+        "east": {
+          "texture": "#band",
+          "uv": [
+            0,
+            6,
+            16,
+            10
+          ],
+          "tintindex": 0,
+          "cullface": "east"
+        },
+        "west": {
+          "texture": "#band",
+          "uv": [
+            0,
+            6,
+            16,
+            10
+          ],
+          "tintindex": 0,
+          "cullface": "west"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        -0.01,
+        6
+      ],
+      "to": [
+        16,
+        16.01,
+        10
+      ],
+      "faces": {
+        "up": {
+          "texture": "#band",
+          "uv": [
+            0,
+            6,
+            16,
+            10
+          ],
+          "tintindex": 0,
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#band",
+          "uv": [
+            0,
+            6,
+            16,
+            10
+          ],
+          "tintindex": 0,
+          "cullface": "down"
+        }
+      }
+    }
+  ]
 }

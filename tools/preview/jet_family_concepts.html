@@ -1,0 +1,440 @@
+<title>Jet Family Concepts</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* MD-2, B1.6 for BSP-Mobile: the jet family reworked (T3-T4): built jets of any box (DS21, DS23: 2 long and up, a
+   Combustion Chamber installed in the 2-long; DS25: square intakes one fan, oblong ones a 1x1 fan per tile and a flat
+   exhaust), the Lift Fan panel (DS24) and the Vectoring Nozzle, in three looks: A Turbofan (the MB-14a language: smooth
+   nacelle, dark lip, spinner, banded segments, a sooted cone nozzle), B Industrial (every segment shows its job: a
+   grille, injector pipes and glowing ports, cooling flanges, petals that open with throttle), C Armoured (armour cowl,
+   glowing seams, vents, a gimballed bell). T3 safety yellow and galvanised, amber glow; T4 white composite and
+   Tetrium, teal glow (DS19, DS22). Layout: the stage with its controls, the three looks, how they are built. */
+:root{
+  --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --fg:#e8eaf0; --muted:#9aa3b5; --acc:#19d3b0; --stage:#0b0d11; --stage-hi:#262b36;
+  --display:"Oswald","Arial Narrow",system-ui,sans-serif; --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace; color-scheme:dark;
+}
+@media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){ --bg:#f3f1ea; --panel:#ffffff; --line:#d9d4c7; --fg:#1a1b20; --muted:#5f6472; --acc:#0c8f78; --stage:#1a1d24; --stage-hi:#343a47; color-scheme:light; } }
+:root[data-theme="light"]{ --bg:#f3f1ea; --panel:#ffffff; --line:#d9d4c7; --fg:#1a1b20; --muted:#5f6472; --acc:#0c8f78; --stage:#1a1d24; --stage-hi:#343a47; color-scheme:light; }
+:root[data-theme="dark"]{ --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --fg:#e8eaf0; --muted:#9aa3b5; --acc:#19d3b0; --stage:#0b0d11; --stage-hi:#262b36; color-scheme:dark; }
+body{ background:var(--bg); color:var(--fg); font-family:var(--body); font-size:14px; line-height:1.5; }
+.wrap{ max-width:1100px; margin:0 auto; padding-block:28px 56px; padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px)); display:flex; flex-direction:column; gap:22px; }
+h1{ font-family:var(--display); font-weight:600; letter-spacing:.02em; font-size:clamp(22px,3.4vw,30px); margin:0; text-wrap:balance; }
+h2{ font-family:var(--display); font-weight:400; letter-spacing:.03em; font-size:19px; margin:0; }
+h2 small{ font-family:var(--body); font-size:13px; color:var(--acc); margin-left:6px; }
+.lede{ color:var(--muted); margin:0; max-width:80ch; }
+.card{ background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:14px; display:flex; flex-direction:column; gap:12px; min-width:0; }
+.card p{ margin:0; color:var(--muted); font-size:13px; max-width:92ch; }
+.card p b{ color:var(--fg); font-weight:500; }
+.controls{ display:flex; flex-wrap:wrap; gap:10px 20px; align-items:center; font-size:13px; color:var(--muted); }
+.controls label{ display:flex; align-items:center; gap:8px; }
+.controls label[hidden]{ display:none; }
+.controls select{ font:inherit; background:var(--panel); color:var(--fg); border:1px solid var(--line); border-radius:4px; padding:3px 6px; }
+.controls input[type=range]{ width:140px; accent-color:var(--acc); }
+.controls output{ color:var(--fg); font-family:var(--mono); min-width:4ch; font-variant-numeric:tabular-nums; }
+:focus-visible{ outline:2px solid var(--acc); outline-offset:2px; }
+.view3d{ width:100%; max-width:100%; aspect-ratio:2.3/1; display:block; border-radius:4px; background:radial-gradient(ellipse at 50% 85%, var(--stage-hi) 0%, var(--stage) 70%); touch-action:none; cursor:grab; }
+.labels{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; text-align:center; font-size:12px; color:var(--muted); }
+.labels b{ display:block; color:var(--fg); font-family:var(--display); font-weight:400; letter-spacing:.04em; font-size:14px; }
+.looks{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+.looks .card{ gap:8px; }
+.faces{ display:flex; flex-wrap:wrap; gap:12px; }
+.faces figure{ margin:0; text-align:center; font-size:11px; color:var(--muted); }
+.faces canvas{ width:56px; height:56px; image-rendering:pixelated; border:1px solid var(--line); display:block; }
+.tablewrap{ overflow-x:auto; }
+table{ border-collapse:collapse; font-size:13px; width:100%; min-width:760px; }
+th,td{ border:1px solid var(--line); padding:6px 9px; text-align:left; vertical-align:top; }
+th{ color:var(--muted); font-weight:500; } td:first-child{ color:var(--fg); }
+ol{ margin:0; padding-left:22px; } ol li{ margin-bottom:6px; max-width:92ch; } ol b{ color:var(--fg); }
+@media (max-width:760px){ .looks{ grid-template-columns:1fr; } .labels{ font-size:11px; } .view3d{ aspect-ratio:1.5/1; } }
+</style>
+
+<div class="wrap">
+<header>
+  <h1>The jet family, second round: flaps, pipes and a real lift fan</h1>
+  <p class="lede">MD-2, B1.6. The T3 and T4 jets, reworked: the facing matters, the nozzle is the exhaust and the jet pushes away from it. Built in order from the intake (DS23): 2 long is an intake and a turbine with a Combustion Chamber installed inside; 3 long adds a combustion block; 4 long and more add a nozzle and further combustion segments. A square intake has one big fan; an oblong one has a 1 × 1 fan in every tile and a flat exhaust (DS25). The <b>Lift Fan</b> is a flat panel with fans as big as fit, deeper when it is two thick (DS24). The fans <b>spool</b> up and down over a second or two. Pick a size, a tier and a state; drag to turn.</p>
+  <p class="lede"><b>Second round</b>, from your five changes: the small fans shrink to fit the casing at its corners; every jet has <b>variable exhaust flaps</b> that close at low throttle and open as it rises; the lift fan is <b>one housing</b> with chamfered corners, a bevelled rim, bolted collars, stators and a hub motor in each well, deck hatches, pipe runs and corner lamps; a two-thick lift fan <b>steps in underneath to a nozzle under each fan</b> with tilting louvres; and the jets carry <b>pipes, manifolds, clamps, a gearbox, actuators and a turbopump</b> by look.</p>
+</header>
+
+<section class="card">
+  <div class="controls">
+    <label for="variant">Size <select id="variant"><option value="small">Small Jet, 1 × 1 × 1</option><option value="j112">Built Jet, 1 × 1 × 2 (chamber installed)</option><option value="j224" selected>Built Jet, 2 × 2 × 4</option><option value="j335">Built Jet, 3 × 3 × 5</option><option value="j234">Built Jet, 3 wide × 2 tall × 4 (oblong)</option><option value="vec224">Built Jet, 2 × 2 × 4 with a Vectoring Nozzle</option><option value="fan515">Lift Fan, 5 × 1 × 5</option><option value="fan525">Lift Fan, 5 × 2 × 5 (deeper fan)</option></select></label>
+    <label for="tier">Tier <select id="tier"><option value="3" selected>T3 · industrial, amber</option><option value="4">T4 · sci-fi, teal</option></select></label>
+    <label for="state">State <select id="state"><option value="off">Off</option><option value="idle">Idle</option><option value="run" selected>Running</option><option value="starve">Starving (pops, winds down)</option><option value="b1">Damaged, below 75 %</option><option value="b2">Damaged, below 50 %</option><option value="b3">Damaged, below 25 %</option><option value="dead">Destroyed</option></select></label>
+    <label for="throttle">Throttle <input id="throttle" type="range" min="0" max="100" value="75"><output id="throttleOut">75 %</output></label>
+    <label for="vector" id="vectorWrap" hidden>Nozzle angle <input id="vector" type="range" min="-22" max="22" value="15"><output id="vectorOut">15°</output></label>
+  </div>
+  <canvas class="view3d" id="stage" aria-label="Three jet looks"></canvas>
+  <div class="labels"><span><b>A · Turbofan</b>default</span><span><b>B · Industrial</b></span><span><b>C · Armoured</b></span></div>
+</section>
+
+<div class="looks">
+  <section class="card"><h2>A · Turbofan <small>default</small></h2>
+    <p>Grown from the jets you have seen in game (D74): a smooth nacelle in the tier's colour with a <b>dark intake lip</b>, a wide fan and white spinner, <b>trim bands</b> at each segment, a pylon strip along the top, <b>an iris of flaps</b> at the back, fuel lines with clamps down both sides, an accessory gearbox under the intake with its oil pipes. Clean, and reads as one engine at any size; its lift fan has a smooth housing with hatches.</p></section>
+  <section class="card"><h2>B · Industrial</h2>
+    <p>Every segment looks like its job (DS5): a <b>grille across the intake</b>, a combustion section with <b>fuel injector pipes</b> along its corners and <b>glowing inspection ports</b>, a turbine ringed with <b>cooling flanges</b>, a copper <b>injector ring</b> with its feed pipes, and heat-blued <b>flaps worked by actuator rods</b> that open as the throttle rises. The one that teaches how a jet works; its lift fan has hazard-striped rims and grated decks.</p></section>
+  <section class="card"><h2>C · Armoured</h2>
+    <p>The warship jet: a <b>thick armour cowl</b> with a glowing ring inside the intake, <b>glowing seams</b> along the combustion section between armour strips, vented turbine plates, a <b>turbopump with bundled pipes</b> running aft, a <b>rocket bell of cooling tubes</b> inside four armoured flaps. Strongest at T4, where the seams, rings and flap stripes glow teal.</p></section>
+</div>
+
+<section class="card">
+  <h2>How each is built</h2>
+  <ol>
+    <li><b>Baked slices</b> (DS9): every tile carries its part of the shell, an eight-sided tube that is an octagon when the jet is square and chamfered when it is oblong, so a jet of any box is built from the same pieces by the generator. The damage overlay covers them.</li>
+    <li><b>The renderer's</b>: the fans and spinners (on the jet's axis at the intake), the exhaust flaps (each on a hinge at the nozzle's rim; B's actuator rods follow them), the lift fan's louvres (each on its own long axis), the Vectoring Nozzle (the whole nozzle tile swings up to 22.5° each way on a hinge at its front face), the exhaust glow (an emissive layer, dull to bright with throttle, toward white at full).</li>
+    <li><b>The 2-long jet</b> shows its installed Combustion Chamber through a hatch on the turbine tile (DR4).</li>
+    <li><b>The Lift Fan</b>: the corner tiles carry the chamfers, the edge tiles the wall and rim, the deck tiles a hatch or vent; each well has an eight-sided wall, a bolted collar, stators and a finned hub motor; at 2 thick the fan is deeper (not doubled) and the bottom steps in to a nozzle under each fan.</li>
+    <li><b>Effects</b> (MD-1d): <code>flame_core</code> in the tier's glow, then <code>exhaust_smoke</code>, streaming back from the exhaust and scaling with the spool; <code>sputter_puff</code> and pops when starving; <code>downwash_dust</code> under a lift fan; the <code>jet.loop</code> and <code>liftfan.loop</code>.</li>
+  </ol>
+  <div class="faces" id="faces"></div>
+</section>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+  'use strict';
+  // ---- 16 px faces in the T1 style (the tier sheet's painters) --------------------------------------------------
+  function rng(seed){ let a = seed >>> 0; return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function px(ctx, x, y, c, a){ if (x < 0 || y < 0 || x > 15 || y > 15) return; ctx.globalAlpha = a === undefined ? 1 : Math.max(0, Math.min(1, a)); ctx.fillStyle = c; ctx.fillRect(x, y, 1, 1); ctx.globalAlpha = 1; }
+  function field(r, cells){ const g = []; for (let i=0;i<=cells;i++){ g.push([]); for (let j=0;j<=cells;j++) g[i].push(r()*2-1); }
+    return (x, y) => { const fx = x/16*cells, fy = y/16*cells, ix = Math.floor(fx), iy = Math.floor(fy), tx = fx-ix, ty = fy-iy;
+      return (g[iy][ix]*(1-tx) + g[iy][ix+1]*tx)*(1-ty) + (g[iy+1][ix]*(1-tx) + g[iy+1][ix+1]*tx)*ty; }; }
+  function mottle(ctx, r, ramp, mid, spread){ const f = field(r, 4); for (let y=0;y<16;y++) for (let x=0;x<16;x++){ let v = mid + f(x,y)*spread + (r()-.5)*1.1; v = Math.max(0, Math.min(ramp.length-1, Math.round(v))); px(ctx, x, y, ramp[v]); } }
+  function bevel(ctx, ramp){ for (let i=0;i<16;i++){ px(ctx, i, 0, ramp[4], .6); px(ctx, 0, i, ramp[3], .45); px(ctx, i, 15, ramp[0], .75); px(ctx, 15, i, ramp[0], .55); } }
+  function rivet(ctx, x, y, ramp){ px(ctx, x, y, ramp[0]); px(ctx, x-1, y-1, ramp[4], .7); px(ctx, x+1, y+1, ramp[0], .35); }
+  function streaks(ctx, r, n, col, a, y0){ for (let i=0;i<n;i++){ const x = Math.floor(r()*16), s = y0, len = 3 + Math.floor(r()*5); for (let k=0;k<len;k++) px(ctx, x, s+k, col, a*(1 - k/len)); } }
+  function c16(draw, seed){ const c = document.createElement('canvas'); c.width = c.height = 16; draw(c.getContext('2d'), rng(seed)); return c; }
+  const R = { spruce:['#3b2614','#4f331b','#634124','#77502e','#8a6038'], iron:['#2a2b2f','#3a3b40','#4c4e54','#606269','#777a82'],
+    brass:['#5e4415','#80601f','#a5802c','#c9a145','#e8c96e'], copper:['#4b2412','#6d3519','#8f4a22','#b0622f','#cf8148'], steel:['#5a5f66','#70767e','#878d95','#9ea4ac','#b8bdc4'] };
+  const FACES = {
+    spruce: c16((ctx, r) => { const f = field(r, 4); for (let k=0;k<4;k++){ const off = (r()-.5)*1.6, joint = 2 + Math.floor(r()*12);
+        for (let y=4*k;y<4*k+4;y++) for (let x=0;x<16;x++){ let v = 2 + off + f(x,y)*.7 + (r()-.5)*.9; if ((x*3 + k*5 + y) % 9 === 0 && r() < .7) v -= 1.2; v = Math.max(0, Math.min(4, Math.round(v))); px(ctx, x, y, R.spruce[v]); }
+        for (let x=0;x<16;x++) px(ctx, x, 4*k+3, R.spruce[0], .85); px(ctx, joint, 4*k, R.spruce[0]); px(ctx, joint, 4*k+1, R.spruce[0]); }
+      for (const sx of [3, 11]){ for (let y=0;y<16;y++){ px(ctx, sx, y, R.iron[2]); px(ctx, sx+1, y, R.iron[1]); px(ctx, sx-1, y, R.iron[0], .5); } for (let y=1;y<16;y+=4) rivet(ctx, sx, y, R.iron); }
+      for (let y=12;y<16;y++) for (let x=0;x<16;x++) if (r() < .5) px(ctx, x, y, '#141210', .1*(y-11)); }, 11),
+    brass: c16((ctx, r) => { mottle(ctx, r, R.brass, 2.4, .9); for (let y=0;y<16;y++){ px(ctx, 5, y, R.brass[4], .55); px(ctx, 12, y, R.brass[1], .4); }
+      for (let x=0;x<16;x++){ px(ctx, x, 2, R.brass[4], .6); px(ctx, x, 13, R.brass[0], .5); } bevel(ctx, R.brass); for (let i=0;i<3;i++) px(ctx, Math.floor(r()*16), 12 + Math.floor(r()*4), '#4f9a7f', .85); }, 12),
+    copper: c16((ctx, r) => { mottle(ctx, r, R.copper, 2.2, 1); for (let x=0;x<16;x++){ px(ctx, x, 3, R.copper[4], .55); px(ctx, x, 4, R.copper[0], .45); px(ctx, x, 12, R.copper[4], .5); px(ctx, x, 13, R.copper[0], .45); }
+      for (let x=2;x<16;x+=4){ rivet(ctx, x, 8, R.copper); } bevel(ctx, R.copper); streaks(ctx, r, 3, '#5fa58a', .55, 9); for (let i=0;i<5;i++) px(ctx, Math.floor(r()*16), Math.floor(r()*16), '#4f9a7f', .6); }, 13),
+    iron: c16((ctx, r) => { mottle(ctx, r, R.iron, 2, 1.1); for (let x=0;x<16;x++){ px(ctx, x, 7, R.iron[0]); px(ctx, x, 8, R.iron[4], .5); } for (let x=2;x<16;x+=4){ rivet(ctx, x, 5, R.iron); rivet(ctx, x, 11, R.iron); }
+      bevel(ctx, R.iron); streaks(ctx, r, 2, '#6a3a1c', .5, 9); }, 14),
+    soot: c16((ctx, r) => { mottle(ctx, r, ['#121214','#1a1a1d','#232326','#2d2d31','#38383c'], 2, 1); bevel(ctx, ['#0c0c0e','#151517','#1e1e21','#28282c','#38383c']); }, 15),
+    steel: c16((ctx, r) => { mottle(ctx, r, R.steel, 2.4, .8); for (let y=0;y<16;y++){ px(ctx, 4, y, R.steel[4], .5); px(ctx, 11, y, R.steel[0], .4); } }, 16),
+    glow: c16((ctx, r) => { for (let y=0;y<16;y++) for (let x=0;x<16;x++){ const d = Math.hypot(x-7.5, y-9); const k = Math.max(0, 1 - d/10); const v = Math.round(90 + 165*k*(.8 + r()*.2)); px(ctx, x, y, `rgb(${v},${v},${v})`); }
+      for (let x=1;x<15;x+=3) for (let y=10;y<15;y++) px(ctx, x, y, '#2a2a2a', .6); }, 17)
+  };
+  // DS26 overlays: A's cracks and soot on band 1; A with C's edge wear on bands 2 and 3
+  function walk(r, x, y, n, d, wob){ const p = []; for (let i=0;i<n;i++){ p.push([x, y]); x += d[0] + (r() < wob ? (r() < .5 ? -1 : 1) : 0); y += d[1] + (r() < wob*.5 ? (r() < .5 ? -1 : 1) : 0); } return p; }
+  function crack(ctx, pts, a){ for (const [x,y] of pts){ px(ctx, x, y, '#0e0c0b', a); px(ctx, x+1, y, '#d9c7a8', .3*a); } }
+  function sootP(ctx, r, cx, cy, rad, a){ for (let y=0;y<16;y++) for (let x=0;x<16;x++){ const d = Math.hypot(x-cx, y-cy)/rad; if (d < 1 && r() < .8) px(ctx, x, y, '#141210', a*(1-d)); } }
+  function corner(ctx, cx, cy, n){ const sx = cx === 0 ? 1 : -1, sy = cy === 0 ? 1 : -1; for (let i=0;i<n;i++) for (let j=0;j<n-i;j++) px(ctx, cx + sx*i, cy + sy*j, '#070707', .9); for (let i=0;i<=n;i++) px(ctx, cx + sx*i, cy + sy*(n-i), '#d9c7a8', .4); }
+  const OVER = [
+    c16((ctx, r) => { crack(ctx, walk(r, 11, 3, 5, [0,1], .5), .85); sootP(ctx, r, 1, 15, 4, .3); }, 31),
+    c16((ctx, r) => { const m = walk(r, 9, 1, 10, [0,1], .6); crack(ctx, m, .95); crack(ctx, walk(r, m[4][0], m[4][1], 5, [1,0], .5), .9); sootP(ctx, r, 0, 16, 7, .45);
+      for (const [x,y] of [[0,0],[15,0],[0,15],[15,15]]) corner(ctx, x, y, 3); crack(ctx, walk(r, 0, 7, 4, [1,0], .4), .85); }, 32),
+    c16((ctx, r) => { for (const [x,y,d] of [[8,0,[0,1]],[0,6,[1,0]],[15,9,[-1,0]],[5,15,[0,-1]]]) crack(ctx, walk(r, x, y, 9, d, .55), .95); sootP(ctx, r, 3, 13, 8, .6); sootP(ctx, r, 13, 3, 6, .45);
+      for (const [x,y] of [[0,0],[15,0],[0,15],[15,15]]) corner(ctx, x, y, 4); }, 33)
+  ];
+  const facesEl = document.getElementById('faces');
+  for (const [k, label] of [['spruce','spruce on straps'],['brass','brass'],['copper','copper'],['iron','iron'],['soot','sooted iron'],['steel','rods'],['glow','firebox (glow layer)']]){
+    const f = document.createElement('figure'), c = document.createElement('canvas'); c.width = c.height = 16; const g = c.getContext('2d'); g.drawImage(FACES[k], 0, 0);
+    if (k === 'glow'){ g.globalCompositeOperation = 'multiply'; g.fillStyle = '#ff8a2a'; g.fillRect(0, 0, 16, 16); }
+    f.appendChild(c); f.appendChild(document.createTextNode(label)); facesEl.appendChild(f);
+  }
+  if (typeof THREE === 'undefined') return;
+
+  // ---- three.js helpers in pixels (16 to the block) --------------------------------------------------------------
+  const P = 1/16, TAN = Math.tan(Math.PI/8);
+  function tex(c){ const t = new THREE.CanvasTexture(c); t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; }
+  const M = {}; for (const k of ['spruce','brass','copper','iron','soot','steel']) M[k] = new THREE.MeshStandardMaterial({ map:tex(FACES[k]), roughness:k === 'brass' || k === 'steel' ? .45 : .75, metalness:k === 'spruce' ? 0 : .35 });
+  const OM = OVER.map(c => new THREE.MeshBasicMaterial({ map:tex(c), transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-2 }));
+  // a box whose faces keep 16 texels to the block, as a block model's faces do
+  function uvBox(w, h, d){ const g = new THREE.BoxGeometry(w*P, h*P, d*P); const uv = g.attributes.uv; const dims = [[d,h],[d,h],[w,d],[w,d],[w,h],[w,h]];
+    for (let f=0;f<6;f++) for (let i=0;i<4;i++){ const j = f*4 + i; uv.setXY(j, uv.getX(j)*dims[f][0]/16, uv.getY(j)*dims[f][1]/16); } return g; }
+
+  // ---- the jets (B1.6): built jets of any box (DS21, DS23, DS25), the lift fan (DS24), the vectoring nozzle --------
+  const RJ = { yellow:['#8f6d0a','#b38b0f','#d2a514','#e8bb22','#f5cf45'], galv:['#7d848b','#959ca3','#a9b0b6','#bcc2c8','#ced3d8'], white:['#a9afb8','#c3c8cf','#d8dce2','#e8ebef','#f5f7f9'],
+    tetrium:['#37275F','#543D86','#7F64B6','#a189d4','#C0ABEC'], graphite:['#16181d','#1f2228','#292d34','#343942','#40464f'], black:['#141517','#1b1c1f','#222427','#2a2c30','#33363b'],
+    blued:['#2a2a3e','#3a3a55','#4d4a6e','#655c86','#7d6f9a'], ti:['#5a6170','#6b7280','#7f8693','#9aa3b1','#b4bcc8'] };
+  function paint(ramp, seed, opts){ return c16((ctx, r) => { mottle(ctx, r, ramp, opts && opts.mid || 2.2, 1);
+    if (!opts || opts.seam !== false){ for (let x=0;x<16;x++){ px(ctx, x, 7, ramp[0]); px(ctx, x, 8, ramp[4], .5); } for (let x=2;x<16;x+=4) rivet(ctx, x, 10, ramp); }
+    bevel(ctx, ramp); if (opts && opts.chips) for (let i=0;i<6;i++){ const x = Math.floor(r()*16), y = r() < .5 ? Math.floor(r()*2) : 14 + Math.floor(r()*2); px(ctx, x, y, opts.chips); }
+    if (opts && opts.soot) for (let y=10;y<16;y++) for (let x=0;x<16;x++) if (r() < .5) px(ctx, x, y, '#141210', .07*(y-9)); }, seed); }
+  const FJ = {
+    yellow: paint(RJ.yellow, 81, { chips:'#9ea3a8', soot:true }), galv: paint(RJ.galv, 82, {}), white: c16((ctx, r) => { mottle(ctx, r, RJ.white, 3.2, .55); for (let x=0;x<16;x++) px(ctx, x, 5, '#7d848f'); for (let y=5;y<16;y++) px(ctx, 10, y, '#7d848f'); bevel(ctx, RJ.white); for (let y=11;y<16;y++) for (let x=0;x<16;x++) if (r() < .5) px(ctx, x, y, '#5b5e66', .06*(y-10)); }, 83),
+    tetrium: paint(RJ.tetrium, 84, {}), graphite: c16((ctx, r) => { mottle(ctx, r, RJ.graphite, 1.6, .6); for (let y=2;y<14;y++) for (let x=2;x<14;x++){ const m = (y-2) % 3; px(ctx, x, y, m === 0 ? RJ.graphite[3] : m === 1 ? RJ.graphite[1] : '#08090b'); } bevel(ctx, RJ.graphite); }, 85),
+    hazard: c16((ctx, r) => { for (let y=0;y<16;y++) for (let x=0;x<16;x++){ const yel = ((x + y) >> 2) % 2 === 0; const ramp = yel ? RJ.yellow : RJ.black; px(ctx, x, y, ramp[Math.max(0, Math.min(4, Math.round(2 + (r()-.5)*1.4)))]); } bevel(ctx, RJ.yellow); }, 86),
+    lip: paint(RJ.black, 87, { seam:false }), soot: c16((ctx, r) => { mottle(ctx, r, ['#121214','#1a1a1d','#232326','#2d2d31','#38383c'], 2, 1); for (let i=0;i<8;i++) px(ctx, Math.floor(r()*16), Math.floor(r()*16), '#4a3a2e', .6); }, 88),
+    blued: c16((ctx, r) => { for (let y=0;y<16;y++){ const ramp = y < 6 ? RJ.ti : y < 11 ? RJ.blued : ['#3a2a1e','#4a3426','#5a3e2c','#6a4a34','#7a563c']; for (let x=0;x<16;x++) px(ctx, x, y, ramp[Math.max(0, Math.min(4, Math.round(2 + (r()-.5)*1.4)))]); } bevel(ctx, RJ.ti); }, 89),
+    ti: paint(RJ.ti, 90, { seam:false })
+  };
+  const MJ = {}; for (const k in FJ) MJ[k] = new THREE.MeshStandardMaterial({ map:tex(FJ[k]), roughness:k === 'white' ? .55 : .45, metalness:k === 'white' || k === 'hazard' ? .1 : .4 });
+  const TIERS = { 3:{ body:MJ.yellow, trim:MJ.galv, detail:MJ.hazard, vent:MJ.graphite, glow:0xff9f1a, core:0xfff0c0 }, 4:{ body:MJ.white, trim:MJ.tetrium, detail:MJ.tetrium, vent:MJ.graphite, glow:0x19d3b0, core:0xe8fffb } };
+
+  // rocket-nozzle cooling tubes: vertical tubes, hot toward the exit
+  FJ.tubes = c16((ctx, r) => { for (let y=0;y<16;y++){ const ramp = y < 5 ? RJ.ti : y < 11 ? RJ.blued : ['#3a2a1e','#4a3426','#5a3e2c','#6a4a34','#7a563c'];
+      for (let x=0;x<16;x++){ const edge = x % 2 === 0; px(ctx, x, y, edge ? ramp[0] : ramp[Math.max(1, Math.min(4, Math.round(3 + (r()-.5)*1.2)))]); } } }, 93);
+  MJ.tubes = new THREE.MeshStandardMaterial({ map:tex(FJ.tubes), roughness:.45, metalness:.5 });
+  MJ.copperPipe = M.copper;
+
+  // an axis-aligned pipe run through the points (px), with flanged joints; every piece is a plain box (one-axis rule)
+  function pipeRun(bk, pts, mat, r, joint){ r = r || .6; for (let i=0;i<pts.length-1;i++){ const [a, b] = [pts[i], pts[i+1]]; const d = [b[0]-a[0], b[1]-a[1], b[2]-a[2]], L = Math.abs(d[0]) + Math.abs(d[1]) + Math.abs(d[2]);
+      bk(Math.abs(d[0]) || 2*r, Math.abs(d[1]) || 2*r, Math.abs(d[2]) || 2*r, mat, (a[0]+b[0])/2, (a[1]+b[1])/2, (a[2]+b[2])/2); if (i > 0 && joint) bk(2*r + .6, 2*r + .6, 2*r + .6, joint, a[0], a[1], a[2]); } }
+
+  function buildJet(look, tier, Wb, Hb, L, opts){
+    const K = TIERS[tier], g = new THREE.Group(), baked = [], fans = [], glows = [], cores = [], flaps = [], rods = [];
+    const hx = Wb*8, hy = Hb*8, square = Wb === Hb;
+    function bk(w, h, d, mat, x, y, z, rz, rx, parent){ const m = new THREE.Mesh(uvBox(w, h, d), mat); m.position.set(x*P, y*P, z*P); if (rz) m.rotation.z = rz; if (rx) m.rotation.x = rx; (parent || g).add(m); if (!parent) baked.push(m); return m; }
+    const bkg = (w, h, d, mat, x, y, z) => bk(w, h, d, mat, x, y, z);
+    function tube(z0, z1, mat, inset, t, parent){ const ax = hx - inset, ay = hy - inset, c = Math.min(ax, ay)*(1 - TAN), d = z1 - z0, zc = (z0 + z1)/2; t = t || 1.2;
+      bk(2*(ax - c), t, d, mat, 0, ay - t/2, zc, 0, 0, parent); bk(2*(ax - c), t, d, mat, 0, -ay + t/2, zc, 0, 0, parent);
+      bk(t, 2*(ay - c), d, mat, ax - t/2, 0, zc, 0, 0, parent); bk(t, 2*(ay - c), d, mat, -ax + t/2, 0, zc, 0, 0, parent);
+      for (const [sx, sy] of [[1,1],[-1,1],[1,-1],[-1,-1]]){ const n = t/2/Math.SQRT2; bk(c*Math.SQRT2 + .2, t, d, mat, sx*(ax - c/2 - n), sy*(ay - c/2 - n), zc, -sx*sy*Math.PI/4, 0, parent); } }
+    function plug(z, mat, inset, d){ const ax = hx - inset, ay = hy - inset, c = Math.min(ax, ay)*(1 - TAN); bk(2*ax, 2*(ay - c), d, mat, 0, 0, z); bk(2*(ax - c), 2*ay, d, mat, 0, 0, z); }
+    // (1) the largest fan that fits inside the casing at a point: clear of the sides and of the chamfered corners
+    function fitR(cx, cy, want){ const ax = hx - 1.6, ay = hy - 1.6, c = Math.min(hx, hy)*(1 - TAN);
+      const side = Math.min(ax - Math.abs(cx), ay - Math.abs(cy)), corner = (ax + ay - c - Math.abs(cx) - Math.abs(cy))/Math.SQRT2; return Math.max(2.4, Math.min(want, side - .3, corner - .3)); }
+    const seg = L === 1 ? ['small'] : L === 2 ? ['intake', 'turbine'] : L === 3 ? ['intake', 'combust', 'turbine'] : ['intake', ...Array(L - 3).fill('combust'), 'turbine', 'nozzle'];
+    let vec = null;
+    seg.forEach((s, k) => {
+      const z1 = -k*16, z0 = -(k + 1)*16, last = k === seg.length - 1;
+      if (s === 'intake' || s === 'small'){
+        if (look === 'A'){ tube(z0, z1 - 1.5, K.body, 0); tube(z1 - 1.5, z1, MJ.lip, -.3, 2); }
+        if (look === 'B'){ tube(z0, z1, K.trim, 0); for (let x = -hx + 3; x < hx - 2; x += 3) bk(.7, 2*hy - 3, .7, K.vent, x, 0, z1 - .5); }
+        if (look === 'C'){ tube(z0, z1 - 2, K.trim, 0); tube(z1 - 2, z1, K.body, -.8, 2.6); const ring = new THREE.MeshBasicMaterial({ color:K.glow }); glows.push(ring); tube(z1 - 2.6, z1 - 2.2, ring, 2.2, .5); }
+        plug(z0 + (s === 'small' ? 9 : 3), MJ.soot, 1, .6);
+        if (square) fans.push(fanAt(0, 0, z1 - 4, fitR(0, 0, hx*.84)));
+        else for (let i=0;i<Wb;i++) for (let j=0;j<Hb;j++){ const cx = -hx + 8 + i*16, cy = -hy + 8 + j*16; fans.push(fanAt(cx, cy, z1 - 4, fitR(cx, cy, 6.4))); }
+        // (5) A: an accessory gearbox under the intake with its oil pipes
+        if (look === 'A' && s === 'intake'){ bk(Math.min(8, hx), 3, 8, K.trim, 0, -hy - 1, z0 + 8); pipeRun(bkg, [[-3, -hy - 1, z0 + 4], [-3, -hy - 1, z0 - 10]], K.vent, .5); pipeRun(bkg, [[3, -hy - 1, z0 + 4], [3, -hy - 1, z0 - 6]], K.vent, .5); }
+      }
+      if (s === 'combust'){
+        if (look === 'A'){ tube(z0, z1, K.body, 0); tube(z1 - 1, z1, K.trim, -.25);
+          for (const sx of [-1, 1]){ pipeRun(bkg, [[sx*(hx + .4), -hy*.35, z1 - 1], [sx*(hx + .4), -hy*.35, z0 + 1]], MJ.galv, .6); bk(1.6, 2.4, 1.2, K.trim, sx*(hx + .3), -hy*.35, (z0 + z1)/2); } }   // fuel lines and clamps
+        if (look === 'B'){ tube(z0, z1, K.body, 1.2); for (const [sx, sy] of [[1,1],[-1,1],[1,-1],[-1,-1]]) bk(1, 1, 16, MJ.galv, sx*(hx - 2.2), sy*(hy - 2.2), (z0 + z1)/2);
+          tube(z0 + 7.5, z0 + 8.7, M.copper, -1.3, 1.1);                                                          // the injector ring manifold
+          for (const sx of [-1, 1]) for (const z of [z0 + 3, z0 + 13]) pipeRun(bkg, [[sx*(hx + .7), 0, z0 + 8], [sx*(hx + .7), 0, z], [sx*(hx - .6), 0, z]], M.copper, .45, MJ.galv);
+          const port = new THREE.MeshBasicMaterial({ color:K.glow }); glows.push(port); for (const sx of [-1, 1]) for (const z of [z0 + 5, z0 + 11]){ const m = new THREE.Mesh(uvBox(.5, 2.4, 2.4), port); m.position.set(sx*(hx - 1)*P, hy*.45*P, z*P); g.add(m); } }
+        if (look === 'C'){ tube(z0, z1, K.body, 0); const seam = new THREE.MeshBasicMaterial({ color:K.glow }); glows.push(seam); bk(2*hx - 6, .5, 12, seam, 0, hy + .05, (z0 + z1)/2);
+          for (const sx of [-1, 1]) bk(2.4, 2*hy*.6, 14, K.trim, sx*(hx - .8), 0, (z0 + z1)/2);
+          // a turbopump on the side with three pipes bundled toward the nozzle
+          if (k === 1){ bk(4, 5, 7, K.vent, hx + 1.4, -hy*.3, z0 + 8); for (const dy of [-1.6, 0, 1.6]) pipeRun(bkg, [[hx + 1.6, -hy*.3 + dy, z0 + 4.5], [hx + 1.6, -hy*.3 + dy, -L*16 + 10]], dy ? MJ.galv : M.copper, .5); } }
+      }
+      if (s === 'turbine'){
+        if (look === 'A'){ tube(z0, z1, K.body, 0); tube(z0 + 6, z0 + 8, K.trim, -.25); pipeRun(bkg, [[hx*.4, hy + .6, z1], [hx*.4, hy + .6, z0 + 2]], MJ.galv, .5); }
+        if (look === 'B'){ tube(z0, z1, K.trim, 0); for (const z of [z0 + 3, z0 + 7, z0 + 11]) tube(z, z + .9, K.vent, -1.2, 1.6); }
+        if (look === 'C'){ tube(z0, z1, K.trim, 0); for (const sy of [-1, 1]) bk(2*hx - 4, 1.2, 10, K.vent, 0, sy*(hy - .2), (z0 + z1)/2); }
+        if (L === 2){ const win = new THREE.MeshBasicMaterial({ color:0xff8a2a }); glows.push(win); bk(5, 1, 4, K.trim, 0, hy + .4, z0 + 8); const w = new THREE.Mesh(uvBox(3.4, .4, 2.6), win); w.position.set(0, (hy + .95)*P, (z0 + 8)*P); g.add(w); }
+      }
+      // (2) the exhaust: variable flaps on every jet, on the last tile (on a short jet, the turbine's back half)
+      if (last){
+        let parent = null, zr = s === 'nozzle' ? z0 + 7 : z0 + 3;
+        if (s === 'nozzle'){
+          if (opts.vector){ vec = new THREE.Group(); vec.position.set(0, 0, z1*P); g.add(vec); parent = vec; }
+          const Z = v => parent ? v - z1 : v;
+          if (look === 'A'){ tube(Z(z0 + 7), Z(z1), K.body, 0, 1.2, parent); tube(Z(z0 + 7), Z(z0 + 8.2), K.trim, -.3, 1.6, parent); }
+          if (look === 'B'){ tube(Z(z0 + 8), Z(z1), K.trim, 0, 1.2, parent); }
+          if (look === 'C'){ tube(Z(z0 + 9), Z(z1), K.body, 0, 1.2, parent); tube(Z(z0 + 7), Z(z0 + 9), K.trim, -.8, 2.2, parent);
+            // the bell inside the flaps: stepped rings of cooling tubes, wider toward the exit
+            for (const [ins, a0, a1] of [[hx*.42, 6, 9], [hx*.32, 3, 6], [hx*.22, 0, 3]]) tube(Z(z0 + a0), Z(z0 + a1), MJ.tubes, Math.min(ins, hx - 2), 1.1, parent); }
+          zr = z0 + (look === 'B' ? 8 : 7);
+          flapSet(look, parent, parent ? zr - z1 : zr, square);
+          exhaust(parent ? z0 + 2 - z1 : z0 + 2, parent);
+        } else { flapSet(look, null, zr, square); exhaust(z0 + 1, null); }
+      }
+    });
+    if (L >= 3 && look === 'A') bk(Math.min(2*hx*.5, 10), 1, (L - 1)*16, K.trim, 0, hy + .5, -L*8);   // the pylon strip
+    if (L >= 4 && look === 'B') pipeRun(bkg, [[-hx - .8, hy*.5, -4], [-hx - .8, hy*.5, -L*16 + 12], [-hx + 1, hy*.5, -L*16 + 12]], M.copper, .55, MJ.galv);   // a bleed line
+    // the flaps (the renderer's): an iris on a square jet, top and bottom flaps on an oblong one; B's are worked by actuator rods
+    function flapSet(look, parent, zr, square){ const host = parent || g, len = look === 'C' ? 7 : 6.5;
+      const mat = look === 'A' ? K.trim : look === 'B' ? MJ.blued : K.trim;
+      if (square){ const n = look === 'C' ? 4 : 8, rr = Math.min(hx, hy) - .8, w = n === 4 ? 2*rr*.92 : 2*rr*TAN + .5;
+        for (let i=0;i<n;i++){ const a = i*2*Math.PI/n + (n === 4 ? 0 : 0); const pv = new THREE.Group(); pv.position.set(Math.sin(a)*rr*P, Math.cos(a)*rr*P, zr*P); pv.rotation.z = -a; host.add(pv);
+          const inner = new THREE.Group(); pv.add(inner); const m = new THREE.Mesh(uvBox(w, 1, len), mat); m.position.set(0, -.5*P, -len/2*P); inner.add(m);
+          if (look === 'C'){ const sm = new THREE.Mesh(uvBox(w*.6, .3, len*.7), new THREE.MeshBasicMaterial({ color:K.glow })); sm.position.set(0, .3*P, -len/2*P); inner.add(sm); glows.push(sm.material); }
+          flaps.push({ inner, sign:1 });
+          if (look === 'B'){ const rod = new THREE.Mesh(uvBox(.6, 1, .6), M.steel); pv.add(rod); rods.push({ rod, len, anchor:[2.2, 3.5] }); rod.userData.inner = inner; } } }
+      else { for (const sy of [-1, 1]){ const pv = new THREE.Group(); pv.position.set(0, sy*(hy - .8)*P, zr*P); pv.rotation.z = sy > 0 ? 0 : Math.PI; host.add(pv);
+          const inner = new THREE.Group(); pv.add(inner); const m = new THREE.Mesh(uvBox(2*hx - 1.6, 1, len), mat); m.position.set(0, -.5*P, -len/2*P); inner.add(m); flaps.push({ inner, sign:1 });
+          if (look === 'B'){ const rod = new THREE.Mesh(uvBox(.6, 1, .6), M.steel); pv.add(rod); rods.push({ rod, len, anchor:[2.2, 3.5] }); rod.userData.inner = inner; } }
+        for (const sx of [-1, 1]){ const m = new THREE.Mesh(uvBox(1.2, 2*hy - 1, len), mat); m.position.set(sx*(hx - .6)*P, 0, (zr - len/2)*P); host.add(m); } } }
+    function exhaust(z, parent){ const m = new THREE.MeshBasicMaterial({ color:K.glow, side:THREE.DoubleSide });
+      const geo = square ? new THREE.CircleGeometry(Math.min(hx, hy)*.5*P, 8, Math.PI/8) : new THREE.PlaneGeometry((2*hx - 5)*P, (2*hy*.36)*P);
+      const d = new THREE.Mesh(geo, m); d.position.z = z*P; (parent || g).add(d); glows.push(m); cores.push({ mesh:d, parent }); }
+    function fanAt(x, y, z, r){ const f = new THREE.Group(); const n = r < 5 ? 6 : r < 8 ? 8 : 14;
+      for (let i=0;i<n;i++){ const b = new THREE.Mesh(uvBox(Math.max(1, r*.24), r*.8, .5), MJ.ti); b.position.y = r*.5*P; b.rotation.y = .55; const a = new THREE.Group(); a.add(b); a.rotation.z = i*2*Math.PI/n; f.add(a); }
+      for (const [rr, zz] of [[r*.22, .6], [r*.14, 1.6]]) for (const a of [0, Math.PI/4, Math.PI/2, 3*Math.PI/4]){ const s = new THREE.Mesh(uvBox(2*rr, 2*rr*TAN, 1.2), new THREE.MeshStandardMaterial({ color:0xeef1f5, roughness:.4 })); s.position.z = zz*P; s.rotation.z = a; f.add(s); }
+      f.position.set(x*P, y*P, z*P); g.add(f); return f; }
+    function updateFlaps(s){ const t = -(.5 - .66*s);
+      for (const f of flaps) f.inner.rotation.x = t;
+      for (const r of rods){ const d = r.len*.55, fy = d*Math.sin(t) - .5 + .5, fz = -d*Math.cos(t); const ay = r.anchor[0], az = r.anchor[1];
+        const dy = fy - ay, dz = fz - az, L = Math.hypot(dy, dz); r.rod.position.set(0, (ay + fy)/2*P, (az + fz)/2*P); r.rod.rotation.x = Math.atan2(dz, dy); r.rod.scale.y = L; } }
+    return finishParts({ g, baked, fans, glows, cores, vec, flaps, updateFlaps, len:L, Wb, Hb, kind:'jet' });
+  }
+
+  // (3, 4) the lift fan as one housing: chamfered corners, a bevelled rim, a bolted collar, stator vanes and a hub motor in
+  // each well, deck panels, pipe runs, corner lamps; two thick, it steps in underneath to a nozzle under each fan with louvres
+  function buildLiftFan(look, tier, Wb, T, D){
+    const K = TIERS[tier], g = new THREE.Group(), baked = [], fans = [], glows = [], cores = [], vanes = [];
+    function bk(w, h, d, mat, x, y, z, ry){ const m = new THREE.Mesh(uvBox(w, h, d), mat); m.position.set(x*P, y*P, z*P); if (ry) m.rotation.y = ry; g.add(m); baked.push(m); return m; }
+    const bkg = (w, h, d, mat, x, y, z) => bk(w, h, d, mat, x, y, z);
+    const s = Math.min(Wb, D), along = Wb >= D ? 'x' : 'z', n = Math.floor(Math.max(Wb, D)/s);
+    const H = 16, ax = Wb*8, az = D*8, ch = Math.min(16, Math.min(ax, az)*.45);         // the corner chamfer: a whole corner tile when it can be
+    const top = (T - 1)*16 + H;                                                            // the deck's height above the panel's bottom
+    const centres = []; for (let k=0;k<n;k++) centres.push(along === 'x' ? [(k*s + s/2)*16 - ax, 0] : [0, (k*s + s/2)*16 - az]);
+    const R = s*8 - 4.5;                                                                   // inside the outer wall, with a deck ring between
+    const rimMat = look === 'B' ? K.detail : look === 'C' ? K.trim : K.body;
+    // the outer wall: four sides and four chamfers, the upper layer full width; a 2-thick panel's lower layer steps in
+    function ring(inset, y0, y1, mat, t){ const ix = ax - inset, iz = az - inset, c = Math.max(2, ch - inset*.4), h = y1 - y0, yc = (y0 + y1)/2; t = t || 2;
+      bk(2*(ix - c), h, t, mat, 0, yc, iz - t/2); bk(2*(ix - c), h, t, mat, 0, yc, -iz + t/2); bk(t, h, 2*(iz - c), mat, ix - t/2, yc, 0); bk(t, h, 2*(iz - c), mat, -ix + t/2, yc, 0);
+      for (const [sx, sz] of [[1,1],[-1,1],[1,-1],[-1,-1]]) bk(c*Math.SQRT2 + .3, h, t, mat, sx*(ix - c/2 - t*.35), yc, sz*(iz - c/2 - t*.35), sx*sz*Math.PI/4); }
+    ring(0, (T - 1)*16, top - 2, look === 'C' ? K.trim : K.body); ring(-.4, top - 2, top, rimMat, 2.6);         // the wall and its bevelled rim
+    if (T === 2){ ring(2, 10, 16, K.body); ring(4.5, 4, 10, K.trim); ring(7, 0, 4, K.vent); }                    // (4) the stepped taper underneath
+    // the deck: panels on the tiles no fan covers, each with a detail by look
+    const inFan = (x, z) => centres.some(([cx, cz]) => Math.hypot(x - cx, z - cz) < R + 1.5);
+    const inside = (x, z) => Math.abs(x) + Math.abs(z) < ax + az - ch;
+    for (let i=0;i<Wb;i++) for (let j=0;j<D;j++){ const x = -ax + 8 + i*16, z = -az + 8 + j*16; if (inFan(x, z) || !inside(x, z)) continue;
+      bk(16, 1.4, 16, look === 'B' ? K.vent : K.body, x, top - .7, z);
+      if (look === 'A') bk(10, .6, 10, K.trim, x, top + .2, z);                                                   // an access hatch
+      if (look === 'C'){ const sm = new THREE.MeshBasicMaterial({ color:K.glow }); glows.push(sm); const m = new THREE.Mesh(uvBox(12, .3, .6), sm); m.position.set(x*P, (top + .1)*P, z*P); g.add(m); } }
+    for (const [cx, cz] of centres){
+      // the well: an eight-sided wall, a bolted collar on top, stators across it and the hub motor in the middle
+      const side = 2*R*TAN;
+      for (let i=0;i<8;i++){ const a = i*Math.PI/4; bk(side + .4, (T === 2 ? 16 : H - 2), 1.6, look === 'A' ? MJ.lip : look === 'B' ? K.trim : K.body, cx + Math.sin(a)*(R + .8), (T - 1)*16 + (H - 2)/2 - (T === 2 ? 8 - (H - 2)/2 : 0) + (T === 2 ? 0 : 0), cz + Math.cos(a)*(R + .8), a);
+        bk(side + 1.4, 1.2, 2.6, look === 'C' ? K.trim : MJ.galv, cx + Math.sin(a)*(R + 1.2), top + .6, cz + Math.cos(a)*(R + 1.2), a); }
+      if (T === 2) for (const [rf, y0, y1, mat] of [[R*.95, 10, 16, K.body], [R*.8, 4, 10, K.trim], [R*.66, 0, 4, MJ.soot]]){ const sd = 2*rf*TAN; for (let i=0;i<8;i++){ const a = i*Math.PI/4; bk(sd + .3, y1 - y0, 1.4, mat, cx + Math.sin(a)*rf, (y0 + y1)/2, cz + Math.cos(a)*rf, a); } }   // (4) a stepped nozzle under each fan
+      const sy = (T - 1)*16 + 5;
+      for (const a of (s >= 3 ? [0, Math.PI/4, Math.PI/2, 3*Math.PI/4] : [0, Math.PI/2])) bk(2*R, 1.6, 1.4, K.vent, cx, sy, cz, a);
+      for (const a of [0, Math.PI/4, Math.PI/2, 3*Math.PI/4]) bk(R*.5, 6, R*.5*TAN, K.trim, cx, sy + 2, cz, a);
+      for (const y of [sy + 1, sy + 3, sy + 5]) for (const a of [0, Math.PI/2]) bk(R*.62, .6, R*.62*TAN*1.6, K.vent, cx, y, cz, a);      // motor cooling fins
+      if (look === 'C'){ const ring2 = new THREE.MeshBasicMaterial({ color:K.glow }); glows.push(ring2); for (let i=0;i<8;i++){ const a = i*Math.PI/4 + Math.PI/8; const m = new THREE.Mesh(uvBox(2*(R - 1)*TAN, .4, .5), ring2); m.position.set((cx + Math.sin(a)*(R - 1))*P, (top - 1)*P, (cz + Math.cos(a)*(R - 1))*P); m.rotation.y = a; g.add(m); } }
+      // the fan (the renderer's), above the stators; deeper when the panel is two thick
+      const f = new THREE.Group(); const nb = 12, rr = R*.92;
+      for (let i=0;i<nb;i++){ const b = new THREE.Mesh(uvBox(rr*.24, rr*.8, .7 + (T - 1)*5), MJ.ti); b.position.y = rr*.5*P; b.rotation.y = .5/T; const a = new THREE.Group(); a.add(b); a.rotation.z = i*2*Math.PI/nb; f.add(a); }
+      for (const a of [0, Math.PI/4, Math.PI/2, 3*Math.PI/4]){ const hb = new THREE.Mesh(uvBox(rr*.3, rr*.3*TAN, 2 + (T - 1)*4), new THREE.MeshStandardMaterial({ color:0xeef1f5, roughness:.4 })); hb.rotation.z = a; f.add(hb); }
+      const holder = new THREE.Group(); holder.rotation.x = -Math.PI/2; holder.position.set(cx*P, (top - 4)*P, cz*P); holder.add(f); g.add(holder); fans.push(f);
+      // the louvres under the fan (the renderer's): parallel vanes that tilt to steer the downwash
+      const nv = Math.max(3, Math.round(R/3.2)), yv = T === 2 ? 1.2 : (T - 1)*16 + 1.2, rv = T === 2 ? R*.62 : R;
+      for (let i=0;i<nv;i++){ const zz = -rv + (i + .5)*2*rv/nv; const chord = 2*Math.sqrt(Math.max(1, rv*rv - zz*zz)); const pv = new THREE.Group(); pv.position.set(cx*P, yv*P, (cz + zz)*P); g.add(pv);
+        const m = new THREE.Mesh(uvBox(chord, 2.6, .6), K.vent); pv.add(m); vanes.push(pv); }
+      const ex = new THREE.Mesh(new THREE.CircleGeometry(rv*.9*P, 8, Math.PI/8), new THREE.MeshBasicMaterial({ color:0x7fb3ff, transparent:true, opacity:0, side:THREE.DoubleSide, depthWrite:false })); ex.rotation.x = Math.PI/2; ex.position.set(cx*P, (yv - .6)*P, cz*P); g.add(ex); cores.push({ mesh:ex, wash:true });
+    }
+    // (5) pipe runs between the fans and to the rim, with valves; corner lamps on the chamfers
+    if (centres.length > 1) for (let k=0;k<centres.length-1;k++){ const [a0, b0] = centres[k], [a1, b1] = centres[k+1]; pipeRun(bkg, [[a0 + (along === 'x' ? R + 2 : 4), top + 1, b0 + (along === 'x' ? 4 : R + 2)], [a1 - (along === 'x' ? R + 2 : -4), top + 1, b1 - (along === 'x' ? -4 : R + 2)]], look === 'A' ? MJ.galv : M.copper, .6, K.trim); }
+    for (const sx of [-1, 1]) pipeRun(bkg, [[sx*(ax - 3), top + 1, -az + ch + 2], [sx*(ax - 3), top + 1, az - ch - 2]], look === 'C' ? K.vent : MJ.galv, .6, look === 'B' ? M.copper : K.trim);
+    for (const [sx, sz] of [[1,1],[-1,1],[1,-1],[-1,-1]]){ const lm = new THREE.MeshBasicMaterial({ color:K.glow }); glows.push(lm); const m = new THREE.Mesh(uvBox(1.6, 1.6, 1.6), lm); m.position.set(sx*(ax - ch/2 - .6)*P, (top + .8)*P, sz*(az - ch/2 - .6)*P); g.add(m); }
+    if (look === 'B') for (const sx of [-1, 1]) bk(1.4, 2, 2*(az - ch), K.detail, sx*(ax + .3), top - 3, 0);
+    function updateVanes(angle){ for (const v of vanes) v.rotation.x = angle; }
+    return finishParts({ g, baked, fans, glows, cores, vec:null, flaps:[], updateVanes, len:0, Wb, Hb:T, D, kind:'fan', centres, s });
+  }
+
+  function finishParts(o){
+    const overlays = [[], [], []];
+    for (const m of o.baked){ m.updateMatrixWorld(true); const geo = m.geometry.clone(); const mat = m.matrix.clone(); if (m.parent && m.parent !== o.g){ m.parent.updateMatrix(); mat.premultiply(m.parent.matrix); } geo.applyMatrix4(mat);
+      const pos = geo.attributes.position, nor = geo.attributes.normal, uv = geo.attributes.uv;
+      for (let i=0;i<pos.count;i++){ const nx = Math.abs(nor.getX(i)), ny = Math.abs(nor.getY(i)), nz = Math.abs(nor.getZ(i));
+        pos.setXYZ(i, pos.getX(i) + nor.getX(i)*.004, pos.getY(i) + nor.getY(i)*.004, pos.getZ(i) + nor.getZ(i)*.004);
+        const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+        if (nx >= ny && nx >= nz) uv.setXY(i, z, y); else if (ny >= nz) uv.setXY(i, x, z); else uv.setXY(i, x, y); }
+      for (let b=0;b<3;b++){ const ov = new THREE.Mesh(geo, OM[b]); ov.visible = false; o.g.add(ov); overlays[b].push(ov); } }
+    o.overlays = overlays; return o;
+  }
+
+  // ---- the stage -----------------------------------------------------------------------------------------------------
+  const cv = document.getElementById('stage');
+  const renderer = new THREE.WebGLRenderer({ canvas:cv, antialias:true, alpha:true }); renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, 2.3, .1, 400);
+  scene.add(new THREE.AmbientLight(0xffffff, .6)); const sun = new THREE.DirectionalLight(0xffffff, .85); sun.position.set(-5, 9, 7); scene.add(sun);
+  const back = new THREE.DirectionalLight(0x9fb4ff, .3); back.position.set(6, 3, -7); scene.add(back);
+  const stoneC = c16((ctx, r) => mottle(ctx, r, ['#3e4148','#474a51','#50535a','#5a5d64','#63666d'], 2, 1), 91); const ft = tex(stoneC); ft.repeat.set(80, 80);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.MeshStandardMaterial({ map:ft, roughness:.95 })); floor.rotation.x = -Math.PI/2; scene.add(floor);
+  const standM = new THREE.MeshStandardMaterial({ map:tex(c16((ctx, r) => mottle(ctx, r, ['#5d6066','#6b6e74','#787b81','#86898e','#93969b'], 2, 1.3), 92)), roughness:.9 });
+  const puffT = new THREE.CanvasTexture((() => { const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'); const gr = x.createRadialGradient(16,16,2,16,16,15); gr.addColorStop(0,'rgba(255,255,255,1)'); gr.addColorStop(1,'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0,0,32,32); return c; })());
+  const ui = { v:document.getElementById('variant'), tier:document.getElementById('tier'), state:document.getElementById('state'), th:document.getElementById('throttle'), out:document.getElementById('throttleOut'),
+    vec:document.getElementById('vector'), vecOut:document.getElementById('vectorOut'), vecWrap:document.getElementById('vectorWrap') };
+  const VAR = { small:[1,1,1], j112:[1,1,2], j224:[2,2,4], j335:[3,3,5], j234:[3,2,4], vec224:[2,2,4], fan515:'fan', fan525:'fan' };
+  const sprites = [], bits = [];
+  function puff(x, y, z, col, size, life, v, op, grow, additive){ const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map:puffT, color:col, transparent:true, depthWrite:false, opacity:op, blending:additive ? THREE.AdditiveBlending : THREE.NormalBlending })); sp.position.set(x, y, z); sp.scale.set(size, size, 1); scene.add(sp); sprites.push({ sp, age:0, life, v, size, op, grow }); }
+  function bit(x, y, z, col, size, vx, vy, vz, life){ const b = new THREE.Mesh(new THREE.BoxGeometry(size, size, size), new THREE.MeshStandardMaterial({ color:col, roughness:.8 })); b.position.set(x, y, z); scene.add(b); bits.push({ b, v:new THREE.Vector3(vx, vy, vz), age:0, life }); }
+  const world = new THREE.Group(); scene.add(world);
+  let rigs = [], yaw = -.65, drag = null, fit = { halfW:5, h:3, look:1, camY:.38 };
+
+  function rebuild(){
+    for (const r of rigs) world.remove(r.outer); rigs = [];
+    const v = ui.v.value, tier = +ui.tier.value, isFan = v.startsWith('fan');
+    ui.vecWrap.hidden = !(v === 'vec224' || isFan); ui.vecWrap.firstChild.textContent = isFan ? 'Louvre angle ' : 'Nozzle angle ';
+    let size;
+    if (isFan) size = { w:5, h:v === 'fan525' ? 2 : 1, l:5 }; else { const d = VAR[v]; size = { w:d[0], h:d[1], l:d[2] }; }
+    const lift = isFan ? 2 : 1.2, spread = Math.max(size.w, isFan ? size.l : 1) + 2.4;
+    ['A','B','C'].forEach((look, i) => {
+      const outer = new THREE.Group(); outer.position.set((i - 1)*spread, 0, 0); world.add(outer);
+      let part;
+      if (isFan){ part = buildLiftFan(look, tier, size.w, size.h, size.l); part.g.position.set(0, lift, 0);
+        for (const [sx, sz] of [[-1,-1],[1,-1],[-1,1],[1,1]]){ const st = new THREE.Mesh(uvBox(2.4, lift*16, 2.4), M.iron); st.position.set(sx*(size.w/2 - 1.2), lift/2, sz*(size.l/2 - 1.2)); outer.add(st); } }
+      else { part = buildJet(look, tier, size.w, size.h, size.l, { vector:v === 'vec224' }); part.g.position.set(0, lift + size.h/2, size.l/2);
+        const st = new THREE.Mesh(uvBox(Math.min(10, size.w*8), lift*16, Math.max(8, size.l*8)), standM); st.position.set(0, lift/2, 0); outer.add(st); }
+      outer.add(part.g); rigs.push({ outer, part, spin:i*.8, spool:0, tier, isFan, size, lift });
+    });
+    fit = { halfW:spread + Math.max(size.w, isFan ? size.l : 1)/2 + .6, h:lift + size.h + .5, look:isFan ? .9 : .7, camY:isFan ? .16 : .38 };
+  }
+  cv.addEventListener('pointerdown', e => { drag = { x:e.clientX, yaw }; cv.setPointerCapture(e.pointerId); cv.style.cursor = 'grabbing'; });
+  cv.addEventListener('pointermove', e => { if (drag) yaw = drag.yaw + (e.clientX - drag.x)*.01; });
+  const endDrag = () => { drag = null; cv.style.cursor = 'grab'; }; cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', endDrag);
+  for (const el of [ui.v, ui.tier]) el.addEventListener('input', rebuild);
+  ui.th.addEventListener('input', () => ui.out.textContent = ui.th.value + ' %'); ui.vec.addEventListener('input', () => ui.vecOut.textContent = ui.vec.value + '°');
+  function size(){ const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); camera.aspect = w/h; camera.fov = w/h < 1.8 ? 44 : 30; camera.updateProjectionMatrix(); }
+  window.addEventListener('resize', size); size(); rebuild();
+
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let last = performance.now(), T = 0;
+  function frame(now){
+    const dt = Math.min(.05, (now - last)/1000); last = now; T += dt;
+    const st = ui.state.value, th = ui.th.value/100;
+    let target = 0;
+    if (st === 'idle') target = .1;
+    if (st === 'run' || st === 'b1' || st === 'b2' || st === 'b3') target = .1 + .9*th;
+    if (st === 'starve'){ const p = (T % 4.5)/3; target = p < 1 ? (.1 + .9*th)*(1 - p) : 0; }
+    const dead = st === 'dead', broken = dead && (T % 4) > 2.2; if (dead && !broken) target = .1 + .9*th;
+    const band = st === 'b1' ? 1 : st === 'b2' ? 2 : st === 'b3' ? 3 : 0;
+    if (!drag && !reduce) yaw += Math.sin(T*.25)*dt*.05;
+    world.rotation.y = yaw;
+    for (const r of rigs){
+      // spool: up at about half the rated rate a second, down faster (the mechanics list's slew)
+      r.spool += Math.max(-1*dt, Math.min(.6*dt, target - r.spool)); if (st === 'starve' || st === 'off') r.spool += Math.max(-1.2*dt, Math.min(0, target - r.spool));
+      const s = r.spool, K = TIERS[r.tier];
+      r.outer.visible = !broken;
+      r.spin += s*30*dt*(reduce ? .25 : 1); for (const f of r.part.fans) f.rotation.z = r.spin;
+      if (r.part.vec) r.part.vec.rotation.x = ui.vec.value*Math.PI/180;
+      if (r.part.updateFlaps) r.part.updateFlaps(s);
+      if (r.part.updateVanes) r.part.updateVanes(ui.vec.value*Math.PI/180);
+      const flick = st === 'starve' ? (Math.sin(T*23)*Math.sin(T*7) > 0 ? 1 : .3) : band === 3 ? .8 + .2*Math.sin(T*17) : 1;
+      for (const m of r.part.glows){ const c = new THREE.Color(K.glow); const core = new THREE.Color(K.core); c.lerp(core, Math.max(0, s - .6)*1.5); m.color.copy(c).multiplyScalar(Math.max(.06, s*flick)); }
+      for (let b=0;b<3;b++) for (const o of r.part.overlays[b]) o.visible = band === b + 1;
+      if (broken){ if (!r.burst){ r.burst = true; const c = new THREE.Vector3(); r.part.g.getWorldPosition(c); for (let i=0;i<30;i++) bit(c.x, c.y, c.z - r.size.l/2, [0xd2a514, 0xa9b0b6, 0x292d34, 0xe8ebef][i%4], .07 + Math.random()*.06, (Math.random()-.5)*4, 1 + Math.random()*3, (Math.random()-.5)*4, 1.7); for (let i=0;i<8;i++) puff(c.x, c.y, c.z - r.size.l/2, 0x55575c, .8, 1.8, new THREE.Vector3((Math.random()-.5), .6, (Math.random()-.5)), .7, 2); } continue; }
+      r.burst = false;
+      if (!r.isFan){
+        // exhaust: flame core, then smoke, then heat shimmer, streaming out of the back
+        for (const cobj of r.part.cores){ const wp = new THREE.Vector3(); cobj.mesh.getWorldPosition(wp); const dir = new THREE.Vector3(0, 0, -1).applyQuaternion(cobj.mesh.getWorldQuaternion(new THREE.Quaternion()));
+          const big = Math.min(r.size.w, r.size.h);
+          if (s > .15 && Math.random() < dt*40*s) puff(wp.x, wp.y, wp.z, K.glow, .25*big + .2*s, .25, dir.clone().multiplyScalar(5 + 6*s), .9, .5, true);
+          if (s > .1 && Math.random() < dt*10*s) puff(wp.x, wp.y, wp.z, 0xc9cdd3, .3*big, 1.6, dir.clone().multiplyScalar(2.5 + 3*s).add(new THREE.Vector3(0, .3, 0)), .35, 2.2);
+          if (st === 'starve' && s > .03 && Math.random() < dt*5) puff(wp.x, wp.y, wp.z, 0x141416, .35*big, 1, dir.clone().multiplyScalar(2), .8, 1.2); }
+      } else {
+        // downwash: dust thrown out along the ground below the panel
+        if (s > .2 && Math.random() < dt*30*s){ const a = Math.random()*Math.PI*2; const c = new THREE.Vector3(); r.part.g.getWorldPosition(c); puff(c.x + Math.cos(a)*1.2, .15, c.z + Math.sin(a)*1.2, 0xa89a80, .4, 1.2, new THREE.Vector3(Math.cos(a)*3*s, .2, Math.sin(a)*3*s), .5, 1.6); }
+      }
+      const topW = new THREE.Vector3(); r.part.g.getWorldPosition(topW);
+      if (band === 1 && Math.random() < dt*.8) for (let i=0;i<5;i++) bit(topW.x, topW.y + .4, topW.z, 0xfff2c0, .03, (Math.random()-.5)*2, 1 + Math.random(), (Math.random()-.5)*2, .5);
+      if (band >= 2 && Math.random() < dt*(band === 2 ? 6 : 9)) puff(topW.x + (Math.random()-.5)*r.size.w, topW.y + r.size.h*.5, topW.z - Math.random()*Math.max(1, r.size.l), band === 2 ? 0x8d9199 : 0x18181a, .4, 2.4, new THREE.Vector3(-.1, .55, 0), .7, 1.8);
+      if (band === 3 && Math.random() < dt*10) puff(topW.x - .3, topW.y + .3, topW.z - .3, Math.random() < .5 ? 0xff7a1a : 0xffc04a, .15, .35, new THREE.Vector3(0, .9, 0), .9, .4);
+    }
+    for (let i=sprites.length-1;i>=0;i--){ const p = sprites[i]; p.age += dt; const k = p.age/p.life; p.sp.position.addScaledVector(p.v, dt); p.v.multiplyScalar(.97); const sc = p.size*(1 + k*p.grow); p.sp.scale.set(sc, sc, 1); p.sp.material.opacity = p.op*(1 - k);
+      if (k >= 1){ scene.remove(p.sp); p.sp.material.dispose(); sprites.splice(i, 1); } }
+    for (let i=bits.length-1;i>=0;i--){ const p = bits[i]; p.age += dt; p.v.y -= 9*dt; p.b.position.addScaledVector(p.v, dt); if (p.b.position.y < .03){ p.b.position.y = .03; p.v.multiplyScalar(.3); p.v.y = Math.abs(p.v.y)*.3; }
+      if (p.age >= p.life){ scene.remove(p.b); p.b.geometry.dispose(); p.b.material.dispose(); bits.splice(i, 1); } }
+    const tH = Math.tan(camera.fov*Math.PI/360), dist = Math.max(fit.halfW/(tH*camera.aspect), fit.h/tH*.7) + 2;
+    camera.position.set(0, fit.h*.6 + dist*fit.camY, dist); camera.lookAt(0, fit.h*.45, 0);
+    renderer.render(scene, camera); requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>

@@ -1,0 +1,99 @@
+<title>Build Overlay Concepts</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* MD-7, C2 for BSP-Mobile: the Build Overlay, toggled at the helm or with the wrench: the centre of mass, an arrow per
+   thrusting part (its length the force), the net thrust arrow, the centre of lift, the centre of buoyancy, and an
+   "unbalanced" warning. Three looks drawn over the same stand-in construct (a hull with jets, a rotor and balloons):
+   A Markers (solid markers and arrows), B Ghost (the construct turned see-through, ring markers, dashed vectors),
+   C Plan (a level plan projected above the construct with a bubble level). */
+:root{ --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --fg:#e8eaf0; --muted:#9aa3b5; --acc:#19d3b0; --body:"IBM Plex Sans",system-ui,sans-serif; color-scheme:dark; }
+@media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){ --bg:#f3f1ea; --panel:#fff; --line:#d9d4c7; --fg:#1a1b20; --muted:#5f6472; --acc:#0c8f78; color-scheme:light; } }
+:root[data-theme="light"]{ --bg:#f3f1ea; --panel:#fff; --line:#d9d4c7; --fg:#1a1b20; --muted:#5f6472; --acc:#0c8f78; color-scheme:light; }
+:root[data-theme="dark"]{ --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --fg:#e8eaf0; --muted:#9aa3b5; --acc:#19d3b0; color-scheme:dark; }
+body{ background:var(--bg); color:var(--fg); font-family:var(--body); font-size:14px; line-height:1.5; }
+.wrap{ max-width:1100px; margin:0 auto; padding-block:28px 56px; padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px)); display:flex; flex-direction:column; gap:20px; }
+h1{ font-family:Oswald,Arial Narrow,sans-serif; font-weight:600; font-size:clamp(22px,3.4vw,30px); margin:0; text-wrap:balance; }
+h2{ font-family:Oswald,Arial Narrow,sans-serif; font-weight:400; font-size:19px; margin:0; } h2 small{ font-family:var(--body); font-size:13px; color:var(--acc); margin-left:6px; }
+.lede{ color:var(--muted); margin:0; max-width:80ch; }
+.card{ background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:14px; display:flex; flex-direction:column; gap:10px; min-width:0; }
+.card p{ margin:0; color:var(--muted); font-size:13px; max-width:92ch; } .card p b{ color:var(--fg); font-weight:500; }
+.controls{ display:flex; flex-wrap:wrap; gap:10px 20px; align-items:center; font-size:13px; color:var(--muted); } .controls label{ display:flex; gap:8px; align-items:center; }
+.controls input{ accent-color:var(--acc); }
+.view3d{ width:100%; max-width:100%; aspect-ratio:2.4/1; display:block; border-radius:4px; background:radial-gradient(ellipse at 50% 85%, #262b36 0%, #0b0d11 70%); touch-action:none; cursor:grab; }
+.labels{ display:grid; grid-template-columns:repeat(3,1fr); text-align:center; font-size:12px; color:var(--muted); } .labels b{ display:block; color:var(--fg); font-family:Oswald,sans-serif; font-weight:400; font-size:14px; }
+.looks{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; } @media (max-width:760px){ .looks{ grid-template-columns:1fr; } .view3d{ aspect-ratio:1.4/1; } }
+:focus-visible{ outline:2px solid var(--acc); outline-offset:2px; }
+</style>
+<div class="wrap">
+<header><h1>The Build Overlay: three looks</h1>
+<p class="lede">MD-7, C2. The overlay that makes building fun (KSP's and Space Engineers' lesson): the <b>centre of mass</b>, an <b>arrow for every thrusting part</b> (its length the force), the <b>net thrust</b>, the <b>centre of lift</b> and the <b>centre of buoyancy</b>, and an <b>unbalanced</b> warning when lift and mass do not line up. Each look is drawn over the same stand-in construct: a hull with two jets at the back, a downward lift fan and balloons. Move a balloon to unbalance it. Drag to turn.</p></header>
+<div class="controls"><label for="bal">Move the balloons sideways <input id="bal" type="range" min="-30" max="30" value="12"></label><label for="thr">Throttle <input id="thr" type="range" min="0" max="100" value="70"></label></div>
+<section class="card"><canvas class="view3d" id="stage" aria-label="Three build overlay looks"></canvas><div class="labels"><span><b>A · Markers</b>default</span><span><b>B · Ghost</b></span><span><b>C · Plan</b></span></div></section>
+<div class="looks">
+<section class="card"><h2>A · Markers <small>default</small></h2><p>Solid markers over the build: a <b>gold-and-black ball</b> for the centre of mass, a <b>teal diamond</b> for the centre of lift, a <b>blue drop</b> for buoyancy, a <b>teal arrow</b> out of every thruster and one <b>gold arrow</b> for the net thrust from the centre of mass. A red <b>UNBALANCED</b> tag and a line from mass to lift when they part.</p></section>
+<section class="card"><h2>B · Ghost</h2><p>The construct turns <b>see-through</b> so the markers inside show: <b>ring markers</b> that turn to face you, <b>dashed vectors</b> for thrust, and the mass-to-lift offset drawn as a lever bar. Good for big builds where markers hide behind blocks.</p></section>
+<section class="card"><h2>C · Plan</h2><p>A flat <b>plan of the construct</b> projected above it like a hologram, with the markers on the plan, arrows in plan, and a <b>bubble level</b> showing which way the build will roll. Readable at a glance; less like the real geometry.</p></section>
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+  'use strict'; if (typeof THREE === 'undefined') return;
+  const cv = document.getElementById('stage');
+  const renderer = new THREE.WebGLRenderer({ canvas:cv, antialias:true, alpha:true }); renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, 2.4, .1, 300);
+  scene.add(new THREE.AmbientLight(0xffffff, .6)); const sun = new THREE.DirectionalLight(0xffffff, .8); sun.position.set(-5, 9, 7); scene.add(sun);
+  const C = { teal:0x19d3b0, gold:0xffd23a, blue:0x5aa9ff, red:0xe5484d, hull:0x6e4c2a, jet:0xd2a514, bal:0xd8cfb8 };
+  const ui = { bal:document.getElementById('bal'), thr:document.getElementById('thr') };
+  // the stand-in construct: a 5 x 1 x 7 hull, two jets at the back, a lift fan under the middle, a balloon pair above (movable)
+  function construct(ghost){ const g = new THREE.Group(), mat = c => new THREE.MeshStandardMaterial({ color:c, roughness:.7, transparent:ghost, opacity:ghost ? .22 : 1, depthWrite:!ghost });
+    const hull = new THREE.Mesh(new THREE.BoxGeometry(5, 1, 7), mat(C.hull)); g.add(hull);
+    for (const x of [-1.5, 1.5]){ const j = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 2), mat(C.jet)); j.position.set(x, 1, -2.5); g.add(j); }
+    const fan = new THREE.Mesh(new THREE.BoxGeometry(3, .5, 3), mat(0x9aa3b1)); fan.position.set(0, -.75, 0); g.add(fan);
+    const bal = new THREE.Group(); for (const z of [-1.5, 1.5]){ const b = new THREE.Mesh(new THREE.BoxGeometry(3, 2, 2.6), mat(C.bal)); b.position.set(0, 3.2, z); bal.add(b); } g.add(bal); g.userData.bal = bal; return g; }
+  function arrow(from, dir, len, col, dashed){ const grp = new THREE.Group(); const L = Math.max(.05, len);
+    if (dashed){ for (let s=0;s<L - .3;s+=.4){ const d = new THREE.Mesh(new THREE.BoxGeometry(.08, .08, .22), new THREE.MeshBasicMaterial({ color:col })); d.position.z = s + .11; grp.add(d); } }
+    else { const sh = new THREE.Mesh(new THREE.BoxGeometry(.1, .1, L - .3), new THREE.MeshBasicMaterial({ color:col })); sh.position.z = (L - .3)/2; grp.add(sh); }
+    const head = new THREE.Mesh(new THREE.ConeGeometry(.22, .4, 4), new THREE.MeshBasicMaterial({ color:col })); head.rotation.x = Math.PI/2; head.position.z = L - .2; grp.add(head);
+    grp.position.copy(from); grp.lookAt(from.clone().add(dir)); return grp; }
+  function marker(kind, col){ if (kind === 'com'){ const g = new THREE.Group(); for (let i=0;i<8;i++){ const q = new THREE.Mesh(new THREE.SphereGeometry(.35, 8, 6, (i%4)*Math.PI/2, Math.PI/2, i < 4 ? 0 : Math.PI/2, Math.PI/2), new THREE.MeshBasicMaterial({ color:(i + (i < 4 ? 0 : 1)) % 2 ? 0x111111 : C.gold, side:THREE.DoubleSide })); g.add(q); } return g; }
+    if (kind === 'ring'){ const r = new THREE.Mesh(new THREE.TorusGeometry(.35, .07, 6, 16), new THREE.MeshBasicMaterial({ color:col })); return r; }
+    const m = new THREE.Mesh(kind === 'diamond' ? new THREE.OctahedronGeometry(.35) : new THREE.ConeGeometry(.28, .6, 6), new THREE.MeshBasicMaterial({ color:col })); if (kind === 'drop') m.rotation.x = Math.PI; return m; }
+  const rigs = [];
+  ['A','B','C'].forEach((look, i) => { const outer = new THREE.Group(); outer.position.set((i - 1)*9, 0, 0); scene.add(outer); const c = construct(look === 'B'); outer.add(c); const ov = new THREE.Group(); outer.add(ov); rigs.push({ look, outer, c, ov }); });
+  // the plan board for look C, a canvas drawn each frame
+  const planC = document.createElement('canvas'); planC.width = 128; planC.height = 160; const planT = new THREE.CanvasTexture(planC); planT.magFilter = THREE.NearestFilter;
+  let yaw = -.5, drag = null;
+  cv.addEventListener('pointerdown', e => { drag = { x:e.clientX, yaw }; cv.setPointerCapture(e.pointerId); cv.style.cursor = 'grabbing'; });
+  cv.addEventListener('pointermove', e => { if (drag) yaw = drag.yaw + (e.clientX - drag.x)*.01; });
+  const endDrag = () => { drag = null; cv.style.cursor = 'grab'; }; cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', endDrag);
+  function size(){ const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); camera.aspect = w/h; camera.fov = w/h < 1.8 ? 46 : 30; camera.updateProjectionMatrix(); }
+  window.addEventListener('resize', size); size();
+  let T = 0, last = performance.now();
+  function frame(now){ const dt = Math.min(.05, (now - last)/1000); last = now; T += dt;
+    const bx = ui.bal.value/10, th = ui.thr.value/100;
+    const com = new THREE.Vector3(bx*.25, .4, -.2), col = new THREE.Vector3(bx, 2.2, 0), cob = new THREE.Vector3(0, -.3, .1), off = Math.abs(com.x - col.x) > .6;
+    for (const r of rigs){ r.outer.rotation.y = yaw; r.c.userData.bal.position.x = bx; while (r.ov.children.length) r.ov.remove(r.ov.children[0]);
+      const thrusters = [[new THREE.Vector3(-1.5, 1, -3.6), new THREE.Vector3(0, 0, 1), 2.2*th], [new THREE.Vector3(1.5, 1, -3.6), new THREE.Vector3(0, 0, 1), 2.2*th], [new THREE.Vector3(0, -1.1, 0), new THREE.Vector3(0, -1, 0), 1.6*th]];
+      if (r.look === 'A' || r.look === 'B'){ const dashed = r.look === 'B';
+        for (const [p, d, f] of thrusters) r.ov.add(arrow(p, d, .4 + f, C.teal, dashed));
+        const net = new THREE.Vector3(0, .2, 1).normalize(); r.ov.add(arrow(com, net, .6 + 3*th, C.gold, dashed));
+        const m1 = marker(dashed ? 'ring' : 'com', C.gold); m1.position.copy(com); r.ov.add(m1); const m2 = marker(dashed ? 'ring' : 'diamond', C.teal); m2.position.copy(col); r.ov.add(m2); const m3 = marker(dashed ? 'ring' : 'drop', C.blue); m3.position.copy(cob); r.ov.add(m3);
+        if (dashed) for (const m of [m1, m2, m3]) m.lookAt(camera.position);
+        if (off){ const bar = new THREE.Mesh(new THREE.BoxGeometry(Math.abs(col.x - com.x), .08, .08), new THREE.MeshBasicMaterial({ color:C.red })); bar.position.set((col.x + com.x)/2, (com.y + col.y)/2, 0); bar.rotation.z = Math.atan2(col.y - com.y, col.x - com.x) - (col.x < com.x ? Math.PI : 0); r.ov.add(bar);
+          const tag = new THREE.Sprite(new THREE.SpriteMaterial({ map:tagTex(), transparent:true })); tag.position.set(col.x, col.y + 1.4, 0); tag.scale.set(2.6, .55, 1); r.ov.add(tag); } }
+      if (r.look === 'C'){ const x = planC.getContext('2d'); x.fillStyle = 'rgba(16,21,28,.85)'; x.fillRect(0, 0, 128, 160); x.strokeStyle = '#19D3B0'; x.strokeRect(24.5, 30.5, 80, 112); x.fillStyle = 'rgba(25,211,176,.15)'; x.fillRect(25, 31, 79, 111);
+        const P2 = (px, pz) => [64 + px*16, 86 - pz*16];
+        x.strokeStyle = '#19D3B0'; for (const [p, d, f] of thrusters){ if (d.y) continue; const [a, b] = P2(p.x, p.z); x.beginPath(); x.moveTo(a, b); x.lineTo(a, b + f*14); x.stroke(); }
+        const [cx, cz] = P2(com.x, com.z); x.fillStyle = '#FFD23A'; x.fillRect(cx - 3, cz - 3, 6, 6); const [lx, lz] = P2(col.x, col.z); x.fillStyle = '#19D3B0'; x.beginPath(); x.moveTo(lx, lz - 4); x.lineTo(lx + 4, lz); x.lineTo(lx, lz + 4); x.lineTo(lx - 4, lz); x.fill();
+        x.fillStyle = '#5aa9ff'; const [ox, oz] = P2(cob.x, cob.z); x.fillRect(ox - 2, oz - 2, 4, 4);
+        x.strokeStyle = '#9AA3B5'; x.strokeRect(34.5, 6.5, 60, 12); x.fillStyle = off ? '#E5484D' : '#19D3B0'; x.beginPath(); x.arc(64 + Math.max(-26, Math.min(26, (col.x - com.x)*14)), 12.5, 4, 0, Math.PI*2); x.fill();
+        x.fillStyle = off ? '#E5484D' : '#9AA3B5'; x.font = '9px monospace'; x.textAlign = 'center'; x.fillText(off ? 'UNBALANCED' : 'LEVEL', 64, 156); planT.needsUpdate = true;
+        const board = new THREE.Mesh(new THREE.PlaneGeometry(4, 5), new THREE.MeshBasicMaterial({ map:planT, transparent:true, side:THREE.DoubleSide })); board.position.set(0, 6.4, 0); board.rotation.x = -Math.PI/3; r.ov.add(board);
+        for (let i=0;i<4;i++){ const ln = new THREE.Mesh(new THREE.BoxGeometry(.03, 2.4, .03), new THREE.MeshBasicMaterial({ color:C.teal, transparent:true, opacity:.4 })); ln.position.set(i < 2 ? -1.6 : 1.6, 5, i % 2 ? -1.8 : 1.8); r.ov.add(ln); } } }
+    const tH = Math.tan(camera.fov*Math.PI/360), dist = 14/(tH*camera.aspect) + 2; camera.position.set(0, 4 + dist*.32, dist); camera.lookAt(0, 2, 0);
+    renderer.render(scene, camera); requestAnimationFrame(frame); }
+  let _tag = null; function tagTex(){ if (_tag) return _tag; const c = document.createElement('canvas'); c.width = 128; c.height = 26; const x = c.getContext('2d'); x.fillStyle = 'rgba(16,21,28,.9)'; x.fillRect(0, 0, 128, 26); x.strokeStyle = '#E5484D'; x.strokeRect(1, 1, 126, 24); x.fillStyle = '#E5484D'; x.font = 'bold 14px monospace'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('UNBALANCED', 64, 13); _tag = new THREE.CanvasTexture(c); return _tag; }
+  requestAnimationFrame(frame);
+})();
+</script>

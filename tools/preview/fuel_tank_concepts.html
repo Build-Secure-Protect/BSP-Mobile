@@ -1,0 +1,307 @@
+<title>Fuel Tank Concepts</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* MD-5, B5.1 for BSP-Mobile: the Fuel Tank (T1-T4; grown to a square base 1-N wide and any height, as Create's tanks
+   grow; the Pressure Sphere 3x3x3 at T4), in three looks: A Riveted Drum (an octagonal drum banded at every block, a
+   stepped dome, a full-height sight glass, a ladder), B Framed Box (angle-iron corners, stiffener ribs, a recessed sight
+   glass, a valve wheel), C Capsule (stepped domes on a skirt, porthole glasses stacked up the front, a top manifold).
+   T1 copper and iron, T2 olive, T3 yellow and hazard, T4 white and Tetrium. The level and the fuel's colour show in the
+   glass with a slosh; leaking drips and spreads a sheen; burning flames from the leak; burst. */
+:root{
+  --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --fg:#e8eaf0; --muted:#9aa3b5; --acc:#19d3b0; --stage:#0b0d11; --stage-hi:#262b36;
+  --display:"Oswald","Arial Narrow",system-ui,sans-serif; --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace; color-scheme:dark;
+}
+@media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){ --bg:#f3f1ea; --panel:#ffffff; --line:#d9d4c7; --fg:#1a1b20; --muted:#5f6472; --acc:#0c8f78; --stage:#1a1d24; --stage-hi:#343a47; color-scheme:light; } }
+:root[data-theme="light"]{ --bg:#f3f1ea; --panel:#ffffff; --line:#d9d4c7; --fg:#1a1b20; --muted:#5f6472; --acc:#0c8f78; --stage:#1a1d24; --stage-hi:#343a47; color-scheme:light; }
+:root[data-theme="dark"]{ --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --fg:#e8eaf0; --muted:#9aa3b5; --acc:#19d3b0; --stage:#0b0d11; --stage-hi:#262b36; color-scheme:dark; }
+body{ background:var(--bg); color:var(--fg); font-family:var(--body); font-size:14px; line-height:1.5; }
+.wrap{ max-width:1100px; margin:0 auto; padding-block:28px 56px; padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px)); display:flex; flex-direction:column; gap:22px; }
+h1{ font-family:var(--display); font-weight:600; letter-spacing:.02em; font-size:clamp(22px,3.4vw,30px); margin:0; text-wrap:balance; }
+h2{ font-family:var(--display); font-weight:400; letter-spacing:.03em; font-size:19px; margin:0; }
+h2 small{ font-family:var(--body); font-size:13px; color:var(--acc); margin-left:6px; }
+.lede{ color:var(--muted); margin:0; max-width:80ch; }
+.card{ background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:14px; display:flex; flex-direction:column; gap:12px; min-width:0; }
+.card p{ margin:0; color:var(--muted); font-size:13px; max-width:92ch; }
+.card p b{ color:var(--fg); font-weight:500; }
+.controls{ display:flex; flex-wrap:wrap; gap:10px 20px; align-items:center; font-size:13px; color:var(--muted); }
+.controls label{ display:flex; align-items:center; gap:8px; }
+.controls select{ font:inherit; background:var(--panel); color:var(--fg); border:1px solid var(--line); border-radius:4px; padding:3px 6px; }
+.controls input[type=range]{ width:140px; accent-color:var(--acc); }
+.controls output{ color:var(--fg); font-family:var(--mono); min-width:4ch; font-variant-numeric:tabular-nums; }
+:focus-visible{ outline:2px solid var(--acc); outline-offset:2px; }
+.view3d{ width:100%; max-width:100%; aspect-ratio:2.3/1; display:block; border-radius:4px; background:radial-gradient(ellipse at 50% 85%, var(--stage-hi) 0%, var(--stage) 70%); touch-action:none; cursor:grab; }
+.labels{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; text-align:center; font-size:12px; color:var(--muted); }
+.labels b{ display:block; color:var(--fg); font-family:var(--display); font-weight:400; letter-spacing:.04em; font-size:14px; }
+.looks{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+.looks .card{ gap:8px; }
+.faces{ display:flex; flex-wrap:wrap; gap:12px; }
+.faces figure{ margin:0; text-align:center; font-size:11px; color:var(--muted); }
+.faces canvas{ width:56px; height:56px; image-rendering:pixelated; border:1px solid var(--line); display:block; }
+.tablewrap{ overflow-x:auto; }
+table{ border-collapse:collapse; font-size:13px; width:100%; min-width:760px; }
+th,td{ border:1px solid var(--line); padding:6px 9px; text-align:left; vertical-align:top; }
+th{ color:var(--muted); font-weight:500; } td:first-child{ color:var(--fg); }
+ol{ margin:0; padding-left:22px; } ol li{ margin-bottom:6px; max-width:92ch; } ol b{ color:var(--fg); }
+@media (max-width:760px){ .looks{ grid-template-columns:1fr; } .labels{ font-size:11px; } .view3d{ aspect-ratio:1.5/1; } }
+</style>
+
+<div class="wrap">
+<header>
+  <h1>The Fuel Tank: three looks with a live sight glass</h1>
+  <p class="lede">MD-5, B5.1. Liquid fuel storage any mod's pipes can fill. Tanks placed together join into one bigger tank, a square base and any height (DS21). Every look shows <b>the level and the fuel's own colour</b> through glass, with a slow slosh. T1 is <b>copper and iron</b>, T2 <b>olive drab</b>, T3 <b>safety yellow with hazard bands</b>, T4 <b>white and Tetrium</b>, and T4 adds the <b>Pressure Sphere</b>. Damage: a <b>leak</b> drips the fuel and spreads a sheen on the deck, <b>burning</b> puts flames at the leak, and destroyed it <b>bursts</b>. Drag to turn.</p>
+</header>
+
+<section class="card">
+  <div class="controls">
+    <label for="variant">Size <select id="variant"><option value="t1">1 block</option><option value="t13">1 × 1 base, 3 tall</option><option value="t23" selected>2 × 2 base, 3 tall</option><option value="t34">3 × 3 base, 4 tall</option><option value="sphere">Pressure Sphere, 3 × 3 × 3 (T4)</option></select></label>
+    <label for="tier">Tier <select id="tier"><option value="1">T1 · copper and iron</option><option value="2" selected>T2 · olive drab</option><option value="3">T3 · yellow and hazard</option><option value="4">T4 · white and Tetrium</option></select></label>
+    <label for="fuel">Fuel <select id="fuel"><option value="diesel" selected>Diesel</option><option value="kerosene">Kerosene</option><option value="gasoline">Gasoline</option><option value="ethanol">Ethanol</option><option value="crude">Crude oil</option></select></label>
+    <label for="level">Level <input id="level" type="range" min="0" max="100" value="65"><output id="levelOut">65 %</output></label>
+    <label for="state">State <select id="state"><option value="whole" selected>Whole</option><option value="b1">Damaged, below 75 %</option><option value="leak">Leaking, below 50 %</option><option value="burn">Burning, below 25 %</option><option value="burst">Burst (every 4 s)</option></select></label>
+  </div>
+  <canvas class="view3d" id="stage" aria-label="Three fuel tank looks"></canvas>
+  <div class="labels"><span><b>A · Riveted Drum</b>default</span><span><b>B · Framed Box</b></span><span><b>C · Capsule</b></span></div>
+</section>
+
+<div class="looks">
+  <section class="card"><h2>A · Riveted Drum <small>default</small></h2>
+    <p>The classic tank: one <b>octagonal drum</b> across the whole base, a <b>band at every block</b>, a stepped dome with a manhole, a <b>full-height sight glass</b> with level marks, a gauge plate, and a <b>ladder</b> up tall tanks.</p></section>
+  <section class="card"><h2>B · Framed Box</h2>
+    <p>The industrial tank: a square body inside <b>angle-iron corners</b>, <b>stiffener ribs</b> round every block, a sight glass in a recessed channel, a <b>valve wheel</b> at the foot, and hazard stripes at T3. Packs flush against walls and other tanks.</p></section>
+  <section class="card"><h2>C · Capsule</h2>
+    <p>The pressure vessel: a cylinder with <b>stepped domes</b> top and bottom on a skirt, <b>porthole glasses stacked up the front</b> that fill in as the level rises, and a copper manifold on top. Sleek at T4, where the sphere is its big brother.</p></section>
+</div>
+
+<section class="card">
+  <h2>How each is built</h2>
+  <ol>
+    <li><b>Baked</b> (DS9): every tile carries its slice of the shell, the bands, the frame and the fittings; the dome on the top tiles, the skirt or foot on the bottom ones. The damage overlay covers them.</li>
+    <li><b>The level</b> is the renderer's: a column (or the ports) drawn in the fuel's colour behind the glass, from the fluid's own colour; the slosh is a slow wobble of its top. An <code>.mcmeta</code> shimmer on the glass texture costs nothing.</li>
+    <li><b>Effects</b> (MD-1d): <code>fuel_drip</code> in the fuel's colour and a spreading sheen while leaking; <code>fire_flicker</code> and black smoke while burning; <code>tank.burst</code> with a fire burst and <code>debris</code> when destroyed.</li>
+    <li>The tank's screen (fuel, rating, fill and drain) is part of the machine screens, C5.</li>
+  </ol>
+  <div class="faces" id="faces"></div>
+</section>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+  'use strict';
+  // ---- 16 px faces in the T1 style (the tier sheet's painters) --------------------------------------------------
+  function rng(seed){ let a = seed >>> 0; return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function px(ctx, x, y, c, a){ if (x < 0 || y < 0 || x > 15 || y > 15) return; ctx.globalAlpha = a === undefined ? 1 : Math.max(0, Math.min(1, a)); ctx.fillStyle = c; ctx.fillRect(x, y, 1, 1); ctx.globalAlpha = 1; }
+  function field(r, cells){ const g = []; for (let i=0;i<=cells;i++){ g.push([]); for (let j=0;j<=cells;j++) g[i].push(r()*2-1); }
+    return (x, y) => { const fx = x/16*cells, fy = y/16*cells, ix = Math.floor(fx), iy = Math.floor(fy), tx = fx-ix, ty = fy-iy;
+      return (g[iy][ix]*(1-tx) + g[iy][ix+1]*tx)*(1-ty) + (g[iy+1][ix]*(1-tx) + g[iy+1][ix+1]*tx)*ty; }; }
+  function mottle(ctx, r, ramp, mid, spread){ const f = field(r, 4); for (let y=0;y<16;y++) for (let x=0;x<16;x++){ let v = mid + f(x,y)*spread + (r()-.5)*1.1; v = Math.max(0, Math.min(ramp.length-1, Math.round(v))); px(ctx, x, y, ramp[v]); } }
+  function bevel(ctx, ramp){ for (let i=0;i<16;i++){ px(ctx, i, 0, ramp[4], .6); px(ctx, 0, i, ramp[3], .45); px(ctx, i, 15, ramp[0], .75); px(ctx, 15, i, ramp[0], .55); } }
+  function rivet(ctx, x, y, ramp){ px(ctx, x, y, ramp[0]); px(ctx, x-1, y-1, ramp[4], .7); px(ctx, x+1, y+1, ramp[0], .35); }
+  function streaks(ctx, r, n, col, a, y0){ for (let i=0;i<n;i++){ const x = Math.floor(r()*16), s = y0, len = 3 + Math.floor(r()*5); for (let k=0;k<len;k++) px(ctx, x, s+k, col, a*(1 - k/len)); } }
+  function c16(draw, seed){ const c = document.createElement('canvas'); c.width = c.height = 16; draw(c.getContext('2d'), rng(seed)); return c; }
+  const R = { spruce:['#3b2614','#4f331b','#634124','#77502e','#8a6038'], iron:['#2a2b2f','#3a3b40','#4c4e54','#606269','#777a82'],
+    brass:['#5e4415','#80601f','#a5802c','#c9a145','#e8c96e'], copper:['#4b2412','#6d3519','#8f4a22','#b0622f','#cf8148'], steel:['#5a5f66','#70767e','#878d95','#9ea4ac','#b8bdc4'] };
+  const FACES = {
+    spruce: c16((ctx, r) => { const f = field(r, 4); for (let k=0;k<4;k++){ const off = (r()-.5)*1.6, joint = 2 + Math.floor(r()*12);
+        for (let y=4*k;y<4*k+4;y++) for (let x=0;x<16;x++){ let v = 2 + off + f(x,y)*.7 + (r()-.5)*.9; if ((x*3 + k*5 + y) % 9 === 0 && r() < .7) v -= 1.2; v = Math.max(0, Math.min(4, Math.round(v))); px(ctx, x, y, R.spruce[v]); }
+        for (let x=0;x<16;x++) px(ctx, x, 4*k+3, R.spruce[0], .85); px(ctx, joint, 4*k, R.spruce[0]); px(ctx, joint, 4*k+1, R.spruce[0]); }
+      for (const sx of [3, 11]){ for (let y=0;y<16;y++){ px(ctx, sx, y, R.iron[2]); px(ctx, sx+1, y, R.iron[1]); px(ctx, sx-1, y, R.iron[0], .5); } for (let y=1;y<16;y+=4) rivet(ctx, sx, y, R.iron); }
+      for (let y=12;y<16;y++) for (let x=0;x<16;x++) if (r() < .5) px(ctx, x, y, '#141210', .1*(y-11)); }, 11),
+    brass: c16((ctx, r) => { mottle(ctx, r, R.brass, 2.4, .9); for (let y=0;y<16;y++){ px(ctx, 5, y, R.brass[4], .55); px(ctx, 12, y, R.brass[1], .4); }
+      for (let x=0;x<16;x++){ px(ctx, x, 2, R.brass[4], .6); px(ctx, x, 13, R.brass[0], .5); } bevel(ctx, R.brass); for (let i=0;i<3;i++) px(ctx, Math.floor(r()*16), 12 + Math.floor(r()*4), '#4f9a7f', .85); }, 12),
+    copper: c16((ctx, r) => { mottle(ctx, r, R.copper, 2.2, 1); for (let x=0;x<16;x++){ px(ctx, x, 3, R.copper[4], .55); px(ctx, x, 4, R.copper[0], .45); px(ctx, x, 12, R.copper[4], .5); px(ctx, x, 13, R.copper[0], .45); }
+      for (let x=2;x<16;x+=4){ rivet(ctx, x, 8, R.copper); } bevel(ctx, R.copper); streaks(ctx, r, 3, '#5fa58a', .55, 9); for (let i=0;i<5;i++) px(ctx, Math.floor(r()*16), Math.floor(r()*16), '#4f9a7f', .6); }, 13),
+    iron: c16((ctx, r) => { mottle(ctx, r, R.iron, 2, 1.1); for (let x=0;x<16;x++){ px(ctx, x, 7, R.iron[0]); px(ctx, x, 8, R.iron[4], .5); } for (let x=2;x<16;x+=4){ rivet(ctx, x, 5, R.iron); rivet(ctx, x, 11, R.iron); }
+      bevel(ctx, R.iron); streaks(ctx, r, 2, '#6a3a1c', .5, 9); }, 14),
+    soot: c16((ctx, r) => { mottle(ctx, r, ['#121214','#1a1a1d','#232326','#2d2d31','#38383c'], 2, 1); bevel(ctx, ['#0c0c0e','#151517','#1e1e21','#28282c','#38383c']); }, 15),
+    steel: c16((ctx, r) => { mottle(ctx, r, R.steel, 2.4, .8); for (let y=0;y<16;y++){ px(ctx, 4, y, R.steel[4], .5); px(ctx, 11, y, R.steel[0], .4); } }, 16),
+    glow: c16((ctx, r) => { for (let y=0;y<16;y++) for (let x=0;x<16;x++){ const d = Math.hypot(x-7.5, y-9); const k = Math.max(0, 1 - d/10); const v = Math.round(90 + 165*k*(.8 + r()*.2)); px(ctx, x, y, `rgb(${v},${v},${v})`); }
+      for (let x=1;x<15;x+=3) for (let y=10;y<15;y++) px(ctx, x, y, '#2a2a2a', .6); }, 17)
+  };
+  // DS26 overlays: A's cracks and soot on band 1; A with C's edge wear on bands 2 and 3
+  function walk(r, x, y, n, d, wob){ const p = []; for (let i=0;i<n;i++){ p.push([x, y]); x += d[0] + (r() < wob ? (r() < .5 ? -1 : 1) : 0); y += d[1] + (r() < wob*.5 ? (r() < .5 ? -1 : 1) : 0); } return p; }
+  function crack(ctx, pts, a){ for (const [x,y] of pts){ px(ctx, x, y, '#0e0c0b', a); px(ctx, x+1, y, '#d9c7a8', .3*a); } }
+  function sootP(ctx, r, cx, cy, rad, a){ for (let y=0;y<16;y++) for (let x=0;x<16;x++){ const d = Math.hypot(x-cx, y-cy)/rad; if (d < 1 && r() < .8) px(ctx, x, y, '#141210', a*(1-d)); } }
+  function corner(ctx, cx, cy, n){ const sx = cx === 0 ? 1 : -1, sy = cy === 0 ? 1 : -1; for (let i=0;i<n;i++) for (let j=0;j<n-i;j++) px(ctx, cx + sx*i, cy + sy*j, '#070707', .9); for (let i=0;i<=n;i++) px(ctx, cx + sx*i, cy + sy*(n-i), '#d9c7a8', .4); }
+  const OVER = [
+    c16((ctx, r) => { crack(ctx, walk(r, 11, 3, 5, [0,1], .5), .85); sootP(ctx, r, 1, 15, 4, .3); }, 31),
+    c16((ctx, r) => { const m = walk(r, 9, 1, 10, [0,1], .6); crack(ctx, m, .95); crack(ctx, walk(r, m[4][0], m[4][1], 5, [1,0], .5), .9); sootP(ctx, r, 0, 16, 7, .45);
+      for (const [x,y] of [[0,0],[15,0],[0,15],[15,15]]) corner(ctx, x, y, 3); crack(ctx, walk(r, 0, 7, 4, [1,0], .4), .85); }, 32),
+    c16((ctx, r) => { for (const [x,y,d] of [[8,0,[0,1]],[0,6,[1,0]],[15,9,[-1,0]],[5,15,[0,-1]]]) crack(ctx, walk(r, x, y, 9, d, .55), .95); sootP(ctx, r, 3, 13, 8, .6); sootP(ctx, r, 13, 3, 6, .45);
+      for (const [x,y] of [[0,0],[15,0],[0,15],[15,15]]) corner(ctx, x, y, 4); }, 33)
+  ];
+  const facesEl = document.getElementById('faces');
+  for (const [k, label] of [['spruce','spruce on straps'],['brass','brass'],['copper','copper'],['iron','iron'],['soot','sooted iron'],['steel','rods'],['glow','firebox (glow layer)']]){
+    const f = document.createElement('figure'), c = document.createElement('canvas'); c.width = c.height = 16; const g = c.getContext('2d'); g.drawImage(FACES[k], 0, 0);
+    if (k === 'glow'){ g.globalCompositeOperation = 'multiply'; g.fillStyle = '#ff8a2a'; g.fillRect(0, 0, 16, 16); }
+    f.appendChild(c); f.appendChild(document.createTextNode(label)); facesEl.appendChild(f);
+  }
+  if (typeof THREE === 'undefined') return;
+
+  // ---- three.js helpers in pixels (16 to the block) --------------------------------------------------------------
+  const P = 1/16, TAN = Math.tan(Math.PI/8);
+  function tex(c){ const t = new THREE.CanvasTexture(c); t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; }
+  const M = {}; for (const k of ['spruce','brass','copper','iron','soot','steel']) M[k] = new THREE.MeshStandardMaterial({ map:tex(FACES[k]), roughness:k === 'brass' || k === 'steel' ? .45 : .75, metalness:k === 'spruce' ? 0 : .35 });
+  const OM = OVER.map(c => new THREE.MeshBasicMaterial({ map:tex(c), transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-2 }));
+  // a box whose faces keep 16 texels to the block, as a block model's faces do
+  function uvBox(w, h, d){ const g = new THREE.BoxGeometry(w*P, h*P, d*P); const uv = g.attributes.uv; const dims = [[d,h],[d,h],[w,d],[w,d],[w,h],[w,h]];
+    for (let f=0;f<6;f++) for (let i=0;i<4;i++){ const j = f*4 + i; uv.setXY(j, uv.getX(j)*dims[f][0]/16, uv.getY(j)*dims[f][1]/16); } return g; }
+
+  // ---- the jets (B1.6): built jets of any box (DS21, DS23, DS25), the lift fan (DS24), the vectoring nozzle --------
+  const RJ = { yellow:['#8f6d0a','#b38b0f','#d2a514','#e8bb22','#f5cf45'], galv:['#7d848b','#959ca3','#a9b0b6','#bcc2c8','#ced3d8'], white:['#a9afb8','#c3c8cf','#d8dce2','#e8ebef','#f5f7f9'],
+    tetrium:['#37275F','#543D86','#7F64B6','#a189d4','#C0ABEC'], graphite:['#16181d','#1f2228','#292d34','#343942','#40464f'], black:['#141517','#1b1c1f','#222427','#2a2c30','#33363b'],
+    blued:['#2a2a3e','#3a3a55','#4d4a6e','#655c86','#7d6f9a'], ti:['#5a6170','#6b7280','#7f8693','#9aa3b1','#b4bcc8'] };
+  function paint(ramp, seed, opts){ return c16((ctx, r) => { mottle(ctx, r, ramp, opts && opts.mid || 2.2, 1);
+    if (!opts || opts.seam !== false){ for (let x=0;x<16;x++){ px(ctx, x, 7, ramp[0]); px(ctx, x, 8, ramp[4], .5); } for (let x=2;x<16;x+=4) rivet(ctx, x, 10, ramp); }
+    bevel(ctx, ramp); if (opts && opts.chips) for (let i=0;i<6;i++){ const x = Math.floor(r()*16), y = r() < .5 ? Math.floor(r()*2) : 14 + Math.floor(r()*2); px(ctx, x, y, opts.chips); }
+    if (opts && opts.soot) for (let y=10;y<16;y++) for (let x=0;x<16;x++) if (r() < .5) px(ctx, x, y, '#141210', .07*(y-9)); }, seed); }
+  const FJ = {
+    yellow: paint(RJ.yellow, 81, { chips:'#9ea3a8', soot:true }), galv: paint(RJ.galv, 82, {}), white: c16((ctx, r) => { mottle(ctx, r, RJ.white, 3.2, .55); for (let x=0;x<16;x++) px(ctx, x, 5, '#7d848f'); for (let y=5;y<16;y++) px(ctx, 10, y, '#7d848f'); bevel(ctx, RJ.white); for (let y=11;y<16;y++) for (let x=0;x<16;x++) if (r() < .5) px(ctx, x, y, '#5b5e66', .06*(y-10)); }, 83),
+    tetrium: paint(RJ.tetrium, 84, {}), graphite: c16((ctx, r) => { mottle(ctx, r, RJ.graphite, 1.6, .6); for (let y=2;y<14;y++) for (let x=2;x<14;x++){ const m = (y-2) % 3; px(ctx, x, y, m === 0 ? RJ.graphite[3] : m === 1 ? RJ.graphite[1] : '#08090b'); } bevel(ctx, RJ.graphite); }, 85),
+    hazard: c16((ctx, r) => { for (let y=0;y<16;y++) for (let x=0;x<16;x++){ const yel = ((x + y) >> 2) % 2 === 0; const ramp = yel ? RJ.yellow : RJ.black; px(ctx, x, y, ramp[Math.max(0, Math.min(4, Math.round(2 + (r()-.5)*1.4)))]); } bevel(ctx, RJ.yellow); }, 86),
+    lip: paint(RJ.black, 87, { seam:false }), soot: c16((ctx, r) => { mottle(ctx, r, ['#121214','#1a1a1d','#232326','#2d2d31','#38383c'], 2, 1); for (let i=0;i<8;i++) px(ctx, Math.floor(r()*16), Math.floor(r()*16), '#4a3a2e', .6); }, 88),
+    blued: c16((ctx, r) => { for (let y=0;y<16;y++){ const ramp = y < 6 ? RJ.ti : y < 11 ? RJ.blued : ['#3a2a1e','#4a3426','#5a3e2c','#6a4a34','#7a563c']; for (let x=0;x<16;x++) px(ctx, x, y, ramp[Math.max(0, Math.min(4, Math.round(2 + (r()-.5)*1.4)))]); } bevel(ctx, RJ.ti); }, 89),
+    ti: paint(RJ.ti, 90, { seam:false })
+  };
+  const MJ = {}; for (const k in FJ) MJ[k] = new THREE.MeshStandardMaterial({ map:tex(FJ[k]), roughness:k === 'white' ? .55 : .45, metalness:k === 'white' || k === 'hazard' ? .1 : .4 });
+  const TIERS = { 3:{ body:MJ.yellow, trim:MJ.galv, detail:MJ.hazard, vent:MJ.graphite, glow:0xff9f1a, core:0xfff0c0 }, 4:{ body:MJ.white, trim:MJ.tetrium, detail:MJ.tetrium, vent:MJ.graphite, glow:0x19d3b0, core:0xe8fffb } };
+
+  // rocket-nozzle cooling tubes: vertical tubes, hot toward the exit
+  FJ.tubes = c16((ctx, r) => { for (let y=0;y<16;y++){ const ramp = y < 5 ? RJ.ti : y < 11 ? RJ.blued : ['#3a2a1e','#4a3426','#5a3e2c','#6a4a34','#7a563c'];
+      for (let x=0;x<16;x++){ const edge = x % 2 === 0; px(ctx, x, y, edge ? ramp[0] : ramp[Math.max(1, Math.min(4, Math.round(3 + (r()-.5)*1.2)))]); } } }, 93);
+  MJ.tubes = new THREE.MeshStandardMaterial({ map:tex(FJ.tubes), roughness:.45, metalness:.5 });
+  MJ.copperPipe = M.copper;
+
+  // an axis-aligned pipe run through the points (px), with flanged joints; every piece is a plain box (one-axis rule)
+  function pipeRun(bk, pts, mat, r, joint){ r = r || .6; for (let i=0;i<pts.length-1;i++){ const [a, b] = [pts[i], pts[i+1]]; const d = [b[0]-a[0], b[1]-a[1], b[2]-a[2]], L = Math.abs(d[0]) + Math.abs(d[1]) + Math.abs(d[2]);
+      bk(Math.abs(d[0]) || 2*r, Math.abs(d[1]) || 2*r, Math.abs(d[2]) || 2*r, mat, (a[0]+b[0])/2, (a[1]+b[1])/2, (a[2]+b[2])/2); if (i > 0 && joint) bk(2*r + .6, 2*r + .6, 2*r + .6, joint, a[0], a[1], a[2]); } }
+
+  // ---- the Fuel Tank (B5.1): grown to a square base 1-N wide and any height (DS21); the Pressure Sphere 3x3x3 (T4) -------
+  const RT = { copper:R.copper, olive:['#3c4224','#4a512c','#586135','#67713f','#78834b'], yellow:['#8f6d0a','#b38b0f','#d2a514','#e8bb22','#f5cf45'], white:['#a9afb8','#c3c8cf','#d8dce2','#e8ebef','#f5f7f9'] };
+  const OLIVE_T = new THREE.MeshStandardMaterial({ map:tex(c16((ctx, r) => { mottle(ctx, r, RT.olive, 2.2, 1); for (let x=0;x<16;x++){ px(ctx, x, 7, RT.olive[0]); px(ctx, x, 8, RT.olive[4], .5); } for (let x=2;x<16;x+=4){ rivet(ctx, x, 3, RT.olive); rivet(ctx, x, 12, RT.olive); } bevel(ctx, RT.olive); for (let i=0;i<6;i++){ const x = Math.floor(r()*16), y = r() < .5 ? 0 : 15; px(ctx, x, y, '#7a3420'); } }, 181)), roughness:.6, metalness:.3 });
+  const COPPER_T = new THREE.MeshStandardMaterial({ map:tex(c16((ctx, r) => { mottle(ctx, r, R.copper, 2.2, 1); for (let x=0;x<16;x++){ px(ctx, x, 7, R.copper[0]); px(ctx, x, 8, R.copper[4], .5); } for (let x=2;x<16;x+=4){ rivet(ctx, x, 3, R.copper); rivet(ctx, x, 12, R.copper); } bevel(ctx, R.copper); for (let i=0;i<9;i++) px(ctx, Math.floor(r()*16), Math.floor(r()*16), '#4f9a7f', .7); }, 182)), roughness:.5, metalness:.4 });
+  const TT = { 1:{ body:COPPER_T, band:M.iron, trim:M.brass, glow:0xffc861 }, 2:{ body:OLIVE_T, band:MJ.gun || M.iron, trim:MJ.galv, glow:0xffc861 }, 3:{ body:MJ.yellow, band:MJ.galv, trim:MJ.hazard, glow:0xff9f1a }, 4:{ body:MJ.white, band:MJ.tetrium, trim:MJ.tetrium, glow:0x19d3b0 } };
+  const FUELS = { diesel:0xc8a020, kerosene:0xd8d0a0, gasoline:0xd8501c, ethanol:0x9fd0e8, crude:0x1a1410 };
+  const glassT = new THREE.MeshStandardMaterial({ color:0xcfeaf2, transparent:true, opacity:.22, roughness:.05, metalness:.2, depthWrite:false });
+
+  function buildTank(look, tier, W, H, sphere){
+    const K = TT[tier], g = new THREE.Group(), baked = [], glasses = [];
+    function bk(w, h, d, mat, x, y, z, ry){ const m = new THREE.Mesh(uvBox(w, h, d), mat); m.position.set(x*P, y*P, z*P); if (ry) m.rotation.y = ry; g.add(m); baked.push(m); return m; }
+    function octY(r, y0, y1, mat, cx, cz){ for (const a of [0, Math.PI/4, Math.PI/2, 3*Math.PI/4]) bk(2*r, y1 - y0, 2*r*TAN, mat, cx || 0, (y0 + y1)/2, cz || 0, a); }
+    const X = W*8, top = H*16;
+    // the sight glass (a column of glass with the fuel level inside it); 'face' is the front (+z)
+    function sightGlass(x, y0, y1, z, wGlass){ const frameT = 1.2; bk(wGlass + 2*frameT, y1 - y0 + 2*frameT, 1.2, K.trim, x, (y0 + y1)/2, z - .4);
+      const gl = new THREE.Mesh(uvBox(wGlass, y1 - y0, 1), glassT); gl.position.set(x*P, (y0 + y1)/2*P, (z + .4)*P); g.add(gl);
+      const fuel = new THREE.Mesh(uvBox(wGlass - .4, 1, .7), new THREE.MeshBasicMaterial({ color:0xc8a020 })); fuel.position.set(x*P, y0*P, (z + .3)*P); g.add(fuel);
+      for (let y = y0 + 4; y < y1 - 1; y += 4) bk(1.2, .4, .4, K.trim, x + wGlass/2 + 1.6, y, z + .2);   // level marks
+      glasses.push({ fuel, y0, y1 }); }
+    if (sphere){
+      // the T4 pressure sphere: stepped rings into a ball, a girdle band, four legs, a valve cluster on top
+      const Rr = 22;                                                                    // stepped rings make the ball
+      for (let i=0;i<5;i++){ const yy = 24 + i*4.6, r = Rr*Math.sqrt(Math.max(.1, 1 - Math.pow((yy - 24)/(Rr + 2), 2))); octY(r, yy - 2.3, yy + 2.3, K.body); const yy2 = 24 - i*4.6; octY(r, yy2 - 2.3, yy2 + 2.3, K.body); }
+      octY(Rr + .8, 22.5, 25.5, K.band);
+      for (const [sx, sz] of [[1,1],[-1,1],[1,-1],[-1,-1]]) bk(2.4, 22, 2.4, K.band, sx*Rr*.7, 11, sz*Rr*.7);
+      octY(3, 45, 48.5, K.trim); bk(8, 1.2, 1.2, K.band, 0, 48, 0); const lm = new THREE.MeshBasicMaterial({ color:K.glow }); const l = new THREE.Mesh(uvBox(1.4, 1.4, 1.4), lm); l.position.set(0, 49.4*P, 0); g.add(l);
+      for (let i=0;i<3;i++){ const y = 16 + i*8; const gl = new THREE.Mesh(uvBox(4, 4, .8), glassT); gl.position.set(0, y*P, (Rr + .4)*P); g.add(gl); const f = new THREE.Mesh(uvBox(3.4, 3.4, .5), new THREE.MeshBasicMaterial({ color:0xc8a020 })); f.position.set(0, y*P, (Rr + .2)*P); g.add(f); glasses.push({ port:f, y }); bk(5.4, 5.4, .8, K.trim, 0, y, Rr - .3); }
+    } else if (look === 'A'){
+      // riveted drum: one octagonal drum on the whole base, banded at every block, a stepped dome, a manhole, a ladder on tall tanks
+      const r = X - .5; octY(r, 0, top - 3, K.body); for (let y=16;y<top;y+=16) octY(r + .4, y - .8, y + .8, K.band); octY(r + .4, 0, 1.6, K.band);
+      octY(r - 2, top - 3, top - 1, K.body); octY(r - 5, top - 1, top, K.body); octY(Math.min(4, r*.4), top, top + 1.4, K.band);
+      sightGlass(0, 3, top - 4, r + .3, W > 1 ? 3 : 2);
+      bk(4, 4, 1, K.trim, r*.55, top*.25 + 3, r + .2);                                    // a gauge plate
+      if (H >= 2) for (let y=4;y<top - 4;y+=3) bk(4, .7, .7, M.iron, -r*.55, y, r + 1.6);   // ladder rungs
+      if (H >= 2) for (const sx of [-1, 1]) bk(.8, top - 6, .8, M.iron, -r*.55 + sx*2, top/2 - 1, r + 1.6);
+    } else if (look === 'B'){
+      // framed box: corner angle irons, stiffener ribs each block, a recessed sight-glass channel, a valve wheel at the foot
+      bk(2*X - 1, top - 1, 2*X - 1, K.body, 0, top/2, 0);
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) bk(2.2, top, 2.2, K.band, sx*(X - 1), top/2, sz*(X - 1));
+      for (let y=8;y<top;y+=16) for (const [sx, sz, w, d] of [[0, 1, 2*X - 3, 1], [0, -1, 2*X - 3, 1], [1, 0, 1, 2*X - 3], [-1, 0, 1, 2*X - 3]]) bk(w, 1.4, d, K.band, sx*(X - .3), y, sz*(X - .3));
+      bk(2*X, 1.6, 2*X, K.band, 0, top - .8, 0); bk(2*X, 1.6, 2*X, K.band, 0, .8, 0);
+      sightGlass(X*.45, 3, top - 3, X - .2, 2);
+      const vy = 4, vz = X + 1.2; bk(1.2, 1.2, 2.4, M.iron, -X*.45, vy, X + .2); for (let i=0;i<8;i++){ const a = i*Math.PI/4; const s2 = new THREE.Mesh(uvBox(1.6, .7, .7), MJ.hazard || M.brass); s2.position.set((-X*.45 + Math.sin(a)*1.8)*P, (vy + Math.cos(a)*1.8)*P, vz*P); s2.rotation.z = -a; g.add(s2); }
+      if (tier === 3) for (const sx of [-1, 1]) bk(.4, 2.4, 2*X - 4, MJ.hazard, sx*(X + .1), top - 4, 0);
+    } else {
+      // capsule: a cylinder with stepped domes top and bottom on a skirt, porthole glasses stacked up the front, a top manifold
+      const r = X - .8; bk(2*X - 2, 4, 2*X - 2, K.band, 0, 2, 0);
+      octY(r - 3, 4, 5.5, K.body); octY(r - 1, 5.5, 7, K.body); octY(r, 7, top - 7, K.body); octY(r - 1, top - 7, top - 5.5, K.body); octY(r - 3, top - 5.5, top - 4, K.body);
+      octY(r + .3, top*.5 - 1, top*.5 + 1, K.band);
+      for (let y = 10; y < top - 8; y += 8){ const gl = new THREE.Mesh(uvBox(3.6, 3.6, .8), glassT); gl.position.set(0, y*P, (r + .5)*P); g.add(gl); bk(5, 5, .8, K.trim, 0, y, r - .2);
+        const f = new THREE.Mesh(uvBox(3, 3, .4), new THREE.MeshBasicMaterial({ color:0xc8a020 })); f.position.set(0, y*P, (r + .3)*P); g.add(f); glasses.push({ port:f, y }); }
+      for (const sx of [-1, 1]){ bk(1.4, 4, 1.4, M.copper, sx*3, top - 2, 0); bk(1.4, 1.4, r, M.copper, sx*3, top - .3, r/2 - 1); }
+    }
+    const overlays = [[], [], []];
+    for (const m of baked){ m.updateMatrix(); const geo = m.geometry.clone(); geo.applyMatrix4(m.matrix);
+      const pos = geo.attributes.position, nor = geo.attributes.normal, uv = geo.attributes.uv;
+      for (let i=0;i<pos.count;i++){ const nx = Math.abs(nor.getX(i)), ny = Math.abs(nor.getY(i)), nz = Math.abs(nor.getZ(i));
+        pos.setXYZ(i, pos.getX(i) + nor.getX(i)*.004, pos.getY(i) + nor.getY(i)*.004, pos.getZ(i) + nor.getZ(i)*.004);
+        const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+        if (nx >= ny && nx >= nz) uv.setXY(i, z, y); else if (ny >= nz) uv.setXY(i, x, z); else uv.setXY(i, x, y); }
+      for (let b=0;b<3;b++){ const o = new THREE.Mesh(geo, OM[b]); o.visible = false; g.add(o); overlays[b].push(o); } }
+    function update(level, colour, T){
+      // the level in the glass with a slow slosh; ports show fuel only below the level
+      for (const s of glasses){ if (s.fuel){ const h = Math.max(.01, (s.y1 - s.y0)*level + Math.sin(T*2.1)*.35*(level > .02 && level < .98 ? 1 : 0)); s.fuel.scale.y = h; s.fuel.position.y = (s.y0 + h/2)*P; s.fuel.material.color.setHex(colour); }
+        else { const fill = sphere ? (s.y - 12)/24 : (s.y - 8)/(top - 16); s.port.visible = level > fill; s.port.material.color.setHex(colour); } }
+    }
+    return { g, overlays, update, top, X, sphere };
+  }
+
+  // ---- the stage ---------------------------------------------------------------------------------------------------
+  const cv = document.getElementById('stage');
+  const renderer = new THREE.WebGLRenderer({ canvas:cv, antialias:true, alpha:true }); renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, 2.3, .1, 300);
+  scene.add(new THREE.AmbientLight(0xffffff, .58)); const sun = new THREE.DirectionalLight(0xffffff, .85); sun.position.set(-5, 9, 7); scene.add(sun);
+  const back = new THREE.DirectionalLight(0x9fb4ff, .3); back.position.set(6, 3, -7); scene.add(back);
+  const deckM = new THREE.MeshStandardMaterial({ map:tex(c16((ctx, r) => { mottle(ctx, r, ['#2b2f35','#373c43','#454b53','#555c65','#666e78'], 2, 1); for (let x=0;x<16;x++) px(ctx, x, 0, '#1f2227'); }, 183)), roughness:.8 });
+  const dt0 = deckM.map; dt0.repeat.set(30, 12); const floor = new THREE.Mesh(new THREE.PlaneGeometry(30, 12), deckM); floor.rotation.x = -Math.PI/2; scene.add(floor);
+  const ui = { v:document.getElementById('variant'), tier:document.getElementById('tier'), fuel:document.getElementById('fuel'), level:document.getElementById('level'), levelOut:document.getElementById('levelOut'), state:document.getElementById('state') };
+  const sprites = [], bits = [], drops = [];
+  const puffT = new THREE.CanvasTexture((() => { const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'); const gr = x.createRadialGradient(16,16,2,16,16,15); gr.addColorStop(0,'rgba(255,255,255,1)'); gr.addColorStop(1,'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0,0,32,32); return c; })());
+  function puff(x, y, z, col, size, life, v, op, grow, add){ const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map:puffT, color:col, transparent:true, depthWrite:false, opacity:op, blending:add ? THREE.AdditiveBlending : THREE.NormalBlending })); sp.position.set(x, y, z); sp.scale.set(size, size, 1); scene.add(sp); sprites.push({ sp, age:0, life, v, size, op, grow }); }
+  function bit(x, y, z, col, size, vx, vy, vz, life){ const b = new THREE.Mesh(new THREE.BoxGeometry(size, size, size), new THREE.MeshStandardMaterial({ color:col, roughness:.8 })); b.position.set(x, y, z); scene.add(b); bits.push({ b, v:new THREE.Vector3(vx, vy, vz), age:0, life }); }
+  const world = new THREE.Group(); scene.add(world);
+  let rigs = [], yaw = -.45, drag = null, fit = { halfW:4, h:3 }, puddles = [];
+  function rebuild(){
+    for (const r of rigs) world.remove(r.outer); rigs = []; for (const p of puddles) scene.remove(p); puddles = [];
+    const v = ui.v.value, sphere = v === 'sphere'; let tier = +ui.tier.value; if (sphere){ tier = 4; ui.tier.value = '4'; }
+    const [W, H] = { t1:[1,1], t13:[1,3], t23:[2,3], t34:[3,4], sphere:[3,3] }[v], spread = W + 2;
+    ['A','B','C'].forEach((look, i) => { const outer = new THREE.Group(); outer.position.set((i - 1)*spread, 0, 0); world.add(outer); const tk = buildTank(look, tier, W, H, sphere); outer.add(tk.g);
+      const pd = new THREE.Mesh(new THREE.CircleGeometry(.1, 16), new THREE.MeshStandardMaterial({ color:0x2a2010, roughness:.05, metalness:.6, transparent:true, opacity:.7 })); pd.rotation.x = -Math.PI/2; pd.position.y = .01; scene.add(pd); puddles.push(pd);
+      rigs.push({ outer, tk, W, H, puddle:pd, pud:0 }); });
+    fit = { halfW:spread + W/2 + .6, h:H + .8 };
+  }
+  cv.addEventListener('pointerdown', e => { drag = { x:e.clientX, yaw }; cv.setPointerCapture(e.pointerId); cv.style.cursor = 'grabbing'; });
+  cv.addEventListener('pointermove', e => { if (drag) yaw = drag.yaw + (e.clientX - drag.x)*.01; });
+  const endDrag = () => { drag = null; cv.style.cursor = 'grab'; }; cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', endDrag);
+  for (const el of [ui.v, ui.tier]) el.addEventListener('input', rebuild); ui.level.addEventListener('input', () => ui.levelOut.textContent = ui.level.value + ' %');
+  function size(){ const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); camera.aspect = w/h; camera.fov = w/h < 1.8 ? 44 : 30; camera.updateProjectionMatrix(); }
+  window.addEventListener('resize', size); size(); rebuild();
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let last = performance.now(), T = 0;
+  function frame(now){
+    const dt = Math.min(.05, (now - last)/1000); last = now; T += dt;
+    const st = ui.state.value, colour = FUELS[ui.fuel.value], leaking = st === 'leak' || st === 'burn', burning = st === 'burn', burst = st === 'burst' && (T % 4) > 2;
+    const band = st === 'b1' ? 1 : st === 'leak' ? 2 : st === 'burn' ? 3 : 0;
+    let level = ui.level.value/100; if (leaking){ level = Math.max(0, level - ((T*.03) % level || 0)); }
+    if (!drag && !reduce) yaw += Math.sin(T*.25)*dt*.05; world.rotation.y = yaw;
+    for (const r of rigs){
+      r.outer.visible = !burst; r.tk.update(level, colour, reduce ? 0 : T);
+      for (let b=0;b<3;b++) for (const o of r.tk.overlays[b]) o.visible = band === b + 1;
+      const c = new THREE.Vector3(); r.outer.getWorldPosition(c); const front = new THREE.Vector3(.2, .35*r.H, r.W*.5 + .05).applyAxisAngle(new THREE.Vector3(0, 1, 0), yaw).add(c);
+      // a leak: drips of the fuel's own colour and a spreading sheen; burning, flames lick from it
+      if (leaking && Math.random() < dt*6){ const d = new THREE.Mesh(new THREE.BoxGeometry(.04, .07, .04), new THREE.MeshBasicMaterial({ color:colour })); d.position.copy(front); scene.add(d); drops.push({ d, v:0 }); }
+      r.pud = leaking ? Math.min(1, r.pud + dt*.15) : Math.max(0, r.pud - dt*.5); r.puddle.position.set(front.x, .01, front.z); r.puddle.scale.setScalar(.1 + r.pud*6); r.puddle.material.color.setHex(colour === 0x1a1410 ? 0x0e0b08 : colour); r.puddle.material.opacity = .55*r.pud + .05;
+      if (burning && !burst && Math.random() < dt*30){ puff(front.x + (Math.random()-.5)*.15, front.y + Math.random()*.2, front.z, Math.random() < .5 ? 0xff7a1a : 0xffc04a, .25, .5, new THREE.Vector3(0, 1.4, 0), .9, .6, true); if (Math.random() < .3) puff(front.x, front.y + .5, front.z, 0x18181a, .4, 2, new THREE.Vector3(0, .8, 0), .6, 1.6); }
+      if (st === 'burst'){ if (burst && !r.burst){ r.burst = true; for (let i=0;i<20;i++) puff(c.x, c.y + r.H*.5, c.z, Math.random() < .5 ? 0xff7a1a : 0xffc04a, .8, .8, new THREE.Vector3((Math.random()-.5)*4, 1 + Math.random()*3, (Math.random()-.5)*4), .9, 1.5, true);
+          for (let i=0;i<26;i++) bit(c.x, c.y + r.H*.5, c.z, [0xb0622f, 0x586135, 0xd2a514, 0xe8ebef][i%4], .08 + Math.random()*.06, (Math.random()-.5)*4, 1 + Math.random()*3, (Math.random()-.5)*4, 1.6); }
+        if (!burst) r.burst = false; }
+    }
+    for (let i=drops.length-1;i>=0;i--){ const p = drops[i]; p.v -= 9*dt; p.d.position.y += p.v*dt; if (p.d.position.y < .02){ scene.remove(p.d); p.d.geometry.dispose(); drops.splice(i, 1); } }
+    for (let i=sprites.length-1;i>=0;i--){ const p = sprites[i]; p.age += dt; const kk = p.age/p.life; p.sp.position.addScaledVector(p.v, dt); const sc = p.size*(1 + kk*p.grow); p.sp.scale.set(sc, sc, 1); p.sp.material.opacity = p.op*(1 - kk); if (kk >= 1){ scene.remove(p.sp); p.sp.material.dispose(); sprites.splice(i, 1); } }
+    for (let i=bits.length-1;i>=0;i--){ const p = bits[i]; p.age += dt; p.v.y -= 9*dt; p.b.position.addScaledVector(p.v, dt); if (p.b.position.y < .03){ p.b.position.y = .03; p.v.multiplyScalar(.3); p.v.y = Math.abs(p.v.y)*.3; } if (p.age >= p.life){ scene.remove(p.b); p.b.geometry.dispose(); p.b.material.dispose(); bits.splice(i, 1); } }
+    const tH = Math.tan(camera.fov*Math.PI/360), dist = Math.max(fit.halfW/(tH*camera.aspect), fit.h/tH*.62) + 1.5;
+    camera.position.set(0, fit.h*.55 + dist*.25, dist); camera.lookAt(0, fit.h*.45, 0);
+    renderer.render(scene, camera); requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>

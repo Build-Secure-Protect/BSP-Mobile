@@ -1,0 +1,269 @@
+<title>Coupling Concepts</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* MD-5, B5.5 and B5.6 for BSP-Mobile: the Power Coupling (FE from any cable or generator into the Engine Bus; Heavy
+   Coupling 2x2x1) and the Drive Coupling (Create rotation in, in Create's andesite-and-brass language drawn here, never
+   copied; Gearbox Coupling 2x2x2, up to four shafts), as a matched set in three looks: A Switchgear (cable glands, a
+   chasing ring of status lamps; a claw coupling and flywheel in the window), B Transformer (cooling fins, ceramic
+   insulators; meshing gears), C Bus Junction (copper bus bars behind a grille, a lamp strip; an alternator armature).
+   Status lamps: green flowing, amber full, red none; the drive needs 32 RPM. */
+:root{
+  --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --fg:#e8eaf0; --muted:#9aa3b5; --acc:#19d3b0; --stage:#0b0d11; --stage-hi:#262b36;
+  --display:"Oswald","Arial Narrow",system-ui,sans-serif; --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace; color-scheme:dark;
+}
+@media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){ --bg:#f3f1ea; --panel:#ffffff; --line:#d9d4c7; --fg:#1a1b20; --muted:#5f6472; --acc:#0c8f78; --stage:#1a1d24; --stage-hi:#343a47; color-scheme:light; } }
+:root[data-theme="light"]{ --bg:#f3f1ea; --panel:#ffffff; --line:#d9d4c7; --fg:#1a1b20; --muted:#5f6472; --acc:#0c8f78; --stage:#1a1d24; --stage-hi:#343a47; color-scheme:light; }
+:root[data-theme="dark"]{ --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --fg:#e8eaf0; --muted:#9aa3b5; --acc:#19d3b0; --stage:#0b0d11; --stage-hi:#262b36; color-scheme:dark; }
+body{ background:var(--bg); color:var(--fg); font-family:var(--body); font-size:14px; line-height:1.5; }
+.wrap{ max-width:1100px; margin:0 auto; padding-block:28px 56px; padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px)); display:flex; flex-direction:column; gap:22px; }
+h1{ font-family:var(--display); font-weight:600; letter-spacing:.02em; font-size:clamp(22px,3.4vw,30px); margin:0; text-wrap:balance; }
+h2{ font-family:var(--display); font-weight:400; letter-spacing:.03em; font-size:19px; margin:0; }
+h2 small{ font-family:var(--body); font-size:13px; color:var(--acc); margin-left:6px; }
+.lede{ color:var(--muted); margin:0; max-width:80ch; }
+.card{ background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:14px; display:flex; flex-direction:column; gap:12px; min-width:0; }
+.card p{ margin:0; color:var(--muted); font-size:13px; max-width:92ch; }
+.card p b{ color:var(--fg); font-weight:500; }
+.controls{ display:flex; flex-wrap:wrap; gap:10px 20px; align-items:center; font-size:13px; color:var(--muted); }
+.controls label{ display:flex; align-items:center; gap:8px; }
+.controls select{ font:inherit; background:var(--panel); color:var(--fg); border:1px solid var(--line); border-radius:4px; padding:3px 6px; }
+.controls input[type=range]{ width:140px; accent-color:var(--acc); }
+.controls output{ color:var(--fg); font-family:var(--mono); min-width:4ch; font-variant-numeric:tabular-nums; }
+:focus-visible{ outline:2px solid var(--acc); outline-offset:2px; }
+.view3d{ width:100%; max-width:100%; aspect-ratio:2.3/1; display:block; border-radius:4px; background:radial-gradient(ellipse at 50% 85%, var(--stage-hi) 0%, var(--stage) 70%); touch-action:none; cursor:grab; }
+.labels{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; text-align:center; font-size:12px; color:var(--muted); }
+.labels b{ display:block; color:var(--fg); font-family:var(--display); font-weight:400; letter-spacing:.04em; font-size:14px; }
+.looks{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+.looks .card{ gap:8px; }
+.faces{ display:flex; flex-wrap:wrap; gap:12px; }
+.faces figure{ margin:0; text-align:center; font-size:11px; color:var(--muted); }
+.faces canvas{ width:56px; height:56px; image-rendering:pixelated; border:1px solid var(--line); display:block; }
+.tablewrap{ overflow-x:auto; }
+table{ border-collapse:collapse; font-size:13px; width:100%; min-width:760px; }
+th,td{ border:1px solid var(--line); padding:6px 9px; text-align:left; vertical-align:top; }
+th{ color:var(--muted); font-weight:500; } td:first-child{ color:var(--fg); }
+ol{ margin:0; padding-left:22px; } ol li{ margin-bottom:6px; max-width:92ch; } ol b{ color:var(--fg); }
+@media (max-width:760px){ .looks{ grid-template-columns:1fr; } .labels{ font-size:11px; } .view3d{ aspect-ratio:1.5/1; } }
+</style>
+
+<div class="wrap">
+<header>
+  <h1>The couplings: power in, rotation in</h1>
+  <p class="lede">MD-5, B5.5 and B5.6, drawn as a set. The <b>Power Coupling</b> takes FE from any mod's cables or generators aboard into the Engine Bus; the <b>Drive Coupling</b> takes Create rotation from a shaft (at least 32 RPM) and is drawn in Create's <b>andesite and brass</b> language so it sits well beside Create parts. Each has a heavy variant: the <b>Heavy Coupling</b> (2 × 2 × 1, four ports) and the <b>Gearbox Coupling</b> (2 × 2 × 2, four shafts). Status lamps: <b>green</b> while power flows, <b>amber</b> when the bus is full, <b>red</b> with none. Power couplings are in front, drive couplings behind. Drag to turn.</p>
+</header>
+
+<section class="card">
+  <div class="controls">
+    <label for="heavy"><input id="heavy" type="checkbox"> Heavy variants (2 × 2)</label>
+    <label for="fe">Bus <select id="fe"><option value="flow" selected>Power flowing (green)</option><option value="full">Bus full (amber)</option><option value="none">No power (red)</option></select></label>
+    <label for="rpm">Shaft speed <input id="rpm" type="range" min="0" max="256" value="128"><output id="rpmOut">128 RPM</output></label>
+    <label for="state">State <select id="state"><option value="whole" selected>Whole</option><option value="b1">Damaged, below 75 %</option><option value="b2">Damaged, below 50 %</option><option value="b3">Damaged, below 25 %</option></select></label>
+  </div>
+  <canvas class="view3d" id="stage" aria-label="Three coupling looks, power and drive"></canvas>
+  <div class="labels"><span><b>A · Switchgear</b>default</span><span><b>B · Transformer</b></span><span><b>C · Bus Junction</b></span></div>
+</section>
+
+<div class="looks">
+  <section class="card"><h2>A · Switchgear <small>default</small></h2>
+    <p>Power: a galvanised cabinet with <b>brass cable glands</b> on its sides and a <b>ring of status lamps</b> round a dial that chases while power flows. Drive: an andesite casing with brass edges and a window onto a <b>claw coupling and flywheel</b> turning with the shaft.</p></section>
+  <section class="card"><h2>B · Transformer</h2>
+    <p>Power: a graphite body with <b>cooling fins</b> down both sides and <b>ceramic insulator stacks</b> on top as the cable ports, a lamp bar on the front. Drive: the window shows <b>two brass gears meshing</b>.</p></section>
+  <section class="card"><h2>C · Bus Junction</h2>
+    <p>Power: a white casing with <b>copper bus bars behind a grille</b>, a lamp strip, Tetrium port caps. Drive: the window shows an <b>alternator armature</b> of copper coils spinning, the most electrical of the three.</p></section>
+</div>
+
+<section class="card">
+  <h2>How each is built</h2>
+  <ol>
+    <li><b>Baked</b>: the casings, glands, fins, insulators, bus bars and grilles, the window frames. The damage overlay covers them.</li>
+    <li><b>Emissive</b>: the status lamps by the bus state. <b>The renderer's</b>: the input shafts and what turns behind the drive window, at the shaft's speed.</li>
+    <li>Stand-ins: the dark cables and grey shafts arriving are other mods' blocks, shown for scale only. Their screens are part of C5.</li>
+  </ol>
+  <div class="faces" id="faces"></div>
+</section>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+  'use strict';
+  // ---- 16 px faces in the T1 style (the tier sheet's painters) --------------------------------------------------
+  function rng(seed){ let a = seed >>> 0; return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function px(ctx, x, y, c, a){ if (x < 0 || y < 0 || x > 15 || y > 15) return; ctx.globalAlpha = a === undefined ? 1 : Math.max(0, Math.min(1, a)); ctx.fillStyle = c; ctx.fillRect(x, y, 1, 1); ctx.globalAlpha = 1; }
+  function field(r, cells){ const g = []; for (let i=0;i<=cells;i++){ g.push([]); for (let j=0;j<=cells;j++) g[i].push(r()*2-1); }
+    return (x, y) => { const fx = x/16*cells, fy = y/16*cells, ix = Math.floor(fx), iy = Math.floor(fy), tx = fx-ix, ty = fy-iy;
+      return (g[iy][ix]*(1-tx) + g[iy][ix+1]*tx)*(1-ty) + (g[iy+1][ix]*(1-tx) + g[iy+1][ix+1]*tx)*ty; }; }
+  function mottle(ctx, r, ramp, mid, spread){ const f = field(r, 4); for (let y=0;y<16;y++) for (let x=0;x<16;x++){ let v = mid + f(x,y)*spread + (r()-.5)*1.1; v = Math.max(0, Math.min(ramp.length-1, Math.round(v))); px(ctx, x, y, ramp[v]); } }
+  function bevel(ctx, ramp){ for (let i=0;i<16;i++){ px(ctx, i, 0, ramp[4], .6); px(ctx, 0, i, ramp[3], .45); px(ctx, i, 15, ramp[0], .75); px(ctx, 15, i, ramp[0], .55); } }
+  function rivet(ctx, x, y, ramp){ px(ctx, x, y, ramp[0]); px(ctx, x-1, y-1, ramp[4], .7); px(ctx, x+1, y+1, ramp[0], .35); }
+  function streaks(ctx, r, n, col, a, y0){ for (let i=0;i<n;i++){ const x = Math.floor(r()*16), s = y0, len = 3 + Math.floor(r()*5); for (let k=0;k<len;k++) px(ctx, x, s+k, col, a*(1 - k/len)); } }
+  function c16(draw, seed){ const c = document.createElement('canvas'); c.width = c.height = 16; draw(c.getContext('2d'), rng(seed)); return c; }
+  const R = { spruce:['#3b2614','#4f331b','#634124','#77502e','#8a6038'], iron:['#2a2b2f','#3a3b40','#4c4e54','#606269','#777a82'],
+    brass:['#5e4415','#80601f','#a5802c','#c9a145','#e8c96e'], copper:['#4b2412','#6d3519','#8f4a22','#b0622f','#cf8148'], steel:['#5a5f66','#70767e','#878d95','#9ea4ac','#b8bdc4'] };
+  const FACES = {
+    spruce: c16((ctx, r) => { const f = field(r, 4); for (let k=0;k<4;k++){ const off = (r()-.5)*1.6, joint = 2 + Math.floor(r()*12);
+        for (let y=4*k;y<4*k+4;y++) for (let x=0;x<16;x++){ let v = 2 + off + f(x,y)*.7 + (r()-.5)*.9; if ((x*3 + k*5 + y) % 9 === 0 && r() < .7) v -= 1.2; v = Math.max(0, Math.min(4, Math.round(v))); px(ctx, x, y, R.spruce[v]); }
+        for (let x=0;x<16;x++) px(ctx, x, 4*k+3, R.spruce[0], .85); px(ctx, joint, 4*k, R.spruce[0]); px(ctx, joint, 4*k+1, R.spruce[0]); }
+      for (const sx of [3, 11]){ for (let y=0;y<16;y++){ px(ctx, sx, y, R.iron[2]); px(ctx, sx+1, y, R.iron[1]); px(ctx, sx-1, y, R.iron[0], .5); } for (let y=1;y<16;y+=4) rivet(ctx, sx, y, R.iron); }
+      for (let y=12;y<16;y++) for (let x=0;x<16;x++) if (r() < .5) px(ctx, x, y, '#141210', .1*(y-11)); }, 11),
+    brass: c16((ctx, r) => { mottle(ctx, r, R.brass, 2.4, .9); for (let y=0;y<16;y++){ px(ctx, 5, y, R.brass[4], .55); px(ctx, 12, y, R.brass[1], .4); }
+      for (let x=0;x<16;x++){ px(ctx, x, 2, R.brass[4], .6); px(ctx, x, 13, R.brass[0], .5); } bevel(ctx, R.brass); for (let i=0;i<3;i++) px(ctx, Math.floor(r()*16), 12 + Math.floor(r()*4), '#4f9a7f', .85); }, 12),
+    copper: c16((ctx, r) => { mottle(ctx, r, R.copper, 2.2, 1); for (let x=0;x<16;x++){ px(ctx, x, 3, R.copper[4], .55); px(ctx, x, 4, R.copper[0], .45); px(ctx, x, 12, R.copper[4], .5); px(ctx, x, 13, R.copper[0], .45); }
+      for (let x=2;x<16;x+=4){ rivet(ctx, x, 8, R.copper); } bevel(ctx, R.copper); streaks(ctx, r, 3, '#5fa58a', .55, 9); for (let i=0;i<5;i++) px(ctx, Math.floor(r()*16), Math.floor(r()*16), '#4f9a7f', .6); }, 13),
+    iron: c16((ctx, r) => { mottle(ctx, r, R.iron, 2, 1.1); for (let x=0;x<16;x++){ px(ctx, x, 7, R.iron[0]); px(ctx, x, 8, R.iron[4], .5); } for (let x=2;x<16;x+=4){ rivet(ctx, x, 5, R.iron); rivet(ctx, x, 11, R.iron); }
+      bevel(ctx, R.iron); streaks(ctx, r, 2, '#6a3a1c', .5, 9); }, 14),
+    soot: c16((ctx, r) => { mottle(ctx, r, ['#121214','#1a1a1d','#232326','#2d2d31','#38383c'], 2, 1); bevel(ctx, ['#0c0c0e','#151517','#1e1e21','#28282c','#38383c']); }, 15),
+    steel: c16((ctx, r) => { mottle(ctx, r, R.steel, 2.4, .8); for (let y=0;y<16;y++){ px(ctx, 4, y, R.steel[4], .5); px(ctx, 11, y, R.steel[0], .4); } }, 16),
+    glow: c16((ctx, r) => { for (let y=0;y<16;y++) for (let x=0;x<16;x++){ const d = Math.hypot(x-7.5, y-9); const k = Math.max(0, 1 - d/10); const v = Math.round(90 + 165*k*(.8 + r()*.2)); px(ctx, x, y, `rgb(${v},${v},${v})`); }
+      for (let x=1;x<15;x+=3) for (let y=10;y<15;y++) px(ctx, x, y, '#2a2a2a', .6); }, 17)
+  };
+  // DS26 overlays: A's cracks and soot on band 1; A with C's edge wear on bands 2 and 3
+  function walk(r, x, y, n, d, wob){ const p = []; for (let i=0;i<n;i++){ p.push([x, y]); x += d[0] + (r() < wob ? (r() < .5 ? -1 : 1) : 0); y += d[1] + (r() < wob*.5 ? (r() < .5 ? -1 : 1) : 0); } return p; }
+  function crack(ctx, pts, a){ for (const [x,y] of pts){ px(ctx, x, y, '#0e0c0b', a); px(ctx, x+1, y, '#d9c7a8', .3*a); } }
+  function sootP(ctx, r, cx, cy, rad, a){ for (let y=0;y<16;y++) for (let x=0;x<16;x++){ const d = Math.hypot(x-cx, y-cy)/rad; if (d < 1 && r() < .8) px(ctx, x, y, '#141210', a*(1-d)); } }
+  function corner(ctx, cx, cy, n){ const sx = cx === 0 ? 1 : -1, sy = cy === 0 ? 1 : -1; for (let i=0;i<n;i++) for (let j=0;j<n-i;j++) px(ctx, cx + sx*i, cy + sy*j, '#070707', .9); for (let i=0;i<=n;i++) px(ctx, cx + sx*i, cy + sy*(n-i), '#d9c7a8', .4); }
+  const OVER = [
+    c16((ctx, r) => { crack(ctx, walk(r, 11, 3, 5, [0,1], .5), .85); sootP(ctx, r, 1, 15, 4, .3); }, 31),
+    c16((ctx, r) => { const m = walk(r, 9, 1, 10, [0,1], .6); crack(ctx, m, .95); crack(ctx, walk(r, m[4][0], m[4][1], 5, [1,0], .5), .9); sootP(ctx, r, 0, 16, 7, .45);
+      for (const [x,y] of [[0,0],[15,0],[0,15],[15,15]]) corner(ctx, x, y, 3); crack(ctx, walk(r, 0, 7, 4, [1,0], .4), .85); }, 32),
+    c16((ctx, r) => { for (const [x,y,d] of [[8,0,[0,1]],[0,6,[1,0]],[15,9,[-1,0]],[5,15,[0,-1]]]) crack(ctx, walk(r, x, y, 9, d, .55), .95); sootP(ctx, r, 3, 13, 8, .6); sootP(ctx, r, 13, 3, 6, .45);
+      for (const [x,y] of [[0,0],[15,0],[0,15],[15,15]]) corner(ctx, x, y, 4); }, 33)
+  ];
+  const facesEl = document.getElementById('faces');
+  for (const [k, label] of [['spruce','spruce on straps'],['brass','brass'],['copper','copper'],['iron','iron'],['soot','sooted iron'],['steel','rods'],['glow','firebox (glow layer)']]){
+    const f = document.createElement('figure'), c = document.createElement('canvas'); c.width = c.height = 16; const g = c.getContext('2d'); g.drawImage(FACES[k], 0, 0);
+    if (k === 'glow'){ g.globalCompositeOperation = 'multiply'; g.fillStyle = '#ff8a2a'; g.fillRect(0, 0, 16, 16); }
+    f.appendChild(c); f.appendChild(document.createTextNode(label)); facesEl.appendChild(f);
+  }
+  if (typeof THREE === 'undefined') return;
+
+  // ---- three.js helpers in pixels (16 to the block) --------------------------------------------------------------
+  const P = 1/16, TAN = Math.tan(Math.PI/8);
+  function tex(c){ const t = new THREE.CanvasTexture(c); t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; }
+  const M = {}; for (const k of ['spruce','brass','copper','iron','soot','steel']) M[k] = new THREE.MeshStandardMaterial({ map:tex(FACES[k]), roughness:k === 'brass' || k === 'steel' ? .45 : .75, metalness:k === 'spruce' ? 0 : .35 });
+  const OM = OVER.map(c => new THREE.MeshBasicMaterial({ map:tex(c), transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-2 }));
+  // a box whose faces keep 16 texels to the block, as a block model's faces do
+  function uvBox(w, h, d){ const g = new THREE.BoxGeometry(w*P, h*P, d*P); const uv = g.attributes.uv; const dims = [[d,h],[d,h],[w,d],[w,d],[w,h],[w,h]];
+    for (let f=0;f<6;f++) for (let i=0;i<4;i++){ const j = f*4 + i; uv.setXY(j, uv.getX(j)*dims[f][0]/16, uv.getY(j)*dims[f][1]/16); } return g; }
+
+  // ---- the jets (B1.6): built jets of any box (DS21, DS23, DS25), the lift fan (DS24), the vectoring nozzle --------
+  const RJ = { yellow:['#8f6d0a','#b38b0f','#d2a514','#e8bb22','#f5cf45'], galv:['#7d848b','#959ca3','#a9b0b6','#bcc2c8','#ced3d8'], white:['#a9afb8','#c3c8cf','#d8dce2','#e8ebef','#f5f7f9'],
+    tetrium:['#37275F','#543D86','#7F64B6','#a189d4','#C0ABEC'], graphite:['#16181d','#1f2228','#292d34','#343942','#40464f'], black:['#141517','#1b1c1f','#222427','#2a2c30','#33363b'],
+    blued:['#2a2a3e','#3a3a55','#4d4a6e','#655c86','#7d6f9a'], ti:['#5a6170','#6b7280','#7f8693','#9aa3b1','#b4bcc8'] };
+  function paint(ramp, seed, opts){ return c16((ctx, r) => { mottle(ctx, r, ramp, opts && opts.mid || 2.2, 1);
+    if (!opts || opts.seam !== false){ for (let x=0;x<16;x++){ px(ctx, x, 7, ramp[0]); px(ctx, x, 8, ramp[4], .5); } for (let x=2;x<16;x+=4) rivet(ctx, x, 10, ramp); }
+    bevel(ctx, ramp); if (opts && opts.chips) for (let i=0;i<6;i++){ const x = Math.floor(r()*16), y = r() < .5 ? Math.floor(r()*2) : 14 + Math.floor(r()*2); px(ctx, x, y, opts.chips); }
+    if (opts && opts.soot) for (let y=10;y<16;y++) for (let x=0;x<16;x++) if (r() < .5) px(ctx, x, y, '#141210', .07*(y-9)); }, seed); }
+  const FJ = {
+    yellow: paint(RJ.yellow, 81, { chips:'#9ea3a8', soot:true }), galv: paint(RJ.galv, 82, {}), white: c16((ctx, r) => { mottle(ctx, r, RJ.white, 3.2, .55); for (let x=0;x<16;x++) px(ctx, x, 5, '#7d848f'); for (let y=5;y<16;y++) px(ctx, 10, y, '#7d848f'); bevel(ctx, RJ.white); for (let y=11;y<16;y++) for (let x=0;x<16;x++) if (r() < .5) px(ctx, x, y, '#5b5e66', .06*(y-10)); }, 83),
+    tetrium: paint(RJ.tetrium, 84, {}), graphite: c16((ctx, r) => { mottle(ctx, r, RJ.graphite, 1.6, .6); for (let y=2;y<14;y++) for (let x=2;x<14;x++){ const m = (y-2) % 3; px(ctx, x, y, m === 0 ? RJ.graphite[3] : m === 1 ? RJ.graphite[1] : '#08090b'); } bevel(ctx, RJ.graphite); }, 85),
+    hazard: c16((ctx, r) => { for (let y=0;y<16;y++) for (let x=0;x<16;x++){ const yel = ((x + y) >> 2) % 2 === 0; const ramp = yel ? RJ.yellow : RJ.black; px(ctx, x, y, ramp[Math.max(0, Math.min(4, Math.round(2 + (r()-.5)*1.4)))]); } bevel(ctx, RJ.yellow); }, 86),
+    lip: paint(RJ.black, 87, { seam:false }), soot: c16((ctx, r) => { mottle(ctx, r, ['#121214','#1a1a1d','#232326','#2d2d31','#38383c'], 2, 1); for (let i=0;i<8;i++) px(ctx, Math.floor(r()*16), Math.floor(r()*16), '#4a3a2e', .6); }, 88),
+    blued: c16((ctx, r) => { for (let y=0;y<16;y++){ const ramp = y < 6 ? RJ.ti : y < 11 ? RJ.blued : ['#3a2a1e','#4a3426','#5a3e2c','#6a4a34','#7a563c']; for (let x=0;x<16;x++) px(ctx, x, y, ramp[Math.max(0, Math.min(4, Math.round(2 + (r()-.5)*1.4)))]); } bevel(ctx, RJ.ti); }, 89),
+    ti: paint(RJ.ti, 90, { seam:false })
+  };
+  const MJ = {}; for (const k in FJ) MJ[k] = new THREE.MeshStandardMaterial({ map:tex(FJ[k]), roughness:k === 'white' ? .55 : .45, metalness:k === 'white' || k === 'hazard' ? .1 : .4 });
+  const TIERS = { 3:{ body:MJ.yellow, trim:MJ.galv, detail:MJ.hazard, vent:MJ.graphite, glow:0xff9f1a, core:0xfff0c0 }, 4:{ body:MJ.white, trim:MJ.tetrium, detail:MJ.tetrium, vent:MJ.graphite, glow:0x19d3b0, core:0xe8fffb } };
+
+  // rocket-nozzle cooling tubes: vertical tubes, hot toward the exit
+  FJ.tubes = c16((ctx, r) => { for (let y=0;y<16;y++){ const ramp = y < 5 ? RJ.ti : y < 11 ? RJ.blued : ['#3a2a1e','#4a3426','#5a3e2c','#6a4a34','#7a563c'];
+      for (let x=0;x<16;x++){ const edge = x % 2 === 0; px(ctx, x, y, edge ? ramp[0] : ramp[Math.max(1, Math.min(4, Math.round(3 + (r()-.5)*1.2)))]); } } }, 93);
+  MJ.tubes = new THREE.MeshStandardMaterial({ map:tex(FJ.tubes), roughness:.45, metalness:.5 });
+  MJ.copperPipe = M.copper;
+
+  // an axis-aligned pipe run through the points (px), with flanged joints; every piece is a plain box (one-axis rule)
+  function pipeRun(bk, pts, mat, r, joint){ r = r || .6; for (let i=0;i<pts.length-1;i++){ const [a, b] = [pts[i], pts[i+1]]; const d = [b[0]-a[0], b[1]-a[1], b[2]-a[2]], L = Math.abs(d[0]) + Math.abs(d[1]) + Math.abs(d[2]);
+      bk(Math.abs(d[0]) || 2*r, Math.abs(d[1]) || 2*r, Math.abs(d[2]) || 2*r, mat, (a[0]+b[0])/2, (a[1]+b[1])/2, (a[2]+b[2])/2); if (i > 0 && joint) bk(2*r + .6, 2*r + .6, 2*r + .6, joint, a[0], a[1], a[2]); } }
+
+  // ---- the couplings: Power Coupling (B5.5, FE in) and Drive Coupling (B5.6, Create rotation in), all tiers --------------
+  const ANDE = new THREE.MeshStandardMaterial({ map:tex(c16((ctx, r) => { mottle(ctx, r, ['#6e6a62','#7f7a70','#8f8a7f','#a09a8e','#b0aa9d'], 2.3, 1); for (let x=0;x<16;x++){ px(ctx, x, 0, '#c9a145'); px(ctx, x, 15, '#80601f'); } for (let y=0;y<16;y++){ px(ctx, 0, y, '#c9a145'); px(ctx, 15, y, '#80601f'); } for (const [x,y] of [[2,2],[13,2],[2,13],[13,13]]) rivet(ctx, x, y, R.brass); }, 221)), roughness:.75 });
+  const CERAM = new THREE.MeshStandardMaterial({ color:0xe8e2d4, roughness:.3, metalness:0 });
+  const glassC = new THREE.MeshStandardMaterial({ color:0xcfeaf2, transparent:true, opacity:.25, roughness:.05, depthWrite:false });
+  const STATUS = { flow:0x34c759, full:0xffb020, none:0xd8322c };
+
+  function buildCoupling(look, kind, heavy){
+    const g = new THREE.Group(), baked = [], lamps = [], spinners = [];
+    function bk(w, h, d, mat, x, y, z, rz, ry){ const m = new THREE.Mesh(uvBox(w, h, d), mat); m.position.set(x*P, y*P, z*P); if (rz) m.rotation.z = rz; if (ry) m.rotation.y = ry; g.add(m); baked.push(m); return m; }
+    function lamp(x, y, z, s){ const m = new THREE.MeshBasicMaterial({ color:0x222222 }); const l = new THREE.Mesh(uvBox(s || 1.4, s || 1.4, .5), m); l.position.set(x*P, y*P, z*P); g.add(l); lamps.push(m); return l; }
+    const X = heavy ? 16 : 8, H = kind === 'drive' && heavy ? 32 : 16, fz = X;
+    const body = kind === 'drive' ? ANDE : look === 'A' ? MJ.galv : look === 'B' ? MJ.graphite : MJ.white;
+    if (kind === 'power'){
+      bk(2*X, H - 2, 2*X, body, 0, (H - 2)/2 + 1, 0); bk(2*X + .6, 1.6, 2*X + .6, M.iron, 0, .8, 0); bk(2*X + .6, 1.2, 2*X + .6, M.iron, 0, H - .6, 0);
+      const ports = heavy ? [[-8, 1], [8, 1], [-8, -1], [8, -1]] : [[0, 1], [0, -1]];
+      if (look === 'A'){ // switchgear: cable glands on the sides, a ring of status lamps round a dial on the front
+        for (const [ox, sx] of ports) for (const a of [0, Math.PI/4]) bk(1.6, 5, 5, M.brass, sx*(X + .7), 8, ox, a);
+        for (let i=0;i<8;i++){ const a = i*Math.PI/4; lamp(Math.sin(a)*4.5, 8 + Math.cos(a)*4.5, fz + .3); }
+        for (const a of [0, Math.PI/4, Math.PI/2, 3*Math.PI/4]) bk(4.4, 4.4*TAN, .6, M.brass, 0, 8, fz + .3, a); }
+      if (look === 'B'){ // transformer: cooling fins, ceramic insulator stacks on top as the cable ports, a lamp bar
+        for (const sx of [-1, 1]) for (let z = -X + 3; z < X - 2; z += 3) bk(2, H - 5, .8, M.iron, sx*(X + 1), H/2, z);
+        for (const [ox] of ports.filter(p => p[1] > 0)) for (const zz of [-3, 3]) for (let k=0;k<3;k++) bk(3 - k*.4, 1.4, 3 - k*.4, CERAM, ox + (heavy ? 0 : zz*1.2), H + .7 + k*1.6, heavy ? zz : 0);
+        for (let i=0;i<3;i++) lamp(-3 + i*3, H - 4, fz + .3); }
+      if (look === 'C'){ // bus junction: copper bus bars behind a grille, a lamp strip
+        for (let i=0;i<3;i++) bk(2*X - 4, 1.2, .8, M.copper, 0, 5 + i*3, fz - .6); for (let x = -X + 2; x < X - 1; x += 2) bk(.6, 9, .6, M.iron, x, 8, fz + .1);
+        for (let i=0;i<5;i++) lamp(-6 + i*3, H - 2.6, fz + .3, 1.2);
+        for (const [ox, sx] of ports) bk(1.2, 3.4, 3.4, MJ.tetrium, sx*(X + .5), 8, ox); }
+      // stand-in cables arriving at the ports
+      const cableM = new THREE.MeshStandardMaterial({ color:0x1a1b1e, roughness:.8 }); for (const [ox, sx] of ports){ const c = new THREE.Mesh(uvBox(12, 2.4, 2.4), cableM); if (look === 'B' && sx > 0){ c.geometry = uvBox(2.4, 10, 2.4); c.position.set(ox*P, (H + 9)*P, 0); } else c.position.set(sx*(X + 7)*P, 8*P, ox*P); g.add(c); }
+    } else {
+      // the drive coupling: Create's language (an andesite casing with brass edges, made here, not copied), a shaft port, a window onto the coupling
+      bk(2*X, H, 2*X, ANDE, 0, H/2, 0);
+      const shafts = heavy ? [[-1, 8], [1, 8], [-1, 24], [1, 24]] : [[-1, 8]];
+      for (const [sx, y] of shafts){ for (const a of [0, Math.PI/4]) bk(1.4, 6, 6, M.brass, sx*(X + .7), y, 0, a);
+        const sh = new THREE.Group(); sh.position.set(sx*(X + 6)*P, y*P, 0); g.add(sh); const s = new THREE.Mesh(uvBox(12, 3.6, 3.6), new THREE.MeshStandardMaterial({ color:0x8a8478, roughness:.6 })); sh.add(s); spinners.push({ o:sh, axis:'x', k:1 }); }
+      // the window and what turns inside it: A a claw coupling and flywheel, B meshing gears, C an alternator's copper armature
+      const wy = heavy ? 16 : 8, ww = heavy ? 18 : 9; bk(ww + 2, ww + 2, .8, M.brass, 0, wy, fz - .2); const gl = new THREE.Mesh(uvBox(ww, ww, .3), glassC); gl.position.set(0, wy*P, (fz + .3)*P); g.add(gl);
+      const inner = new THREE.Group(); inner.position.set(0, wy*P, (fz - 2.5)*P); g.add(inner);
+      if (look === 'A'){ const fw = new THREE.Group(); inner.add(fw); for (let i=0;i<8;i++){ const a = i*Math.PI/4; const p = new THREE.Mesh(uvBox(ww*.32, 1.2, 1.4), M.iron); p.position.set(Math.sin(a)*ww*.38*P, Math.cos(a)*ww*.38*P, 0); p.rotation.z = -a; fw.add(p); } for (let i=0;i<4;i++){ const sp = new THREE.Mesh(uvBox(.9, ww*.7, .9), M.iron); sp.rotation.z = i*Math.PI/4; fw.add(sp); } spinners.push({ o:fw, axis:'z', k:1 }); }
+      if (look === 'B'){ for (const [gx, n2, dir] of [[-ww*.2, 10, 1], [ww*.24, 8, -1.25]]){ const gr = new THREE.Group(); gr.position.x = gx*P; inner.add(gr); for (let i=0;i<n2;i++){ const a = i*2*Math.PI/n2; const t = new THREE.Mesh(uvBox(1.2, 1.6, 1.2), M.brass); t.position.set(Math.sin(a)*ww*.2*P*(dir < 0 ? .8 : 1), Math.cos(a)*ww*.2*P*(dir < 0 ? .8 : 1), 0); t.rotation.z = -a; gr.add(t); } const hub = new THREE.Mesh(uvBox(ww*.3, ww*.3, 1), M.brass); hub.rotation.z = Math.PI/4; gr.add(hub); spinners.push({ o:gr, axis:'z', k:dir }); } }
+      if (look === 'C'){ const arm = new THREE.Group(); inner.add(arm); for (let i=0;i<6;i++){ const coil = new THREE.Mesh(uvBox(ww*.22, ww*.36, 2.4), M.copper); coil.position.set(Math.sin(i*Math.PI/3)*ww*.26*P, Math.cos(i*Math.PI/3)*ww*.26*P, 0); coil.rotation.z = -i*Math.PI/3; arm.add(coil); } spinners.push({ o:arm, axis:'z', k:1 });
+        for (const sx of [-1, 1]) bk(2, ww, 2, M.iron, sx*(ww/2 + 2), wy, fz - 2); }
+      lamp(X - 3, H - 3, fz + .3); lamp(X - 6, H - 3, fz + .3);
+    }
+    const overlays = [[], [], []];
+    for (const m of baked){ m.updateMatrix(); const geo = m.geometry.clone(); geo.applyMatrix4(m.matrix);
+      const pos = geo.attributes.position, nor = geo.attributes.normal, uv = geo.attributes.uv;
+      for (let i=0;i<pos.count;i++){ const nx = Math.abs(nor.getX(i)), ny = Math.abs(nor.getY(i)), nz = Math.abs(nor.getZ(i));
+        pos.setXYZ(i, pos.getX(i) + nor.getX(i)*.004, pos.getY(i) + nor.getY(i)*.004, pos.getZ(i) + nor.getZ(i)*.004);
+        const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+        if (nx >= ny && nx >= nz) uv.setXY(i, z, y); else if (ny >= nz) uv.setXY(i, x, z); else uv.setXY(i, x, y); }
+      for (let b=0;b<3;b++){ const o = new THREE.Mesh(geo, OM[b]); o.visible = false; g.add(o); overlays[b].push(o); } }
+    function update(status, angle, T){
+      // power: green while FE flows, amber when the bus is full, red with none (A's ring chases while flowing); drive: the same by the shaft's speed
+      lamps.forEach((m, i) => { let c = STATUS[status]; const chase = status === 'flow' && look === 'A' && kind === 'power' ? (Math.floor(T*8) % lamps.length === i ? 1 : .35) : 1; m.color.setHex(c).multiplyScalar(chase); });
+      for (const s of spinners) s.o.rotation[s.axis] = angle*s.k;
+    }
+    return { g, overlays, update, H, X };
+  }
+  // ---- the stage: power couplings in front, drive couplings behind ----------------------------------------------------
+  const cv = document.getElementById('stage');
+  const renderer = new THREE.WebGLRenderer({ canvas:cv, antialias:true, alpha:true }); renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, 2.3, .1, 300);
+  scene.add(new THREE.AmbientLight(0xffffff, .58)); const sun = new THREE.DirectionalLight(0xffffff, .85); sun.position.set(-5, 9, 7); scene.add(sun);
+  const floorM = new THREE.MeshStandardMaterial({ map:tex(c16((ctx, r) => mottle(ctx, r, ['#2b2f35','#373c43','#454b53','#555c65','#666e78'], 2, 1), 222)), roughness:.85 }); floorM.map.repeat.set(30, 14);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(30, 14), floorM); floor.rotation.x = -Math.PI/2; scene.add(floor);
+  const ui = { heavy:document.getElementById('heavy'), fe:document.getElementById('fe'), rpm:document.getElementById('rpm'), rpmOut:document.getElementById('rpmOut'), state:document.getElementById('state') };
+  const world = new THREE.Group(); scene.add(world);
+  let rigs = [], yaw = -.4, drag = null, heavy = false;
+  function rebuild(){ for (const r of rigs) world.remove(r.outer); rigs = []; heavy = ui.heavy.checked; const spread = heavy ? 4.6 : 3.2;
+    ['A','B','C'].forEach((look, i) => { for (const [kind, z] of [['power', 1.4], ['drive', -1.6]]){ const outer = new THREE.Group(); outer.position.set((i - 1)*spread, 0, z*(heavy ? 1.4 : 1)); world.add(outer); const cp = buildCoupling(look, kind, heavy); outer.add(cp.g); rigs.push({ outer, cp, kind }); } }); }
+  cv.addEventListener('pointerdown', e => { drag = { x:e.clientX, yaw }; cv.setPointerCapture(e.pointerId); cv.style.cursor = 'grabbing'; });
+  cv.addEventListener('pointermove', e => { if (drag) yaw = drag.yaw + (e.clientX - drag.x)*.01; });
+  const endDrag = () => { drag = null; cv.style.cursor = 'grab'; }; cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', endDrag);
+  ui.heavy.addEventListener('input', rebuild); ui.rpm.addEventListener('input', () => ui.rpmOut.textContent = ui.rpm.value + ' RPM');
+  function size(){ const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); camera.aspect = w/h; camera.fov = w/h < 1.8 ? 44 : 30; camera.updateProjectionMatrix(); }
+  window.addEventListener('resize', size); size(); rebuild();
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let last = performance.now(), T = 0, ang = 0;
+  function frame(now){
+    const dt = Math.min(.05, (now - last)/1000); last = now; T += dt;
+    const rpm = +ui.rpm.value, band = ui.state.value === 'b1' ? 1 : ui.state.value === 'b2' ? 2 : ui.state.value === 'b3' ? 3 : 0;
+    ang += rpm/60*2*Math.PI*dt*.25*(reduce ? .2 : 1);
+    if (!drag && !reduce) yaw += Math.sin(T*.25)*dt*.05; world.rotation.y = yaw;
+    for (const r of rigs){ const status = r.kind === 'power' ? ui.fe.value : (rpm < 32 ? 'none' : ui.fe.value === 'full' ? 'full' : 'flow');
+      r.cp.update(status, r.kind === 'drive' ? ang : 0, T); for (let b=0;b<3;b++) for (const o of r.cp.overlays[b]) o.visible = band === b + 1; }
+    const halfW = (heavy ? 4.6 : 3.2) + (heavy ? 1.6 : .9), tH = Math.tan(camera.fov*Math.PI/360), dist = Math.max(halfW/(tH*camera.aspect), 2.4/tH*.6) + 1.2;
+    camera.position.set(0, 1 + dist*.42, dist); camera.lookAt(0, .5, 0);
+    renderer.render(scene, camera); requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>

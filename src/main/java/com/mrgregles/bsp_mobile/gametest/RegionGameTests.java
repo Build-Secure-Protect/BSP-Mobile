@@ -96,7 +96,7 @@ public class RegionGameTests {
                 return;
             }
         } finally {
-            run(server, "rg flag __global__ " + RegionGuard.FLAG + " allow");
+            run(server, "rg flag __global__ " + RegionGuard.FLAG + " clear"); // back to unset, as it was before the test (MB-22g)
         }
         if (!RegionGuard.allowsConstructs(level, corePos, null) || Where.closedRegion(level, corePos)) {
             h.fail("after allowing the flag again the position must allow constructs");

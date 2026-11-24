@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " M ",
+    "MWM"
+  ],
+  "key": {
+    "M": {
+      "item": "bsp_core:magnatite_ingot"
+    },
+    "W": {
+      "item": "bsp_mobile:mobile_engineers_wrench_t4"
+    }
+  },
+  "result": {
+    "item": "bsp_mobile:mobile_engineers_wrench_t5",
+    "count": 1
+  }
+}
