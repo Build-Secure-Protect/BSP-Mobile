@@ -900,3 +900,10 @@ Headless: 142 required GameTests pass twice, with BSP-Core 1.21.1 and BSP Region
 
 In game:
 - [ ] In the test instance `Build Secure Protect (BSP-Mobile)` (the pack's BSP-Core 1.21.1 and Region Guard 0.7.2, with this jar, Valkyrien Skies 2.4.11 and Kotlin for Forge 4.12.0): the game starts and a world loads. Then follow the checklist in the vault, `BSP-Mobile/User Notes/Mobile - In-Game Pass 2026-11-22 (Checklist).md`.
+
+## 2026-12-05: MB-23b, built against the pack's BSP-Core 1.28.0 and Region Guard 0.9.0
+
+Headless: 142 required GameTests pass twice, with BSP-Core 1.28.0 and BSP Region Guard 0.9.0 in the dev run, the same jars as the test instance. No code changed; the build shows only the 22 known `ResourceLocation` warnings.
+
+In game:
+- [ ] In the test instance `Build Secure Protect (BSP-Mobile)` (the pack's current mods, with `bsp-mobile-0.1.1.jar`, Valkyrien Skies 2.4.11 and Kotlin for Forge 4.12.0): the game starts and a world loads. Then follow the checklist in the vault, `BSP-Mobile/User Notes/Mobile - In-Game Pass 2026-11-22 (Checklist).md`.

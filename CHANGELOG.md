@@ -4,6 +4,9 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+### Changed
+- Built and tested against BSP-Core 1.28.0 and BSP Region Guard 0.9.0, the versions the pack carries. The supported ranges are unchanged (BSP-Core 1.4.5 or newer, Region Guard 0.5.0 or newer).
+
 ## [0.1.1] - 2026-11-24
 
 ### Changed
