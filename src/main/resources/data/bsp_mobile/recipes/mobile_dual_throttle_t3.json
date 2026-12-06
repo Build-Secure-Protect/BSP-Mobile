@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " A ",
+    "BTB",
+    " A "
+  ],
+  "key": {
+    "A": {
+      "item": "bsp_core:tetrium_ingot"
+    },
+    "B": {
+      "item": "bsp_core:tetrium_ingot"
+    },
+    "T": {
+      "item": "bsp_mobile:mobile_dual_throttle_t2"
+    }
+  },
+  "result": {
+    "item": "bsp_mobile:mobile_dual_throttle_t3",
+    "count": 1
+  }
+}

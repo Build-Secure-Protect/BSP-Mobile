@@ -158,5 +158,61 @@
   {
     "block": "bsp_mobile:mobile_small_jet_t3",
     "mass": 1200
+  },
+  {
+    "block": "bsp_mobile:mobile_throttle_t2",
+    "mass": 300
+  },
+  {
+    "block": "bsp_mobile:mobile_throttle_t3",
+    "mass": 300
+  },
+  {
+    "block": "bsp_mobile:mobile_throttle_t4",
+    "mass": 300
+  },
+  {
+    "block": "bsp_mobile:mobile_dual_throttle_t1",
+    "mass": 400
+  },
+  {
+    "block": "bsp_mobile:mobile_dual_throttle_t2",
+    "mass": 400
+  },
+  {
+    "block": "bsp_mobile:mobile_dual_throttle_t3",
+    "mass": 400
+  },
+  {
+    "block": "bsp_mobile:mobile_dual_throttle_t4",
+    "mass": 400
+  },
+  {
+    "block": "bsp_mobile:mobile_helm_t2",
+    "mass": 800
+  },
+  {
+    "block": "bsp_mobile:mobile_helm_t3",
+    "mass": 800
+  },
+  {
+    "block": "bsp_mobile:mobile_helm_t4",
+    "mass": 800
+  },
+  {
+    "block": "bsp_mobile:mobile_bridge_console_t3",
+    "mass": 800
+  },
+  {
+    "block": "bsp_mobile:mobile_bridge_console_t3_part",
+    "mass": 400
+  },
+  {
+    "block": "bsp_mobile:mobile_bridge_console_t4",
+    "mass": 800
+  },
+  {
+    "block": "bsp_mobile:mobile_bridge_console_t4_part",
+    "mass": 400
   }
 ]

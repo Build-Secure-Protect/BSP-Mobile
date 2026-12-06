@@ -135,6 +135,16 @@ public final class Channels {
                 } else {
                     values[ch] = Math.max(values[ch], s.getValue(ThrottleBlock.LEVEL) / 10f);
                 }
+            } else if (s.getBlock() instanceof DualThrottleBlock && level.getBlockEntity(p) instanceof DualThrottleBlockEntity dual) {
+                for (int lever = 0; lever < 2; lever++) { // two throttles in one block (MB-50d)
+                    int ch = dual.channel(lever);
+                    if (dual.hold(lever)) {
+                        hold |= 1 << ch;
+                        holdY = Double.isNaN(holdY) ? dual.holdY(lever) : Math.min(holdY, dual.holdY(lever));
+                    } else {
+                        values[ch] = Math.max(values[ch], dual.level(lever) / 10f);
+                    }
+                }
             } else if (s.getBlock() instanceof ChannelBlock) {
                 int ch = s.getValue(CONTROL_CHANNEL);
                 values[ch] = Math.max(values[ch], s.getValue(ChannelBlock.POWER) / 15f);

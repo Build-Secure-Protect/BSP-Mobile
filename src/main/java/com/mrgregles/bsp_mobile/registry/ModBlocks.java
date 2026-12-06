@@ -50,7 +50,29 @@ public final class ModBlocks {
     // the block entity keeps its id, so old saves' helms load their data
     @SuppressWarnings("DataFlowIssue")
     public static final RegistryObject<BlockEntityType<HelmBlockEntity>> MOBILE_HELM_ENTITY = BLOCK_ENTITIES.register("mobile_helm",
-            () -> BlockEntityType.Builder.of(HelmBlockEntity::new, MOBILE_HELM.get(), RENAMED_HELM.get()).build(null));
+            () -> BlockEntityType.Builder.of(HelmBlockEntity::new, MOBILE_HELM.get(), RENAMED_HELM.get(),
+                    ModBlocks.MOBILE_HELM_T2.get(), ModBlocks.MOBILE_HELM_T3.get(), ModBlocks.MOBILE_HELM_T4.get(),
+                    ModBlocks.MOBILE_BRIDGE_CONSOLE_T3.get(), ModBlocks.MOBILE_BRIDGE_CONSOLE_T4.get()).build(null)); // the tiers and consoles declared below
+    // the T2 to T4 helms (MB-50e, D119, D289, D300, D301): the T1's controls, tougher blocks; stand-in looks (D142)
+    public static final RegistryObject<HelmBlock> MOBILE_HELM_T2 = BLOCKS.register("mobile_helm_t2", () -> new HelmBlock(2));
+    public static final RegistryObject<HelmBlock> MOBILE_HELM_T3 = BLOCKS.register("mobile_helm_t3", () -> new HelmBlock(3));
+    public static final RegistryObject<HelmBlock> MOBILE_HELM_T4 = BLOCKS.register("mobile_helm_t4", () -> new HelmBlock(4));
+    public static final RegistryObject<Item> MOBILE_HELM_T2_ITEM = ITEMS.register("mobile_helm_t2", () -> new HelmBlock.HelmItem(MOBILE_HELM_T2.get(), new Item.Properties()));
+    public static final RegistryObject<Item> MOBILE_HELM_T3_ITEM = ITEMS.register("mobile_helm_t3", () -> new HelmBlock.HelmItem(MOBILE_HELM_T3.get(), new Item.Properties()));
+    public static final RegistryObject<Item> MOBILE_HELM_T4_ITEM = ITEMS.register("mobile_helm_t4", () -> new HelmBlock.HelmItem(MOBILE_HELM_T4.get(), new Item.Properties()));
+    // the Bridge Console T3 and T4 (MB-50f, D302 to D305): that tier's helm in the middle, a desk either side; stand-ins (D142)
+    public static final RegistryObject<com.mrgregles.bsp_mobile.construct.BridgeConsoleBlock> MOBILE_BRIDGE_CONSOLE_T3 = BLOCKS.register("mobile_bridge_console_t3",
+            () -> new com.mrgregles.bsp_mobile.construct.BridgeConsoleBlock(3, ModBlocks.MOBILE_BRIDGE_CONSOLE_T3_PART));
+    public static final RegistryObject<com.mrgregles.bsp_mobile.construct.BridgeConsolePartBlock> MOBILE_BRIDGE_CONSOLE_T3_PART = BLOCKS.register("mobile_bridge_console_t3_part",
+            () -> new com.mrgregles.bsp_mobile.construct.BridgeConsolePartBlock(3, ModBlocks.MOBILE_BRIDGE_CONSOLE_T3));
+    public static final RegistryObject<com.mrgregles.bsp_mobile.construct.BridgeConsoleBlock> MOBILE_BRIDGE_CONSOLE_T4 = BLOCKS.register("mobile_bridge_console_t4",
+            () -> new com.mrgregles.bsp_mobile.construct.BridgeConsoleBlock(4, ModBlocks.MOBILE_BRIDGE_CONSOLE_T4_PART));
+    public static final RegistryObject<com.mrgregles.bsp_mobile.construct.BridgeConsolePartBlock> MOBILE_BRIDGE_CONSOLE_T4_PART = BLOCKS.register("mobile_bridge_console_t4_part",
+            () -> new com.mrgregles.bsp_mobile.construct.BridgeConsolePartBlock(4, ModBlocks.MOBILE_BRIDGE_CONSOLE_T4));
+    public static final RegistryObject<Item> MOBILE_BRIDGE_CONSOLE_T3_ITEM = ITEMS.register("mobile_bridge_console_t3",
+            () -> new HelmBlock.HelmItem(MOBILE_BRIDGE_CONSOLE_T3.get(), new Item.Properties()));
+    public static final RegistryObject<Item> MOBILE_BRIDGE_CONSOLE_T4_ITEM = ITEMS.register("mobile_bridge_console_t4",
+            () -> new HelmBlock.HelmItem(MOBILE_BRIDGE_CONSOLE_T4.get(), new Item.Properties()));
 
     // the parts (D52): counted aboard by number (the list first: the fields below fill it)
     private static final java.util.List<RegistryObject<Item>> PART_ITEMS = new java.util.ArrayList<>();
@@ -190,7 +212,38 @@ public final class ModBlocks {
             () -> new PartBlock.PartBlockItem(MOBILE_CHANNEL_RECEIVER.get(), "mobile_channel_receiver", new Item.Properties()));
     @SuppressWarnings("DataFlowIssue")
     public static final RegistryObject<BlockEntityType<com.mrgregles.bsp_mobile.construct.ThrottleBlockEntity>> MOBILE_THROTTLE_ENTITY = BLOCK_ENTITIES.register("mobile_throttle",
-            () -> BlockEntityType.Builder.of(com.mrgregles.bsp_mobile.construct.ThrottleBlockEntity::new, MOBILE_THROTTLE.get(), RENAMED_THROTTLE.get()).build(null));
+            () -> BlockEntityType.Builder.of(com.mrgregles.bsp_mobile.construct.ThrottleBlockEntity::new, MOBILE_THROTTLE.get(), RENAMED_THROTTLE.get(),
+                    ModBlocks.MOBILE_THROTTLE_T2.get(), ModBlocks.MOBILE_THROTTLE_T3.get(), ModBlocks.MOBILE_THROTTLE_T4.get()).build(null)); // declared below
+    // the T2 to T4 throttles (MB-50c, D289 to D293): the T1's lever, longer banks, tougher blocks; stand-in looks (D142)
+    public static final RegistryObject<com.mrgregles.bsp_mobile.construct.ThrottleBlock> MOBILE_THROTTLE_T2 = BLOCKS.register("mobile_throttle_t2",
+            () -> new com.mrgregles.bsp_mobile.construct.ThrottleBlock(2));
+    public static final RegistryObject<com.mrgregles.bsp_mobile.construct.ThrottleBlock> MOBILE_THROTTLE_T3 = BLOCKS.register("mobile_throttle_t3",
+            () -> new com.mrgregles.bsp_mobile.construct.ThrottleBlock(3));
+    public static final RegistryObject<com.mrgregles.bsp_mobile.construct.ThrottleBlock> MOBILE_THROTTLE_T4 = BLOCKS.register("mobile_throttle_t4",
+            () -> new com.mrgregles.bsp_mobile.construct.ThrottleBlock(4));
+    public static final RegistryObject<Item> MOBILE_THROTTLE_T2_ITEM = ITEMS.register("mobile_throttle_t2",
+            () -> new PartBlock.PartBlockItem(MOBILE_THROTTLE_T2.get(), "mobile_throttle_t2", new Item.Properties()));
+    public static final RegistryObject<Item> MOBILE_THROTTLE_T3_ITEM = ITEMS.register("mobile_throttle_t3",
+            () -> new PartBlock.PartBlockItem(MOBILE_THROTTLE_T3.get(), "mobile_throttle_t3", new Item.Properties()));
+    public static final RegistryObject<Item> MOBILE_THROTTLE_T4_ITEM = ITEMS.register("mobile_throttle_t4",
+            () -> new PartBlock.PartBlockItem(MOBILE_THROTTLE_T4.get(), "mobile_throttle_t4", new Item.Properties()));
+    // the Dual Throttle T1 to T4 (MB-50d, D294 to D299): two levers in one block, their state in the block entity; stand-ins (D142)
+    public static final java.util.List<RegistryObject<com.mrgregles.bsp_mobile.construct.DualThrottleBlock>> DUAL_THROTTLES = new java.util.ArrayList<>();
+    public static final java.util.List<RegistryObject<Item>> DUAL_THROTTLE_ITEMS = new java.util.ArrayList<>();
+    static {
+        for (int t = 1; t <= 4; t++) {
+            final int tier = t;
+            RegistryObject<com.mrgregles.bsp_mobile.construct.DualThrottleBlock> block = BLOCKS.register("mobile_dual_throttle_t" + t,
+                    () -> new com.mrgregles.bsp_mobile.construct.DualThrottleBlock(tier));
+            DUAL_THROTTLES.add(block);
+            DUAL_THROTTLE_ITEMS.add(ITEMS.register("mobile_dual_throttle_t" + t,
+                    () -> new PartBlock.PartBlockItem(block.get(), "mobile_dual_throttle_t" + tier, new Item.Properties())));
+        }
+    }
+    @SuppressWarnings("DataFlowIssue")
+    public static final RegistryObject<BlockEntityType<com.mrgregles.bsp_mobile.construct.DualThrottleBlockEntity>> MOBILE_DUAL_THROTTLE_ENTITY = BLOCK_ENTITIES.register("mobile_dual_throttle",
+            () -> BlockEntityType.Builder.of(com.mrgregles.bsp_mobile.construct.DualThrottleBlockEntity::new,
+                    DUAL_THROTTLES.stream().map(RegistryObject::get).toArray(Block[]::new)).build(null));
 
     // reinforcement (MB-15g, D90): a frame block and plating for any block aboard
     public static final RegistryObject<com.mrgregles.bsp_mobile.construct.FrameBlock> MOBILE_STRUCTURAL_FRAME = BLOCKS.register("mobile_structural_frame",
@@ -302,8 +355,17 @@ public final class ModBlocks {
         if (event.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) {
             event.accept(MOBILE_CORE_ITEM);
             event.accept(MOBILE_HELM_ITEM);
+            event.accept(MOBILE_HELM_T2_ITEM);
+            event.accept(MOBILE_HELM_T3_ITEM);
+            event.accept(MOBILE_HELM_T4_ITEM);
+            event.accept(MOBILE_BRIDGE_CONSOLE_T3_ITEM);
+            event.accept(MOBILE_BRIDGE_CONSOLE_T4_ITEM);
             PART_ITEMS.forEach(event::accept);
             event.accept(MOBILE_THROTTLE_ITEM);
+            event.accept(MOBILE_THROTTLE_T2_ITEM);
+            event.accept(MOBILE_THROTTLE_T3_ITEM);
+            event.accept(MOBILE_THROTTLE_T4_ITEM);
+            DUAL_THROTTLE_ITEMS.forEach(event::accept);
             event.accept(MOBILE_CHANNEL_RECEIVER_ITEM);
             event.accept(MOBILE_REPAIR_WRENCH);
             ENGINEERS_WRENCHES.forEach(w -> event.accept(w.get()));

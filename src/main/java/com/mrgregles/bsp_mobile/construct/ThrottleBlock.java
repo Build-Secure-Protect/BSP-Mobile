@@ -38,28 +38,100 @@ import org.jetbrains.annotations.Nullable;
  * a step, the back half to close it a step; right-click with a dye to choose its channel; sneak and right-click to
  * switch HOLD, which hands the channel's lifters to the flight computer to hold the height the construct had then (the
  * handle shows what they run at, the lamp gold, red while the lift falls short).
+ *
+ * <p>The Throttle Bank (MB-50a, D280 to D286): throttles touching side to side at the same height and facing the same way
+ * join into a row of up to {@link #CAP} levers ({@link Grown}, along {@code across} only; no {@code formed}, D284). The
+ * bank is only a look: each lever keeps its own channel, level, HOLD, target and screen (D281).
  */
-public class ThrottleBlock extends BaseEntityBlock {
+public class ThrottleBlock extends BaseEntityBlock implements Grown.Tile {
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
     public static final IntegerProperty LEVEL = IntegerProperty.create("level", 0, 10);
     public static final BooleanProperty HOLD = BooleanProperty.create("hold");
     public static final BooleanProperty SHORT = BooleanProperty.create("short");
     private static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, 8, 16);
+    /** The most levers in one bank at T1 (D283, D121). */
+    public static final int CAP = 3;
+    /** This throttle's tier, 1 to 4 (MB-50c, D289): the same lever at every tier, a longer bank and a tougher block. */
+    private final int tier;
 
     public ThrottleBlock() {
-        super(Properties.of().mapColor(MapColor.METAL).strength(2.0F, 6.0F).sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops());
+        this(1);
+    }
+
+    public ThrottleBlock(int tier) {
+        super(Properties.of().mapColor(MapColor.METAL).strength(hardness(tier), resistance(tier)).sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops());
+        this.tier = tier;
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(LEVEL, 0).setValue(HOLD, false).setValue(SHORT, false)
-                .setValue(Channels.CONTROL_CHANNEL, 0));
+                .setValue(Channels.CONTROL_CHANNEL, 0).setValue(Grown.ACROSS, Grown.Place.SINGLE));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, LEVEL, HOLD, SHORT, Channels.CONTROL_CHANNEL);
+        builder.add(FACING, LEVEL, HOLD, SHORT, Channels.CONTROL_CHANNEL, Grown.ACROSS);
     }
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext ctx) {
         return defaultBlockState().setValue(FACING, ctx.getHorizontalDirection().getOpposite());
+    }
+
+    public int tier() {
+        return tier;
+    }
+
+    /** The most levers in one bank of this tier: 3, 5, 7, 9 at T1 to T4 (D290, D121). */
+    public static int cap(int tier) {
+        return 1 + 2 * Math.max(1, tier);
+    }
+
+    /** A throttle's hardness: 2.0 at T1, half a point more a tier, so its health aboard rises 5 a tier (D292). */
+    public static float hardness(int tier) {
+        return 2.0F + 0.5F * (Math.max(1, tier) - 1);
+    }
+
+    /** A throttle's blast resistance: 6 at T1, a quarter more a tier (D292). */
+    public static float resistance(int tier) {
+        return 6.0F * (1 + 0.25F * (Math.max(1, tier) - 1));
+    }
+
+    /** The longest bank of levers like {@code state}: {@link #cap} across its facing, one tile any other way (D283, D290). */
+    @Override
+    public int limit(Direction.Axis axis, Direction facing, BlockState state) {
+        return axis == facing.getCounterClockWise().getAxis() ? cap(tier) : 1;
+    }
+
+    /** Only levers facing the same way join (D282). */
+    @Override
+    public boolean joins(BlockState a, BlockState b) {
+        return a.getValue(FACING) == b.getValue(FACING);
+    }
+
+    /** A bank keeps its levers' facing: it is never turned to fit (D282). */
+    @Override
+    public boolean turns(BlockState state) {
+        return false;
+    }
+
+    @Override
+    public BlockState shaped(BlockState state, Grown.Spot spot) {
+        return state.setValue(Grown.ACROSS, spot.acrossPlace());
+    }
+
+    @Override
+    public void onPlace(BlockState state, Level level, BlockPos pos, BlockState old, boolean moving) {
+        super.onPlace(state, level, pos, old, moving);
+        if (!old.is(this) && !(this instanceof Renamed)) {
+            Grown.reform(level, this, java.util.List.of(pos));
+        }
+    }
+
+    @Override
+    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moving) {
+        boolean gone = !state.is(newState.getBlock());
+        super.onRemove(state, level, pos, newState, moving);
+        if (gone && !(this instanceof Renamed)) {
+            Grown.reformAround(level, this, pos);
+        }
     }
 
     @Override
@@ -79,9 +151,17 @@ public class ThrottleBlock extends BaseEntityBlock {
         boolean side = hit.getDirection() != Direction.UP;
         if (level.isClientSide) {
             if (side && ch < 0 && !player.isShiftKeyDown()) {
-                // a side of the throttle opens its screen (MB-19b, D129); the top keeps its quick steps
+                // a side of the throttle opens its screen (MB-19b, D129); the top keeps its quick steps. A lever in a bank
+                // opens the bank's screen with it chosen, a lone lever its own (MB-50b, D288)
+                boolean banked = bank(level, pos).size() > 1;
                 net.minecraftforge.fml.DistExecutor.unsafeRunWhenOn(net.minecraftforge.api.distmarker.Dist.CLIENT,
-                        () -> () -> com.mrgregles.bsp_mobile.client.ThrottleScreen.open(pos));
+                        () -> () -> {
+                            if (banked) {
+                                com.mrgregles.bsp_mobile.client.ThrottleBankScreen.open(pos);
+                            } else {
+                                com.mrgregles.bsp_mobile.client.ThrottleScreen.open(pos);
+                            }
+                        });
             }
             return InteractionResult.SUCCESS;
         }
@@ -111,6 +191,21 @@ public class ThrottleBlock extends BaseEntityBlock {
         lever(level, pos, state, next);
         player.displayClientMessage(describe(level, pos, next), true);
         return InteractionResult.CONSUME;
+    }
+
+    /**
+     * The levers of the bank {@code pos} stands in, left to right looking along their facing (MB-50b); just {@code pos}
+     * for a lone lever, nothing when it is not a throttle. Reads only the row's own blocks, so the client can ask it.
+     */
+    public static java.util.List<BlockPos> bank(Level level, BlockPos pos) {
+        BlockState s = level.getBlockState(pos);
+        if (!(s.getBlock() instanceof ThrottleBlock)) {
+            return java.util.List.of();
+        }
+        java.util.List<BlockPos> cells = new java.util.ArrayList<>(Grown.box(level, pos));
+        Direction right = s.getValue(FACING).getClockWise();
+        cells.sort(java.util.Comparator.comparingInt(p -> p.getX() * right.getStepX() + p.getZ() * right.getStepZ()));
+        return cells;
     }
 
     /** What the Throttle screen can ask (MB-19b, DS51). */
@@ -181,7 +276,10 @@ public class ThrottleBlock extends BaseEntityBlock {
 
     @Override
     public BlockState mirror(BlockState state, Mirror mirror) {
-        return state.rotate(mirror.getRotation(state.getValue(FACING)));
+        if (mirror == Mirror.NONE) {
+            return state;
+        }
+        return state.rotate(mirror.getRotation(state.getValue(FACING))).setValue(Grown.ACROSS, state.getValue(Grown.ACROSS).flipped());
     }
 
     @Nullable

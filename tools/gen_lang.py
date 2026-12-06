@@ -19,7 +19,7 @@ KEYS = {
     "block.bsp_mobile.mobile_small_jet_t3": "Mobile Jet Engine",
     "block.bsp_mobile.mobile_throttle_t1": "Mobile Throttle",
     "block.bsp_mobile.mobile_channel_receiver": "Mobile Channel Receiver",
-    "item.bsp_mobile.mobile_throttle_t1.tooltip": "Sets one channel's power from anywhere aboard: right-click the front of its top to open it a tenth, the back to close it; sneak and right-click to HOLD the height; a dye chooses the channel. Right-click a side for its screen.",
+    "item.bsp_mobile.mobile_throttle_t1.tooltip": "Sets one channel's power from anywhere aboard: right-click the front of its top to open it a tenth, the back to close it; sneak and right-click to HOLD the height; a dye chooses the channel. Right-click a side for its screen. Up to three side by side, facing the same way, make a Throttle Bank, each lever on its own channel, with one screen for the row.",
     "item.bsp_mobile.mobile_channel_receiver.tooltip": "A redstone signal into it sets its channel's power (15 is full); a dye chooses the channel.",
     "channel.bsp_mobile.helm": "the helm",
     "item.bsp_mobile.mobile_repair_wrench": "Mobile Repair Wrench",
@@ -502,7 +502,40 @@ GUI.update({
     "throttle.target": "TARGET",
     "throttle.metres": "%s m",
     "throttle.done": "DONE",
+    # the Throttle Bank screen (MB-50b, D287 C Faders)
+    "throttle.bank.title": "THROTTLE BANK",
+    "throttle.bank.target": "TGT %s",
+    # the Dual Throttle's screen (MB-50d, D294 A Two Faders)
+    "throttle.dual.title": "DUAL THROTTLE",
+    "throttle.dual.left": "L",
+    "throttle.dual.right": "R",
 })
+
+# the T2 to T4 throttles (MB-50c, D289, D290): the T1's lever, a longer bank
+for _t, _cap in ((2, "five"), (3, "seven"), (4, "nine")):
+    KEYS[f"block.bsp_mobile.mobile_throttle_t{_t}"] = f"Mobile Throttle (T{_t})"
+    KEYS[f"item.bsp_mobile.mobile_throttle_t{_t}.tooltip"] = (f"Sets one channel's power from anywhere aboard, as the Mobile Throttle, and stands more harm. "
+                                                         f"Up to {_cap} side by side, facing the same way, make a Throttle Bank, each lever on its own channel, with one screen for the row.")
+# the T2 to T4 helms (MB-50e, D119, D289): the T1's controls
+for _t in (2, 3, 4):
+    KEYS[f"block.bsp_mobile.mobile_helm_t{_t}"] = f"Mobile Helm (T{_t})"
+    KEYS[f"item.bsp_mobile.mobile_helm_t{_t}.tooltip"] = ("Stand at it aboard an assembled construct to drive: W runs the engines that push the way it faces "
+                                                     "(sprint for full throttle), S backs, A and D turn, sneak steps away. Stands more harm than the tier below.")
+# the Bridge Console T3 and T4 (MB-50f, D302 to D305)
+for _t in (3, 4):
+    KEYS[f"block.bsp_mobile.mobile_bridge_console_t{_t}"] = f"Bridge Console (T{_t})"
+    KEYS[f"block.bsp_mobile.mobile_bridge_console_t{_t}_part"] = f"Bridge Console (T{_t})"
+    KEYS[f"item.bsp_mobile.mobile_bridge_console_t{_t}.tooltip"] = ("A helm with a desk either side, three blocks wide: the middle drives as a helm; "
+                                                               "the left desk opens the core's screen and the right desk Damage Control, from where the driver stands. "
+                                                               "Needs a free block either side.")
+KEYS["message.bsp_mobile.bridge.no_room"] = "No room: a Bridge Console needs a free block either side"
+# the Dual Throttle T1 to T4 (MB-50d, D294 to D298): two levers in one block, each its own throttle
+for _t in (1, 2, 3, 4):
+    KEYS[f"block.bsp_mobile.mobile_dual_throttle_t{_t}"] = "Dual Throttle" if _t == 1 else f"Dual Throttle (T{_t})"
+    KEYS[f"item.bsp_mobile.mobile_dual_throttle_t{_t}.tooltip"] = ("Two throttles in one block, each with its own channel: the left half of its top works the left lever, "
+                                                              "the right half the right. Right-click the front of a half to open that lever a tenth, the back to close it; "
+                                                              "sneak and right-click a half to HOLD the height; a dye on a half chooses its channel. Right-click a side for its screen."
+                                                              + ("" if _t == 1 else " Stands more harm than the tier below."))
 
 KEYS.update({"gui.bsp_mobile." + k: v for k, v in GUI.items()})
 

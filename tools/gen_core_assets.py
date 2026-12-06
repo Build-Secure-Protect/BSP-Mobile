@@ -128,7 +128,9 @@ def png(path, pixels):
                      + chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b""))
 
 
-def cage_face():
+def cage_face(base=None, dark=None, light=None):
+    """The cage's bars: iron at T1, the tier's body, edge and trim above (MB-50g)."""
+    base, dark, light = base or IRON, dark or IRON_D, light or IRON_L
     rows = []
     for y in range(16):
         row = []
@@ -138,12 +140,12 @@ def cage_face():
                 row.append(CLEAR)
                 continue
             outer = x in (0, 15) or y in (0, 15)
-            row.append(IRON_D if outer else IRON)
+            row.append(dark if outer else base)
         rows.append(row)
     for x, y in ((0, 0), (15, 0), (0, 15), (15, 15), (1, 1), (14, 1), (1, 14), (14, 14)):
-        rows[y][x] = IRON_L
+        rows[y][x] = light
     for i in (7, 8):
-        rows[0][i] = rows[15][i] = rows[i][0] = rows[i][15] = IRON_L
+        rows[0][i] = rows[15][i] = rows[i][0] = rows[i][15] = light
     return rows
 
 
@@ -212,7 +214,31 @@ def models():
         "textures": {"cage": f"{MOD}:block/{NAME}_cage", "heart": f"{MOD}:block/{NAME}_heart", "particle": f"{MOD}:block/{NAME}_cage"},
         "elements": elements})
     write(ASSETS / "models/item" / f"{NAME}.json", {"parent": f"{MOD}:block/{NAME}"})
-    write(ASSETS / "blockstates" / f"{NAME}.json", {"variants": {"": {"model": f"{MOD}:block/{NAME}"}}})
+    # the core's tier and lock looks (MB-50g, DR19, DS45): the T1 cage as it is, T2 to T5 in the tier's colours, and a
+    # chain round the middle with a padlock on each side while locked; drawn over the tier's model
+    parts = [{"when": {"tier": "1"}, "apply": {"model": f"{MOD}:block/{NAME}"}}]
+    for tier, (base, dark, light) in CORE_TIER_COLOURS.items():
+        png(ASSETS / "textures/block" / f"{NAME}_t{tier}_cage.png", cage_face(base, dark, light))
+        write(ASSETS / "models/block" / f"{NAME}_t{tier}.json", {
+            "parent": f"{MOD}:block/{NAME}",
+            "textures": {"cage": f"{MOD}:block/{NAME}_t{tier}_cage", "particle": f"{MOD}:block/{NAME}_t{tier}_cage"}})
+        parts.append({"when": {"tier": str(tier)}, "apply": {"model": f"{MOD}:block/{NAME}_t{tier}"}})
+    chain = {"texture": "#chain"}
+    lock = [{"from": [-0.25, 7, -0.25], "to": [16.25, 9, 16.25], "faces": {s: dict(chain) for s in ("north", "south", "east", "west")}}]
+    for (x0, z0, x1, z1, face) in ((6, -1.25, 10, -0.25, "north"), (6, 16.25, 10, 17.25, "south"), (-1.25, 6, -0.25, 10, "west"), (16.25, 6, 17.25, 10, "east")):
+        lock.append({"from": [x0, 4, z0], "to": [x1, 8, z1], "faces": {s: {"texture": "#body"} for s in ("north", "south", "east", "west", "up", "down")}})
+        kx = (x0 + x1) / 2
+        kz = (z0 + z1) / 2
+        out = {"north": [kx - 0.5, 5, z0 - 0.05, kx + 0.5, 6.5, z0], "south": [kx - 0.5, 5, z1, kx + 0.5, 6.5, z1 + 0.05],
+               "west": [x0 - 0.05, 5, kz - 0.5, x0, 6.5, kz + 0.5], "east": [x1, 5, kz - 0.5, x1 + 0.05, 6.5, kz + 0.5]}[face]
+        lock.append({"from": out[:3], "to": out[3:], "faces": {face: {"texture": "#keyhole"}}})
+    write(ASSETS / "models/block" / f"{NAME}_lock.json", {
+        "render_type": "minecraft:cutout",
+        "textures": {"chain": f"{MOD}:block/mobile_throttle_side", "body": f"{MOD}:block/{NAME}_heart", "keyhole": f"{MOD}:block/mobile_throttle_knob",
+                     "particle": f"{MOD}:block/mobile_throttle_side"},
+        "elements": lock})
+    parts.append({"when": {"locked": "true"}, "apply": {"model": f"{MOD}:block/{NAME}_lock"}})
+    write(ASSETS / "blockstates" / f"{NAME}.json", {"multipart": parts})
 
 
 def data():
@@ -227,6 +253,10 @@ def data():
                                                                                                 f"{MOD}:mobile_pontoon_t1", f"{MOD}:mobile_floater", f"{MOD}:mobile_wing_t1", f"{MOD}:mobile_wing", f"{MOD}:mobile_jet_engine",
                                                                                                 f"{MOD}:mobile_jet_engine_medium", f"{MOD}:mobile_jet_engine_large", f"{MOD}:mobile_jet_engine_medium_part", f"{MOD}:mobile_jet_engine_large_part",
                                                                                                 f"{MOD}:mobile_throttle_t1", f"{MOD}:mobile_throttle", f"{MOD}:mobile_channel_receiver", f"{MOD}:mobile_structural_frame",
+                                                                                                f"{MOD}:mobile_throttle_t2", f"{MOD}:mobile_throttle_t3", f"{MOD}:mobile_throttle_t4",  # MB-50c
+                                                                                                *[f"{MOD}:mobile_dual_throttle_t{_t}" for _t in (1, 2, 3, 4)],  # MB-50d
+                                                                                                *[f"{MOD}:mobile_helm_t{_t}" for _t in (2, 3, 4)],  # MB-50e
+                                                                                                *[f"{MOD}:mobile_bridge_console_t{_t}{_p}" for _t in (3, 4) for _p in ("", "_part")],  # MB-50f
                                                                                                 f"{MOD}:mobile_fuel_tank_t1", f"{MOD}:mobile_fuel_line_t1", f"{MOD}:mobile_fuel_line", f"{MOD}:mobile_damage_control",
                                                                                                 f"{MOD}:mobile_wheel", f"{MOD}:mobile_track", f"{MOD}:mobile_fuel_valve", f"{MOD}:mobile_flow_gauge",
                                                                                                 f"{MOD}:mobile_air_propeller_light_t1", f"{MOD}:mobile_air_propeller_heavy_t1",
@@ -250,29 +280,40 @@ def data():
 HELM = "mobile_helm"
 
 
-def helm_pedestal_face():
-    """A riveted iron face for the pedestal: 16 x 16, bars at the edges, rivets at the corners."""
+# the tiers' colours (MB-50c, MB-50e; D293, D301): body, edge and light for T2 olive, T3 yellow, T4 white
+TIER_COLOURS = {
+    2: ((0x6B, 0x73, 0x3E, 255), (0x4A, 0x50, 0x2A, 255), (0x95, 0x9E, 0x5E, 255)),
+    3: ((0xD8, 0xA8, 0x2A, 255), (0x9C, 0x76, 0x14, 255), (0xF0, 0xCB, 0x5A, 255)),
+    4: ((0xDD, 0xE1, 0xE7, 255), (0xA9, 0xAF, 0xBA, 255), (0xF5, 0xF6, 0xF8, 255)),
+}
+# the core's tier colours (MB-50g, DS45): T2 to T4 as the controls', T5 Magnatite orange
+CORE_TIER_COLOURS = TIER_COLOURS | {5: ((0xC8, 0x6A, 0x1E, 255), (0x8A, 0x44, 0x10, 255), (0xF0, 0x9A, 0x48, 255))}
+
+
+def helm_pedestal_face(base=None, dark=None, light=None):
+    """A riveted face for the pedestal: 16 x 16, bars at the edges, rivets at the corners (iron at T1, the tier's colours above)."""
+    base, dark, light = base or IRON, dark or IRON_D, light or IRON_L
     rows = []
     for y in range(16):
         row = []
         for x in range(16):
             edge = x in (0, 15) or y in (0, 15)
-            row.append(IRON_D if edge else IRON)
+            row.append(dark if edge else base)
         rows.append(row)
     for x, y in ((2, 2), (13, 2), (2, 13), (13, 13)):
-        rows[y][x] = IRON_L
+        rows[y][x] = light
     return rows
 
 
-def helm_wheel_face():
-    """The wheel: a Tetrium rim, four iron spokes, a teal hub; clear elsewhere (drawn flat, facing the driver)."""
+def helm_wheel_face(rim=((0x6B, 0x4E, 0xA8, 255), (0xB5, 0x8C, 0xFF, 255))):
+    """The wheel: a rim (Tetrium at T1, the tier's colours above), four iron spokes, a teal hub; clear elsewhere (drawn flat, facing the driver)."""
     rows = [[CLEAR] * 16 for _ in range(16)]
     cx = cy = 7.5
     for y in range(16):
         for x in range(16):
             d = ((x - cx) ** 2 + (y - cy) ** 2) ** 0.5
             if 6.0 <= d <= 7.6:
-                rows[y][x] = (0x6B, 0x4E, 0xA8, 255) if (x + y) % 3 else (0xB5, 0x8C, 0xFF, 255)
+                rows[y][x] = rim[0] if (x + y) % 3 else rim[1]
             elif d < 6.0 and (x in (7, 8) or y in (7, 8) or abs(x - y) <= 0 or abs(x + y - 15) <= 0):
                 rows[y][x] = IRON_L if d > 2 else (0x19, 0xD3, 0xB0, 255)
     return rows
@@ -289,24 +330,51 @@ def helm():
         {"from": [7, 10, 1], "to": [9, 12, 8], "faces": {s: dict(ped) for s in ("north", "south", "east", "west", "up", "down")}},  # the shaft to the wheel
         # the wheel: a thin slab at the front (north), both faces the wheel texture, so it reads from either side
         {"from": [1, 4, 1], "to": [15, 18, 2], "faces": {"north": {"texture": "#wheel"}, "south": {"texture": "#wheel"}}},
+        # the gauge on the driver's side of the column (MB-50e, D300, D301): dark while parked, teal while live
+        {"from": [6, 7, 12], "to": [10, 10, 12.25], "faces": {"south": {"texture": "#gauge"}, "up": {"texture": "#gauge", "uv": [6, 0, 10, 1]}}},
     ]
-    write(ASSETS / "models/block" / f"{HELM}.json", {
-        "parent": "minecraft:block/block",
-        "render_type": "minecraft:cutout",
-        "textures": {"pedestal": f"{MOD}:block/{HELM}_pedestal", "wheel": f"{MOD}:block/{HELM}_wheel", "particle": f"{MOD}:block/{HELM}_pedestal"},
-        "elements": elements})
+
+    def models(name, pedestal, wheel):
+        """The helm's model, unlit and live; the T1's keeps its old name (MB-22h, D165)."""
+        for suffix, gauge in (("", "mobile_throttle_lamp_off"), ("_live", "mobile_throttle_knob")):
+            write(ASSETS / "models/block" / f"{name}{suffix}.json", {
+                "parent": "minecraft:block/block",
+                "render_type": "minecraft:cutout",
+                "textures": {"pedestal": f"{MOD}:block/{pedestal}", "wheel": f"{MOD}:block/{wheel}", "particle": f"{MOD}:block/{pedestal}",
+                             "gauge": f"{MOD}:block/{gauge}"},
+                "elements": elements})
+
+    def states(block_id, name):
+        # facing: the wheel stands at the north side of the model; the driver faces the wheel, so the block's facing is where the driver looks
+        variants = {}
+        for f, y in (("north", 0), ("east", 90), ("south", 180), ("west", 270)):
+            for live in ("false", "true"):
+                v = {"model": f"{MOD}:block/{name}{'_live' if live == 'true' else ''}"}
+                if y:
+                    v["y"] = y
+                variants[f"facing={f},live={live}"] = v
+        write(ASSETS / "blockstates" / f"{block_id}.json", {"variants": variants})
+
+    def loot(block_id):
+        write(DATA / MOD / "loot_tables/blocks" / f"{block_id}.json", {"type": "minecraft:block", "pools": [{
+            "rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{MOD}:{block_id}"}],
+            "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
+
+    models(HELM, f"{HELM}_pedestal", f"{HELM}_wheel")
     write(ASSETS / "models/item" / f"{HELM}_t1.json", {"parent": f"{MOD}:block/{HELM}"})  # the item's id is the T1 helm (MB-22h, D165)
-    # facing: the wheel stands at the north side of the model; the driver faces the wheel, so the block's facing is where the driver looks
     # the T1 helm and the stand-in under its old id show the same model (MB-22h, D165); the model keeps its name
     for block_id in (f"{HELM}_t1", HELM):
-        write(ASSETS / "blockstates" / f"{block_id}.json", {"variants": {
-            "facing=north": {"model": f"{MOD}:block/{HELM}"},
-            "facing=east": {"model": f"{MOD}:block/{HELM}", "y": 90},
-            "facing=south": {"model": f"{MOD}:block/{HELM}", "y": 180},
-            "facing=west": {"model": f"{MOD}:block/{HELM}", "y": 270}}})
-    write(DATA / MOD / "loot_tables/blocks" / f"{HELM}_t1.json", {"type": "minecraft:block", "pools": [{
-        "rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{MOD}:{HELM}_t1"}],
-        "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
+        states(block_id, HELM)
+    loot(f"{HELM}_t1")
+    # the T2 to T4 helms (MB-50e, D301): the T1's model in each tier's colours
+    for tier, (base, dark, light) in TIER_COLOURS.items():
+        name = f"{HELM}_t{tier}"
+        png(t / f"{name}_pedestal.png", helm_pedestal_face(base, dark, light))
+        png(t / f"{name}_wheel.png", helm_wheel_face((dark, light)))
+        models(name, f"{name}_pedestal", f"{name}_wheel")
+        write(ASSETS / "models/item" / f"{name}.json", {"parent": f"{MOD}:block/{name}"})
+        states(name, name)
+        loot(name)
 
 
 # The part blocks (D52, D56): name -> (texture painter, kind). Full cubes but the wing, a bottom half-slab.
@@ -405,6 +473,14 @@ MASSES = {
     "mobile_control_moment_gyro": 900, "mobile_control_moment_gyro_part": 900,
     "mobile_jet_t3": 600, "mobile_vectoring_nozzle_t3": 300, "mobile_lift_fan_t3": 500, "mobile_small_jet_t3": 1200,
 }
+# the T2 to T4 throttles (MB-50c): the T1's weight
+MASSES.update({f"mobile_throttle_t{_t}": 300 for _t in (2, 3, 4)})
+# the Dual Throttle T1 to T4 (MB-50d): two levers in a throttle's body
+MASSES.update({f"mobile_dual_throttle_t{_t}": 400 for _t in (1, 2, 3, 4)})
+# the T2 to T4 helms (MB-50e): the T1's weight
+MASSES.update({f"mobile_helm_t{_t}": 800 for _t in (2, 3, 4)})
+# the Bridge Console T3 and T4 (MB-50f): the helm's weight in the middle, a desk either side
+MASSES.update({f"mobile_bridge_console_t{_t}{_p}": _m for _t in (3, 4) for _p, _m in (("", 800), ("_part", 400))})
 
 
 def orientation(facing, roll="north"):

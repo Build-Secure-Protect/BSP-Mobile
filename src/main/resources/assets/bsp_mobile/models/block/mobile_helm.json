@@ -4,7 +4,8 @@
   "textures": {
     "pedestal": "bsp_mobile:block/mobile_helm_pedestal",
     "wheel": "bsp_mobile:block/mobile_helm_wheel",
-    "particle": "bsp_mobile:block/mobile_helm_pedestal"
+    "particle": "bsp_mobile:block/mobile_helm_pedestal",
+    "gauge": "bsp_mobile:block/mobile_throttle_lamp_off"
   },
   "elements": [
     {
@@ -120,6 +121,32 @@
         },
         "south": {
           "texture": "#wheel"
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        7,
+        12
+      ],
+      "to": [
+        10,
+        10,
+        12.25
+      ],
+      "faces": {
+        "south": {
+          "texture": "#gauge"
+        },
+        "up": {
+          "texture": "#gauge",
+          "uv": [
+            6,
+            0,
+            10,
+            1
+          ]
         }
       }
     }

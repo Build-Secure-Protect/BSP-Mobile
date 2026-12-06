@@ -55,6 +55,27 @@ RECIPES_SHAPED = {
 }
 
 
+# the T2 to T4 throttles (MB-50c, D291): the throttle below with four of its tier's material on its sides (T2 iron
+# left and right, copper above and below), making one
+for _t, _side, _top in ((2, "minecraft:iron_ingot", "minecraft:copper_ingot"), (3, TETRIUM, TETRIUM), (4, MAGNATITE, MAGNATITE)):
+    RECIPES_SHAPED[f"mobile_throttle_t{_t}"] = ([" A ", "BTB", " A "], {"A": _top, "B": _side, "T": f"{MOD}:mobile_throttle_t{_t - 1}"})
+
+# the Dual Throttle (MB-50d, D297): two T1 throttles side by side over an iron ingot, making one T1; each tier above
+# the tier below with four of its tier's material on its sides (D291)
+RECIPES_SHAPED["mobile_dual_throttle_t1"] = (["TT", "I "], {"T": f"{MOD}:mobile_throttle_t1", "I": "minecraft:iron_ingot"})
+for _t, _side, _top in ((2, "minecraft:iron_ingot", "minecraft:copper_ingot"), (3, TETRIUM, TETRIUM), (4, MAGNATITE, MAGNATITE)):
+    RECIPES_SHAPED[f"mobile_dual_throttle_t{_t}"] = ([" A ", "BTB", " A "], {"A": _top, "B": _side, "T": f"{MOD}:mobile_dual_throttle_t{_t - 1}"})
+
+# the T2 to T4 helms (MB-50e, D291): the helm below ringed by eight of its tier's material (T2 four iron on the sides,
+# four copper on the corners), making one
+for _t, _side, _corner in ((2, "minecraft:iron_ingot", "minecraft:copper_ingot"), (3, TETRIUM, TETRIUM), (4, MAGNATITE, MAGNATITE)):
+    RECIPES_SHAPED[f"mobile_helm_t{_t}"] = (["CSC", "SHS", "CSC"], {"C": _corner, "S": _side, "H": f"{MOD}:mobile_helm_t{_t - 1}"})
+
+# the Bridge Console (MB-50f, D304): T3 a T3 helm ringed by eight Tetrium ingots; T4 the T3 console ringed by eight
+# Magnatite ingots; each making one
+RECIPES_SHAPED["mobile_bridge_console_t3"] = (["MMM", "MHM", "MMM"], {"M": TETRIUM, "H": f"{MOD}:mobile_helm_t3"})
+RECIPES_SHAPED["mobile_bridge_console_t4"] = (["MMM", "MHM", "MMM"], {"M": MAGNATITE, "H": f"{MOD}:mobile_bridge_console_t3"})
+
 # the Engineer's Wrench (MB-19a, D112, D126): two iron ingots and a copper ingot on a stick; each tier above the wrench
 # below with three of its tier's material
 RECIPES_SHAPED["mobile_engineers_wrench_t1"] = ([" I ", " CI", "S  "], {"I": "minecraft:iron_ingot", "C": "minecraft:copper_ingot", "S": "minecraft:stick"})

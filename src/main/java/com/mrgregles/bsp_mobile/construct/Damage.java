@@ -78,7 +78,8 @@ public final class Damage {
             for (int y = Math.max(c.shipyardMin().getY(), centre.getY() - r); y < Math.min(c.shipyardMax().getY(), centre.getY() + r + 1); y++) {
                 for (int z = Math.max(c.shipyardMin().getZ(), centre.getZ() - r); z < Math.min(c.shipyardMax().getZ(), centre.getZ() + r + 1); z++) {
                     BlockPos p = new BlockPos(x, y, z);
-                    if (level.getBlockState(p).isAir() || level.getBlockEntity(p) instanceof MobileCoreBlockEntity || level.getBlockEntity(p) instanceof HelmBlockEntity) {
+                    if (level.getBlockState(p).isAir() || level.getBlockEntity(p) instanceof MobileCoreBlockEntity || level.getBlockEntity(p) instanceof HelmBlockEntity
+                            || level.getBlockState(p).getBlock() instanceof BridgeConsolePartBlock) { // a Bridge Console's desks stand with its helm (MB-50f)
                         continue;
                     }
                     if (Vec3.atCenterOf(p).distanceTo(contact) <= REACH) {

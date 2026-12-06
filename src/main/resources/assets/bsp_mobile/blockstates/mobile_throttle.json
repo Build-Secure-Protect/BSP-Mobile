@@ -11,6 +11,42 @@
     {
       "when": {
         "facing": "north",
+        "across": "single|first"
+      },
+      "apply": {
+        "model": "bsp_mobile:block/mobile_throttle_wall_west"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "across": "single|last"
+      },
+      "apply": {
+        "model": "bsp_mobile:block/mobile_throttle_wall_east"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "across": "first"
+      },
+      "apply": {
+        "model": "bsp_mobile:block/mobile_throttle_cap_west"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "across": "last"
+      },
+      "apply": {
+        "model": "bsp_mobile:block/mobile_throttle_cap_east"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
         "level": "0"
       },
       "apply": {
@@ -142,6 +178,46 @@
       },
       "apply": {
         "model": "bsp_mobile:block/mobile_throttle",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "across": "single|first"
+      },
+      "apply": {
+        "model": "bsp_mobile:block/mobile_throttle_wall_west",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "across": "single|last"
+      },
+      "apply": {
+        "model": "bsp_mobile:block/mobile_throttle_wall_east",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "across": "first"
+      },
+      "apply": {
+        "model": "bsp_mobile:block/mobile_throttle_cap_west",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "across": "last"
+      },
+      "apply": {
+        "model": "bsp_mobile:block/mobile_throttle_cap_east",
         "y": 90
       }
     },
@@ -299,6 +375,46 @@
     {
       "when": {
         "facing": "south",
+        "across": "single|first"
+      },
+      "apply": {
+        "model": "bsp_mobile:block/mobile_throttle_wall_west",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "across": "single|last"
+      },
+      "apply": {
+        "model": "bsp_mobile:block/mobile_throttle_wall_east",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "across": "first"
+      },
+      "apply": {
+        "model": "bsp_mobile:block/mobile_throttle_cap_west",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "across": "last"
+      },
+      "apply": {
+        "model": "bsp_mobile:block/mobile_throttle_cap_east",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
         "level": "0"
       },
       "apply": {
@@ -444,6 +560,46 @@
       },
       "apply": {
         "model": "bsp_mobile:block/mobile_throttle",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "across": "single|first"
+      },
+      "apply": {
+        "model": "bsp_mobile:block/mobile_throttle_wall_west",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "across": "single|last"
+      },
+      "apply": {
+        "model": "bsp_mobile:block/mobile_throttle_wall_east",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "across": "first"
+      },
+      "apply": {
+        "model": "bsp_mobile:block/mobile_throttle_cap_west",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "across": "last"
+      },
+      "apply": {
+        "model": "bsp_mobile:block/mobile_throttle_cap_east",
         "y": 270
       }
     },
