@@ -20,6 +20,10 @@ import java.util.List;
  * each way (D121); its bow is {@code facing}, the way its placer looked. Two looks (DS35): {@code cask} for floating
  * fortresses, the default, and {@code sponson} for ships, the same for the whole hull (tiles that join take the look
  * most of them had); the Engineer's Wrench will switch it (DR8).
+ * <p>
+ * The Pontoon T2 and T3 (MB-40h, D369 to D372) are the same family as their own blocks ({@link #tier(int)}): Stream L's
+ * tier rule (D278) gives each tier half the T1's buoyancy again a tile, a cap one block longer each way and a quarter
+ * more health; both styles at every tier. Tiles join only tiles of their own block, so the tiers never join.
  */
 public class PontoonBlock extends PartBlock implements Grown.Tile {
     public enum Style implements StringRepresentable {
@@ -34,9 +38,43 @@ public class PontoonBlock extends PartBlock implements Grown.Tile {
     public static final EnumProperty<Style> STYLE = EnumProperty.create("style", Style.class);
     /** The longest side at T1 (D121). */
     public static final int CAP = 3;
+    private final int tier;
 
     public PontoonBlock() {
         super(Kind.FLOATER);
+        this.tier = 1;
+        defaults();
+    }
+
+    private PontoonBlock(int tier, Properties properties) {
+        super(Kind.FLOATER, properties);
+        this.tier = tier;
+        defaults();
+    }
+
+    /** The Pontoon T2 or T3: a quarter more health a tier than the T1's 50 (D369: hardness 4.25 or 5.5). */
+    public static PontoonBlock tier(int tier) {
+        return new PontoonBlock(tier, Properties.of().mapColor(net.minecraft.world.level.material.MapColor.METAL)
+                .strength(tier >= 3 ? 5.5F : 4.25F, tier >= 3 ? 9.0F : 7.5F).sound(net.minecraft.world.level.block.SoundType.METAL).requiresCorrectToolForDrops());
+    }
+
+    public int tier() {
+        return tier;
+    }
+
+    /** The longest side, by tier (D121 at T1; D278: one block more a tier). */
+    public int cap() {
+        return CAP + tier - 1;
+    }
+
+    /** One tile's buoyancy wholly under water, kilonewtons, by its tier (D369). */
+    public static double lift(BlockState state) {
+        int t = state.getBlock() instanceof PontoonBlock p ? p.tier : 1;
+        return t >= 3 ? com.mrgregles.bsp_mobile.MobileConfig.partsPontoonT3Lift()
+                : t == 2 ? com.mrgregles.bsp_mobile.MobileConfig.partsPontoonT2Lift() : com.mrgregles.bsp_mobile.MobileConfig.partsFloaterLift();
+    }
+
+    private void defaults() {
         registerDefaultState(stateDefinition.any().setValue(Grown.FACING, Direction.NORTH).setValue(Grown.ALONG, Grown.Place.SINGLE)
                 .setValue(Grown.ACROSS, Grown.Place.SINGLE).setValue(Grown.UP, Grown.Place.SINGLE).setValue(Grown.FORMED, true).setValue(STYLE, Style.CASK));
     }
@@ -53,7 +91,7 @@ public class PontoonBlock extends PartBlock implements Grown.Tile {
 
     @Override
     public int limit(Direction.Axis axis, Direction facing, BlockState state) {
-        return CAP;
+        return cap();
     }
 
     @Override

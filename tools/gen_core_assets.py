@@ -281,9 +281,15 @@ def data():
                                                                                                 f"{MOD}:mobile_gearbox_coupling_part",
                                                                                                 f"{MOD}:mobile_fuel_tank_t2", f"{MOD}:mobile_fuel_tank_t3", f"{MOD}:mobile_fuel_tank_t4",
                                                                                                 f"{MOD}:mobile_fuel_line_t2", f"{MOD}:mobile_fuel_line_t3", f"{MOD}:mobile_fuel_line_t4",
-                                                                                                f"{MOD}:mobile_pressure_sphere", f"{MOD}:mobile_pressure_sphere_part"]})
+                                                                                                f"{MOD}:mobile_pressure_sphere", f"{MOD}:mobile_pressure_sphere_part",
+                                                                                                f"{MOD}:mobile_rudder_t1", f"{MOD}:mobile_elevator_t1", f"{MOD}:mobile_aileron_t1", f"{MOD}:mobile_flap_t1", f"{MOD}:mobile_ships_rudder",  # the control surfaces (MB-40a to MB-40e)
+                                                                                                *[f"{MOD}:mobile_{j}_t{t}" for j in ("rudder", "elevator", "aileron", "flap") for t in (2, 3, 4)],  # and their tiers (MB-40j)
+                                                                                                f"{MOD}:mobile_rigid_cell_t2", f"{MOD}:mobile_rigid_cell_t3",  # the Rigid Cell (MB-40g)
+                                                                                                f"{MOD}:mobile_pontoon_t2", f"{MOD}:mobile_pontoon_t3",  # the Pontoon T2, T3 (MB-40h)
+                                                                                                f"{MOD}:mobile_wing_t2", f"{MOD}:mobile_wing_t3", f"{MOD}:mobile_wing_t4"]})  # the Wing T2 to T4 (MB-40i)
     write(DATA / "minecraft/tags/blocks/mineable/axe.json", {"replace": False, "values": [f"{MOD}:mobile_paddlewheel_small", f"{MOD}:mobile_paddlewheel_large"]})
-    write(DATA / "minecraft/tags/blocks/mineable/hoe.json", {"replace": False, "values": [f"{MOD}:mobile_balloon_t1", f"{MOD}:mobile_balloon"]})
+    write(DATA / "minecraft/tags/blocks/mineable/hoe.json", {"replace": False, "values": [f"{MOD}:mobile_balloon_t1", f"{MOD}:mobile_balloon",
+                                                                                              f"{MOD}:mobile_balloon_t2"]})  # the Balloon T2 (MB-40f)
     write(DATA / "minecraft/tags/blocks/needs_stone_tool.json", {"replace": False, "values": [f"{MOD}:{NAME}"]})
     # the parts' weights for the engine (MB-15a, D100), in its units (kilograms; a block of oak planks is 500)
     write(DATA / MOD / "vs_mass" / "bsp_mobile.json", [{"block": f"{MOD}:{b}", "mass": m} for b, m in MASSES.items()])
@@ -504,6 +510,9 @@ MASSES = {
     "mobile_jet_t4": 600,  # MB-30d: the T3's mass
     "mobile_vectoring_nozzle_t4": 300,  # MB-30e: the T3's mass
     "mobile_lift_fan_t4": 500,  # MB-30f: the T3's mass
+    "mobile_balloon_t2": 50,  # the Balloon T2 weighs as the T1 (MB-40f, D360)
+    "mobile_pontoon_t2": 300, "mobile_pontoon_t3": 300,  # the Pontoon T2, T3 weigh as the T1 (MB-40h, D369)
+    "mobile_wing_t2": 150, "mobile_wing_t3": 150, "mobile_wing_t4": 150,  # the Wing T2 to T4 weigh as the T1 (MB-40i, D373)
 }
 # the T2 to T4 throttles (MB-50c): the T1's weight
 MASSES.update({f"mobile_throttle_t{_t}": 300 for _t in (2, 3, 4)})
@@ -614,6 +623,96 @@ def part_blocks():
             "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
 
 
+# The Balloon T2 (MB-40f, D361): the T1's quilted face in doped silver, untinted, with two bands round its sides that take
+# the channel's colour (the engine's band overlay; violet on the helm). A stand-in (D142) until DS34's Ribbed Envelope.
+SILVER, SILVER_D, SILVER_L, SILVER_M = (0xC9, 0xCE, 0xD6, 255), (0x7E, 0x86, 0x94, 255), (0xEE, 0xF1, 0xF5, 255), (0xA9, 0xB0, 0xBC, 255)
+
+
+def balloon_t2_face():
+    rows = _plate(SILVER, SILVER_D, SILVER_L, None, (), corners=False)
+    for y in range(16):
+        for x in range(16):
+            if (x + y) % 4 == 0 and 0 < x < 15 and 0 < y < 15:
+                rows[y][x] = SILVER_M
+    for x, y in ((1, 1), (14, 1), (1, 14), (14, 14), (2, 1), (13, 1), (1, 2), (14, 2), (2, 14), (13, 14), (1, 13), (14, 13)):
+        rows[y][x] = IRON
+    return rows
+
+
+def balloon_t2():
+    name = "mobile_balloon_t2"
+    png(ASSETS / "textures/block" / f"{name}.png", balloon_t2_face())
+    side = f"{MOD}:block/{name}"
+    faces = {d: {"texture": "#all", "cullface": d} for d in ("north", "south", "east", "west", "up", "down")}
+    band = lambda d: {"texture": "#band", "uv": [0, 6, 16, 10], "tintindex": 0, "cullface": d}
+    sides = ("north", "south", "east", "west")
+    bands = [{"from": [-0.01, lo, -0.01], "to": [16.01, lo + 3, 16.01], "faces": {d: band(d) for d in sides}} for lo in (3, 10)]
+    write(ASSETS / "models/block" / f"{name}.json", {"parent": "minecraft:block/block", "textures": {
+        "particle": side, "all": side, "band": f"{MOD}:block/mobile_part_band"},
+        "elements": [{"from": [0, 0, 0], "to": [16, 16, 16], "faces": faces}] + bands})
+    write(ASSETS / "models/item" / f"{name}.json", {"parent": f"{MOD}:block/{name}"})
+    write(ASSETS / "blockstates" / f"{name}.json", {"variants": {"": {"model": f"{MOD}:block/{name}"}}})
+    write(DATA / MOD / "loot_tables/blocks" / f"{name}.json", {"type": "minecraft:block", "pools": [{
+        "rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{MOD}:{name}"}],
+        "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
+
+
+# The Pontoon T2 and T3 (MB-40h, D370): the T1's banded plate in light steel with red-oxide bands (T2) and in dark
+# steel with black bands (T3); one model for both styles, as the T1, until DS35's casks and sponsons arrive.
+PONTOON_TIERS = {
+    "mobile_pontoon_t2": ((0xA4, 0xAC, 0xB8, 255), (0x6A, 0x72, 0x80, 255), (0xC8, 0xCE, 0xD8, 255), (0x8E, 0x3B, 0x2A, 255)),
+    "mobile_pontoon_t3": ((0x3E, 0x44, 0x4E, 255), (0x24, 0x28, 0x30, 255), (0x5C, 0x64, 0x70, 255), (0x14, 0x15, 0x18, 255)),
+}
+
+
+def pontoon_tiers():
+    for name, (base, dark, light, band) in PONTOON_TIERS.items():
+        png(ASSETS / "textures/block" / f"{name}.png", _plate(base, dark, light, band, (3, 8, 12), corners=False))
+        write(ASSETS / "models/block" / f"{name}.json", {"parent": "minecraft:block/cube_all", "textures": {"all": f"{MOD}:block/{name}"}})
+        write(ASSETS / "models/item" / f"{name}.json", {"parent": f"{MOD}:block/{name}"})
+        write(ASSETS / "blockstates" / f"{name}.json", {"variants": {"": {"model": f"{MOD}:block/{name}"}}})
+        write(DATA / MOD / "loot_tables/blocks" / f"{name}.json", {"type": "minecraft:block", "pools": [{
+            "rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{MOD}:{name}"}],
+            "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
+
+
+# The Wing T2 to T4 (MB-40i, D376): the T1's slab in DS36's tier skins, its leading edge's glow line amber (T2, T3) or
+# teal (T4): riveted aluminium, yellow, and white with a Tetrium teal stripe. No navigation lights until the design's
+# models (D375). Flat as a slab, upright (a fin) the slab stood on its edge, as the T1.
+AMBER = (0xF0, 0xA8, 0x30, 255)
+WING_TIERS = {
+    "mobile_wing_t2": ((0xC4, 0xCA, 0xD2, 255), (0x8C, 0x94, 0xA0, 255), (0xEE, 0xF1, 0xF4, 255), AMBER, None),
+    "mobile_wing_t3": ((0xE8, 0xC2, 0x2A, 255), (0xA8, 0x86, 0x10, 255), (0xF8, 0xE0, 0x70, 255), AMBER, None),
+    "mobile_wing_t4": ((0xF0, 0xF2, 0xF4, 255), (0xB8, 0xBE, 0xC6, 255), (0xFF, 0xFF, 0xFF, 255), TEAL, (0x1E, 0x8F, 0x80, 255)),
+}
+
+
+def wing_tier_face(base, dark, light, glow, stripe):
+    rows = _plate(base, dark, light, glow, (0, 1), corners=True)
+    if stripe is not None:
+        for x in range(1, 15):
+            rows[8][x] = rows[9][x] = stripe
+    else:
+        for x in range(2, 15, 3):  # a row of rivets across the chord
+            rows[8][x] = light
+    return rows
+
+
+def wing_tiers():
+    for name, colours in WING_TIERS.items():
+        png(ASSETS / "textures/block" / f"{name}.png", wing_tier_face(*colours))
+        tex = f"{MOD}:block/{name}"
+        write(ASSETS / "models/block" / f"{name}.json", {"parent": "minecraft:block/slab", "textures": {"bottom": tex, "top": tex, "side": tex}})
+        write(ASSETS / "models/item" / f"{name}.json", {"parent": f"{MOD}:block/{name}"})
+        write(ASSETS / "blockstates" / f"{name}.json", {"variants": {
+            "upright=false": {"model": f"{MOD}:block/{name}"},
+            **{f"upright=true,facing={f}": {"model": f"{MOD}:block/{name}", "x": 90, "y": 90 if f in ("north", "south") else 180}
+               for f in ("north", "east", "south", "west")}}})
+        write(DATA / MOD / "loot_tables/blocks" / f"{name}.json", {"type": "minecraft:block", "pools": [{
+            "rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{MOD}:{name}"}],
+            "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
+
+
 def main():
     textures()
     models()
@@ -621,6 +720,9 @@ def main():
     parts()
     helm()
     part_blocks()
+    balloon_t2()
+    pontoon_tiers()
+    wing_tiers()
     print(f"{NAME}: 2 textures, block model (13 elements), item model, blockstate, loot table, 3 tags; {len(PARTS)} part icons and item models; the helm: 2 textures, model, blockstate, loot table; {len(PART_BLOCKS)} part blocks")
 
 

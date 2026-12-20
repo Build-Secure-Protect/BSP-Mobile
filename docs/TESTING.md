@@ -1311,3 +1311,174 @@ In game:
 - [ ] One Firebox feeding one engine at full throttle with no tank: the engine runs steadily, with no OUT flicker on the HUD.
 - [ ] With Create: an OUT coupling turning a shaft into an IN coupling on the same construct: the bus falls.
 - [ ] With Create: an OUT coupling turning a machine; save, quit and reload: the machine keeps turning without a stutter.
+
+## 2026-12-05: MB-40a, the Rudder T1 (D240 to D248)
+
+Headless: 147 required GameTests pass twice (the second run on a fresh test world), as the test server counts them. The optional driving test fails as always, because the physics does not run on the test server. The new tests, in `RudderGameTests`:
+- In the maths: a tail rudder at full swing flying at 20 blocks a second turns the construct by 16 kN on its arm, the way A or D asks. One ahead of the centre of mass turns the same way, and flying backward the other way. It does nothing at standstill, at the centre of mass or beside it, or under water. Its push scales with the swing, the square of the speed, the air's density and its health. It fades as the construct turns its way, stops at its limit, and never pushes against the turn. Its throttle is its swing.
+- The swing: side to side in five ticks, back to the centre on release, at once with no swing time. It is sent on a change of a tenth or on coming to rest, never sooner than five ticks apart. The helm's command carries it.
+- The grown rules: three up by two deep is one rudder, numbered from the bottom of the trailing edge. A flat rudder, or one facing the other way, never joins. The hinge line caps at three and the depth at two, and a flat rudder's hinge line runs from the left.
+- A box of two is one part, at its middle, held by its bottom tile, lifting nothing. Its table row shows its swing while live, and its card and recipe exist.
+- An entity test: the swing reaches the controller's block entity and its update tag.
+
+Also B240: the two renamed-block tests (wing and pontoon) wait for the block to change, as the fresh-world run showed they must.
+
+**Not run in a client:** the look, the placement, the force in flight, the table row and the card.
+
+In game (a construct with a helm, some lift and thrust: `/mobile paste test_jet` or `test_airship`):
+- [ ] Place a rudder: it stands upright, its hinge bar on the side nearest you. Place one sneaking: it lies flat. Three stacked and two deep join into one (F3 shows `along` and `across` changing).
+- [ ] Hover the item: the card shows Side force 16 kN a tile at 20 blocks/s and Swing 25 degrees, and the sizes up to 3 × 2.
+- [ ] Build two or three rudders well behind the centre of mass, make the construct live and fly forward fast. Hold A: it turns noticeably faster than the same construct without the rudders. The faster it flies, the bigger the difference.
+- [ ] Standing still, A and D turn the construct exactly as before (the rudder adds nothing).
+- [ ] Fly backward (S) and hold A: the rudders now turn it the other way, so the turn is slower than going forward.
+- [ ] On water with the rudders under the surface, they add nothing.
+- [ ] The HELM tab's parts table lists "Rudder 1", its output moving with A and D while live, 0 when parked.
+- [ ] Craft one: a Mobile Wing between two iron ingots with a piston under it makes one Rudder.
+
+## 2026-12-05: MB-40b, the Elevator T1 (D249 to D256)
+
+Headless: 151 required GameTests pass twice; the optional driving test fails as always. The rudder's tests still pass after the rudder became one job of a shared surface block (`SurfaceBlock`, with one block-entity type, `mobile_control_surface`, for every surface). The new tests, in `ElevatorGameTests`:
+- In the maths: a tail elevator at full swing flying at 20 blocks a second pitches the nose by 16 kN on its arm, pushing the tail down for nose-up and turning nothing about up. A canard pitches the same way, and flying backward the other way. It does nothing at standstill, at or beside the centre of mass, or under water. It fades as the nose pitches its way and never holds it back. Its throttle is its swing.
+- The keys: with wings and no lifter for the helm, space nose-up and V (or sprint and space) nose-down, centre with nothing held. Without wings, or with a balloon for the helm, the elevators stay at the centre. A balloon on a dye channel, or a burst one, does not count as a lifter.
+- The world: it lies flat by default. Three across by two deep is one elevator; an upright one, or a rudder, never joins it. A box of two is one part at its middle, held by its left tile, with its row, its card (pitching force) and its recipe.
+- Each surface gets its own swing: the rudder the yaw, the elevator the pitch.
+
+**Not run in a client:** the look, placing it, the pitch in flight, the row and the card.
+
+In game (a winged construct with no balloon or lift jet for the helm, such as `test_jet` if it has none; check the HELM tab):
+- [ ] Place an elevator: it lies flat, its hinge bar (lighter than the rudder's) on the side nearest you. Sneak to stand one upright. Three side by side and two deep join.
+- [ ] Hover the item: the card shows Pitching force 16 kN a tile at 20 blocks/s and Swing 25 degrees.
+- [ ] Put elevators well behind the centre of mass, fly fast and hold space: the nose comes up faster than without them; V brings it down faster. Standing still, space and V pitch exactly as before.
+- [ ] Let go: the nose levels as before.
+- [ ] On a construct with a balloon for the helm, space still climbs, and the parts table shows the elevators at 0.
+- [ ] The parts table lists "Elevator 1" with its swing while live.
+- [ ] Craft one: a Mobile Wing between two iron ingots with a piston above it makes one Elevator.
+
+## 2026-12-05: MB-40c, the Aileron T1 (D257 to D263)
+
+Headless: 155 required GameTests pass twice; the optional driving test fails as always. The new tests, in `AileronGameTests`:
+- In the maths: for A, either side's aileron banks the construct left; the left one pushes down. A pair rolls twice as hard with no net lift and no turn. It does nothing on the centre line or at standstill, turns the other way flying backward, and does nothing under water. It fades as the construct rolls its way, stops at its limit, and never holds the roll back. Its throttle is its swing.
+- The gyroscope: with A or D held and a working aileron aboard, it gives way about the roll axis within the 30-degree limit, and holds a 40-degree bank back to 30. Released, without ailerons, or with them broken, it levels as before. The command carries the swing and the config's limit.
+- The world: it lies flat; three side by side are one part, held by the west tile; its row, its card (rolling force) and a recipe making two.
+- The sync: facing north, the west aileron's swing is sent negative for A and the east one's positive.
+
+**Not run in a client:** the look, placing it, the bank in flight, the row and the card.
+
+In game (a winged construct; `test_jet` with an aileron at each wing tip):
+- [ ] Place an aileron: it lies flat, with a banded hinge bar. Sneak to stand one upright. Three side by side join.
+- [ ] Hover the item: the card shows Rolling force 16 kN a tile at 20 blocks/s and Swing 25 degrees. Craft one: you get two.
+- [ ] Fly fast and hold A: the left wing dips and the construct banks left, no further than about 30 degrees, and turns more tightly than without ailerons. D does the same to the right.
+- [ ] Let go: the construct levels as before.
+- [ ] Standing still, A and D only turn the construct as before; it does not bank.
+- [ ] With a single aileron on the centre line, nothing banks.
+- [ ] The parts table lists "Aileron 1" and "Aileron 2" with their swing while live.
+
+## 2026-12-06: MB-40d, the Flap T1 (D264 to D270)
+
+Headless: 158 required GameTests pass twice; the optional driving test fails as always. The new tests, in `FlapGameTests`:
+- In the maths: fully lowered at 20 blocks a second, five blocks behind, a flap gives 16 kN up and 8 kN back against the facing, and tips the nose down. Half lowered, thin air or half its health gives half the lift. It answers only its own channel, and on the helm's it stays up. It does nothing at standstill, flying backward or under water. Its throttle is how far it is lowered.
+- The lowering: from up to full in five ticks, one step a tick however often asked; it follows the channel back down, and other channels stay up. The command carries each channel's lowering and the drag share.
+- The world: it lies flat. A dye puts it on orange, a tile joining it takes orange, and the channel is saved. A rudder takes no dye. Two tiles are one part on orange, held by the west tile, and not a lifter for the helm. It has its row (lowering and channel), its card (lift, drag, 40 degrees) and its recipe, and its lowering reaches its block entity.
+
+**Not run in a client:** the look (the hinge's colour), placing and dyeing it, the wrench's channel row on a flap, and the lift and drag in flight.
+
+In game:
+- [ ] Place a flap: it lies flat, its hinge bar white. Use an orange dye on it: the hinge turns orange, and a flap tile placed beside it turns orange too. Use the wrench on it: the CHANNEL row shows orange and can change it.
+- [ ] Hover the item: the card shows Lift 16 and Drag 8 kN a tile at 20 blocks/s, and Swing 40 degrees.
+- [ ] On a winged construct with flaps on orange and an orange throttle: with the throttle at 0, flight is as before. Raise the throttle while flying: the construct gets lift (it climbs, or holds height at a lower speed) and slows. Lower the throttle: back to normal.
+- [ ] The parts table lists "Flap 1" on orange, its output following the throttle while live.
+- [ ] A flap left on no channel does nothing.
+- [ ] Craft one: a Mobile Wing between two iron ingots, a piston above and redstone below, makes one Flap.
+
+## 2026-12-06: MB-40e, the Ship's Rudder (D271 to D277)
+
+Headless: 160 required GameTests pass twice; the optional driving test fails as always. The new tests, in `ShipsRudderGameTests`:
+- In the maths: wholly under at 5 blocks a second, a tile five blocks aft turns the construct by 25 kN on its arm, the way A or D asks. Half under gives half; out of the water, nothing. The water does not thin with height. It does nothing standing still and turns the other way astern. It fades as the construct turns and stops at its limit. Its throttle is its swing.
+- The world: three tiles stack into one from the bottom up, and a fourth starts another; tiles facing different ways never stack. Each tile is its own part, with its own force, following the helm. The rudder has one table row, its card (25 kN a tile, one to three tall) and its recipe, and each tile gets the swing.
+
+**Not run in a client:** the look (board, post and tiller), placing it, and the steering on water.
+
+In game (a boat: a hull on pontoons with a Marine Propeller and a helm):
+- [ ] Place a Ship's Rudder at the stern, its trailing edge aft: it stands as a board on a post; stack two more under or over it. The top tile shows the tiller.
+- [ ] Hover the item: the card shows Side force in water, 25 kN a tile at 5 blocks/s, and Swing 25 degrees. Craft one from three spruce planks beside an iron, a copper and an iron ingot.
+- [ ] Under way with the rudder in the water, hold A: the boat turns noticeably faster than without it, more the faster it goes. Standing still, the turn is as before.
+- [ ] With the rudder lifted out of the water (on a dry dock, or a rudder placed too high), it adds nothing.
+- [ ] Going astern (S), A turns the boat the other way through the rudder.
+- [ ] The parts table lists "Ship's rudder 1" with its swing while live.
+
+
+## 2026-12-06: MB-40f, the Balloon T2 (D360 to D363; Stream L's tier rules D278 and D279)
+
+Headless: 162 required GameTests pass twice; the optional driving test fails as always. The new tests, in `BalloonT2GameTests`:
+- The world: five T2 tiles in a row make an envelope of four and one of one, and a T1 beside them stays alone; a 4 by 4 layer is one envelope. A dye on one T2 tile puts its whole envelope on orange, but not the T1 next to it. A holed T2 tile goes slack and fills again when mended.
+- The maths and screens: each T2 tile lifts 300 kN and the T1 200 kN, all counted as balloons; a T2 tile has a balloon block entity; its full health is 35 against the T1's 28; its card says T2, 300 kN a tile, up to 4 by 4 by 4; one T1 balloon ringed by four iron and four copper ingots makes one T2.
+
+**Not run in a client:** the look (silver with coloured bands), placing it, and flight with it.
+
+In game:
+- [ ] Place a few Mobile Balloon T2 tiles side by side: they show silver with two bands round the sides, violet (the helm's colour). Use a dye on one: the bands of the whole envelope turn that colour.
+- [ ] Place a T1 balloon against a T2: they stay separate envelopes (the T1 keeps its own colour).
+- [ ] Hover the item: the card says T2, Lift 300 kN a tile, sizes up to 4 by 4 by 4. Craft one from a Mobile Balloon ringed by four iron ingots (sides) and four copper ingots (corners).
+- [ ] On a construct, swap T1 balloons for the same number of T2s: it lifts more (the HELM tab's lift figure rises by half).
+- [ ] Hole a T2 tile (damage it below half): it goes slack and hisses like the T1.
+
+## 2026-12-06: MB-40g, the Rigid Cell T2 and T3 (D364 to D368)
+
+Headless: 164 required GameTests pass twice; the optional driving test fails as always. The new tests, in `RigidCellGameTests`:
+- The world: a T2 envelope stops at four long and a T3 at five; a T2 cell never joins a T3 cell or a Balloon T2. A dye on one cell puts its whole envelope on orange and nothing else. Above half its health a cell stays whole; below half it pops, once, with the balloon's pop for its players, and the block stays; mended above half it fills again, still in its envelope. It has no slack state.
+- The maths and screens: a T2 cell lifts 300 kN and a T3 450 kN, counted with the balloons; full health 50 and 62.5. With health taken, a scraped cell (60 % left) still gives full lift, a holed one (44 %) none, while a balloon at half gives half. Each envelope of cells has its own Rigid cell row; a card per tier (300 kN up to 4, 450 kN up to 5); both recipes.
+
+**Not run in a client:** the look (the lattice cut-out, the cell inside, the bands' colour, the popped frame), placing it, the pop's sound and shreds, flight.
+
+In game:
+- [ ] Place a few Mobile Rigid Cells side by side: an iron lattice with a silver cell inside and violet bands; the gaps see through to the cell. Use a dye on one: the whole envelope's bands change colour. A Rigid Cell T3's lattice is darker.
+- [ ] A T2 next to a T3 or a balloon stays a separate envelope.
+- [ ] Hover each item: the card says T2 (or T3), Lift 300 (or 450) kN a tile, sizes up to 4 (or 5). Craft a Rigid Cell from a Balloon T2, iron bars and iron ingots; a T3 from a Rigid Cell and eight Tetrium ingots.
+- [ ] On a construct, scrape a cell (damage it a little): its lift stays full (the HELM tab's lift figure does not drop). Damage it below half: it pops with the balloon's sound and shreds, only the frame shows, the lift figure drops by its share. Mend it with the Repair Wrench above half: the cell shows again and the lift returns.
+- [ ] Keep damaging a popped cell: the frame breaks at no health.
+- [ ] The HELM tab's parts table lists "Rigid cell 1" apart from the balloons.
+
+## 2026-12-07: MB-40h, the Pontoon T2 and T3 (D369 to D372)
+
+Headless: 166 required GameTests pass twice; the optional driving test fails as always. The new tests, in `PontoonTierGameTests`:
+- The world: a T2 hull stops at four long and a T3 at five, and a T1 between them stays alone. A T2 hull takes the look most of its tiles had, the wrench switches the whole hull, and every tier is a cask when placed.
+- The maths and screens: wholly under, a T2 tile floats 90 kN, a T3 120 kN, the T1 60 kN, all counted as pontoons; full health 50, 62.5 and 75; each hull has a Pontoon row; a card per tier (90 kN up to 4, 120 kN up to 5); both recipes.
+
+**Not run in a client:** the looks, placing them, floating on water.
+
+In game:
+- [ ] Place Mobile Pontoon T2 and T3 tiles: light steel with red-oxide bands, dark steel with black bands. A T2 against a T3 or a T1 stays a separate hull.
+- [ ] Hover each item: the card says T2 (or T3), Buoyancy 90 (or 120) kN a tile, sizes up to 4 (or 5). Craft a T2 from a Mobile Pontoon, iron and copper ingots; a T3 from a T2 and eight Tetrium ingots.
+- [ ] Use the wrench's LOOK on a hull: the whole hull switches between Cask and Sponson (the stand-in looks the same for both until the design's models).
+- [ ] Float a hull on T2 pontoons and the same hull on as many T1s: it rides higher on the T2s.
+
+## 2026-12-07: MB-40i, the Wing T2 to T4 (D373 to D378)
+
+Headless: 168 required GameTests pass twice; the optional driving test fails as always. The new tests, in `WingTierGameTests`:
+- The world: a T2 wing stops at four long, a T3 at five, a T4 at six, and a T1 between them stays alone; a flat T2 wing is 4 by 4 and one thick; a T3 fin stands up to five tall and lifts across its plane.
+- What the engine is given: a T1 tile 100 lift and 20 drag, a T2 150 and 30, a T4 250 and 50, all with the 6 degree camber; a T3 fin 200 and 40 across its plane with no camber. Every tier counts as a wing aboard and has a Wing row; health 62.5, 75, 87.5; a card per tier; the three recipes.
+
+**Not run in a client or on a real construct:** the hand-over to Valkyrien Skies now goes tile by tile with each tile's figures, for the T1 wings too (same figures as before). It runs only on an assembled construct, so headless it is not exercised: check that a T1-winged construct still flies as before. Also the looks, placing, and flight with higher tiers.
+
+In game:
+- [ ] A construct with T1 wings flies as it did before this change (same take-off speed and climb).
+- [ ] Place Mobile Wing T2, T3 and T4 tiles: aluminium with a rivet row, yellow, white with a teal stripe; each with an amber (T4 teal) leading edge. Sneak-place one: it stands as a fin. A T2 beside a T3 or a T1 stays a separate wing.
+- [ ] Hover each item: the card says the tier, lift 150 / 200 / 250 and drag 30 / 40 / 50 a tile, sizes up to 4 / 5 / 6.
+- [ ] Swap a construct's T1 wings for the same number of T2s: it takes off at a lower speed and climbs harder.
+- [ ] Craft each: a T1 with iron and copper makes a T2; a T2 with eight Tetrium a T3; a T3 with eight Magnatite a T4.
+
+## 2026-12-07: MB-40j, the control surfaces T2 to T4 (D379 to D382)
+
+Headless: 170 required GameTests pass twice; the optional driving test fails as always. The new tests, in `SurfaceTierGameTests`:
+- The world: a Rudder T2 stands up to four tall, an Elevator T3 lies up to five long, an Aileron T4 up to six and a Flap T2 up to four; a T4 is still at most two deep; a T1 beside a T2 or T3 of its job stays alone; every tier keeps its job and its T1's stance.
+- The maths and screens: a single tile pushes 60 (Rudder T2), 80 (Elevator T3), 100 (Flap T4) and 60 (Aileron T2) at full swing per (block a second) squared; each has its job's row; health 62.5, 75, 87.5 for all twelve; a card per tier (24, 32, 40 kN at 20 blocks a second, a flap's drag half its lift, sizes up to 4, 5, 6 by two); the twelve recipes.
+
+**Not run in a client:** the looks, placing, and flying with higher-tier surfaces.
+
+In game:
+- [ ] Place a Rudder, Elevator, Aileron and Flap of each tier: each job's hinge bar on an aluminium (T2), yellow (T3) or white with teal stripe (T4) plate. A rudder stands; the others lie flat; sneaking gives the other stance.
+- [ ] A row of six Aileron T4 tiles joins as one; a seventh starts a new one. A T2 beside a T1 or T3 stays separate.
+- [ ] Dye a Flap T3: its hinge takes the dye's colour, and the throttle on that channel lowers it.
+- [ ] Hover each item: the card says the tier, 24 / 32 / 40 kN a tile (a flap's drag 12 / 16 / 20), the 25 degree swing (a flap's 40), sizes up to 4 / 5 / 6.
+- [ ] Swap a winged construct's T1 rudder for the same size of Rudder T4: it turns harder at the same speed. Same for the elevator (pitch) and ailerons (bank rate; the bank limit stays 30 degrees).
+- [ ] Craft each: a T1 surface with iron and copper makes a T2; a T2 with eight Tetrium a T3; a T3 with eight Magnatite a T4.

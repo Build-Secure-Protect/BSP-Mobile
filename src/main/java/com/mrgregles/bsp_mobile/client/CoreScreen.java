@@ -786,7 +786,7 @@ public class CoreScreen extends Screen {
         drawNote(g, x, ky);
     }
 
-    private static final String[] KINDS = {"engine", "jet", "wing", "balloon", "pontoon", "propeller", "paddlewheel", "marine", "rotor"};
+    private static final String[] KINDS = {"engine", "jet", "wing", "balloon", "pontoon", "propeller", "paddlewheel", "marine", "rotor", "rudder", "elevator", "aileron", "flap", "ships_rudder", "rigid_cell"};
 
     /**
      * The pre-flight check (MB-19d, C3, DS48 Look B): a 260-wide panel in the middle over the dimmed screen, every

@@ -66,6 +66,25 @@ public final class MobileConfig {
     public static final ForgeConfigSpec.DoubleValue PARTS_BUILT_JET_T4_THRUST, FUEL_BUILT_JET_T4_RATE;
     // the Lift Fan T4 (MB-30f, D227)
     public static final ForgeConfigSpec.DoubleValue PARTS_LIFT_FAN_T4_THRUST;
+    /** The control surfaces (MB-40a, D240 to D246). */
+    public static final ForgeConfigSpec.DoubleValue PARTS_RUDDER_FORCE, SURFACE_DEFLECTION, SURFACE_SWING_SECONDS;
+    /** The elevator (MB-40b, D254) and the aileron (MB-40c, D261). */
+    public static final ForgeConfigSpec.DoubleValue PARTS_ELEVATOR_FORCE, PARTS_AILERON_FORCE, AILERON_BANK;
+    /** The flap (MB-40d, D266, D268). */
+    public static final ForgeConfigSpec.DoubleValue PARTS_FLAP_LIFT, PARTS_FLAP_DRAG, FLAP_DEFLECTION;
+    public static final ForgeConfigSpec.DoubleValue PARTS_RUDDER_T2_FORCE, PARTS_RUDDER_T3_FORCE, PARTS_RUDDER_T4_FORCE, PARTS_ELEVATOR_T2_FORCE,
+            PARTS_ELEVATOR_T3_FORCE, PARTS_ELEVATOR_T4_FORCE, PARTS_AILERON_T2_FORCE, PARTS_AILERON_T3_FORCE, PARTS_AILERON_T4_FORCE,
+            PARTS_FLAP_T2_LIFT, PARTS_FLAP_T3_LIFT, PARTS_FLAP_T4_LIFT;
+    /** The Balloon T2 (MB-40f, D360). */
+    public static final ForgeConfigSpec.DoubleValue PARTS_BALLOON_T2_LIFT;
+    /** The Rigid Cell T2 and T3 (MB-40g, D365). */
+    public static final ForgeConfigSpec.DoubleValue PARTS_RIGID_CELL_T2_LIFT, PARTS_RIGID_CELL_T3_LIFT;
+    /** The Pontoon T2 and T3 (MB-40h, D369). */
+    public static final ForgeConfigSpec.DoubleValue PARTS_PONTOON_T2_LIFT, PARTS_PONTOON_T3_LIFT;
+    /** The Wing T2 to T4 (MB-40i, D373). */
+    public static final ForgeConfigSpec.DoubleValue PARTS_WING_T2_LIFT, PARTS_WING_T3_LIFT, PARTS_WING_T4_LIFT, PARTS_WING_T2_DRAG, PARTS_WING_T3_DRAG, PARTS_WING_T4_DRAG;
+    /** The Ship's Rudder (MB-40e, D274). */
+    public static final ForgeConfigSpec.DoubleValue PARTS_SHIPS_RUDDER_FORCE;
 
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
@@ -247,6 +266,57 @@ public final class MobileConfig {
         PARTS_WHEEL_DRIVE = b.comment("A Mobile Wheel's drive at full throttle, kilonewtons (a hub motor: no fuel).").defineInRange("wheelDrive", 20.0, 0.0, 100000.0);
         PARTS_TRACK_DRIVE = b.comment("A Mobile Track's drive at full throttle, kilonewtons.").defineInRange("trackDrive", 30.0, 0.0, 100000.0);
         PARTS_WING_CAMBER = b.comment("A Mobile Wing's camber, degrees: the angle of attack it lifts at when flown level.").defineInRange("wingCamber", 6.0, -45.0, 45.0);
+        // the control surfaces (MB-40a, D240 to D246)
+        PARTS_RUDDER_FORCE = b.comment("A Rudder T1 tile's side force at full swing, newtons for each (block a second) squared of airspeed at sea level",
+                "(40: 16 kN a tile at 20 blocks a second); it thins with the air.").defineInRange("rudderForce", 40.0, 0.0, 1000000.0);
+        SURFACE_DEFLECTION = b.comment("How far a control surface swings at full A or D, degrees.").defineInRange("surfaceDeflection", 25.0, 1.0, 60.0);
+        PARTS_ELEVATOR_FORCE = b.comment("An Elevator T1 tile's up-and-down force at full swing, newtons for each (block a second) squared of airspeed at",
+                "sea level (40: 16 kN a tile at 20 blocks a second); it thins with the air.").defineInRange("elevatorForce", 40.0, 0.0, 1000000.0);
+        PARTS_AILERON_FORCE = b.comment("An Aileron T1 tile's up-and-down force at full swing, newtons for each (block a second) squared of airspeed at",
+                "sea level (40: 16 kN a tile at 20 blocks a second); it thins with the air.").defineInRange("aileronForce", 40.0, 0.0, 1000000.0);
+        AILERON_BANK = b.comment("How far the core's gyroscope lets ailerons bank a construct while A or D is held, degrees; released, it levels it.")
+                .defineInRange("aileronBank", 30.0, 0.0, 90.0);
+        PARTS_FLAP_LIFT = b.comment("A Flap T1 tile's lift fully lowered, newtons for each (block a second) squared of airspeed at sea level",
+                "(40: 16 kN a tile at 20 blocks a second); less as it is raised, and it thins with the air.").defineInRange("flapLift", 40.0, 0.0, 1000000.0);
+        PARTS_FLAP_DRAG = b.comment("A Flap T1 tile's drag fully lowered, newtons for each (block a second) squared of airspeed at sea level (20: 8 kN a tile",
+                "at 20 blocks a second).").defineInRange("flapDrag", 20.0, 0.0, 1000000.0);
+        FLAP_DEFLECTION = b.comment("How far a flap lowers at its channel's full value, degrees (its look).").defineInRange("flapDeflection", 40.0, 1.0, 90.0);
+        PARTS_SHIPS_RUDDER_FORCE = b.comment("A Ship's Rudder tile's side force at full swing wholly under water, newtons for each (block a second) squared",
+                "of speed through the water (1000: 25 kN a tile at 5 blocks a second); less as it rises out.").defineInRange("shipsRudderForce", 1000.0, 0.0, 1.0E7);
+        PARTS_BALLOON_T2_LIFT = b.comment("One Mobile Balloon T2 tile's lift at sea level, kilonewtons; it thins with the air higher up.")
+                .defineInRange("balloonT2Lift", 300.0, 0.0, 1000000.0);
+        PARTS_RIGID_CELL_T2_LIFT = b.comment("One Mobile Rigid Cell (T2) tile's lift at sea level while whole, kilonewtons; nothing once holed (below half its health).")
+                .defineInRange("rigidCellT2Lift", 300.0, 0.0, 1000000.0);
+        PARTS_RIGID_CELL_T3_LIFT = b.comment("One Mobile Rigid Cell T3 tile's lift at sea level while whole, kilonewtons; nothing once holed.")
+                .defineInRange("rigidCellT3Lift", 450.0, 0.0, 1000000.0);
+        PARTS_PONTOON_T2_LIFT = b.comment("One Mobile Pontoon T2 tile's lift when it lies wholly under water, kilonewtons, less as it rises out.")
+                .defineInRange("pontoonT2Lift", 90.0, 0.0, 1000000.0);
+        PARTS_PONTOON_T3_LIFT = b.comment("One Mobile Pontoon T3 tile's lift when it lies wholly under water, kilonewtons, less as it rises out.")
+                .defineInRange("pontoonT3Lift", 120.0, 0.0, 1000000.0);
+        PARTS_WING_T2_LIFT = b.comment("A Mobile Wing T2 tile's lift power (the engine's aerodynamics).").defineInRange("wingT2Lift", 150.0, 0.0, 100000.0);
+        PARTS_WING_T3_LIFT = b.comment("A Mobile Wing T3 tile's lift power.").defineInRange("wingT3Lift", 200.0, 0.0, 100000.0);
+        PARTS_WING_T4_LIFT = b.comment("A Mobile Wing T4 tile's lift power.").defineInRange("wingT4Lift", 250.0, 0.0, 100000.0);
+        PARTS_WING_T2_DRAG = b.comment("A Mobile Wing T2 tile's drag power.").defineInRange("wingT2Drag", 30.0, 0.0, 100000.0);
+        PARTS_WING_T3_DRAG = b.comment("A Mobile Wing T3 tile's drag power.").defineInRange("wingT3Drag", 40.0, 0.0, 100000.0);
+        PARTS_WING_T4_DRAG = b.comment("A Mobile Wing T4 tile's drag power.").defineInRange("wingT4Drag", 50.0, 0.0, 100000.0);
+        // the control surfaces T2 to T4 (MB-40j, D379): half the T1's force again a tier
+        PARTS_RUDDER_T2_FORCE = b.comment("A Rudder T2 tile's side force at full swing, newtons for each (block a second) squared of airspeed at sea level (60: 24 kN",
+                "a tile at 20 blocks a second).").defineInRange("rudderT2Force", 60.0, 0.0, 1000000.0);
+        PARTS_RUDDER_T3_FORCE = b.comment("A Rudder T3 tile's side force at full swing (80: 32 kN a tile at 20 blocks a second).").defineInRange("rudderT3Force", 80.0, 0.0, 1000000.0);
+        PARTS_RUDDER_T4_FORCE = b.comment("A Rudder T4 tile's side force at full swing (100: 40 kN a tile at 20 blocks a second).").defineInRange("rudderT4Force", 100.0, 0.0, 1000000.0);
+        PARTS_ELEVATOR_T2_FORCE = b.comment("An Elevator T2 tile's up-and-down force at full swing, as the T1's (60: 24 kN a tile at 20 blocks a second).")
+                .defineInRange("elevatorT2Force", 60.0, 0.0, 1000000.0);
+        PARTS_ELEVATOR_T3_FORCE = b.comment("An Elevator T3 tile's up-and-down force at full swing (80).").defineInRange("elevatorT3Force", 80.0, 0.0, 1000000.0);
+        PARTS_ELEVATOR_T4_FORCE = b.comment("An Elevator T4 tile's up-and-down force at full swing (100).").defineInRange("elevatorT4Force", 100.0, 0.0, 1000000.0);
+        PARTS_AILERON_T2_FORCE = b.comment("An Aileron T2 tile's up-and-down force at full swing, as the T1's (60: 24 kN a tile at 20 blocks a second).")
+                .defineInRange("aileronT2Force", 60.0, 0.0, 1000000.0);
+        PARTS_AILERON_T3_FORCE = b.comment("An Aileron T3 tile's up-and-down force at full swing (80).").defineInRange("aileronT3Force", 80.0, 0.0, 1000000.0);
+        PARTS_AILERON_T4_FORCE = b.comment("An Aileron T4 tile's up-and-down force at full swing (100).").defineInRange("aileronT4Force", 100.0, 0.0, 1000000.0);
+        PARTS_FLAP_T2_LIFT = b.comment("A Flap T2 tile's lift fully lowered, as the T1's (60: 24 kN a tile at 20 blocks a second); its drag keeps the T1's share",
+                "of its lift (flapDrag over flapLift).").defineInRange("flapT2Lift", 60.0, 0.0, 1000000.0);
+        PARTS_FLAP_T3_LIFT = b.comment("A Flap T3 tile's lift fully lowered (80).").defineInRange("flapT3Lift", 80.0, 0.0, 1000000.0);
+        PARTS_FLAP_T4_LIFT = b.comment("A Flap T4 tile's lift fully lowered (100).").defineInRange("flapT4Lift", 100.0, 0.0, 1000000.0);
+        SURFACE_SWING_SECONDS = b.comment("How long a control surface takes to swing from one side to the other, seconds.").defineInRange("surfaceSwingSeconds", 0.25, 0.0, 10.0);
         b.pop();
         SPEC = b.build();
     }
@@ -434,6 +504,39 @@ public final class MobileConfig {
     public static double partsBalloonLift() { return doubleOr(PARTS_BALLOON_LIFT, 200.0); }
     public static double partsWingLift() { return doubleOr(PARTS_WING_LIFT, 100.0); }
     public static double partsWingDrag() { return doubleOr(PARTS_WING_DRAG, 20.0); }
+    public static double partsRudderForce() { return doubleOr(PARTS_RUDDER_FORCE, 40.0); }
+    public static double partsAileronForce() { return doubleOr(PARTS_AILERON_FORCE, 40.0); }
+    public static double aileronBank() { return doubleOr(AILERON_BANK, 30.0); }
+    public static double partsFlapLift() { return doubleOr(PARTS_FLAP_LIFT, 40.0); }
+    public static double partsFlapDrag() { return doubleOr(PARTS_FLAP_DRAG, 20.0); }
+    public static double flapDeflection() { return doubleOr(FLAP_DEFLECTION, 40.0); }
+    public static double partsShipsRudderForce() { return doubleOr(PARTS_SHIPS_RUDDER_FORCE, 1000.0); }
+    public static double partsElevatorForce() { return doubleOr(PARTS_ELEVATOR_FORCE, 40.0); }
+    public static double surfaceDeflection() { return doubleOr(SURFACE_DEFLECTION, 25.0); }
+    public static double surfaceSwingSeconds() { return doubleOr(SURFACE_SWING_SECONDS, 0.25); }
+    public static double partsBalloonT2Lift() { return doubleOr(PARTS_BALLOON_T2_LIFT, 300.0); }
+    public static double partsRigidCellT2Lift() { return doubleOr(PARTS_RIGID_CELL_T2_LIFT, 300.0); }
+    public static double partsRigidCellT3Lift() { return doubleOr(PARTS_RIGID_CELL_T3_LIFT, 450.0); }
+    public static double partsPontoonT2Lift() { return doubleOr(PARTS_PONTOON_T2_LIFT, 90.0); }
+    public static double partsPontoonT3Lift() { return doubleOr(PARTS_PONTOON_T3_LIFT, 120.0); }
+    public static double partsWingT2Lift() { return doubleOr(PARTS_WING_T2_LIFT, 150.0); }
+    public static double partsWingT3Lift() { return doubleOr(PARTS_WING_T3_LIFT, 200.0); }
+    public static double partsWingT4Lift() { return doubleOr(PARTS_WING_T4_LIFT, 250.0); }
+    public static double partsWingT2Drag() { return doubleOr(PARTS_WING_T2_DRAG, 30.0); }
+    public static double partsWingT3Drag() { return doubleOr(PARTS_WING_T3_DRAG, 40.0); }
+    public static double partsWingT4Drag() { return doubleOr(PARTS_WING_T4_DRAG, 50.0); }
+    public static double partsRudderT2Force() { return doubleOr(PARTS_RUDDER_T2_FORCE, 60.0); }
+    public static double partsRudderT3Force() { return doubleOr(PARTS_RUDDER_T3_FORCE, 80.0); }
+    public static double partsRudderT4Force() { return doubleOr(PARTS_RUDDER_T4_FORCE, 100.0); }
+    public static double partsElevatorT2Force() { return doubleOr(PARTS_ELEVATOR_T2_FORCE, 60.0); }
+    public static double partsElevatorT3Force() { return doubleOr(PARTS_ELEVATOR_T3_FORCE, 80.0); }
+    public static double partsElevatorT4Force() { return doubleOr(PARTS_ELEVATOR_T4_FORCE, 100.0); }
+    public static double partsAileronT2Force() { return doubleOr(PARTS_AILERON_T2_FORCE, 60.0); }
+    public static double partsAileronT3Force() { return doubleOr(PARTS_AILERON_T3_FORCE, 80.0); }
+    public static double partsAileronT4Force() { return doubleOr(PARTS_AILERON_T4_FORCE, 100.0); }
+    public static double partsFlapT2Lift() { return doubleOr(PARTS_FLAP_T2_LIFT, 60.0); }
+    public static double partsFlapT3Lift() { return doubleOr(PARTS_FLAP_T3_LIFT, 80.0); }
+    public static double partsFlapT4Lift() { return doubleOr(PARTS_FLAP_T4_LIFT, 100.0); }
 
     private static boolean boolOr(ForgeConfigSpec.BooleanValue v, boolean dflt) {
         try {

@@ -545,6 +545,44 @@ public final class ValkyrienSkiesBridge {
         }
     }
 
+    /**
+     * A wing tile as the engine is given it (MB-40i): the way it lifts in its construct's frame, its lift and drag powers
+     * and its camber (radians). Plain values; the bridge makes the engine's own wing of it.
+     */
+    public record WingSpec(Direction normal, double lift, double drag, double camber) {}
+
+    /** As above, each wing with its own figures (MB-40i: a tier's lift and drag). */
+    public static boolean setWings(ServerLevel level, long id, java.util.Map<BlockPos, WingSpec> wings, java.util.Collection<BlockPos> gone) {
+        if (!isPresent()) {
+            return false;
+        }
+        try {
+            LoadedServerShip ship = loadedShip(level.getServer(), id);
+            if (ship == null) {
+                return false;
+            }
+            org.valkyrienskies.core.api.ships.WingManager wm = ship.getWingManager();
+            int group = wm.getFirstWingGroupId();
+            if (group < 0) {
+                group = wm.createWingGroup(true);
+            }
+            org.valkyrienskies.core.api.ships.Wing none = new org.valkyrienskies.core.api.ships.Wing(new Vector3d(0, 1, 0), 0.0, 0.0, null, 0.0);
+            java.util.Map<WingSpec, org.valkyrienskies.core.api.ships.Wing> kinds = new java.util.HashMap<>();
+            for (BlockPos p : gone) {
+                wm.setWing(group, p.getX(), p.getY(), p.getZ(), none);
+            }
+            for (var w : wings.entrySet()) {
+                org.valkyrienskies.core.api.ships.Wing wing = kinds.computeIfAbsent(w.getValue(), k -> new org.valkyrienskies.core.api.ships.Wing(
+                        new Vector3d(k.normal().getStepX(), k.normal().getStepY(), k.normal().getStepZ()), k.lift(), k.drag(), null, k.camber()));
+                wm.setWing(group, w.getKey().getX(), w.getKey().getY(), w.getKey().getZ(), wing);
+            }
+            return true;
+        } catch (LinkageError | RuntimeException e) {
+            BSPMobile.LOGGER.error("BSP-Mobile: Valkyrien Skies refused the wings of construct {}", id, e);
+            return false;
+        }
+    }
+
     /** As above with a camber (radians): the angle of attack at which a level wing lifts (MB-15c). */
     public static boolean setWings(ServerLevel level, long id, java.util.Collection<BlockPos> wings, java.util.Collection<BlockPos> gone, double lift, double drag,
                                    double camber) {

@@ -1,0 +1,190 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "bsp_mobile:block/mobile_rigid_cell_t2_frame",
+    "frame": "bsp_mobile:block/mobile_rigid_cell_t2_frame",
+    "cell": "bsp_mobile:block/mobile_balloon_t2",
+    "band": "bsp_mobile:block/mobile_part_band"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        1,
+        1
+      ],
+      "to": [
+        15,
+        15,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cell"
+        },
+        "south": {
+          "texture": "#cell"
+        },
+        "east": {
+          "texture": "#cell"
+        },
+        "west": {
+          "texture": "#cell"
+        },
+        "up": {
+          "texture": "#cell"
+        },
+        "down": {
+          "texture": "#cell"
+        }
+      }
+    },
+    {
+      "from": [
+        0.95,
+        3,
+        0.95
+      ],
+      "to": [
+        15.05,
+        6,
+        15.05
+      ],
+      "faces": {
+        "north": {
+          "texture": "#band",
+          "uv": [
+            0,
+            6,
+            16,
+            10
+          ],
+          "tintindex": 0
+        },
+        "south": {
+          "texture": "#band",
+          "uv": [
+            0,
+            6,
+            16,
+            10
+          ],
+          "tintindex": 0
+        },
+        "east": {
+          "texture": "#band",
+          "uv": [
+            0,
+            6,
+            16,
+            10
+          ],
+          "tintindex": 0
+        },
+        "west": {
+          "texture": "#band",
+          "uv": [
+            0,
+            6,
+            16,
+            10
+          ],
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "from": [
+        0.95,
+        10,
+        0.95
+      ],
+      "to": [
+        15.05,
+        13,
+        15.05
+      ],
+      "faces": {
+        "north": {
+          "texture": "#band",
+          "uv": [
+            0,
+            6,
+            16,
+            10
+          ],
+          "tintindex": 0
+        },
+        "south": {
+          "texture": "#band",
+          "uv": [
+            0,
+            6,
+            16,
+            10
+          ],
+          "tintindex": 0
+        },
+        "east": {
+          "texture": "#band",
+          "uv": [
+            0,
+            6,
+            16,
+            10
+          ],
+          "tintindex": 0
+        },
+        "west": {
+          "texture": "#band",
+          "uv": [
+            0,
+            6,
+            16,
+            10
+          ],
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#frame",
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#frame",
+          "cullface": "south"
+        },
+        "east": {
+          "texture": "#frame",
+          "cullface": "east"
+        },
+        "west": {
+          "texture": "#frame",
+          "cullface": "west"
+        },
+        "up": {
+          "texture": "#frame",
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#frame",
+          "cullface": "down"
+        }
+      }
+    }
+  ]
+}

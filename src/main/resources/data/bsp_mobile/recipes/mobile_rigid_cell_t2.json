@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IRI",
+    "RBR",
+    "IRI"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "R": {
+      "item": "minecraft:iron_bars"
+    },
+    "B": {
+      "item": "bsp_mobile:mobile_balloon_t2"
+    }
+  },
+  "result": {
+    "item": "bsp_mobile:mobile_rigid_cell_t2",
+    "count": 1
+  }
+}

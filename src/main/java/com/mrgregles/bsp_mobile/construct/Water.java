@@ -42,7 +42,7 @@ public final class Water {
         float[] out = null;
         for (int i = 0; i < parts.size(); i++) {
             Drive.Part p = parts.get(i);
-            if (p.kind() != Drive.Kind.FLOATER && p.kind() != Drive.Kind.PADDLEWHEEL && p.kind() != Drive.Kind.MARINE) {
+            if (p.kind() != Drive.Kind.FLOATER && p.kind() != Drive.Kind.PADDLEWHEEL && p.kind() != Drive.Kind.MARINE && p.kind() != Drive.Kind.RUDDER && p.kind() != Drive.Kind.ELEVATOR && p.kind() != Drive.Kind.AILERON && p.kind() != Drive.Kind.FLAP && p.kind() != Drive.Kind.SHIPS_RUDDER) {
                 continue;
             }
             if (out == null) {

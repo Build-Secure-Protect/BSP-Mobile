@@ -22,14 +22,51 @@ import java.util.List;
  * Its nose is the way its placer looked ({@code facing}). The envelope shares one dye channel, kept by its tiles'
  * block entities (a dye on any tile sets it for all of them; tiles that join take the channel most of them had).
  * {@code slack} shows while the tile is below half its health (holed).
+ * <p>
+ * The Balloon T2 (MB-40f, D360 to D363) is the same family as its own block ({@link #t2}): Stream L's tier rule (D278)
+ * gives it half the T1's lift again a tile, a cap one block longer each way and a quarter more health; tiles join only
+ * tiles of their own block, so a T1 never joins a T2.
  */
 public class BalloonBlock extends PartBlock implements EntityBlock, Grown.Tile {
     public static final BooleanProperty SLACK = BooleanProperty.create("slack");
     /** The longest side at T1 (D121). */
     public static final int CAP = 3;
+    /** The longest side at T2 (D278: one block more a tier). */
+    public static final int CAP_T2 = 4;
+    private final int tier;
 
     public BalloonBlock() {
         super(Kind.BALLOON);
+        this.tier = 1;
+        defaults();
+    }
+
+    private BalloonBlock(int tier, Properties properties) {
+        super(Kind.BALLOON, properties);
+        this.tier = tier;
+        defaults();
+    }
+
+    /** The Balloon T2: a quarter more health than the T1 (D360: 35 points against 28, hardness 1.5). */
+    public static BalloonBlock t2() {
+        return new BalloonBlock(2, Properties.of().mapColor(net.minecraft.world.level.material.MapColor.COLOR_LIGHT_GRAY).strength(1.5F, 1.0F)
+                .sound(net.minecraft.world.level.block.SoundType.WOOL));
+    }
+
+    public int tier() {
+        return tier;
+    }
+
+    /** One tile's lift at sea level, kilonewtons, by its tier (D360). */
+    public static double lift(BlockState state) {
+        if (state.getBlock() instanceof RigidCellBlock cell) {
+            return cell.liftPerTile(); // MB-40g
+        }
+        return state.getBlock() instanceof BalloonBlock b && b.tier >= 2 ? com.mrgregles.bsp_mobile.MobileConfig.partsBalloonT2Lift()
+                : com.mrgregles.bsp_mobile.MobileConfig.partsBalloonLift();
+    }
+
+    private void defaults() {
         registerDefaultState(stateDefinition.any().setValue(Grown.FACING, Direction.NORTH).setValue(Grown.ALONG, Grown.Place.SINGLE)
                 .setValue(Grown.ACROSS, Grown.Place.SINGLE).setValue(Grown.UP, Grown.Place.SINGLE).setValue(Grown.FORMED, true).setValue(SLACK, false));
     }
@@ -46,7 +83,7 @@ public class BalloonBlock extends PartBlock implements EntityBlock, Grown.Tile {
 
     @Override
     public int limit(Direction.Axis axis, Direction facing, BlockState state) {
-        return CAP;
+        return tier >= 2 ? CAP_T2 : CAP;
     }
 
     @Override

@@ -34,6 +34,11 @@ public final class PartCards {
 
     public record Card(int tier, String rule, List<Stat> stats, List<Size> sizes, String sizeUnit) {}
 
+    /** The airspeed a control surface's card quotes its force at, blocks a second (D248). */
+    public static final double CARD_SPEED = 20;
+    /** The speed through the water a ship's rudder's card quotes its force at, blocks a second (D276). */
+    public static final double WATER_SPEED = 5;
+
     private PartCards() {}
 
     /** The card for an item, or null when it is not a part with a card. */
@@ -133,15 +138,67 @@ public final class PartCards {
             double kn = MobileConfig.partsBalloonLift();
             return new Card(1, "card.rule.balloon", List.of(new Stat("card.lift", kn, "card.unit.kn_tile", kn)), sizes((Grown.Tile) b, b, kn), "card.unit.kn");
         }
+        if (b == ModBlocks.MOBILE_BALLOON_T2.get()) { // MB-40f, D363
+            double kn = MobileConfig.partsBalloonT2Lift();
+            return new Card(2, "card.rule.balloon", List.of(new Stat("card.lift", kn, "card.unit.kn_tile", kn)), sizes((Grown.Tile) b, b, kn), "card.unit.kn");
+        }
+        if (b instanceof RigidCellBlock cell) { // MB-40g, D368
+            double kn = cell.liftPerTile();
+            return new Card(cell.tier(), "card.rule.rigid_cell", List.of(new Stat("card.lift", kn, "card.unit.kn_tile", kn)), sizes(cell, b, kn), "card.unit.kn");
+        }
+        if (b instanceof PontoonBlock pontoon && pontoon.tier() >= 2) { // MB-40h, D372
+            double kn = PontoonBlock.lift(b.defaultBlockState());
+            return new Card(pontoon.tier(), "card.rule.pontoon", List.of(new Stat("card.buoyancy", kn, "card.unit.kn_tile", kn)), sizes(pontoon, b, kn), "card.unit.kn");
+        }
         if (b == ModBlocks.MOBILE_FLOATER.get()) {
             double kn = MobileConfig.partsFloaterLift();
             return new Card(1, "card.rule.pontoon", List.of(new Stat("card.buoyancy", kn, "card.unit.kn_tile", kn)), sizes((Grown.Tile) b, b, kn), "card.unit.kn");
+        }
+        if (b instanceof WingBlock wing && wing.tier() >= 2) { // MB-40i, D378
+            double lift = WingBlock.lift(b.defaultBlockState()), drag = WingBlock.drag(b.defaultBlockState());
+            return new Card(wing.tier(), "card.rule.wing", List.of(
+                    new Stat("card.lift", lift, "card.unit.power_tile", lift),
+                    new Stat("card.drag", drag, "card.unit.power_tile", drag)), sizes(wing, b, lift), "card.unit.power");
         }
         if (b == ModBlocks.MOBILE_WING.get()) {
             double lift = MobileConfig.partsWingLift(), drag = MobileConfig.partsWingDrag();
             return new Card(1, "card.rule.wing", List.of(
                     new Stat("card.lift", lift, "card.unit.power_tile", lift),
                     new Stat("card.drag", drag, "card.unit.power_tile", drag)), sizes((Grown.Tile) b, b, lift), "card.unit.power");
+        }
+        if (b instanceof ShipsRudderBlock tile) {
+            // a ship's rudder (MB-40e, D276): its side force a tile fully under at 5 blocks a second, and its swing
+            double kn = ShipsRudderBlock.forcePerTile() * WATER_SPEED * WATER_SPEED / 1000;
+            return new Card(1, "card.rule.ships_rudder", List.of(
+                    new Stat("card.water_force", kn, "card.unit.kn_tile_5", kn),
+                    new Stat("card.swing", MobileConfig.surfaceDeflection(), "card.unit.degrees", MobileConfig.surfaceDeflection())),
+                    sizes(tile, b, kn), "card.unit.kn");
+        }
+        if (b instanceof SurfaceBlock surface && surface.job() == SurfaceBlock.Job.FLAP) {
+            // a flap (MB-40d, D270): its lift and drag a tile fully lowered at 20 blocks a second, sea level, and how far it lowers
+            // its drag the T1's share of its lift at every tier (D379)
+            double t1 = MobileConfig.partsFlapLift(), share = t1 > 0 ? MobileConfig.partsFlapDrag() / t1 : 0;
+            double lift = surface.forcePerTile() * CARD_SPEED * CARD_SPEED / 1000, drag = lift * share;
+            return new Card(surface.tier(), "card.rule.flap", List.of(
+                    new Stat("card.lift", lift, "card.unit.kn_tile_20", lift),
+                    new Stat("card.drag", drag, "card.unit.kn_tile_20", lift),
+                    new Stat("card.swing", MobileConfig.flapDeflection(), "card.unit.degrees", MobileConfig.flapDeflection())),
+                    sizes((Grown.Tile) b, b, lift), "card.unit.kn");
+        }
+        if (b instanceof SurfaceBlock surface) {
+            // a control surface (MB-40a, D248; MB-40b, D256): its force a tile at full swing at 20 blocks a second, sea level, and its swing
+            double kn = surface.forcePerTile() * CARD_SPEED * CARD_SPEED / 1000;
+            String job = surface.job().name().toLowerCase(java.util.Locale.ROOT);
+            String force = switch (surface.job()) {
+                case RUDDER -> "card.side_force";
+                case ELEVATOR -> "card.pitch_force";
+                case AILERON -> "card.roll_force";
+                case FLAP -> "card.lift";
+            };
+            return new Card(surface.tier(), "card.rule." + job, List.of(
+                    new Stat(force, kn, "card.unit.kn_tile_20", kn),
+                    new Stat("card.swing", MobileConfig.surfaceDeflection(), "card.unit.degrees", MobileConfig.surfaceDeflection())),
+                    sizes((Grown.Tile) b, b, kn), "card.unit.kn");
         }
         if (b instanceof FuelTankBlock tank) {
             // T1 to T4 (MB-60g, D356): its capacity a tile against the T4's, its drums up to its tier's side

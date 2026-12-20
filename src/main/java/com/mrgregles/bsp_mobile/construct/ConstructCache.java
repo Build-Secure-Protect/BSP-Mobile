@@ -43,7 +43,7 @@ public final class ConstructCache {
     private static final Map<Long, Entry> ENTRIES = new ConcurrentHashMap<>();
     private static final Set<Long> DIRTY = ConcurrentHashMap.newKeySet();
     /** Per construct, the wings last sent to the engine and the way each lifts. */
-    private static final Map<Long, Map<BlockPos, net.minecraft.core.Direction>> WINGS = new ConcurrentHashMap<>();
+    private static final Map<Long, Map<BlockPos, ValkyrienSkiesBridge.WingSpec>> WINGS = new ConcurrentHashMap<>();
     /** How many gathers the cache has made (admin tools and tests). */
     private static long gathers;
 
@@ -127,18 +127,19 @@ public final class ConstructCache {
         }
         strength /= Math.max(1, all.length);
         // the wings go to the engine's own aerodynamics whenever they change (D52), each lifting its own way: a fin
-        // across its plane (MB-17d)
-        Map<BlockPos, net.minecraft.core.Direction> was = e == null ? Map.of() : WINGS.getOrDefault(id, Map.of());
-        Map<BlockPos, net.minecraft.core.Direction> now2 = new java.util.HashMap<>();
+        // across its plane (MB-17d); each with its tier's lift and drag (MB-40i)
+        Map<BlockPos, ValkyrienSkiesBridge.WingSpec> was = e == null ? Map.of() : WINGS.getOrDefault(id, Map.of());
+        Map<BlockPos, ValkyrienSkiesBridge.WingSpec> now2 = new java.util.HashMap<>();
+        double camber = Math.toRadians(MobileConfig.partsWingCamber());
         for (BlockPos w : aboard.parts().wingPositions()) {
-            now2.put(w, WingBlock.normal(level.getBlockState(w)));
+            now2.put(w, WingBlock.spec(level.getBlockState(w), camber));
         }
         boolean sent = e != null && e.wingsSent() && was.equals(now2);
         if (!sent) {
             List<BlockPos> gone = new ArrayList<>(was.keySet());
             gone.removeAll(now2.keySet());
             sent = now2.isEmpty() && gone.isEmpty()
-                    || ValkyrienSkiesBridge.setWings(level, id, now2, gone, MobileConfig.partsWingLift(), MobileConfig.partsWingDrag(), Math.toRadians(MobileConfig.partsWingCamber()));
+                    || ValkyrienSkiesBridge.setWings(level, id, now2, gone);
             if (sent) {
                 WINGS.put(id, Map.copyOf(now2));
             }

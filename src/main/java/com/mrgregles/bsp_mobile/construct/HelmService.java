@@ -156,6 +156,14 @@ public final class HelmService {
         Parts parts = withHealth(level, entry, be.parts());
         Drive.Command cmd = command(in, be.facing(), parts, be.rules(), be.closedRegion(), c.positionInWorld().y, be.ceiling(), ValkyrienSkiesBridge.air(level), bus,
                 Water.sample(level, parts.thrusters()), Ground.sample(level, parts.thrusters()));
+        // the control surfaces swing toward their keys (MB-40a, D243; MB-40b, D250) and their swing goes to the players near them (D244)
+        be.setYawSwing(Surfaces.swingTick(be.yawSwing(), in.left()));
+        be.setPitchSwing(Surfaces.swingTick(be.pitchSwing(), Surfaces.pitchTarget(cmd)));
+        be.setRollSwing(Surfaces.swingTick(be.rollSwing(), in.left())); // the ailerons bank with A and D (MB-40c, D258)
+        // the flaps lower with their channels (MB-40d, D265)
+        Drive.Deflection swung = Surfaces.of(be.yawSwing(), be.pitchSwing(), be.rollSwing(), Surfaces.lower(c.id(), bus.values(), level.getGameTime()));
+        cmd = cmd.withSurfaces(swung);
+        Surfaces.sync(level, parts.thrusters(), swung, be.facing().getStepX(), be.facing().getStepZ(), be.getBlockPos().getX() + 0.5, be.getBlockPos().getZ() + 0.5);
         if (entry.isPresent() && driver.isPresent()) {
             HelmHud.send(level, driver.get(), c, entry.get(), be.facing()); // the Helm HUD (MB-19e)
         }
@@ -334,6 +342,11 @@ public final class HelmService {
         Drive.Command cmd = command(Inputs.NONE, Direction.NORTH, parts, be.aboardRules(), be.aboardClosed(), c.positionInWorld().y,
                 be.aboardRules().capped() ? ceiling(level, c, be.aboardRules()) : Integer.MAX_VALUE, ValkyrienSkiesBridge.air(level), bus,
                 Water.sample(level, parts.thrusters()), Ground.sample(level, parts.thrusters()));
+        // no helm: the keyed surfaces stand at the centre (MB-40a); the flaps still lower with their channels (MB-40d),
+        // taking the construct's north as its forward, as the rest of this command does
+        Drive.Deflection swung = Surfaces.of(0, 0, 0, Surfaces.lower(be.shipId(), bus.values(), level.getGameTime()));
+        cmd = cmd.withSurfaces(swung);
+        Surfaces.sync(level, parts.thrusters(), swung);
         wear(level, be.shipId(), parts);
         Stress.check(level, be.shipId(), entry, be);
         Fuel.tick(level, be.shipId(), entry, be, ValkyrienSkiesBridge.driveStats(be.shipId()).throttles());

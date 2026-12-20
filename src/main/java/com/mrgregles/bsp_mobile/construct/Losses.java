@@ -57,6 +57,14 @@ public final class Losses {
         ValkyrienSkiesBridge.constructAt(level, p).ifPresent(c -> note(level, c.id(), p, s));
     }
 
+    /** A rigid cell popped (MB-40g): the balloon's pop and shreds for the players near it, though its frame stays. */
+    public static void pop(ServerLevel level, long shipId, BlockPos p, BlockState s) {
+        List<Lost> list = PENDING.computeIfAbsent(shipId, k -> new Pending(level, new ArrayList<>())).lost();
+        if (list.size() < LossPacket.MAX) {
+            list.add(new Lost(p.asLong(), Block.getId(s), Kind.BALLOON));
+        }
+    }
+
     /** Notes a block of a known construct about to break by damage. */
     public static void note(ServerLevel level, long shipId, BlockPos p, BlockState s) {
         if (s.isAir()) {

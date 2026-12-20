@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "facing=north,up=single": {
+      "model": "bsp_mobile:block/mobile_ships_rudder_top"
+    },
+    "facing=north,up=first": {
+      "model": "bsp_mobile:block/mobile_ships_rudder"
+    },
+    "facing=north,up=middle": {
+      "model": "bsp_mobile:block/mobile_ships_rudder"
+    },
+    "facing=north,up=last": {
+      "model": "bsp_mobile:block/mobile_ships_rudder_top"
+    },
+    "facing=east,up=single": {
+      "model": "bsp_mobile:block/mobile_ships_rudder_top",
+      "y": 90
+    },
+    "facing=east,up=first": {
+      "model": "bsp_mobile:block/mobile_ships_rudder",
+      "y": 90
+    },
+    "facing=east,up=middle": {
+      "model": "bsp_mobile:block/mobile_ships_rudder",
+      "y": 90
+    },
+    "facing=east,up=last": {
+      "model": "bsp_mobile:block/mobile_ships_rudder_top",
+      "y": 90
+    },
+    "facing=south,up=single": {
+      "model": "bsp_mobile:block/mobile_ships_rudder_top",
+      "y": 180
+    },
+    "facing=south,up=first": {
+      "model": "bsp_mobile:block/mobile_ships_rudder",
+      "y": 180
+    },
+    "facing=south,up=middle": {
+      "model": "bsp_mobile:block/mobile_ships_rudder",
+      "y": 180
+    },
+    "facing=south,up=last": {
+      "model": "bsp_mobile:block/mobile_ships_rudder_top",
+      "y": 180
+    },
+    "facing=west,up=single": {
+      "model": "bsp_mobile:block/mobile_ships_rudder_top",
+      "y": 270
+    },
+    "facing=west,up=first": {
+      "model": "bsp_mobile:block/mobile_ships_rudder",
+      "y": 270
+    },
+    "facing=west,up=middle": {
+      "model": "bsp_mobile:block/mobile_ships_rudder",
+      "y": 270
+    },
+    "facing=west,up=last": {
+      "model": "bsp_mobile:block/mobile_ships_rudder_top",
+      "y": 270
+    }
+  }
+}

@@ -74,13 +74,10 @@ public class WingGameTests {
         }
         h.setBlock(new BlockPos(4, 2, 4), ModBlocks.MOBILE_WING.get());
         h.setBlock(new BlockPos(4, 2, 5), ModBlocks.RENAMED_WING.get());
-        Waits.afterTicking(h, 3, () -> {
-            if (!h.getBlockState(new BlockPos(4, 2, 5)).is(ModBlocks.MOBILE_WING.get()) || Grown.box(h.getLevel(), h.absolutePos(new BlockPos(4, 2, 4))).size() != 2) {
-                h.fail("within a tick it is the T1 wing, joined with the wing beside it: " + h.getBlockState(new BlockPos(4, 2, 5)));
-                return;
-            }
-            h.succeed();
-        });
+        // its scheduled tick runs once the area's block ticks run, which on a fresh world can be late (B240): wait for it
+        Waits.pollThen(h, 600, () -> h.getBlockState(new BlockPos(4, 2, 5)).is(ModBlocks.MOBILE_WING.get())
+                        && Grown.box(h.getLevel(), h.absolutePos(new BlockPos(4, 2, 4))).size() == 2, h::succeed,
+                () -> h.fail("on its first tick it is the T1 wing, joined with the wing beside it: " + h.getBlockState(new BlockPos(4, 2, 5))));
     }
 
     /** MB-22c (audit C7): two fins side by side across their plane stay two fins facing as placed, never turned into one plate. */

@@ -32,9 +32,35 @@ public class HelmBlockEntity extends BlockEntity {
     private int ceiling = Integer.MAX_VALUE;
     /** The height the autopilot wants held (D87: its cruise above the ground ahead), NaN when none. */
     private double autoHoldY = Double.NaN;
+    /** The rudders' swing, -1 to 1, toward A and D (MB-40a, D243), the elevators' toward space and V (MB-40b), the ailerons' toward A and D (MB-40c); not saved. */
+    private double yawSwing, pitchSwing, rollSwing;
 
     public HelmBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlocks.MOBILE_HELM_ENTITY.get(), pos, state);
+    }
+
+    public double yawSwing() {
+        return yawSwing;
+    }
+
+    public void setYawSwing(double swing) {
+        this.yawSwing = Math.max(-1, Math.min(1, swing));
+    }
+
+    public double pitchSwing() {
+        return pitchSwing;
+    }
+
+    public void setPitchSwing(double swing) {
+        this.pitchSwing = Math.max(-1, Math.min(1, swing));
+    }
+
+    public double rollSwing() {
+        return rollSwing;
+    }
+
+    public void setRollSwing(double swing) {
+        this.rollSwing = Math.max(-1, Math.min(1, swing));
     }
 
     public Direction facing() {

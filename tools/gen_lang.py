@@ -761,6 +761,89 @@ GUI.update({
     "preflight.fuel_bus_hint": "The tanks and the energy bus are empty: fill a tank or feed the bus before flying",
 })
 
+# the control surfaces (MB-40a, D240 to D248)
+KEYS.update({
+    "block.bsp_mobile.mobile_rudder_t1": "Rudder",
+    "item.bsp_mobile.mobile_rudder_t1.tooltip": "Aboard a construct: swings with the helm's A and D and turns the construct by the air it meets, harder the faster it flies and the farther it sits from the middle; it does nothing standing still or under water. Rudders side by side join along the hinge, up to three long and two deep; placed sneaking it lies flat.",
+    "block.bsp_mobile.mobile_elevator_t1": "Elevator",
+    "item.bsp_mobile.mobile_elevator_t1.tooltip": "Aboard a winged construct whose helm has no balloon or lift jet: swings with space and V and pitches the nose by the air it meets, harder the faster it flies and the farther it sits from the middle; it does nothing standing still or under water. Elevators side by side join along the hinge, up to three long and two deep; placed sneaking it stands upright.",
+    "block.bsp_mobile.mobile_aileron_t1": "Aileron",
+    "item.bsp_mobile.mobile_aileron_t1.tooltip": "Aboard a construct: swings with the helm's A and D and banks the construct by the air it meets, the left side dipping for A, harder the faster it flies and the farther it sits out to the side; fit one each side. While A or D is held the construct banks, as far as the server allows; let go and it levels. It does nothing standing still or under water. Ailerons side by side join along the hinge, up to three long and two deep; placed sneaking it stands upright.",
+    "block.bsp_mobile.mobile_ships_rudder": "Ship's Rudder",
+    "item.bsp_mobile.mobile_ships_rudder.tooltip": "Aboard a construct: swings with the helm's A and D and turns the construct by the water it meets, harder the faster it goes and the deeper it lies, and the farther it sits from the middle; it does nothing out of the water or standing still. Stack up to three into one rudder; its trailing edge points the way you look.",
+    "block.bsp_mobile.mobile_flap_t1": "Flap",
+    "item.bsp_mobile.mobile_flap_t1.tooltip": "Aboard a construct: use a dye on it to put it on that channel, and the throttle on that channel lowers it, for more lift and more drag as it flies: for taking off and landing slowly. On no channel it stays up. It does nothing standing still or under water. Flaps side by side join along the hinge, up to three long and two deep; placed sneaking it stands upright.",
+})
+GUI.update({
+    "helm.kind.rudder": "Rudder",
+    "card.rule.rudder": "Swings with A and D; turns by the air it meets",
+    "card.side_force": "Side force",
+    "card.unit.kn_tile_20": "%s kN a tile at 20 blocks/s",
+    "helm.kind.elevator": "Elevator",
+    "card.rule.elevator": "Swings with space and V; pitches by the air it meets",
+    "card.pitch_force": "Pitching force",
+    "helm.kind.aileron": "Aileron",
+    "card.rule.aileron": "Swings with A and D; banks by the air it meets",
+    "card.roll_force": "Rolling force",
+    "helm.kind.flap": "Flap",
+    "card.rule.flap": "Lowers with its dye channel",
+    "helm.kind.ships_rudder": "Ship's rudder",
+    "card.rule.ships_rudder": "Swings with A and D; steers in water",
+    "card.water_force": "Side force in water",
+    "card.unit.kn_tile_5": "%s kN a tile at 5 blocks/s",
+})
+
+# the Balloon T2 (MB-40f, D360 to D363)
+KEYS.update({
+    "block.bsp_mobile.mobile_balloon_t2": "Mobile Balloon T2",
+    "item.bsp_mobile.mobile_balloon_t2.tooltip": "Aboard a construct: lift where it stands (300 kN at sea level, less in thin air), tougher than the T1. Balloons T2 side by side join into one envelope, up to four each way, sharing one dye channel; they never join a T1 balloon. Enough for the weight and the construct hovers; space climbs, sprint and space (or V) descends.",
+})
+
+# the Wing T2 to T4 (MB-40i, D373 to D378)
+KEYS.update({
+    "block.bsp_mobile.mobile_wing_t2": "Mobile Wing T2",
+    "item.bsp_mobile.mobile_wing_t2.tooltip": "Aboard a construct: lift from speed, half as much again as a Mobile Wing, tougher too. Wings T2 side by side join into one wing, up to four each way; they never join another tier. Placed sneaking it stands upright as a fin.",
+    "block.bsp_mobile.mobile_wing_t3": "Mobile Wing T3",
+    "item.bsp_mobile.mobile_wing_t3.tooltip": "Aboard a construct: lift from speed, twice a Mobile Wing's, tougher too. Wings T3 side by side join into one wing, up to five each way; they never join another tier. Placed sneaking it stands upright as a fin.",
+    "block.bsp_mobile.mobile_wing_t4": "Mobile Wing T4",
+    "item.bsp_mobile.mobile_wing_t4.tooltip": "Aboard a construct: lift from speed, two and a half times a Mobile Wing's, tougher too. Wings T4 side by side join into one wing, up to six each way; they never join another tier. Placed sneaking it stands upright as a fin.",
+})
+
+# the control surfaces T2 to T4 (MB-40j, D379 to D382): each as its T1, more force a tier, a longer hinge line
+_SURFACE_JOBS = {
+    "rudder": ("Rudder", "Rudders", "turns the construct left and right with A and D", "side force", "lies flat"),
+    "elevator": ("Elevator", "Elevators", "pitches the nose with space and V", "up-and-down force", "stands upright"),
+    "aileron": ("Aileron", "Ailerons", "banks the construct with A and D, fit one each side", "up-and-down force", "stands upright"),
+    "flap": ("Flap", "Flaps", "lowers with the throttle on its dye channel, for more lift and drag", "lift lowered", "stands upright"),
+}
+_SURFACE_TIERS = {2: ("half as much again as", 24, "four"), 3: ("twice", 32, "five"), 4: ("two and a half times", 40, "six")}
+KEYS.update({k: v for job, (name, plural, does, force, sneaking) in _SURFACE_JOBS.items() for t, (more, kn, long) in _SURFACE_TIERS.items()
+             for k, v in ((f"block.bsp_mobile.mobile_{job}_t{t}", f"{name} T{t}"),
+                          (f"item.bsp_mobile.mobile_{job}_t{t}.tooltip",
+                           f"Aboard a construct: as the {name}, it {does}, with {more} its {force} ({kn} kN a tile at 20 blocks a second), "
+                           f"tougher too. {plural} T{t} side by side join along the hinge, up to {long} long and two deep; they never join another tier. "
+                           f"Placed sneaking it {sneaking}."))})
+
+# the Pontoon T2 and T3 (MB-40h, D369 to D372)
+KEYS.update({
+    "block.bsp_mobile.mobile_pontoon_t2": "Mobile Pontoon T2",
+    "item.bsp_mobile.mobile_pontoon_t2.tooltip": "Aboard a construct: the water lifts it where it stands, by how deep it lies (90 kN wholly under), tougher than the T1. Pontoons T2 side by side join into one hull, up to four each way; they never join another tier. The Engineer's Wrench switches the hull between cask and sponson.",
+    "block.bsp_mobile.mobile_pontoon_t3": "Mobile Pontoon T3",
+    "item.bsp_mobile.mobile_pontoon_t3.tooltip": "Aboard a construct: the water lifts it where it stands, by how deep it lies (120 kN wholly under), tougher than the T2. Pontoons T3 side by side join into one hull, up to five each way; they never join another tier. The Engineer's Wrench switches the hull between cask and sponson.",
+})
+
+# the Rigid Cell T2 and T3 (MB-40g, D364 to D368)
+KEYS.update({
+    "block.bsp_mobile.mobile_rigid_cell_t2": "Mobile Rigid Cell",
+    "item.bsp_mobile.mobile_rigid_cell_t2.tooltip": "Aboard a construct: a gas cell in an iron frame, lifting where it stands (300 kN at sea level, less in thin air). It keeps its full lift until it is holed (below half its health); then it pops and lifts nothing, but the frame stays, and mended it fills again. Cells side by side join into one envelope, up to four each way, sharing one dye channel.",
+    "block.bsp_mobile.mobile_rigid_cell_t3": "Mobile Rigid Cell T3",
+    "item.bsp_mobile.mobile_rigid_cell_t3.tooltip": "Aboard a construct: a gas cell in a Tetrium-braced frame, lifting where it stands (450 kN at sea level, less in thin air). It keeps its full lift until it is holed (below half its health); then it pops and lifts nothing, but the frame stays, and mended it fills again. Cells side by side join into one envelope, up to five each way, sharing one dye channel.",
+})
+GUI.update({
+    "helm.kind.rigid_cell": "Rigid cell",
+    "card.rule.rigid_cell": "Full lift until holed; the frame stays when popped",
+})
+
 KEYS.update({"gui.bsp_mobile." + k: v for k, v in GUI.items()})
 
 

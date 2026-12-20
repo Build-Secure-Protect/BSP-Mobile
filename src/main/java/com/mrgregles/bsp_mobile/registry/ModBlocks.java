@@ -88,9 +88,11 @@ public final class ModBlocks {
                     .mapColor(net.minecraft.world.level.material.MapColor.COLOR_GRAY).strength(3.0F, 6.0F)));
     // the T1 balloon grows to fit (MB-17c), once "mobile_balloon" (see Renames)
     public static final RegistryObject<PartBlock> MOBILE_BALLOON = part("mobile_balloon_t1", com.mrgregles.bsp_mobile.construct.BalloonBlock::new);
+    /** The Balloon T2 (MB-40f, D360 to D363): its own block, never joining a T1 tile. */
+    public static final RegistryObject<PartBlock> MOBILE_BALLOON_T2 = part("mobile_balloon_t2", com.mrgregles.bsp_mobile.construct.BalloonBlock::t2);
     @SuppressWarnings("DataFlowIssue")
     public static final RegistryObject<BlockEntityType<com.mrgregles.bsp_mobile.construct.BalloonBlockEntity>> MOBILE_BALLOON_ENTITY = BLOCK_ENTITIES.register("mobile_balloon",
-            () -> BlockEntityType.Builder.of(com.mrgregles.bsp_mobile.construct.BalloonBlockEntity::new, MOBILE_BALLOON.get()).build(null));
+            () -> BlockEntityType.Builder.of(com.mrgregles.bsp_mobile.construct.BalloonBlockEntity::new, MOBILE_BALLOON.get(), MOBILE_BALLOON_T2.get()).build(null));
     /** The balloon under its old id: becomes the T1 balloon when set down or loaded (MB-17c). */
     public static final RegistryObject<com.mrgregles.bsp_mobile.construct.RenamedBlock> RENAMED_BALLOON = BLOCKS.register("mobile_balloon",
             () -> new com.mrgregles.bsp_mobile.construct.RenamedBlock(MOBILE_BALLOON, net.minecraft.world.level.block.state.BlockBehaviour.Properties.of()
@@ -101,6 +103,44 @@ public final class ModBlocks {
     public static final RegistryObject<com.mrgregles.bsp_mobile.construct.RenamedBlock> RENAMED_WING = BLOCKS.register("mobile_wing",
             () -> new com.mrgregles.bsp_mobile.construct.RenamedBlock(MOBILE_WING, net.minecraft.world.level.block.state.BlockBehaviour.Properties.of()
                     .mapColor(net.minecraft.world.level.material.MapColor.COLOR_GRAY).strength(3.0F, 6.0F).noOcclusion()));
+    // the control surfaces (MB-40a, MB-40b; D116, D240 to D256): each grows along its hinge line; every tile keeps the swing,
+    // one block-entity type for every surface
+    public static final RegistryObject<PartBlock> MOBILE_RUDDER = part("mobile_rudder_t1", com.mrgregles.bsp_mobile.construct.RudderBlock::new);
+    public static final RegistryObject<PartBlock> MOBILE_ELEVATOR = part("mobile_elevator_t1", com.mrgregles.bsp_mobile.construct.ElevatorBlock::new);
+    public static final RegistryObject<PartBlock> MOBILE_AILERON = part("mobile_aileron_t1", com.mrgregles.bsp_mobile.construct.AileronBlock::new);
+    public static final RegistryObject<PartBlock> MOBILE_FLAP = part("mobile_flap_t1", com.mrgregles.bsp_mobile.construct.FlapBlock::new);
+    public static final RegistryObject<PartBlock> MOBILE_SHIPS_RUDDER = part("mobile_ships_rudder", com.mrgregles.bsp_mobile.construct.ShipsRudderBlock::new);
+    /** The control surfaces T2 to T4 (MB-40j, D379 to D382): their own blocks, never joining another tier. */
+    public static final RegistryObject<PartBlock> MOBILE_RUDDER_T2 = surface("mobile_rudder_t2", com.mrgregles.bsp_mobile.construct.SurfaceBlock.Job.RUDDER, 2);
+    public static final RegistryObject<PartBlock> MOBILE_RUDDER_T3 = surface("mobile_rudder_t3", com.mrgregles.bsp_mobile.construct.SurfaceBlock.Job.RUDDER, 3);
+    public static final RegistryObject<PartBlock> MOBILE_RUDDER_T4 = surface("mobile_rudder_t4", com.mrgregles.bsp_mobile.construct.SurfaceBlock.Job.RUDDER, 4);
+    public static final RegistryObject<PartBlock> MOBILE_ELEVATOR_T2 = surface("mobile_elevator_t2", com.mrgregles.bsp_mobile.construct.SurfaceBlock.Job.ELEVATOR, 2);
+    public static final RegistryObject<PartBlock> MOBILE_ELEVATOR_T3 = surface("mobile_elevator_t3", com.mrgregles.bsp_mobile.construct.SurfaceBlock.Job.ELEVATOR, 3);
+    public static final RegistryObject<PartBlock> MOBILE_ELEVATOR_T4 = surface("mobile_elevator_t4", com.mrgregles.bsp_mobile.construct.SurfaceBlock.Job.ELEVATOR, 4);
+    public static final RegistryObject<PartBlock> MOBILE_AILERON_T2 = surface("mobile_aileron_t2", com.mrgregles.bsp_mobile.construct.SurfaceBlock.Job.AILERON, 2);
+    public static final RegistryObject<PartBlock> MOBILE_AILERON_T3 = surface("mobile_aileron_t3", com.mrgregles.bsp_mobile.construct.SurfaceBlock.Job.AILERON, 3);
+    public static final RegistryObject<PartBlock> MOBILE_AILERON_T4 = surface("mobile_aileron_t4", com.mrgregles.bsp_mobile.construct.SurfaceBlock.Job.AILERON, 4);
+    public static final RegistryObject<PartBlock> MOBILE_FLAP_T2 = surface("mobile_flap_t2", com.mrgregles.bsp_mobile.construct.SurfaceBlock.Job.FLAP, 2);
+    public static final RegistryObject<PartBlock> MOBILE_FLAP_T3 = surface("mobile_flap_t3", com.mrgregles.bsp_mobile.construct.SurfaceBlock.Job.FLAP, 3);
+    public static final RegistryObject<PartBlock> MOBILE_FLAP_T4 = surface("mobile_flap_t4", com.mrgregles.bsp_mobile.construct.SurfaceBlock.Job.FLAP, 4);
+    @SuppressWarnings("DataFlowIssue")
+    public static final RegistryObject<BlockEntityType<com.mrgregles.bsp_mobile.construct.SurfaceEntity>> MOBILE_SURFACE_ENTITY = BLOCK_ENTITIES.register("mobile_control_surface",
+            () -> BlockEntityType.Builder.of(com.mrgregles.bsp_mobile.construct.SurfaceEntity::new, MOBILE_RUDDER.get(), MOBILE_ELEVATOR.get(), MOBILE_AILERON.get(), MOBILE_FLAP.get(), MOBILE_SHIPS_RUDDER.get(),
+                    MOBILE_RUDDER_T2.get(), MOBILE_RUDDER_T3.get(), MOBILE_RUDDER_T4.get(), MOBILE_ELEVATOR_T2.get(), MOBILE_ELEVATOR_T3.get(), MOBILE_ELEVATOR_T4.get(),
+                    MOBILE_AILERON_T2.get(), MOBILE_AILERON_T3.get(), MOBILE_AILERON_T4.get(), MOBILE_FLAP_T2.get(), MOBILE_FLAP_T3.get(), MOBILE_FLAP_T4.get()).build(null));
+    /** The Rigid Cell T2 and T3 (MB-40g, D364 to D368), with their own block-entity type for the envelope's channel. */
+    public static final RegistryObject<PartBlock> MOBILE_RIGID_CELL_T2 = part("mobile_rigid_cell_t2", () -> new com.mrgregles.bsp_mobile.construct.RigidCellBlock(2));
+    public static final RegistryObject<PartBlock> MOBILE_RIGID_CELL_T3 = part("mobile_rigid_cell_t3", () -> new com.mrgregles.bsp_mobile.construct.RigidCellBlock(3));
+    @SuppressWarnings("DataFlowIssue")
+    public static final RegistryObject<BlockEntityType<com.mrgregles.bsp_mobile.construct.RigidCellBlock.Entity>> MOBILE_RIGID_CELL_ENTITY = BLOCK_ENTITIES.register("mobile_rigid_cell",
+            () -> BlockEntityType.Builder.of(com.mrgregles.bsp_mobile.construct.RigidCellBlock.Entity::new, MOBILE_RIGID_CELL_T2.get(), MOBILE_RIGID_CELL_T3.get()).build(null));
+    /** The Pontoon T2 and T3 (MB-40h, D369 to D372): their own blocks, never joining another tier. */
+    public static final RegistryObject<PartBlock> MOBILE_PONTOON_T2 = part("mobile_pontoon_t2", () -> com.mrgregles.bsp_mobile.construct.PontoonBlock.tier(2));
+    public static final RegistryObject<PartBlock> MOBILE_PONTOON_T3 = part("mobile_pontoon_t3", () -> com.mrgregles.bsp_mobile.construct.PontoonBlock.tier(3));
+    /** The Wing T2 to T4 (MB-40i, D373 to D378): their own blocks, never joining another tier. */
+    public static final RegistryObject<PartBlock> MOBILE_WING_T2 = part("mobile_wing_t2", () -> com.mrgregles.bsp_mobile.construct.WingBlock.tier(2));
+    public static final RegistryObject<PartBlock> MOBILE_WING_T3 = part("mobile_wing_t3", () -> com.mrgregles.bsp_mobile.construct.WingBlock.tier(3));
+    public static final RegistryObject<PartBlock> MOBILE_WING_T4 = part("mobile_wing_t4", () -> com.mrgregles.bsp_mobile.construct.WingBlock.tier(4));
     // the jet engine family (D74 to D81): the Small is one block, the Medium and the Large are multiblocks with fillers
     private static final java.util.Map<JetSize, RegistryObject<Item>> JET_ITEMS = new java.util.EnumMap<>(JetSize.class);
     public static final RegistryObject<JetBlock> MOBILE_JET_ENGINE = registerJet(JetSize.SMALL);
@@ -496,6 +536,11 @@ public final class ModBlocks {
 
     private static RegistryObject<PartBlock> part(String name, PartBlock.Kind kind) {
         return part(name, () -> new PartBlock(kind));
+    }
+
+    /** A control surface of a tier (MB-40j). */
+    private static RegistryObject<PartBlock> surface(String name, com.mrgregles.bsp_mobile.construct.SurfaceBlock.Job job, int tier) {
+        return part(name, () -> com.mrgregles.bsp_mobile.construct.SurfaceBlock.tier(job, tier));
     }
 
     private static RegistryObject<PartBlock> part(String name, java.util.function.Supplier<PartBlock> make) {

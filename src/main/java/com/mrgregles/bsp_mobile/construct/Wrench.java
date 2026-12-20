@@ -86,6 +86,10 @@ public final class Wrench {
             // a marine propeller: its channel, and Cast Bronze or Scimitar as its look (MB-20d, DS30); before the Air Propeller, whose subclass it is
             return new View(target, name, channelOf(level, target, s), "look.bsp_mobile." + e.style().getSerializedName(), null, 0).switches(level, s);
         }
+        if (s.getBlock() instanceof RigidCellBlock) {
+            // a rigid cell: its channel, as a balloon's (MB-40g)
+            return new View(target, name, channelOf(level, target, s), null, null, 0).switches(level, s);
+        }
         if (s.getBlock() instanceof JetBlock || s.getBlock() instanceof BalloonBlock || s.getBlock() instanceof AirPropellerBlock
                 || s.getBlock() instanceof LiftRotorBlock || s.getBlock() instanceof BuiltJetBlock
                 || s.getBlock() instanceof LiftFanBlock) {
@@ -103,6 +107,9 @@ public final class Wrench {
             target = DriveCoupling.root(level, pos);
             s = level.getBlockState(target);
             return new View(target, s.getBlock().getDescriptionId(), -1, "look.bsp_mobile.mode_" + s.getValue(DriveCoupling.MODE).getSerializedName(), null, 0);
+        }
+        if (s.getBlock() instanceof SurfaceBlock surface && surface.job() == SurfaceBlock.Job.FLAP) {
+            return new View(target, name, channelOf(level, target, s), null, null, 0).switches(level, s); // a flap's channel (MB-40d, D270)
         }
         if (s.getBlock() instanceof PartBlock || s.getBlock() instanceof FuelTankBlock || s.getBlock() instanceof WheelBlock) {
             return new View(target, name, -1, null, null, 0).switches(level, s);

@@ -153,6 +153,36 @@ RECIPES_COUNTED = {
     # the Lift Fan T4 (MB-30f, D228): as the T3's, Magnatite for Tetrium round a Heavy Air Propeller T2
     "mobile_lift_fan_t4": (["MIM", "IHI", "MIM"], {"M": MAGNATITE, "I": "minecraft:iron_ingot", "H": f"{MOD}:mobile_air_propeller_heavy_t2"}, 4),
     "mobile_track": (["III", "WTW"], {"I": "minecraft:iron_ingot", "W": f"{MOD}:mobile_wheel", "T": TETRIUM}, 2),
+    # the control surfaces (MB-40a, D247): a Rudder is a wing between two iron ingots over a piston, making one
+    "mobile_rudder_t1": (["IWI", " P "], {"I": "minecraft:iron_ingot", "W": f"{MOD}:mobile_wing_t1", "P": "minecraft:piston"}, 1),
+    # the Elevator (MB-40b, D255): the same with the piston above the wing
+    "mobile_elevator_t1": ([" P ", "IWI"], {"I": "minecraft:iron_ingot", "W": f"{MOD}:mobile_wing_t1", "P": "minecraft:piston"}, 1),
+    # the Aileron (MB-40c, D262): a wing between two pistons, iron above and below, making a pair
+    "mobile_aileron_t1": ([" I ", "PWP", " I "], {"I": "minecraft:iron_ingot", "W": f"{MOD}:mobile_wing_t1", "P": "minecraft:piston"}, 2),
+    # the Flap (MB-40d, D269): a wing between two iron ingots, a piston above and a redstone dust below
+    "mobile_flap_t1": ([" P ", "IWI", " R "], {"I": "minecraft:iron_ingot", "W": f"{MOD}:mobile_wing_t1", "P": "minecraft:piston", "R": "minecraft:redstone"}, 1),
+    # the Ship's Rudder (MB-40e, D275): spruce planks beside iron, copper (the brass edge) and iron
+    "mobile_ships_rudder": (["SI", "SC", "SI"], {"S": "minecraft:spruce_planks", "I": "minecraft:iron_ingot", "C": "minecraft:copper_ingot"}, 1),
+    # the Balloon T2 (MB-40f, D362 by D279): a Balloon T1 ringed by iron ingots on the sides and copper on the corners
+    "mobile_balloon_t2": (["CIC", "IBI", "CIC"], {"C": "minecraft:copper_ingot", "I": "minecraft:iron_ingot", "B": f"{MOD}:mobile_balloon_t1"}, 1),
+    # the Rigid Cell (MB-40g, D366): a Balloon T2 with iron bars on the sides and iron ingots on the corners; the T3 a
+    # Rigid Cell ringed by eight Tetrium ingots (D279)
+    "mobile_rigid_cell_t2": (["IRI", "RBR", "IRI"], {"I": "minecraft:iron_ingot", "R": "minecraft:iron_bars", "B": f"{MOD}:mobile_balloon_t2"}, 1),
+    "mobile_rigid_cell_t3": (["TTT", "TCT", "TTT"], {"T": TETRIUM, "C": f"{MOD}:mobile_rigid_cell_t2"}, 1),
+    # the Pontoon T2 and T3 (MB-40h, D371 by D279): the tier below ringed by iron and copper, then by Tetrium
+    "mobile_pontoon_t2": (["CIC", "IPI", "CIC"], {"C": "minecraft:copper_ingot", "I": "minecraft:iron_ingot", "P": f"{MOD}:mobile_pontoon_t1"}, 1),
+    "mobile_pontoon_t3": (["TTT", "TPT", "TTT"], {"T": TETRIUM, "P": f"{MOD}:mobile_pontoon_t2"}, 1),
+    # the Wing T2 to T4 (MB-40i, D377 by D279): the tier below ringed by iron and copper, then Tetrium, then Magnatite
+    "mobile_wing_t2": (["CIC", "IWI", "CIC"], {"C": "minecraft:copper_ingot", "I": "minecraft:iron_ingot", "W": f"{MOD}:mobile_wing_t1"}, 1),
+    "mobile_wing_t3": (["TTT", "TWT", "TTT"], {"T": TETRIUM, "W": f"{MOD}:mobile_wing_t2"}, 1),
+    "mobile_wing_t4": (["MMM", "MWM", "MMM"], {"M": MAGNATITE, "W": f"{MOD}:mobile_wing_t3"}, 1),
+    # the control surfaces T2 to T4 (MB-40j, D380 by D279): each the same surface of the tier below ringed by iron and
+    # copper, then Tetrium, then Magnatite, making one (an aileron too)
+    **{f"mobile_{job}_t{t}": (ring, {**metals, "S": f"{MOD}:mobile_{job}_t{t - 1}"}, 1)
+       for job in ("rudder", "elevator", "aileron", "flap")
+       for t, ring, metals in ((2, ["CIC", "ISI", "CIC"], {"C": "minecraft:copper_ingot", "I": "minecraft:iron_ingot"}),
+                               (3, ["TTT", "TST", "TTT"], {"T": TETRIUM}),
+                               (4, ["MMM", "MSM", "MMM"], {"M": MAGNATITE}))},
 }
 # the Fuel Line T2 to T4 (MB-60h, D359): eight lines of the tier below round a copper, then a Tetrium, then a Magnatite ingot make eight
 for _t, _m in ((2, "minecraft:copper_ingot"), (3, TETRIUM), (4, MAGNATITE)):
