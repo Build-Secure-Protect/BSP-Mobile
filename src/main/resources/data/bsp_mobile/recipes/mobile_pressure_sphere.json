@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "MTM",
+    "TNT",
+    "MTM"
+  ],
+  "key": {
+    "M": {
+      "item": "bsp_core:magnatite_ingot"
+    },
+    "T": {
+      "item": "bsp_mobile:mobile_fuel_tank_t4"
+    },
+    "N": {
+      "item": "minecraft:netherite_ingot"
+    }
+  },
+  "result": {
+    "item": "bsp_mobile:mobile_pressure_sphere",
+    "count": 1
+  }
+}

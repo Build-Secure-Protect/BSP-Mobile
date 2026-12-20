@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "category": "misc",
+  "pattern": [
+    "BSB",
+    "APA",
+    "BSB"
+  ],
+  "key": {
+    "B": {
+      "item": "create:brass_ingot"
+    },
+    "S": {
+      "item": "create:shaft"
+    },
+    "A": {
+      "item": "create:andesite_alloy"
+    },
+    "P": {
+      "item": "bsp_mobile:mobile_power_coupling"
+    }
+  },
+  "result": {
+    "item": "bsp_mobile:mobile_drive_coupling",
+    "count": 1
+  }
+}

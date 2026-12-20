@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "TTT",
+    "TXT",
+    "TTT"
+  ],
+  "key": {
+    "T": {
+      "item": "bsp_core:tetrium_ingot"
+    },
+    "X": {
+      "item": "bsp_mobile:mobile_combustor_t2"
+    }
+  },
+  "result": {
+    "item": "bsp_mobile:mobile_combustor_t3",
+    "count": 1
+  }
+}

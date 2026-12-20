@@ -1,0 +1,139 @@
+{
+  "variants": {
+    "facing=north,slice=1,state=none": {
+      "model": "bsp_mobile:block/mobile_power_coupling_none"
+    },
+    "facing=north,slice=2,state=none": {
+      "model": "bsp_mobile:block/mobile_power_coupling_none"
+    },
+    "facing=north,slice=3,state=none": {
+      "model": "bsp_mobile:block/mobile_power_coupling_none"
+    },
+    "facing=north,slice=1,state=full": {
+      "model": "bsp_mobile:block/mobile_power_coupling_full"
+    },
+    "facing=north,slice=2,state=full": {
+      "model": "bsp_mobile:block/mobile_power_coupling_full"
+    },
+    "facing=north,slice=3,state=full": {
+      "model": "bsp_mobile:block/mobile_power_coupling_full"
+    },
+    "facing=north,slice=1,state=flowing": {
+      "model": "bsp_mobile:block/mobile_power_coupling_flowing"
+    },
+    "facing=north,slice=2,state=flowing": {
+      "model": "bsp_mobile:block/mobile_power_coupling_flowing"
+    },
+    "facing=north,slice=3,state=flowing": {
+      "model": "bsp_mobile:block/mobile_power_coupling_flowing"
+    },
+    "facing=east,slice=1,state=none": {
+      "model": "bsp_mobile:block/mobile_power_coupling_none",
+      "y": 90
+    },
+    "facing=east,slice=2,state=none": {
+      "model": "bsp_mobile:block/mobile_power_coupling_none",
+      "y": 90
+    },
+    "facing=east,slice=3,state=none": {
+      "model": "bsp_mobile:block/mobile_power_coupling_none",
+      "y": 90
+    },
+    "facing=east,slice=1,state=full": {
+      "model": "bsp_mobile:block/mobile_power_coupling_full",
+      "y": 90
+    },
+    "facing=east,slice=2,state=full": {
+      "model": "bsp_mobile:block/mobile_power_coupling_full",
+      "y": 90
+    },
+    "facing=east,slice=3,state=full": {
+      "model": "bsp_mobile:block/mobile_power_coupling_full",
+      "y": 90
+    },
+    "facing=east,slice=1,state=flowing": {
+      "model": "bsp_mobile:block/mobile_power_coupling_flowing",
+      "y": 90
+    },
+    "facing=east,slice=2,state=flowing": {
+      "model": "bsp_mobile:block/mobile_power_coupling_flowing",
+      "y": 90
+    },
+    "facing=east,slice=3,state=flowing": {
+      "model": "bsp_mobile:block/mobile_power_coupling_flowing",
+      "y": 90
+    },
+    "facing=south,slice=1,state=none": {
+      "model": "bsp_mobile:block/mobile_power_coupling_none",
+      "y": 180
+    },
+    "facing=south,slice=2,state=none": {
+      "model": "bsp_mobile:block/mobile_power_coupling_none",
+      "y": 180
+    },
+    "facing=south,slice=3,state=none": {
+      "model": "bsp_mobile:block/mobile_power_coupling_none",
+      "y": 180
+    },
+    "facing=south,slice=1,state=full": {
+      "model": "bsp_mobile:block/mobile_power_coupling_full",
+      "y": 180
+    },
+    "facing=south,slice=2,state=full": {
+      "model": "bsp_mobile:block/mobile_power_coupling_full",
+      "y": 180
+    },
+    "facing=south,slice=3,state=full": {
+      "model": "bsp_mobile:block/mobile_power_coupling_full",
+      "y": 180
+    },
+    "facing=south,slice=1,state=flowing": {
+      "model": "bsp_mobile:block/mobile_power_coupling_flowing",
+      "y": 180
+    },
+    "facing=south,slice=2,state=flowing": {
+      "model": "bsp_mobile:block/mobile_power_coupling_flowing",
+      "y": 180
+    },
+    "facing=south,slice=3,state=flowing": {
+      "model": "bsp_mobile:block/mobile_power_coupling_flowing",
+      "y": 180
+    },
+    "facing=west,slice=1,state=none": {
+      "model": "bsp_mobile:block/mobile_power_coupling_none",
+      "y": 270
+    },
+    "facing=west,slice=2,state=none": {
+      "model": "bsp_mobile:block/mobile_power_coupling_none",
+      "y": 270
+    },
+    "facing=west,slice=3,state=none": {
+      "model": "bsp_mobile:block/mobile_power_coupling_none",
+      "y": 270
+    },
+    "facing=west,slice=1,state=full": {
+      "model": "bsp_mobile:block/mobile_power_coupling_full",
+      "y": 270
+    },
+    "facing=west,slice=2,state=full": {
+      "model": "bsp_mobile:block/mobile_power_coupling_full",
+      "y": 270
+    },
+    "facing=west,slice=3,state=full": {
+      "model": "bsp_mobile:block/mobile_power_coupling_full",
+      "y": 270
+    },
+    "facing=west,slice=1,state=flowing": {
+      "model": "bsp_mobile:block/mobile_power_coupling_flowing",
+      "y": 270
+    },
+    "facing=west,slice=2,state=flowing": {
+      "model": "bsp_mobile:block/mobile_power_coupling_flowing",
+      "y": 270
+    },
+    "facing=west,slice=3,state=flowing": {
+      "model": "bsp_mobile:block/mobile_power_coupling_flowing",
+      "y": 270
+    }
+  }
+}

@@ -841,7 +841,7 @@ public class CoreScreen extends Screen {
             case LIFT -> Tr.t("preflight.lift_hint", c.a());
             case CANCEL -> Tr.t("preflight.cancel_hint", c.a(), Channels.name(Mth.clamp(c.b(), 0, 15)).getString());
             case TANK -> c.a() > 0 ? Tr.t("preflight.tank_hint", c.a()) : Tr.t("preflight.tank_dry_hint", c.b());
-            case FUEL -> Tr.t("preflight.fuel_hint");
+            case FUEL -> c.a() > 0 ? Tr.t("preflight.fuel_bus_hint") : Tr.t("preflight.fuel_hint");
             case DISC -> c.a() > 0 ? Tr.t("preflight.disc_hint", c.a()) : Tr.t("preflight.disc_engine_hint", c.b());
         };
     }
@@ -855,25 +855,44 @@ public class CoreScreen extends Screen {
     private void drawTable(GuiGraphics g, int bx, int ly, int lw, int lh) {
         CoreViewPacket.Flight f = view.flight();
         int lx = bx + 6;
-        // FUEL: the tanks until the energy bus is built (D131)
-        Ui.textTo(g, font, Tr.t("helm.fuel_label"), lx, ly + 5, Ui.MUTED, TINY, 28);
-        if (f.fuel() < 0) {
-            Ui.textTo(g, font, Tr.t("helm.fuel_none"), lx + 30, ly + 5, Ui.MUTED, TINY, lw - 36);
-        } else {
-            double fill = Math.max(0, f.fill());
-            double minutes = f.burn() > 0 ? f.fuel() / f.burn() / 60 : -1;
-            boolean low = f.starved() > 0 || (f.fill() >= 0 && fill < 0.25) || (minutes >= 0 && minutes < 2);
+        if (f.busFill() >= 0 && f.fuel() >= 0) {
+            // BUS: the energy bus where a machine is aboard or charge is left (MB-60b, D327)
+            Ui.textTo(g, font, Tr.t("helm.bus_label"), lx, ly + 5, Ui.MUTED, TINY, 28);
+            // low as the HUD's warning: the bus and the tanks behind it both low
+            boolean low = f.starved() > 0 || ((f.busFill() < 0.25 || (f.busMinutes() >= 0 && f.busMinutes() < 2)) && f.fill() < 0.25);
             int bar = 70;
             g.fill(lx + 30, ly + 6, lx + 30 + bar, ly + 10, Ui.DIM);
-            g.fill(lx + 30, ly + 6, lx + 30 + (int) Math.round(bar * Math.min(1, fill)), ly + 10, low ? Ui.GOLD : Ui.TEAL);
-            String pct = f.fill() >= 0 ? Math.round(fill * 100) + "%" : "-";
-            String text = minutes >= 0
-                    ? Tr.t("helm.fuel_burning", pct, String.format(Locale.ROOT, "%.0f", minutes), String.format(Locale.ROOT, "%.1f", f.burn()))
-                    : Tr.t("helm.fuel_idle", pct);
+            g.fill(lx + 30, ly + 6, lx + 30 + (int) Math.round(bar * Math.min(1, f.busFill())), ly + 10, low ? Ui.GOLD : Ui.TEAL);
+            String pct = Math.round(f.busFill() * 100) + "%";
+            String in = String.format(Locale.ROOT, "%.0f", f.feIn()), out = String.format(Locale.ROOT, "%.0f", f.feOut());
+            String text = f.busMinutes() >= 0
+                    ? Tr.t("helm.bus_drawing", pct, String.format(Locale.ROOT, "%.0f", f.busMinutes()), in, out)
+                    : Tr.t("helm.bus_idle", pct, in, out);
             if (f.starved() > 0) {
                 text += " · " + Tr.t("helm.fuel_starved", f.starved());
             }
             Ui.text(g, font, Ui.fit(font, text, lw - 116, TINY), lx + 106, ly + 5, low ? Ui.GOLD : Ui.TEAL, TINY);
+        } else {
+            // FUEL: the tanks (D131)
+            Ui.textTo(g, font, Tr.t("helm.fuel_label"), lx, ly + 5, Ui.MUTED, TINY, 28);
+            if (f.fuel() < 0) {
+                Ui.textTo(g, font, Tr.t("helm.fuel_none"), lx + 30, ly + 5, Ui.MUTED, TINY, lw - 36);
+            } else {
+                double fill = Math.max(0, f.fill());
+                double minutes = f.burn() > 0 ? f.fuel() / f.burn() / 60 : -1;
+                boolean low = f.starved() > 0 || (f.fill() >= 0 && fill < 0.25) || (minutes >= 0 && minutes < 2);
+                int bar = 70;
+                g.fill(lx + 30, ly + 6, lx + 30 + bar, ly + 10, Ui.DIM);
+                g.fill(lx + 30, ly + 6, lx + 30 + (int) Math.round(bar * Math.min(1, fill)), ly + 10, low ? Ui.GOLD : Ui.TEAL);
+                String pct = f.fill() >= 0 ? Math.round(fill * 100) + "%" : "-";
+                String text = minutes >= 0
+                        ? Tr.t("helm.fuel_burning", pct, String.format(Locale.ROOT, "%.0f", minutes), String.format(Locale.ROOT, "%.1f", f.burn()))
+                        : Tr.t("helm.fuel_idle", pct);
+                if (f.starved() > 0) {
+                    text += " · " + Tr.t("helm.fuel_starved", f.starved());
+                }
+                Ui.text(g, font, Ui.fit(font, text, lw - 116, TINY), lx + 106, ly + 5, low ? Ui.GOLD : Ui.TEAL, TINY);
+            }
         }
         // the heads
         int chX = lx + 84, outX = lx + 104, outW = lw - 104 - 60, hpX = bx + lw - 10;

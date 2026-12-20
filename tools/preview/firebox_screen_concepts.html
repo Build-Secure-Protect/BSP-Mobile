@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Firebox screen: three options (MB-60c)</title>
+<style>
+/* MB-60c, Stream F: the Firebox's screen in the machine family's Look C, Flow (DS50, D139), at GUI pixel size in a
+   480 x 270 window (1080p on auto GUI scale) or the smallest, 320 x 240. A lone Firebox or a Boiler Firebox (2x2xN, one
+   shared fuel slot, D323); the states it can be in. Figures are D323's: 40 FE/t a lit tile, a Boiler 25 % more. */
+:root{ --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --fg:#e8eaf0; --muted:#9aa3b5; --acc:#19d3b0; color-scheme:dark; }
+body{ margin:0; background:var(--bg); color:var(--fg); font:14px/1.5 system-ui,sans-serif; }
+.wrap{ max-width:1100px; margin:0 auto; padding:28px 16px 56px; display:flex; flex-direction:column; gap:20px; }
+h1{ font-size:26px; margin:0; } h2{ font-size:18px; font-weight:500; margin:0; } h2 small{ font-size:13px; color:var(--acc); margin-left:6px; }
+.lede{ color:var(--muted); margin:0; max-width:82ch; }
+.card{ background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:14px; display:flex; flex-direction:column; gap:10px; }
+.card p{ margin:0; color:var(--muted); font-size:13px; max-width:92ch; } .card p b{ color:var(--fg); font-weight:500; }
+.controls{ display:flex; flex-wrap:wrap; gap:10px 20px; align-items:center; font-size:13px; color:var(--muted); position:sticky; top:0; background:var(--bg); padding:8px 0; z-index:1; }
+.controls label{ display:flex; gap:8px; align-items:center; }
+.controls select{ font:inherit; background:var(--panel); color:var(--fg); border:1px solid var(--line); border-radius:4px; padding:3px 6px; }
+canvas.gui{ width:100%; max-width:960px; image-rendering:pixelated; border-radius:4px; display:block; border:1px solid var(--line); }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>The Firebox's screen: three options</h1>
+<p class="lede">MB-60c. One screen for the <b>Firebox</b> and the <b>Boiler Firebox</b>, in the machine family's Flow look (DS50, the same as the Fuel Tank's). The new things are the <b>fuel slot</b> with the player's inventory, the <b>burn</b> of the piece in the fire, and the <b>Boiler's size</b>. The Tank's 256 x 168 panel plus the inventory is 256 tall, more than the smallest window's 240, so the options differ in how they fit. Pick the window, the machine and its state above; the dashes move while it feeds the bus.</p>
+</header>
+<div class="controls">
+<label>Window <select id="win"><option value="480">480 x 270 (1080p, auto)</option><option value="320">320 x 240 (smallest)</option></select></label>
+<label>Machine <select id="mach"><option value="lone">Firebox (one tile)</option><option value="boiler">Boiler Firebox (2 x 2 x 3)</option></select></label>
+<label>State <select id="state"><option value="burning">Burning</option><option value="holding">Holding (the bus is full)</option><option value="nobus">No bus (not on a construct)</option><option value="cold">Cold (no fuel)</option></select></label>
+</div>
+<section class="card"><h2>A · The Tank's panel, inventory under it <small>closest to the Fuel Tank</small></h2>
+<p>The <b>256 x 168 panel exactly as the Fuel Tank's</b>: FIREBOX in the tier's colour, the flow line <b>FUEL → FIREBOX → BUS</b>, the <b>fuel slot inside the first box</b> with the burn bar under it, the output under the second arrow, the rows FUEL, BURN, OUTPUT, HEAT, BUS below (a Boiler adds SIZE), DONE. The inventory sits under the panel. At 320 x 240 the whole is <b>scaled down to 91 %</b> (the core screen's ScreenFit), slightly soft.</p>
+<canvas class="gui" id="cA" width="480" height="270"></canvas></section>
+<section class="card"><h2>B · A shorter panel <small>fits unscaled</small></h2>
+<p>The same flow line and slot, with the rows in <b>two columns</b> (FUEL and BURN left, OUTPUT and HEAT right; BUS on the bus box, SIZE in the title), so the panel is <b>256 x 132</b> and the inventory fits under it at <b>220 tall: no scaling</b> in the smallest window. Denser than the Tank's screen; the family keeps the flow line, the colours and DONE.</p>
+<canvas class="gui" id="cB" width="480" height="270"></canvas></section>
+<section class="card"><h2>C · The fire in the middle <small>the most like a furnace</small></h2>
+<p>The <b>FIREBOX box is the fire</b>: its doors with the coal bed glowing by the heat, the <b>slot under the doors</b> as in a furnace, and the burn as a flame that shrinks; the first box shows what is queued (the stack), the flow runs on to BUS. Rows on the right in one narrow column. <b>256 x 140</b>, inventory under it, <b>228 tall: no scaling</b>. Says what the machine is at a glance; less like the Tank's screen.</p>
+<canvas class="gui" id="cC" width="480" height="270"></canvas></section>
+</div>
+<script>
+(function(){
+  'use strict';
+  const C = { panel:'#10151C', teal:'#19D3B0', gold:'#FFD23A', muted:'#9AA3B5', dim:'#2A2F3A', red:'#E5484D', text:'#E8EAF0', slot:'#0C0E12', ink:'#10151C', back:'#05070a' };
+  const TIER1 = '#C9A145';
+  const win = document.getElementById('win'), mach = document.getElementById('mach'), state = document.getElementById('state');
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // the figures for a machine and a state (D323: 40 FE/t a lit tile, a Boiler 25 % more from the same fuel)
+  function figures(){
+    const boiler = mach.value === 'boiler', tiles = boiler ? 12 : 1, s = state.value;
+    const out = boiler ? 600 : 40;
+    const f = { boiler, tiles, s, count: s === 'cold' ? 0 : (boiler ? 41 : 23), burn: s === 'cold' ? 0 : .62, burnLeft: s === 'cold' ? 0 : 50,
+      out: s === 'burning' ? out : 0, heat: s === 'burning' ? 3 : s === 'holding' ? 1 : 0, bus: s === 'nobus' ? -1 : s === 'holding' ? 1 : .58 };
+    f.heatName = ['Cold', 'Low', 'Hot', 'Roaring'][f.heat];
+    f.status = { burning:'Feeding the bus', holding:'Holding: the bus is full', nobus:'No bus: not on a construct', cold:'Cold: no fuel' }[s];
+    return f;
+  }
+  function txt(x, s, px, py, col, align, big){ x.fillStyle = col || C.text; x.font = (big ? '10px' : '8px') + ' monospace'; x.textAlign = align || 'left'; x.textBaseline = 'top'; x.fillText(s, px, py); }
+  function bar(x, px, py, w, h, f, col){ x.fillStyle = C.dim; x.fillRect(px, py, w, h); x.fillStyle = col; x.fillRect(px, py, Math.round(Math.max(0, Math.min(w, w*f))), h); }
+  function slot(x, px, py, count){
+    x.fillStyle = C.slot; x.fillRect(px, py, 18, 18); x.strokeStyle = C.dim; x.strokeRect(px + .5, py + .5, 17, 17);
+    if (count > 0){ x.fillStyle = '#1c1d20'; x.fillRect(px + 4, py + 4, 10, 10); x.fillStyle = '#3a3c40'; x.fillRect(px + 5, py + 5, 3, 2); x.fillRect(px + 10, py + 9, 2, 2); txt(x, String(count), px + 17, py + 10, C.text, 'right'); }
+  }
+  function inventory(x, px, py){
+    txt(x, 'INVENTORY', px + 1, py, C.muted);
+    for (let r = 0; r < 4; r++) for (let i = 0; i < 9; i++){ const yy = py + 10 + r*18 + (r === 3 ? 4 : 0); x.fillStyle = C.slot; x.fillRect(px + i*18, yy, 17, 17); }
+  }
+  function arrow(x, x0, x1, y, flowing, T){
+    for (let s = 0; s < 4; s++){ const d = ((T*20 + s*8) % 32); x.fillStyle = flowing ? C.teal : C.dim; x.fillRect(Math.round(x0 + d*(x1 - x0 - 3)/32), y, 3, 2); }
+    x.fillStyle = flowing ? C.teal : C.dim; x.fillRect(x1 - 3, y - 2, 3, 6);
+  }
+  function panel(x, px, py, w, h){ x.fillStyle = C.panel; x.fillRect(px, py, w, h); x.strokeStyle = C.dim; x.strokeRect(px + .5, py + .5, w - 1, h - 1); }
+  function key(x, px, py, w, label){ x.fillStyle = C.dim; x.fillRect(px, py, w, 12); txt(x, label, px + w/2, py + 2, C.text, 'center'); }
+  function busBox(x, bx, by, f){ x.fillStyle = C.dim; x.fillRect(bx, by, 56, 30); txt(x, f.bus < 0 ? 'NO BUS' : 'BUS', bx + 28, by + 6, f.bus < 0 ? C.gold : C.text, 'center');
+    if (f.bus >= 0){ bar(x, bx + 6, by + 18, 44, 4, f.bus, f.bus >= 1 ? C.gold : C.teal); } }
+  function coalBed(x, px, py, w, h, heat, T){ // the glowing bed behind the doors, by the heat
+    const cols = [['#2b2b2b', '#1f1f1f'], ['#6b2a10', '#3a1a0c'], ['#ff7a1a', '#b8400f'], ['#ffe0a0', '#ff8a2a']][heat];
+    for (let i = 0; i < 6; i++){ const fl = heat > 0 ? .85 + .15*Math.sin(T*9 + i*1.7) : 1; x.globalAlpha = fl; x.fillStyle = i % 2 ? cols[1] : cols[0]; x.fillRect(px + (i % 3)*Math.floor(w/3), py + Math.floor(i/3)*Math.floor(h/2), Math.floor(w/3) - 1, Math.floor(h/2) - 1); }
+    x.globalAlpha = 1;
+  }
+  // window frame: the whole GUI (w x h) centred, scaled down when larger than the window (ScreenFit)
+  function frame(x, total){ const W = +win.value, H = W === 480 ? 270 : 240; x.canvas.width = W; x.canvas.height = H; x.imageSmoothingEnabled = false;
+    x.fillStyle = C.back; x.fillRect(0, 0, W, H); const s = Math.min(1, (H - 8)/total.h, (W - 8)/total.w);
+    x.save(); x.translate(Math.round((W - total.w*s)/2), Math.round((H - total.h*s)/2)); x.scale(s, s);
+    return () => { x.restore(); txt(x, W + ' x ' + H + (s < 1 ? '  ·  scaled ' + Math.round(s*100) + ' %' : '  ·  unscaled') + '  ·  GUI ' + total.w + ' x ' + total.h, 4, H - 10, s < 1 ? C.gold : C.muted); };
+  }
+
+  function drawA(x, f, T){ // the Tank's 256 x 168 panel, inventory under it
+    const done = frame(x, { w:256, h:168 + 4 + 84 });
+    const px = 0, py = 0; panel(x, px, py, 256, 168);
+    txt(x, f.boiler ? 'BOILER FIREBOX' : 'FIREBOX', px + 8, py + 8, TIER1, 'left', true); txt(x, f.status, px + 248, py + 9, f.s === 'burning' ? C.muted : C.gold, 'right');
+    // flow line: FUEL (the slot inside), FIREBOX, BUS
+    x.fillStyle = C.dim; x.fillRect(px + 12, py + 50, 56, 30); txt(x, 'FUEL', px + 40, py + 52, C.text, 'center'); slot(x, px + 31, py + 60, f.count);
+    x.fillStyle = TIER1; x.fillRect(px + 100, py + 50, 56, 30); txt(x, 'FIREBOX', px + 128, py + 54, C.ink, 'center'); coalBed(x, px + 110, py + 66, 36, 10, f.heat, T);
+    busBox(x, px + 188, py + 50, f);
+    const flowing = f.out > 0; arrow(x, px + 68, px + 100, py + 64, f.s === 'burning', T); arrow(x, px + 156, px + 188, py + 64, flowing, T);
+    bar(x, px + 12, py + 84, 56, 3, f.burn, C.gold); txt(x, f.burnLeft + ' s', px + 84, py + 36, C.muted, 'center');
+    txt(x, '+' + f.out + ' FE/t', px + 172, py + 86, flowing ? C.teal : C.muted, 'center');
+    const rows = [['FUEL', f.count ? 'Coal x ' + f.count : 'None'], ['BURN', f.count ? f.burnLeft + ' s of this piece' : '-'], ['OUTPUT', '+' + f.out + ' FE/t' + (f.boiler ? '  (12 tiles, +25 %)' : '')], ['HEAT', f.heatName], ['BUS', f.bus < 0 ? 'None' : Math.round(f.bus*100) + ' %']];
+    if (f.boiler) rows.push(['SIZE', '2 x 2 x 3, 12 tiles']);
+    rows.forEach((r, i) => { const y = py + 98 + i*9; txt(x, r[0], px + 12, y, C.muted); txt(x, r[1], px + 244, y, r[0] === 'HEAT' && f.heat === 3 ? C.gold : C.text, 'right'); });
+    key(x, px + 12, py + 152, 56, 'DONE');
+    inventory(x, px + 47, py + 172);
+    done();
+  }
+  function drawB(x, f, T){ // a 256 x 132 panel, rows in two columns
+    const done = frame(x, { w:256, h:132 + 4 + 84 });
+    const px = 0, py = 0; panel(x, px, py, 256, 132);
+    txt(x, f.boiler ? 'BOILER FIREBOX' : 'FIREBOX', px + 8, py + 8, TIER1, 'left', true);
+    txt(x, f.boiler ? '2 x 2 x 3 · 12 tiles' : 'T1', px + 248, py + 9, C.muted, 'right');
+    x.fillStyle = C.dim; x.fillRect(px + 12, py + 30, 56, 30); txt(x, 'FUEL', px + 40, py + 32, C.text, 'center'); slot(x, px + 31, py + 40, f.count);
+    x.fillStyle = TIER1; x.fillRect(px + 100, py + 30, 56, 30); txt(x, 'FIREBOX', px + 128, py + 34, C.ink, 'center'); coalBed(x, px + 110, py + 46, 36, 10, f.heat, T);
+    busBox(x, px + 188, py + 30, f);
+    const flowing = f.out > 0; arrow(x, px + 68, px + 100, py + 44, f.s === 'burning', T); arrow(x, px + 156, px + 188, py + 44, flowing, T);
+    bar(x, px + 12, py + 64, 56, 3, f.burn, C.gold); txt(x, '+' + f.out + ' FE/t', px + 172, py + 64, flowing ? C.teal : C.muted, 'center');
+    const L = [['FUEL', f.count ? 'Coal x ' + f.count : 'None'], ['BURN', f.count ? f.burnLeft + ' s' : '-']], R = [['OUTPUT', '+' + f.out + ' FE/t'], ['HEAT', f.heatName]];
+    L.forEach((r, i) => { const y = py + 78 + i*10; txt(x, r[0], px + 12, y, C.muted); txt(x, r[1], px + 122, y, C.text, 'right'); });
+    R.forEach((r, i) => { const y = py + 78 + i*10; txt(x, r[0], px + 134, y, C.muted); txt(x, r[1], px + 244, y, r[0] === 'HEAT' && f.heat === 3 ? C.gold : C.text, 'right'); });
+    txt(x, f.status, px + 12, py + 100, f.s === 'burning' ? C.teal : C.gold);
+    key(x, px + 12, py + 116, 56, 'DONE');
+    inventory(x, px + 47, py + 136);
+    done();
+  }
+  function drawC(x, f, T){ // the fire in the middle: doors, slot under them
+    const done = frame(x, { w:256, h:140 + 4 + 84 });
+    const px = 0, py = 0; panel(x, px, py, 256, 140);
+    txt(x, f.boiler ? 'BOILER FIREBOX' : 'FIREBOX', px + 8, py + 8, TIER1, 'left', true);
+    // queued stack
+    x.fillStyle = C.dim; x.fillRect(px + 6, py + 34, 48, 30); txt(x, 'QUEUED', px + 30, py + 36, C.muted, 'center'); txt(x, f.count ? 'Coal ' + Math.max(0, f.count - 1) : 'none', px + 30, py + 50, C.text, 'center');
+    // the fire: frame in the tier colour, doors, bed, the slot under it
+    x.fillStyle = TIER1; x.fillRect(px + 66, py + 26, 64, 78); x.fillStyle = '#1a1612'; x.fillRect(px + 70, py + 30, 56, 34);
+    coalBed(x, px + 72, py + 42, 52, 20, f.heat, T);
+    x.fillStyle = '#3a332b'; x.fillRect(px + 70, py + 30, 6, 34); x.fillRect(px + 120, py + 30, 6, 34); // the door edges, open
+    const fl = f.burn * (f.count ? 1 : 0); const fh = Math.round(14*fl);
+    x.fillStyle = '#ff8a2a'; x.fillRect(px + 94, py + 82 - fh, 8, fh); x.fillStyle = '#ffe0a0'; x.fillRect(px + 96, py + 82 - Math.round(fh*.6), 4, Math.round(fh*.6));
+    slot(x, px + 89, py + 84, f.count ? 1 : 0);
+    busBox(x, px + 188, py + 40, f); const flowing = f.out > 0; arrow(x, px + 54, px + 66, py + 49, f.s === 'burning', T); arrow(x, px + 130, px + 188, py + 54, flowing, T);
+    txt(x, '+' + f.out + ' FE/t', px + 159, py + 60, flowing ? C.teal : C.muted, 'center');
+    const rows = [['BURN', f.count ? f.burnLeft + ' s' : '-'], ['HEAT', f.heatName]].concat(f.boiler ? [['SIZE', '2x2x3']] : []);
+    rows.forEach((r, i) => { const y = py + 80 + i*9; txt(x, r[0], px + 140, y, C.muted); txt(x, r[1], px + 246, y, r[0] === 'HEAT' && f.heat === 3 ? C.gold : C.text, 'right'); });
+    txt(x, f.status, px + 10, py + 110, f.s === 'burning' ? C.teal : C.gold);
+    key(x, px + 10, py + 124, 56, 'DONE');
+    inventory(x, px + 47, py + 144);
+    done();
+  }
+  const cs = ['cA', 'cB', 'cC'].map(id => document.getElementById(id).getContext('2d'));
+  let T = 0, last = performance.now();
+  function tick(now){ T += Math.min(.05, (now - last)/1000)*(reduce ? 0 : 1); last = now; const f = figures(); drawA(cs[0], f, T); drawB(cs[1], f, T); drawC(cs[2], f, T); requestAnimationFrame(tick); }
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

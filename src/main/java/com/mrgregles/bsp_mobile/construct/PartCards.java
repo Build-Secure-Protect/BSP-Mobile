@@ -130,9 +130,52 @@ public final class PartCards {
                     new Stat("card.lift", lift, "card.unit.power_tile", lift),
                     new Stat("card.drag", drag, "card.unit.power_tile", drag)), sizes((Grown.Tile) b, b, lift), "card.unit.power");
         }
-        if (b == ModBlocks.MOBILE_FUEL_TANK.get()) {
-            double mb = MobileConfig.fuelTankCapacity();
-            return new Card(1, "card.rule.tank", List.of(new Stat("card.holds", mb, "card.unit.mb_tile", mb)), sizes((Grown.Tile) b, b, mb), "card.unit.mb");
+        if (b instanceof FuelTankBlock tank) {
+            // T1 to T4 (MB-60g, D356): its capacity a tile against the T4's, its drums up to its tier's side
+            double mb = MobileConfig.fuelTankCapacity(tank.tier()), best = MobileConfig.fuelTankCapacity(4);
+            return new Card(tank.tier(), "card.rule.tank", List.of(new Stat("card.holds", mb, "card.unit.mb_tile", best)), sizes(tank, b, mb), "card.unit.mb");
+        }
+        if (b instanceof PressureSphereBlock) {
+            // the Pressure Sphere (MB-60i, D358): T4, its whole capacity, one size
+            double mb = MobileConfig.fuelSphereCapacity();
+            return new Card(4, "card.rule.sphere", List.of(new Stat("card.holds", mb, "card.unit.mb", mb)), List.of(new Size(3, 3, 3, mb, null)), "card.unit.mb");
+        }
+        if (b == ModBlocks.MOBILE_FIREBOX.get()) {
+            // the Firebox (MB-60c): FE a tick into the bus; the Boiler (2 x 2 x N) a quarter more a tile
+            double one = FireboxBlockEntity.output(1), boiler = FireboxBlockEntity.output(4) / 4.0;
+            List<Size> sizes = new java.util.ArrayList<>(List.of(new Size(1, 1, 1, one, null)));
+            for (int up = 1; up <= FireboxBlock.CAP_UP; up++) {
+                sizes.add(new Size(2, up, 2, FireboxBlockEntity.output(4 * up), null));
+            }
+            return new Card(1, "card.rule.firebox", List.of(
+                    new Stat("card.output", one, "card.unit.fe_t_tile", boiler),
+                    new Stat("card.output_boiler", boiler, "card.unit.fe_t_tile", boiler)), sizes, "card.unit.fe_t");
+        }
+        if (b instanceof CombustorBlock comb) {
+            // the Combustors (MB-60d): FE a tick a cell at its most, and what it burns; a bank of cells up to its cap
+            double fe = CombustorBlockEntity.cellOutput(comb.tier()), best = CombustorBlockEntity.cellOutput(3);
+            double rate = MobileConfig.combustorRate(comb.tier());
+            List<Size> sizes = new java.util.ArrayList<>();
+            for (int n = 1; n <= comb.cap(); n++) {
+                sizes.add(new Size(n, 1, 1, n * fe, null));
+            }
+            return new Card(comb.tier(), "card.rule.combustor", List.of(
+                    new Stat("card.output", fe, "card.unit.fe_t_tile", best),
+                    new Stat("card.burns", rate, "card.unit.worth_s_tile", MobileConfig.combustorRate(3))), sizes, "card.unit.fe_t");
+        }
+        if (b == ModBlocks.MOBILE_POWER_COUPLING.get() || b == ModBlocks.MOBILE_HEAVY_POWER_COUPLING.get()) {
+            // the Power Couplings (MB-60e): FE a tick each way
+            boolean heavy = b == ModBlocks.MOBILE_HEAVY_POWER_COUPLING.get();
+            return new Card(1, "card.rule.coupling", List.of(new Stat("card.moves", MobileConfig.couplingRate(heavy), "card.unit.fe_t_each_way",
+                    MobileConfig.couplingRate(true))), List.of(), "card.unit.fe_t");
+        }
+        if (b == ModBlocks.MOBILE_DRIVE_COUPLING.get() || b == ModBlocks.MOBILE_GEARBOX_COUPLING.get()) {
+            // the Drive Couplings (MB-60f): a port's FE in at 256 RPM, its OUT draw; a Gearbox has four ports
+            int ports = b == ModBlocks.MOBILE_GEARBOX_COUPLING.get() ? 4 : 1;
+            double in = DriveCoupling.feIn(256) * ports, draw = MobileConfig.driveOutDraw() * ports;
+            return new Card(1, ModBlocks.CREATE ? "card.rule.drive" : "card.rule.needs_create", List.of(
+                    new Stat("card.drive_in", in, "card.unit.fe_t_256", DriveCoupling.feIn(256) * 4.0),
+                    new Stat("card.drive_out", draw, "card.unit.fe_t", MobileConfig.driveOutDraw() * 4.0)), List.of(), "card.unit.fe_t");
         }
         if (b == ModBlocks.MOBILE_WHEEL.get() || b == ModBlocks.MOBILE_TRACK.get()) {
             boolean track = b == ModBlocks.MOBILE_TRACK.get();

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Combustor screen: three options (MB-60d)</title>
+<style>
+/* MB-60d, Stream F: the Combustor's screen in the machine family's Look C, Flow (DS50), at GUI pixel size in a
+   480 x 270 window or the smallest, 320 x 240. A lone Combustor or a Combustion Bank (a row of cells), T2 or T3, and its
+   states. Figures are D324's: T2 burns up to 20 worth a second a cell for 100 FE a tick, T3 30 for 150. */
+:root{ --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --fg:#e8eaf0; --muted:#9aa3b5; --acc:#19d3b0; color-scheme:dark; }
+body{ margin:0; background:var(--bg); color:var(--fg); font:14px/1.5 system-ui,sans-serif; }
+.wrap{ max-width:1100px; margin:0 auto; padding:28px 16px 56px; display:flex; flex-direction:column; gap:20px; }
+h1{ font-size:26px; margin:0; } h2{ font-size:18px; font-weight:500; margin:0; } h2 small{ font-size:13px; color:var(--acc); margin-left:6px; }
+.lede{ color:var(--muted); margin:0; max-width:82ch; }
+.card{ background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:14px; display:flex; flex-direction:column; gap:10px; }
+.card p{ margin:0; color:var(--muted); font-size:13px; max-width:92ch; } .card p b{ color:var(--fg); font-weight:500; }
+.controls{ display:flex; flex-wrap:wrap; gap:10px 20px; align-items:center; font-size:13px; color:var(--muted); position:sticky; top:0; background:var(--bg); padding:8px 0; z-index:1; }
+.controls label{ display:flex; gap:8px; align-items:center; }
+.controls select{ font:inherit; background:var(--panel); color:var(--fg); border:1px solid var(--line); border-radius:4px; padding:3px 6px; }
+canvas.gui{ width:100%; max-width:960px; image-rendering:pixelated; border-radius:4px; display:block; border:1px solid var(--line); }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>The Combustor's screen: three options</h1>
+<p class="lede">MB-60d. One screen for the <b>Combustor</b> and the <b>Combustion Bank</b> (a row of cells), T2 and T3, in the machine family's Flow look (DS50). It has <b>no item slot</b> (it draws tank fuel through fuel lines), so there is no inventory and every option fits the smallest window. What is new: the <b>burn rate</b> against the most it can burn, the <b>flame</b> (pilot, burning, full), and the <b>cells</b> of a bank. Pick the window, tier, size and state above.</p>
+</header>
+<div class="controls">
+<label>Window <select id="win"><option value="480">480 x 270 (1080p, auto)</option><option value="320">320 x 240 (smallest)</option></select></label>
+<label>Tier <select id="tier"><option value="2">T2</option><option value="3">T3</option></select></label>
+<label>Size <select id="size"><option value="1">Combustor (one cell)</option><option value="3">Combustion Bank (3 cells)</option></select></label>
+<label>State <select id="state"><option value="full">Burning at full</option><option value="part">Burning, the bus nearly full</option><option value="pilot">Pilot (the bus is full)</option><option value="dry">Off: no fuel</option><option value="nobus">Off: no bus</option></select></label>
+</div>
+<section class="card"><h2>A · The Tank's screen <small>the family's own layout</small></h2>
+<p>The <b>Fuel Tank's 256 x 168 panel</b>: COMBUSTOR in the tier's colour, the flow line <b>TANKS → COMBUSTOR → BUS</b> with the fuel taken a second over the first arrow and the FE a tick under the second, a small blue flame in the machine's box by the burn; the rows <b>FUEL, RATING, BURN</b> (with a bar against its most), <b>OUTPUT, BUS</b>; a bank's cells in the title. Reads exactly like the Tank's screen beside it.</p>
+<canvas class="gui" id="cA" width="480" height="270"></canvas></section>
+<section class="card"><h2>B · Rows in two columns <small>as the Firebox's</small></h2>
+<p>The <b>Firebox's layout</b> without the slot: a 256 x 120 panel, the same flow line, the rows in two columns (FUEL and RATING, BURN and OUTPUT), the status line. Matches the Firebox, its sibling; the smallest and densest.</p>
+<canvas class="gui" id="cB" width="480" height="270"></canvas></section>
+<section class="card"><h2>C · The porthole <small>the flame in the middle</small></h2>
+<p>The COMBUSTOR box is the <b>porthole</b>: a round window with the blue flame behind it, small at pilot and growing with the burn; for a bank, <b>one porthole per cell</b> in a row. TANKS on the left with the fuel's name, BUS on the right with its bar; the rows under it. 256 x 150. Shows what the machine is doing at a glance; the least like the Tank's.</p>
+<canvas class="gui" id="cC" width="480" height="270"></canvas></section>
+</div>
+<script>
+(function(){
+  'use strict';
+  const C = { panel:'#10151C', teal:'#19D3B0', gold:'#FFD23A', muted:'#9AA3B5', dim:'#2A2F3A', text:'#E8EAF0', slot:'#0C0E12', ink:'#10151C', back:'#05070a' };
+  const TIER = { 2:'#78834B', 3:'#E8BB22' };
+  const win = document.getElementById('win'), tier = document.getElementById('tier'), size = document.getElementById('size'), state = document.getElementById('state');
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function figures(){
+    const t = +tier.value, cells = +size.value, s = state.value;
+    const most = (t === 2 ? 20 : 30) * cells, fe = (t === 2 ? 100 : 150) * cells; // worth a second; FE a tick
+    const share = { full:1, part:.35, pilot:0, dry:0, nobus:0 }[s];
+    return { t, cells, s, most, burn: most*share, out: Math.round(fe*share), share,
+      burnLevel: { full:3, part:2, pilot:1, dry:0, nobus:0 }[s], bus: s === 'nobus' ? -1 : s === 'pilot' ? 1 : s === 'part' ? .97 : .58,
+      fuel: s === 'dry' ? 'None' : 'Diesel', rating: s === 'dry' ? '-' : '4 a mB · 400 FE',
+      status: { full:'Burning at full', part:'Burning: the bus is nearly full', pilot:'Pilot: the bus is full', dry:'Off: the tanks are dry', nobus:'Off: no bus' }[s] };
+  }
+  function txt(x, s, px, py, col, align, big){ x.fillStyle = col || C.text; x.font = (big ? '10px' : '8px') + ' monospace'; x.textAlign = align || 'left'; x.textBaseline = 'top'; x.fillText(s, px, py); }
+  function bar(x, px, py, w, h, f, col){ x.fillStyle = C.dim; x.fillRect(px, py, w, h); x.fillStyle = col; x.fillRect(px, py, Math.round(Math.max(0, Math.min(w, w*f))), h); }
+  function arrow(x, x0, x1, y, flowing, T){ for (let s = 0; s < 4; s++){ const d = ((T*20 + s*8) % 32); x.fillStyle = flowing ? C.teal : C.dim; x.fillRect(Math.round(x0 + d*(x1 - x0 - 3)/32), y, 3, 2); } x.fillStyle = flowing ? C.teal : C.dim; x.fillRect(x1 - 3, y - 2, 3, 6); }
+  function panel(x, w, h){ x.fillStyle = C.panel; x.fillRect(0, 0, w, h); x.strokeStyle = C.dim; x.strokeRect(.5, .5, w - 1, h - 1); }
+  function key(x, px, py, w, label){ x.fillStyle = C.dim; x.fillRect(px, py, w, 12); txt(x, label, px + w/2, py + 2, C.text, 'center'); }
+  function flame(x, cx, base, level, T, scale){ // a blue flame: none, pilot, burning, full
+    if (level <= 0) return; const hgt = [0, 4, 10, 16][level]*(scale || 1), k = .8 + .2*Math.sin(T*12 + cx);
+    x.globalAlpha = k; x.fillStyle = '#6fb0ff'; x.beginPath(); x.moveTo(cx, base - hgt); x.quadraticCurveTo(cx + hgt*.45, base - hgt*.3, cx, base); x.quadraticCurveTo(cx - hgt*.45, base - hgt*.3, cx, base - hgt); x.fill();
+    x.fillStyle = '#dff0ff'; x.fillRect(cx - 1, base - Math.max(2, hgt*.4), 2, Math.max(2, hgt*.4)); x.globalAlpha = 1; }
+  function busBox(x, bx, by, f){ x.fillStyle = C.dim; x.fillRect(bx, by, 56, 30); txt(x, f.bus < 0 ? 'NO BUS' : 'BUS', bx + 28, by + 6, f.bus < 0 ? C.gold : C.text, 'center'); if (f.bus >= 0) bar(x, bx + 6, by + 18, 44, 4, f.bus, f.bus >= 1 ? C.gold : C.teal); }
+  function title(x, f){ txt(x, f.cells > 1 ? 'COMBUSTION BANK' : 'COMBUSTOR', 8, 8, TIER[f.t], 'left', true); txt(x, 'T' + f.t + (f.cells > 1 ? ' · ' + f.cells + ' cells' : ''), 248, 9, C.muted, 'right'); }
+  function frame(x, w, h){ const W = +win.value, H = W === 480 ? 270 : 240; x.canvas.width = W; x.canvas.height = H; x.fillStyle = C.back; x.fillRect(0, 0, W, H);
+    const s = Math.min(1, (H - 8)/h, (W - 8)/w); x.save(); x.translate(Math.round((W - w*s)/2), Math.round((H - h*s)/2)); x.scale(s, s);
+    return () => { x.restore(); txt(x, W + ' x ' + H + (s < 1 ? '  ·  scaled ' + Math.round(s*100) + ' %' : '  ·  unscaled') + '  ·  GUI ' + w + ' x ' + h, 4, H - 10, s < 1 ? C.gold : C.muted); }; }
+  const per = f => f.burn.toFixed(0) + ' / ' + f.most + ' a s';
+  function drawA(x, f, T){ const done = frame(x, 256, 168); panel(x, 256, 168); title(x, f);
+    x.fillStyle = C.dim; x.fillRect(12, 50, 56, 30); txt(x, 'TANKS', 40, 61, C.text, 'center');
+    x.fillStyle = TIER[f.t]; x.fillRect(100, 50, 56, 30); txt(x, 'COMBUSTOR', 128, 53, C.ink, 'center'); x.fillStyle = '#1a1d22'; x.fillRect(118, 62, 20, 16); flame(x, 128, 77, f.burnLevel, T);
+    busBox(x, 188, 50, f); const on = f.out > 0; arrow(x, 68, 100, 64, on, T); arrow(x, 156, 188, 64, on, T);
+    txt(x, '-' + f.burn.toFixed(0) + ' a s', 84, 38, C.muted, 'center'); txt(x, '+' + f.out + ' FE/t', 172, 86, on ? C.teal : C.muted, 'center');
+    const rows = [['FUEL', f.fuel], ['RATING', f.rating], ['BURN', per(f)], ['OUTPUT', '+' + f.out + ' FE/t'], ['BUS', f.bus < 0 ? 'None' : Math.round(f.bus*100) + ' %']];
+    rows.forEach((r, i) => { const y = 104 + i*10; txt(x, r[0], 12, y, C.muted); txt(x, r[1], 244, y, C.text, 'right'); });
+    bar(x, 60, 133, 100, 2, f.share, C.teal);
+    key(x, 12, 152, 56, 'DONE'); done(); }
+  function drawB(x, f, T){ const done = frame(x, 256, 120); panel(x, 256, 120); title(x, f);
+    x.fillStyle = C.dim; x.fillRect(12, 30, 56, 30); txt(x, 'TANKS', 40, 41, C.text, 'center');
+    x.fillStyle = TIER[f.t]; x.fillRect(100, 30, 56, 30); txt(x, 'COMBUSTOR', 128, 33, C.ink, 'center'); x.fillStyle = '#1a1d22'; x.fillRect(118, 42, 20, 16); flame(x, 128, 57, f.burnLevel, T);
+    busBox(x, 188, 30, f); const on = f.out > 0; arrow(x, 68, 100, 44, on, T); arrow(x, 156, 188, 44, on, T);
+    bar(x, 12, 64, 56, 3, f.share, C.teal); txt(x, '+' + f.out + ' FE/t', 172, 64, on ? C.teal : C.muted, 'center');
+    const L = [['FUEL', f.fuel], ['RATING', f.rating]], R = [['BURN', per(f)], ['OUTPUT', '+' + f.out + ' FE/t']];
+    L.forEach((r, i) => { const y = 76 + i*10; txt(x, r[0], 12, y, C.muted); txt(x, r[1], 122, y, C.text, 'right'); });
+    R.forEach((r, i) => { const y = 76 + i*10; txt(x, r[0], 134, y, C.muted); txt(x, r[1], 244, y, C.text, 'right'); });
+    txt(x, f.status, 12, 98, f.s === 'full' || f.s === 'part' ? C.teal : C.gold); key(x, 196, 96, 48, 'DONE'); done(); }
+  function drawC(x, f, T){ const done = frame(x, 256, 150); panel(x, 256, 150); title(x, f);
+    x.fillStyle = C.dim; x.fillRect(10, 36, 48, 36); txt(x, 'TANKS', 34, 40, C.muted, 'center'); txt(x, f.fuel, 34, 54, C.text, 'center');
+    const n = f.cells, w = n > 1 ? 88 : 56, bx = 128 - w/2; x.fillStyle = TIER[f.t]; x.fillRect(bx, 28, w, 52);
+    for (let i = 0; i < n; i++){ const cx = n > 1 ? bx + 16 + i*28 : 128; x.fillStyle = '#1a1d22'; x.beginPath(); x.arc(cx, 54, n > 1 ? 11 : 18, 0, Math.PI*2); x.fill(); x.strokeStyle = '#c9a145'; x.lineWidth = 2; x.stroke(); x.lineWidth = 1; flame(x, cx, n > 1 ? 63 : 70, f.burnLevel, T, n > 1 ? .6 : 1); }
+    busBox(x, 192, 40, f); const on = f.out > 0; arrow(x, 58, bx, 54, on, T); arrow(x, bx + w, 192, 54, on, T);
+    const rows = [['RATING', f.rating], ['BURN', per(f)], ['OUTPUT', '+' + f.out + ' FE/t']];
+    rows.forEach((r, i) => { const y = 92 + i*10; txt(x, r[0], 12, y, C.muted); txt(x, r[1], 244, y, C.text, 'right'); });
+    txt(x, f.status, 12, 124, f.s === 'full' || f.s === 'part' ? C.teal : C.gold); key(x, 196, 132, 48, 'DONE'); done(); }
+  const cs = ['cA', 'cB', 'cC'].map(id => document.getElementById(id).getContext('2d'));
+  let T = 0, last = performance.now();
+  function tick(now){ T += Math.min(.05, (now - last)/1000)*(reduce ? 0 : 1); last = now; const f = figures(); drawA(cs[0], f, T); drawB(cs[1], f, T); drawC(cs[2], f, T); requestAnimationFrame(tick); }
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

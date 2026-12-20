@@ -39,6 +39,14 @@ description='''${mod_description}'''
     ordering="AFTER"
     side="BOTH"
 
+# Optional: with Create the Drive and Gearbox Couplings trade rotation with the energy bus (MB-60f).
+[[dependencies.${mod_id}]]
+    modId="create"
+    mandatory=false
+    versionRange="${create_version_range}"
+    ordering="AFTER"
+    side="BOTH"
+
 # BSP-Core: the Shatter Coins that buy a core's tiers, the metals in the parts' recipes, totems, teams and the admin list.
 [[dependencies.${mod_id}]]
     modId="bsp_core"

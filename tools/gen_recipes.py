@@ -40,6 +40,15 @@ RECIPES_SHAPED = {
     "mobile_repair_wrench": (["  I", " T ", "I  "], {"I": "minecraft:iron_ingot", "T": TETRIUM}),
     # fuel (MB-15h): a tank from iron round a bucket
     "mobile_fuel_tank_t1": (["III", "IBI", "III"], {"I": "minecraft:iron_ingot", "B": "minecraft:bucket"}),
+    # the Firebox (MB-60c, D332): a Furnace in iron, on bricks
+    "mobile_firebox": (["III", "IFI", "BBB"], {"I": "minecraft:iron_ingot", "F": "minecraft:furnace", "B": "minecraft:bricks"}),
+    # the Combustors (MB-60d, D339): T2 a Blast Furnace between two Fuel Lines in iron and copper; T3 the T2 ringed by Tetrium
+    "mobile_combustor_t2": (["ILI", "CBC", "ILI"], {"I": "minecraft:iron_ingot", "L": f"{MOD}:mobile_fuel_line_t1", "C": "minecraft:copper_ingot",
+                                                    "B": "minecraft:blast_furnace"}),
+    "mobile_combustor_t3": (["TTT", "TXT", "TTT"], {"T": TETRIUM, "X": f"{MOD}:mobile_combustor_t2"}),
+    # the Power Couplings (MB-60e, D347): a Redstone Block in copper and iron; the Heavy four of them round iron blocks and a Redstone Block
+    "mobile_power_coupling": (["ICI", "CRC", "ICI"], {"I": "minecraft:iron_ingot", "C": "minecraft:copper_ingot", "R": "minecraft:redstone_block"}),
+    "mobile_heavy_power_coupling": (["PBP", "BRB", "PBP"], {"P": f"{MOD}:mobile_power_coupling", "B": "minecraft:iron_block", "R": "minecraft:redstone_block"}),
     # ground (MB-15j): a wheel from black wool round iron; a track from wheels and iron
     "mobile_wheel": (["III", "BIB", " B "], {"I": "minecraft:iron_ingot", "B": "minecraft:black_wool"}),
     # the Damage Control console (MB-15i)
@@ -60,6 +69,14 @@ RECIPES_SHAPED = {
 RECIPES_SHAPED["mobile_engineers_wrench_t1"] = ([" I ", " CI", "S  "], {"I": "minecraft:iron_ingot", "C": "minecraft:copper_ingot", "S": "minecraft:stick"})
 for _t, _m in ((2, "minecraft:iron_ingot"), (3, "minecraft:gold_ingot"), (4, TETRIUM), (5, MAGNATITE)):
     RECIPES_SHAPED[f"mobile_engineers_wrench_t{_t}"] = ([" M ", "MWM"], {"M": _m, "W": f"{MOD}:mobile_engineers_wrench_t{_t - 1}"})
+
+# the Fuel Tank T2 to T4 (MB-60g, D359): the tier below ringed by copper and iron, then by eight Tetrium, then by eight Magnatite
+RECIPES_SHAPED["mobile_fuel_tank_t2"] = (["CIC", "IXI", "CIC"], {"C": "minecraft:copper_ingot", "I": "minecraft:iron_ingot", "X": f"{MOD}:mobile_fuel_tank_t1"})
+RECIPES_SHAPED["mobile_fuel_tank_t3"] = (["MMM", "MXM", "MMM"], {"M": TETRIUM, "X": f"{MOD}:mobile_fuel_tank_t2"})
+RECIPES_SHAPED["mobile_fuel_tank_t4"] = (["MMM", "MXM", "MMM"], {"M": MAGNATITE, "X": f"{MOD}:mobile_fuel_tank_t3"})
+
+# the Pressure Sphere (MB-60i, D359): four T4 tanks round a Netherite Ingot, Magnatite at the corners
+RECIPES_SHAPED["mobile_pressure_sphere"] = (["MTM", "TNT", "MTM"], {"M": MAGNATITE, "T": f"{MOD}:mobile_fuel_tank_t4", "N": "minecraft:netherite_ingot"})
 
 # shaped recipes that make more than one: name -> (pattern, key, count)
 RECIPES_COUNTED = {
@@ -96,6 +113,9 @@ RECIPES_COUNTED = {
     "mobile_lift_fan_t3": (["TIT", "IHI", "TIT"], {"T": TETRIUM, "I": "minecraft:iron_ingot", "H": f"{MOD}:mobile_air_propeller_heavy_t1"}, 4),
     "mobile_track": (["III", "WTW"], {"I": "minecraft:iron_ingot", "W": f"{MOD}:mobile_wheel", "T": TETRIUM}, 2),
 }
+# the Fuel Line T2 to T4 (MB-60h, D359): eight lines of the tier below round a copper, then a Tetrium, then a Magnatite ingot make eight
+for _t, _m in ((2, "minecraft:copper_ingot"), (3, TETRIUM), (4, MAGNATITE)):
+    RECIPES_COUNTED[f"mobile_fuel_line_t{_t}"] = (["LLL", "LML", "LLL"], {"L": f"{MOD}:mobile_fuel_line_t{_t - 1}", "M": _m}, 8)
 
 
 def write(path, data):

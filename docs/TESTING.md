@@ -907,3 +907,132 @@ Headless: 142 required GameTests pass twice, with BSP-Core 1.28.0 and BSP Region
 
 In game:
 - [ ] In the test instance `Build Secure Protect (BSP-Mobile)` (the pack's current mods, with `bsp-mobile-0.1.1.jar`, Valkyrien Skies 2.4.11 and Kotlin for Forge 4.12.0): the game starts and a world loads. Then follow the checklist in the vault, `BSP-Mobile/User Notes/Mobile - In-Game Pass 2026-11-22 (Checklist).md`.
+
+## 2026-12-05: MB-60b, the energy bus (D320 to D322, D327; Stream F)
+
+Headless: 147 required GameTests pass twice. The five new ones (`EnergyBusGameTests`): the bus is 200,000 FE at T1, 300,000 at T2 and 600,000 at T5 and past it, takes no more than its room and gives no more than its charge, is saved with the core, stays out of the core's update tag, and is not on the core it drops (which keeps its tier); an engine counts as one engine's draw, a propeller turned by two as two, a jet and an idle part as none; on an assembled construct, an empty bus leaves the tanks feeding as before and the lone engine starved, 2,000 FE in the bus feeds both engines for a second (1,600 FE, 80 FE a tick out) while the tank rests, the next second the bus empties and the tank gives the other three quarters while the lone engine starves, and idle engines draw nothing; the HUD warns of low fuel only when the bus and its tanks are both low, and starved parts still read OUT OF FUEL; the pre-flight check passes a lone engine with a charged bus, fails it with the bus's hint when the bus is empty, and still wants fuel in a tank for a jet.
+
+No block feeds the bus yet (the Firebox is MB-60c), so a construct in game always has an empty bus and shows FUEL and BURN as before.
+
+In game:
+- [ ] A construct with engines and fuelled tanks: the HUD and the HELM tab read FUEL and BURN exactly as before, and the engines burn their tanks as before.
+- [ ] A construct saved before this task loads with an empty bus and nothing else changed.
+- [ ] The BUS and FE lines, and the BUS line on the HELM tab: checked with MB-60c, the first machine that feeds the bus.
+
+## 2026-12-06: MB-60c, the Firebox (D323, D329 to D333; Stream F)
+
+Headless: 151 required GameTests pass twice. The four new ones (`FireboxGameTests`): 40 FE a tick alone, 50 a tile as a Boiler (200 for 4, 600 for 12); furnace fuel counts, dirt and an empty bucket do not; the recipe is there. Off a construct a Firebox with coal stays cold and keeps its coal. Eight tiles on a 2 x 2 base form one box with one controller, a one-tile column of two stays two lone Fireboxes; on joining, the other tiles' coal goes into the controller's slot and charcoal it cannot stack drops; a hopper's view from a side puts coal in (into the controller's slot), refuses dirt and takes nothing out, and there is none through the doors; breaking the controller drops its 35 coal. On an assembled construct (the test ticks the Fireboxes itself: a ship's block entities do not tick on the headless server) a lone Firebox with a lava bucket and a 2 x 2 Boiler with coal light, the bucket is left, the Boiler takes one coal; in a second the lone one counts down 20 and the Boiler 80 while the bus takes 240 FE a tick; with the bus full both hold, nothing burns and the heat is low; with room again they burn and are hot after 5 seconds. Five Firebox tiles aboard make the bus shown.
+
+Not built yet: the doors swinging open when fed (a renderer, with the design's look), the stove's smoke and sparks, and its sounds.
+
+In game:
+- [ ] Craft a Firebox (iron ingots across the top and down the sides, a Furnace in the middle, bricks along the bottom). Its tooltip card shows 40 FE a tick, 50 as a Boiler, and the sizes 1 x 1 x 1 and 2 x 2 x 1 to 2 x 2 x 3.
+- [ ] Place one off a construct, right-click it: the screen (256 x 132 panel, the inventory under it) reads FIREBOX, FUEL → FIREBOX → NO BUS, "No bus: not aboard an assembled construct". Put coal in: it stays cold, the coal stays.
+- [ ] On a construct with a core, assemble it with a Firebox aboard and coal in it: the doors' face turns lit, the screen's dashes move, OUTPUT +40 FE/t, BURN counts down, HEAT Low then Hot after 5 seconds; the BUS box fills. Sit at the helm: the HUD reads BUS (fill, minutes) and FE (+40 in), and the HELM tab reads BUS.
+- [ ] Run an engine with no fuel line: it runs on the bus; the FE line shows the draw out. Empty the bus (let it run): the engine stops unless it has a tank.
+- [ ] Fill the bus (leave the engines off a while): the Firebox holds (status "Holding: the bus is full", heat Low) and its BURN stops counting.
+- [ ] Build four on a 2 x 2 base (then a second layer): the title reads BOILER FIREBOX with its size, OUTPUT +200 (+400) FE/t, one slot for the whole box; coal in a tile placed later moves into the box's slot.
+- [ ] A hopper on a side feeds coal; one against the doors does not; a hopper under it takes nothing out but the empty bucket a lava bucket leaves.
+- [ ] Shift-click coal from the inventory into the slot and back. At 320 x 240 the whole screen fits unscaled; walking away closes it.
+
+## 2026-12-06: MB-60d, the Combustors (D324, D334 to D341; Stream F)
+
+Headless: 154 required GameTests pass twice. The three new ones (`CombustorGameTests`): a T2 cell gives 100 FE a tick at its most and a T3 150, banks of 5 and 7, the T2 recipe is there; six T2 cells in a row make a bank of 5 and a lone cell, a T3 cell beside a T2 bank and a cell stacked on one stay lone, and off a construct a Combustor is off; on an assembled construct (ticked by the test) a bank of two joined to a tank of lava by a line burns 40 a second into 4,000 FE at its most, burns 10 when the bus has 1,000 FE of room, holds at its pilot (nothing burnt) when the bus is full, and is off when the tank is dry, while a cell touching no line or tank stays off. Three Combustor cells aboard make three machines.
+
+Not built yet: the flame's flicker and the stack (the design's look), and its sounds (D341: with the Firebox's, later).
+
+In game:
+- [ ] Craft a T2 Combustor (a Blast Furnace in the middle, Fuel Lines above and below, iron ingots on the corners, copper ingots on the sides) and a T3 (a T2 ringed by Tetrium ingots). Their cards show 100 and 150 FE a tick a cell, the burn a second, and bank sizes to 5 and 7.
+- [ ] On a construct, join a Combustor to a tank of diesel or lava by a Fuel Line and assemble: its porthole face turns lit, its screen (the Tank's 256 x 168 layout) reads TANKS → COMBUSTOR → BUS with the dashes moving, FUEL and RATING (diesel: 4 a mB · 400 FE), BURN 20 / 20 a s, OUTPUT +100 FE/t; the HUD's FE line shows +100 in.
+- [ ] Let the bus fill: the burn falls as the room shrinks (status "Burning: the bus is nearly full"), then the pilot ("Pilot: the bus is full", porthole dark, faint light); run an engine and it burns again.
+- [ ] Three T2 cells side by side: COMBUSTION BANK, T2 · 3 cells, 60 a second for +300 FE/t; a T3 cell beside them stays its own.
+- [ ] Empty the tank: "Off: no fuel reaches it". Off a construct: "Off: not aboard an assembled construct".
+
+## 2026-12-06: MB-60e, the Power Couplings (D325, D342 to D348; Stream F)
+
+Headless: 156 required GameTests pass twice. The two new ones (`CouplingGameTests`): 1,000 and 4,000 FE a tick and both recipes; a Heavy does not fit with a block where its top right would go, fits and is placed as four blocks with fillers 1 to 3 that find their controller, and a broken filler breaks the whole plate with one item back; off a construct a coupling takes nothing and a filler answers for its controller. On an assembled construct (the test calls the couplings itself): the sides take 1,000 a tick and no more, the front never takes and the sides never give, the front gives 1,000 a tick and no more, the Heavy's four blocks share 4,000, the front gives nothing below a quarter of the bus (50,000 of 200,000); the next tick the budget is renewed, the front pushes 1,000 into a battery and nothing into another coupling, after a second of trade the state reads flowing, and a redstone block beside the Heavy switches it off while the other coupling still takes. Five coupling blocks aboard are five machines.
+
+A bug found and fixed before the task was done: the core lookup's first time started at `Long.MIN_VALUE`, so the time since it overflowed and the coupling never found its core.
+
+In game:
+- [ ] Craft a Power Coupling (a Redstone Block in the middle, copper ingots on the sides, iron ingots on the corners) and a Heavy (four Power Couplings on the corners, iron blocks on the sides, a Redstone Block in the middle). Their cards read 1,000 and 4,000 FE a tick each way.
+- [ ] Place a Heavy against a wall with no room to its right or above: it does not place; with room it stands as a 2 x 2 plate facing you. Break one block: the whole plate goes and one Heavy drops.
+- [ ] On a construct, put a generator from another mod (a Mekanism or Powah generator, or a Thermal dynamo) against a coupling's side and assemble: its front shows flowing (the turbine face), its screen reads IN +n FE/t with the dashes moving on the top line, the HUD's FE line shows the FE in.
+- [ ] Put a battery (Mekanism Energy Cube, Powah Energy Cell) against its front: OUT fills it while the bus is above a quarter, and stops at a quarter.
+- [ ] A lever beside it, on: the screen reads "Off: switched off by redstone" and nothing moves.
+- [ ] Fill the bus with nothing drawing: the front shows full (the gold lamp) and the screen "Full: the bus takes no more".
+- [ ] A Flux Point aboard against a coupling's side, linked to a Flux Plug on the ground: FE reaches the construct at a dock.
+
+## 2026-12-06: MB-60f, the Drive Couplings (D326, D349 to D355; Stream F)
+
+Built against Create 6.0.8 (build 291, the pack's) from Create's maven, with the Flywheel and Ponder it ships, `compileOnly`: Create is not in the dev runs and not in the jar.
+
+Headless: 159 required GameTests pass twice. The three new ones (`DriveCouplingGameTests`), all without Create (as the dev runs have it): D326's figures (16 FE a tick at 32 RPM, 128 at 256, none at 31, 32 at -64; 1,024 SU at 256 RPM; slow under 32); no kinetic block-entity type without Create; the card says "Needs Create" with 128 FE a tick at 256 RPM (a Gearbox 512); no recipes without Create; a Drive Coupling places IN, is no bus machine without Create, and the wrench's look reads IN and turns it OUT; a Gearbox does not fit with a block where its back top right would go, stands as eight blocks whose fillers find their controller, carries ports on its front four only, flips all eight from a back filler, and breaks as one with one item back.
+
+**Not tested at all headlessly: everything with Create**: the kinetic blocks, the shaft joining the port, IN feeding the bus, OUT turning a shaft, the stress and capacity, the mode flip reaching Create's network, the screen.
+
+In game (Create is in the pack):
+- [ ] Craft a Drive Coupling (a Power Coupling in the middle, Create Shafts above and below, Andesite Alloy on the sides, Brass Ingots on the corners) and a Gearbox Coupling (four Drive Couplings on the corners, a Create Gearbox in the middle, Brass Ingots on the sides). Their cards read IN at 256 RPM 128 (512) FE a tick, OUT draws 40 (160).
+- [ ] On a construct, a Create shaft from a Water Wheel or a Steam Engine into a Drive Coupling's port; assemble. IN: Create's goggles show it using 16 SU a RPM (B325; 4 until the review); the screen reads SHAFT → COUPLING → BUS, the speed, "uses n SU", +n FE/t; the HUD's FE line shows it in. Slow the shaft under 32 RPM: "Slow", nothing in.
+- [ ] Overstress the network: nothing in.
+- [ ] Use the Engineer's Wrench on it, LOOK: OUT. With the bus above a quarter, it turns a shaft into a Create machine (a Mechanical Press, a Fan) at 64 RPM with 1,024 SU (goggles), drawing 40 FE a tick (the screen reads -40 FE/t; the HUD's FE line shows it out); at a quarter it lets the shaft go ("Still: the bus is at its reserve").
+- [ ] A Gearbox Coupling placed with room: four ports on its front, each joining its own shaft; IN from four shafts at 256 RPM gives +512 FE/t; the wrench on any block flips all four. Break any block: the whole goes, one item back.
+- [ ] The port face: dark when still, red when slow, lit when turning. The construct turning and flying with a Create contraption aboard joined to a coupling (Valkyrien Skies and Create together).
+- [ ] A world without Create: the couplings place, say "This coupling needs Create to turn" when used, and have no recipe.
+
+
+## 2026-12-06: MB-60g, the Fuel Tank T2 to T4 (D356, D359; Stream F)
+
+Headless: 162 required GameTests pass twice. The three new ones (`TankTierGameTests`): each tier's buckets a tile (8, 12, 16, 24), longest side (3, 4, 5, 6) and health (50, 65, 80, 100); each card's tier, buckets a tile and drums up to its side; each recipe rings the tier below; sixteen T2 tiles are one 4 × 1 × 4 drum holding 16 × 12 buckets through any tile, while a T1 beside it stays a tank of its own with none of the fuel; a T4, a line, a T2 and a T3 touching it are one fuel network.
+
+**Not tested headlessly:** a higher tier leaking and bursting aboard (the T1's code, with the tier's health), the screen's title and colour, the stand-in looks.
+
+In game:
+- [ ] Craft a T2 (a T1 tank ringed by copper and iron ingots, copper on the corners), a T3 (a T2 in eight Tetrium Ingots) and a T4 (a T3 in eight Magnatite Ingots). Their cards read 12,000, 16,000 and 24,000 mB a tile, drums up to 4, 5 and 6 each way.
+- [ ] Place a 4 × 4 × 4 T2 drum: one drum; a fifth layer starts a drum of its own. A T1 beside it stays apart.
+- [ ] Fill a T3 with lava buckets: 16 a tile. Its screen reads FUEL TANK T3 in yellow (T2 olive, T4 white; T1 still FUEL TANK in copper).
+- [ ] The hoops of the stand-in look: olive (T2), yellow (T3), white (T4).
+- [ ] Aboard, a T4 tank joined by lines to an engine feeds it; dent it below half its health: it leaks; break it full: it bursts.
+
+## 2026-12-06: MB-60h, the Fuel Line T2 to T4 (D357, D359; Stream F)
+
+Headless: 164 required GameTests pass twice. The two new ones (`LineTierGameTests`): each tier's health (35, 45, 55, 70); each recipe makes eight from eight of the tier below round an ingot; a tank, a T1, a T2, the Valve, a T3, the Flow Gauge, a T4 and a T3 tank in a row all join their neighbours and make one network of the two tanks.
+
+**Not tested headlessly:** the stand-in looks; a higher-tier line surviving damage longer aboard (the T1's code, with the tier's health).
+
+In game:
+- [ ] Craft T2, T3 and T4 lines (eight of the tier below round a copper, Tetrium, Magnatite Ingot): eight each.
+- [ ] Lay a run mixing every tier with a Valve and a Flow Gauge from a tank to an engine: every joint connects, the engine runs, the Valve shuts it off.
+- [ ] The stripe along the pipe: iron (T1), olive (T2), yellow (T3), white (T4).
+
+## 2026-12-06: MB-60i, the Pressure Sphere (D358, D359; Stream F)
+
+Headless: 167 required GameTests pass twice. The three new ones (`PressureSphereGameTests`): 1,000,000 mB and 200 health a block; a T4 card of one 3 × 3 × 3 size; four T4 tanks round a Netherite Ingot; a full sphere's blast 6, a tank's at most 4. It does not fit with a block where its top corner would go; it stands as 27 formed blocks whose fillers find the controller; a million mB go in through a top corner's capability (and no more); a line on its east face joins it, and it and a T1 tank beyond are one network of two stores; a broken middle block takes the whole, one item back. Aboard an assembled construct with 1,000 buckets of lava: one block at 40 % puts the whole at 40 % (it leaks) while the controller is untouched; that block breaking queues one burst and empties it; a second block breaking with it queues none.
+
+**Not tested headlessly:** the leak's drip and the burst's blast going off (the burst is seen queued, then cleared), the screen's title, the stand-in look, placing it by hand (the tests form it as `setPlacedBy` does), another mod's pipe on a filler.
+
+In game:
+- [ ] Craft it (four T4 tanks round a Netherite Ingot, Magnatite at the corners). Its card reads T4, 1,000,000 mB, 3 × 3 × 3.
+- [ ] Place it with room: 27 blocks rise round the block you aimed at (the middle of its bottom). Without room it does not place.
+- [ ] Fill it with lava buckets from any side and from the top; a mod's pipe on any face fills it too. Its screen (empty hand, any block) reads PRESSURE SPHERE in white.
+- [ ] A Fuel Line from any face to an engine: the engine runs from it. A T4 tank beside it stays a tank of its own.
+- [ ] Mine any block: the whole sphere goes, one item back (its fuel is lost).
+- [ ] Aboard, dent one block below half: it drips; break it full: one blast, bigger than a tank's.
+
+## 2026-12-20: Stream F's review, B320 to B328 (Stream F)
+
+Two fresh reads of MB-60b to 60i. Nine faults, each fixed. Headless: 171 required GameTests pass twice (four new tests; five existing tests gained steps).
+- **B320:** an engine the bus fed in full read as starved whenever the bill left the bus at exactly 0 (machines feeding engines one for one), so it flickered dry every other second. Now an engine starves only when the bus fell short and is empty. Test: a step in `EnergyBusGameTests` with the bus holding exactly the ask.
+- **B321:** pre-flight's TANK check called a tank that feeds only a Combustor lonely. Test: a step in `EnergyBusGameTests` (the tank passes with the Combustor beside it, fails without it).
+- **B322:** a Combustor asked a tank for part of a millibucket, burnt the whole of it, and the FE past the bus's room (or the cells' most) was lost. It now burns whole millibuckets within what it wants; with less room than a millibucket's worth it waits on the pilot. Test: steps in `CombustorGameTests` (750 FE of room: 7 mB, nothing lost; 50 FE of room: the pilot).
+- **B323:** shift-clicking fuel onto a part-filled Firebox slot, or partly out of it, did not mark the block to be saved, so the change could be lost (or duplicated) over a restart. Test: `FireboxGameTests.a_shift_click_onto_its_fuel_marks_it_to_be_saved`.
+- **B324:** the HUD's and HELM tab's FE-in figure divided whatever came in since the last bill by one second, so after a pause it spiked. Test: `EnergyBusGameTests.fe_in_is_shared_over_the_ticks_since_the_last_bill`.
+- **B325:** an OUT Drive Coupling turning IN couplings made FE from nothing: IN cost 4 SU a RPM (8 SU an FE) while OUT gives 25.6 SU an FE. IN now costs 16 SU a RPM (32 SU an FE), and the config comment says how to keep it so. Test: a step in `DriveCouplingGameTests` comparing the two at every speed from 32 to 256 RPM.
+- **B326:** a Pressure Sphere, Heavy Power Coupling or Gearbox Coupling broken by damage through a filler always gave its item back. It now drops by the damage's own roll. Test: `PressureSphereGameTests.broken_through_a_filler_by_damage_a_whole_drops_by_damages_roll`.
+- **B327:** a tank saved fuller than a since-lowered capacity loaded over-full, and filling it lost fuel. It now loads at its capacity and a tile never adds a negative fill. Test: `TankTierGameTests.a_tank_saved_fuller_than_its_capacity_loads_full_and_fills_no_further`.
+- **B328:** an OUT Drive Coupling let its shaft go and took it again on every load, detaching the train it drives. It now keeps whether it runs, and its first tick is no flip. **No GameTest:** Create is not in the dev runs.
+
+In game:
+- [ ] One Firebox feeding one engine at full throttle with no tank: the engine runs steadily, with no OUT flicker on the HUD.
+- [ ] With Create: an OUT coupling turning a shaft into an IN coupling on the same construct: the bus falls.
+- [ ] With Create: an OUT coupling turning a machine; save, quit and reload: the machine keeps turning without a stutter.

@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "bsp_mobile:block/mobile_control_plate",
+    "north": "bsp_mobile:block/mobile_jet_turbine",
+    "south": "bsp_mobile:block/mobile_control_plate",
+    "east": "bsp_mobile:block/mobile_control_plate",
+    "west": "bsp_mobile:block/mobile_control_plate",
+    "up": "bsp_mobile:block/mobile_control_plate",
+    "down": "bsp_mobile:block/mobile_control_plate"
+  }
+}

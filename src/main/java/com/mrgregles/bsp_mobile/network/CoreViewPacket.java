@@ -58,8 +58,10 @@ public record CoreViewPacket(BlockPos pos, boolean open, String name, int tier, 
  * burnt a second (worth; fuel -1 when none is needed) with the engines left without (MB-15h), and how full the tanks are (MB-19c; 0 to 1, -1 without a tank) and the speed past which rough air bites (blocks a second).
      */
     public record Flight(double thrust, double balance, double liftUse, double aboveGround, double rough, double strain, double safeSpeed,
-                         double fuel, double burn, int starved, double fill, double roughSpeed) {
-        public static final Flight NONE = new Flight(0, -1, -1, -1, 0, 0, 0, -1, 0, 0, -1, 0);
+                         double fuel, double burn, int starved, double fill, double roughSpeed,
+                         double busFill, double busMinutes, double feIn, double feOut) {
+        // busFill -1: the energy bus is not shown (no machine aboard and no charge: MB-60b, D327)
+        public static final Flight NONE = new Flight(0, -1, -1, -1, 0, 0, 0, -1, 0, 0, -1, 0, -1, -1, 0, 0);
 
         void encode(FriendlyByteBuf buf) {
             buf.writeDouble(thrust);
@@ -74,11 +76,16 @@ public record CoreViewPacket(BlockPos pos, boolean open, String name, int tier, 
             buf.writeVarInt(starved);
             buf.writeDouble(fill);
             buf.writeDouble(roughSpeed);
+            buf.writeDouble(busFill);
+            buf.writeDouble(busMinutes);
+            buf.writeDouble(feIn);
+            buf.writeDouble(feOut);
         }
 
         static Flight decode(FriendlyByteBuf buf) {
             return new Flight(buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readDouble(),
-                    buf.readDouble(), buf.readDouble(), buf.readVarInt(), buf.readDouble(), buf.readDouble());
+                    buf.readDouble(), buf.readDouble(), buf.readVarInt(), buf.readDouble(), buf.readDouble(),
+                    buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readDouble());
         }
     }
 

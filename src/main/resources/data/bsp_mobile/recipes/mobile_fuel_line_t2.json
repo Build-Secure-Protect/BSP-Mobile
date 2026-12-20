@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "LLL",
+    "LML",
+    "LLL"
+  ],
+  "key": {
+    "L": {
+      "item": "bsp_mobile:mobile_fuel_line_t1"
+    },
+    "M": {
+      "item": "minecraft:copper_ingot"
+    }
+  },
+  "result": {
+    "item": "bsp_mobile:mobile_fuel_line_t2",
+    "count": 8
+  }
+}

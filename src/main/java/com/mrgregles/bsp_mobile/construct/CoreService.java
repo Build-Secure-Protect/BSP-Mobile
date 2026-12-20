@@ -142,6 +142,7 @@ public final class CoreService {
             }
         }
         double fuelAboard = -1, fuelBurn = 0, fuelFill = -1;
+        double busFill = -1, busMinutes = -1, feIn = 0, feOut = 0;
         int starved = 0;
         if (c != null && MobileConfig.fuelRequired()) {
             Optional<ConstructCache.Entry> entry = ConstructCache.forShip(level, be.shipId());
@@ -160,10 +161,18 @@ public final class CoreService {
                 fuelAboard = f[0];
                 fuelBurn = f[1];
                 fuelFill = entry.map(e -> HelmTable.fill(level, e.fuel())).orElse(-1.0);
+                // the energy bus, where a machine is aboard or charge is left (MB-60b, D327)
+                if (entry.isPresent() && EnergyBus.shown(level, entry.get(), be)) {
+                    double[] flow = EnergyBus.flow(be.shipId());
+                    busFill = EnergyBus.fill(be);
+                    busMinutes = EnergyBus.minutes(be.shipId(), be);
+                    feIn = flow[0];
+                    feOut = flow[1];
+                }
             }
         }
         CoreViewPacket.Flight flight = new CoreViewPacket.Flight(thrust / 1000, balance, liftUse, above, Turbulence.level(), strain, safe, fuelAboard, fuelBurn, starved, fuelFill,
-                MobileConfig.driveTurbulenceSpeed());
+                MobileConfig.driveTurbulenceSpeed(), busFill, busMinutes, feIn, feOut);
         // the HELM tab's parts table (MB-19c): outputs from the physics hook's throttles while live
         double speedShare = topSpeed > 0 && c != null ? c.speed() / topSpeed : 0;
         List<CoreViewPacket.Row> table = new ArrayList<>();
@@ -175,7 +184,9 @@ public final class CoreService {
         if (c != null) {
             Fuel.Networks nets = ConstructCache.forShip(level, be.shipId()).map(ConstructCache.Entry::fuel)
                     .orElseGet(() -> Fuel.networks(level, gather.blocks(), parts.thrusters()));
-            for (Preflight.Result r : Preflight.run(level, parts, nets, liftTonnes, mass)) {
+            long busCharge = EnergyBus.charge(be);
+            boolean busShown = ConstructCache.forShip(level, be.shipId()).map(e -> EnergyBus.shown(level, e, be)).orElse(busCharge > 0);
+            for (Preflight.Result r : Preflight.run(level, parts, nets, liftTonnes, mass, busCharge, busShown)) {
                 checks.add(new CoreViewPacket.Check(r.check().ordinal(), r.ok(), r.a(), r.b()));
             }
         }

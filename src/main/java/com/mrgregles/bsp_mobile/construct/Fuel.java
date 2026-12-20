@@ -29,7 +29,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * once a second, by its throttle (an engine 10 a second at full, a jet 20, a Medium 120, a Large 400, in the fuel's
  * worth: a millibucket of lava is 1, of diesel 4). A network run dry, or a part touching none, starves: its push is
  * nothing. A tank below half its health leaks a hundredth of its capacity a second; one broken with fuel in it bursts.
- * Balloons and floaters burn nothing. Server thread.
+ * Balloons and floaters burn nothing. An engine (and a propulsor an engine turns) draws from the energy bus first and
+ * burns its tanks only for what the bus cannot give (MB-60b, {@link EnergyBus}). Server thread.
  */
 public final class Fuel {
     /** The parts without fuel, per construct, by their index in its parts' list. */
@@ -179,7 +180,7 @@ public final class Fuel {
             net.put(start, id);
             while (!queue.isEmpty()) {
                 BlockPos p = queue.poll();
-                if (level.getBlockState(p).getBlock() instanceof FuelTankBlock) {
+                if (level.getBlockState(p).getBlock() instanceof FuelStore) { // a tank or the Pressure Sphere's controller (MB-60i)
                     found.add(p.asLong());
                 } else {
                     piped.add(p.asLong());
@@ -223,7 +224,7 @@ public final class Fuel {
         if (s.getBlock() instanceof FuelValveBlock) {
             return FuelValveBlock.passes(s); // a shut valve splits the line (MB-20a)
         }
-        return s.getBlock() instanceof FuelLineBlock || s.getBlock() instanceof FuelTankBlock;
+        return s.getBlock() instanceof FuelLineBlock || s.getBlock() instanceof FuelStore || s.getBlock() instanceof PressureSpherePartBlock;
     }
 
     /** Every cell of the part at {@code at}: a jet's whole footprint, else the block. */
@@ -311,6 +312,20 @@ public final class Fuel {
         for (int i = 0; i < rates.length; i++) {
             rates[i] = rate(parts.get(i), level);
         }
+        // the energy bus first (MB-60b, D322): engines and the propulsors they turn draw from it, their tanks give
+        // what it cannot; jets and lift fans burn their tanks only
+        double[] share = new double[parts.size()];
+        double need = 0;
+        for (int i = 0; i < parts.size(); i++) {
+            share[i] = EnergyBus.engines(parts.get(i), rates[i]);
+            if (i < throttles.length) {
+                need += Math.abs(throttles[i]) * share[i] * MobileConfig.busEngineDraw() * 20;
+            }
+        }
+        double fromBus = EnergyBus.bill(id, core, need, 20);
+        // short: the bus could not give all it was asked and has nothing left (B320: read after the bill, an empty bus
+        // alone also meant a bill it had just met in full, so engines fed exactly by the machines flickered dry)
+        boolean busEmpty = fromBus < 1 - 1e-9 && EnergyBus.charge(core) <= 0;
         double aboard = 0, burning = 0;
         double[] flowNow = new double[n.tanks().size()], flowFull = new double[n.tanks().size()];
         for (int k = 0; k < n.tanks().size(); k++) {
@@ -319,7 +334,7 @@ public final class Fuel {
                 if (n.partNet().length > i && n.partNet()[i] == k) {
                     flowFull[k] += rates[i];
                     if (i < throttles.length) {
-                        demand += Math.abs(throttles[i]) * rates[i];
+                        demand += Math.abs(throttles[i]) * rates[i] * (share[i] > 0 ? 1 - fromBus : 1);
                     }
                 }
             }
@@ -327,7 +342,7 @@ public final class Fuel {
             double have = 0;
             for (long t : n.tanks().get(k)) {
                 if (level.getBlockEntity(BlockPos.of(t)) instanceof FuelTankBlockEntity tank) {
-                    if (Health.fraction(level, core, BlockPos.of(t)) < 0.5 && tank.tank().getFluidAmount() > 0) {
+                    if (healthOf(level, core, BlockPos.of(t)) < 0.5 && tank.tank().getFluidAmount() > 0) {
                         tank.tank().drain(Math.max(1, tank.tank().getCapacity() / 100), net.minecraftforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
                         Vec3 at = ValkyrienSkiesBridge.toWorld(level, Vec3.atCenterOf(BlockPos.of(t)));
                         level.sendParticles(ParticleTypes.DRIPPING_LAVA, at.x, at.y - 0.5, at.z, 3, 0.3, 0.1, 0.3, 0);
@@ -343,16 +358,16 @@ public final class Fuel {
             aboard += have;
             for (int i = 0; i < parts.size(); i++) {
                 if (n.partNet().length > i && n.partNet()[i] == k) {
-                    dry[i] = have <= 0;
+                    dry[i] = have <= 0 && (share[i] <= 0 || busEmpty); // an engine starves only when the bus is empty too
                     if (i < throttles.length) {
-                        burning += Math.abs(throttles[i]) * rates[i];
+                        burning += Math.abs(throttles[i]) * rates[i] * (share[i] > 0 ? 1 - fromBus : 1);
                     }
                 }
             }
         }
         for (int i = 0; i < parts.size(); i++) {
             if (n.partNet().length <= i || n.partNet()[i] < 0) {
-                dry[i] = rates[i] > 0; // joined to no tank
+                dry[i] = rates[i] > 0 && (share[i] <= 0 || busEmpty); // joined to no tank: an engine runs on the bus alone
             }
         }
         DRY.put(id, dry);
@@ -399,6 +414,46 @@ public final class Fuel {
         BURSTS.add(new Burst(level, ValkyrienSkiesBridge.toWorld(level, Vec3.atCenterOf(at)), (float) Math.min(4, 1 + energy / 8000)));
     }
 
+    /**
+     * What a block would burst with if broken now (MB-60i): the fuel's worth of the store it belongs to (a tank, or a
+     * Pressure Sphere through any of its blocks) and its blast's greatest strength (4 for a tank, 6 for the sphere, D358).
+     */
+    public record Charge(double energy, float most, @org.jetbrains.annotations.Nullable FuelTankBlockEntity source) {
+        public static final Charge NONE = new Charge(0, 4, null);
+    }
+
+    public static Charge chargeAt(Level level, BlockPos p) {
+        BlockPos at = PressureSphere.root(level, p);
+        if (!(level.getBlockEntity(at) instanceof FuelTankBlockEntity tank)) {
+            return Charge.NONE;
+        }
+        return new Charge(tank.energy(), level.getBlockState(at).getBlock() instanceof PressureSphereBlock ? PressureSphere.BLAST : 4, tank);
+    }
+
+    /** A charge's blast: 1 and one more for every 8,000 worth, at most its store's greatest. */
+    public static float burstPower(Charge c) {
+        return (float) Math.min(c.most(), 1 + c.energy() / 8000);
+    }
+
+    /**
+     * A store broken with fuel in it bursts (as {@link #burst(ServerLevel, BlockPos, double)}), its fuel gone with it: a
+     * Pressure Sphere bursts once however many of its blocks break together.
+     */
+    public static void burst(ServerLevel level, BlockPos at, Charge c) {
+        if (c.energy() <= 0) {
+            return;
+        }
+        if (c.source() != null) {
+            c.source().tank().setFluid(net.minecraftforge.fluids.FluidStack.EMPTY);
+        }
+        BURSTS.add(new Burst(level, ValkyrienSkiesBridge.toWorld(level, Vec3.atCenterOf(at)), burstPower(c)));
+    }
+
+    /** A store's health aboard for leaking: a tank's own, a Pressure Sphere's most damaged block's (MB-60i). */
+    public static double healthOf(ServerLevel level, MobileCoreBlockEntity core, BlockPos store) {
+        return level.getBlockState(store).getBlock() instanceof PressureSphereBlock ? PressureSphere.fraction(level, core, store) : Health.fraction(level, core, store);
+    }
+
     /** Sets off the bursts queued before this tick (those they set off wait for the next). */
     public static void fireBursts() {
         int n = BURSTS.size();
@@ -420,6 +475,7 @@ public final class Fuel {
     }
 
     public static void forget(long id) {
+        EnergyBus.forget(id);
         SUMS.remove(id);
         DRY.remove(id);
         RATES.remove(id);

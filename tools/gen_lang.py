@@ -504,6 +504,203 @@ GUI.update({
     "throttle.done": "DONE",
 })
 
+# the Firebox (MB-60c, D323, D329 to D333): its name and tooltip, its card, its screen (Look B)
+KEYS.update({
+    "block.bsp_mobile.mobile_firebox": "Mobile Firebox",
+    "item.bsp_mobile.mobile_firebox.tooltip": "Burns furnace fuel into the construct's energy bus: 40 FE a tick while lit, for as long as the fuel lasts in a furnace. Four or more on a 2 by 2 base, up to three high, join into a Boiler Firebox with one fuel slot that gets a quarter more from the same fuel. Burns only aboard a construct, and holds its fire while the bus is full. Right-click for its screen; hoppers feed it on any side but the doors.",
+})
+GUI.update({
+    "card.rule.firebox": "Feeds the energy bus from furnace fuel",
+    "card.output": "Output",
+    "card.output_boiler": "As a Boiler",
+    "card.unit.fe_t_tile": "%s FE a tick a tile",
+    "card.unit.fe_t": "%s FE a tick",
+    "firebox.title": "FIREBOX",
+    "firebox.title_boiler": "BOILER FIREBOX",
+    "firebox.size": "2 x 2 x %s · %s tiles",
+    "firebox.tier": "T1",
+    "firebox.fuel_box": "FUEL",
+    "firebox.machine": "FIREBOX",
+    "firebox.bus": "BUS",
+    "firebox.no_bus": "NO BUS",
+    "firebox.fuel": "FUEL",
+    "firebox.burn": "BURN",
+    "firebox.output": "OUTPUT",
+    "firebox.heat": "HEAT",
+    "firebox.none": "None",
+    "firebox.seconds": "%s s",
+    "firebox.fe": "+%s FE/t",
+    "firebox.heat.0": "Cold",
+    "firebox.heat.1": "Low",
+    "firebox.heat.2": "Hot",
+    "firebox.heat.3": "Roaring",
+    "firebox.status.cold": "Cold: no fuel",
+    "firebox.status.burning": "Feeding the bus",
+    "firebox.status.holding": "Holding: the bus is full",
+    "firebox.status.no_bus": "No bus: not aboard an assembled construct",
+    "firebox.inventory": "INVENTORY",
+    "firebox.done": "DONE",
+})
+
+# the Combustors (MB-60d, D324, D334 to D341): their names and tooltip, their card, their screen (Look A)
+KEYS.update({
+    "block.bsp_mobile.mobile_combustor_t2": "Mobile Combustor (T2)",
+    "block.bsp_mobile.mobile_combustor_t3": "Mobile Combustor (T3)",
+    "item.bsp_mobile.mobile_combustor.tooltip": "Burns tank fuel into the construct's energy bus, a quarter better than an engine burning it: up to 20 worth a second for 100 FE a tick at T2, 30 for 150 at T3. Joined to tanks by Fuel Lines, or touching one. Cells side by side join into a Combustion Bank, up to 5 at T2 and 7 at T3. Burns only what the bus has room for. Right-click for its screen.",
+})
+GUI.update({
+    "card.rule.combustor": "Feeds the energy bus from its tanks",
+    "combustor.title": "COMBUSTOR",
+    "combustor.title_bank": "COMBUSTION BANK",
+    "combustor.tier": "T%s",
+    "combustor.tier_cells": "T%s · %s cells",
+    "combustor.tanks": "TANKS",
+    "combustor.machine": "COMBUSTOR",
+    "combustor.bus": "BUS",
+    "combustor.no_bus": "NO BUS",
+    "combustor.worth_s": "-%s a s",
+    "combustor.fe": "+%s FE/t",
+    "combustor.fuel": "FUEL",
+    "combustor.rating": "RATING",
+    "combustor.rating_value": "%s a mB · %s FE",
+    "combustor.burn": "BURN",
+    "combustor.burn_value": "%s / %s a s",
+    "combustor.output": "OUTPUT",
+    "combustor.bus_row": "BUS",
+    "combustor.none": "None",
+    "combustor.status.dry": "Off: no fuel reaches it",
+    "combustor.status.no_bus": "Off: not aboard an assembled construct",
+    "combustor.status.pilot": "Pilot: the bus is full",
+    "combustor.status.burning": "Burning: the bus is nearly full",
+    "combustor.status.full": "Burning at its most",
+    "combustor.done": "DONE",
+})
+
+# the Power Couplings (MB-60e, D325, D342 to D348): their names and tooltips, their card, their screen (Look A)
+KEYS.update({
+    "block.bsp_mobile.mobile_power_coupling": "Mobile Power Coupling",
+    "block.bsp_mobile.mobile_heavy_power_coupling": "Mobile Heavy Power Coupling",
+    "block.bsp_mobile.mobile_heavy_power_coupling_part": "Mobile Heavy Power Coupling",
+    "item.bsp_mobile.mobile_power_coupling.tooltip": "Trades FE between the construct's energy bus and other mods' cables and machines aboard: 1,000 FE a tick in through its back and sides, and out of its front while the bus is above a quarter. A redstone signal switches it off. Right-click for its screen.",
+    "item.bsp_mobile.mobile_heavy_power_coupling.tooltip": "A Power Coupling as an upright 2 by 2 plate, placed as one where there is room to its right and above: 4,000 FE a tick each way through any of its four blocks. A redstone signal switches it off. Right-click for its screen.",
+})
+GUI.update({
+    "card.rule.coupling": "Trades FE with cables: in at the back and sides, out at the front",
+    "card.moves": "Moves",
+    "card.unit.fe_t_each_way": "%s FE a tick each way",
+    "coupling.title": "POWER COUPLING",
+    "coupling.title_heavy": "HEAVY POWER COUPLING",
+    "coupling.fe": "%s FE/t",
+    "coupling.cables": "CABLES",
+    "coupling.machine": "COUPLING",
+    "coupling.bus": "BUS",
+    "coupling.front": "FRONT",
+    "coupling.in_figure": "IN +%s FE/t",
+    "coupling.out_figure": "OUT +%s FE/t",
+    "coupling.in_row": "IN (back, sides)",
+    "coupling.out_row": "OUT (front)",
+    "coupling.state": "STATE",
+    "coupling.none": "None",
+    "coupling.status.in": "Taking FE in from its sides",
+    "coupling.status.out": "Giving FE out of its front",
+    "coupling.status.both": "Taking in and giving out",
+    "coupling.status.full": "Full: the bus takes no more",
+    "coupling.status.none": "None: nothing joined to it",
+    "coupling.status.no_bus": "None: not aboard an assembled construct",
+    "coupling.status.off": "Off: switched off by redstone",
+    "coupling.done": "DONE",
+})
+
+# the Drive Couplings (MB-60f, D326, D349 to D355): their names and tooltips, the wrench's looks, their card, their screen (Look A)
+KEYS.update({
+    "block.bsp_mobile.mobile_drive_coupling": "Mobile Drive Coupling",
+    "block.bsp_mobile.mobile_gearbox_coupling": "Mobile Gearbox Coupling",
+    "block.bsp_mobile.mobile_gearbox_coupling_part": "Mobile Gearbox Coupling",
+    "item.bsp_mobile.mobile_drive_coupling.tooltip": "Needs Create. Joins a Create shaft to the construct's energy bus through the port on its front. IN: the shaft feeds the bus, 1 FE a tick for every 2 RPM (nothing under 32 RPM), costing 16 SU a RPM. OUT: the bus turns the shaft at 64 RPM with 1,024 SU, drawing 40 FE a tick while the bus is above a quarter. The Engineer's Wrench switches IN and OUT as its look.",
+    "item.bsp_mobile.mobile_gearbox_coupling.tooltip": "Needs Create. Four Drive Couplings in one 2 by 2 by 2 block, placed as one where there is room to its right, above and behind: a shaft port on each of its four front blocks, all IN or all OUT.",
+    "message.bsp_mobile.drive.needs_create": "This coupling needs Create to turn",
+    "look.bsp_mobile.mode_in": "IN: the shaft feeds the bus",
+    "look.bsp_mobile.mode_out": "OUT: the bus turns the shaft",
+})
+GUI.update({
+    "card.rule.drive": "Trades Create's rotation with the energy bus; IN or OUT with the wrench",
+    "card.rule.needs_create": "Needs Create",
+    "card.drive_in": "IN at 256 RPM",
+    "card.drive_out": "OUT draws",
+    "card.unit.fe_t_256": "%s FE a tick",
+    "drive.title": "DRIVE COUPLING",
+    "drive.title_gearbox": "GEARBOX COUPLING",
+    "drive.mode_in_short": "MODE IN",
+    "drive.mode_out_short": "MODE OUT",
+    "drive.shaft": "SHAFT",
+    "drive.shaft_ports": "SHAFT x%s",
+    "drive.bus": "BUS",
+    "drive.machine": "COUPLING",
+    "drive.rpm": "%s RPM",
+    "drive.fe_in": "+%s FE/t",
+    "drive.fe_out": "-%s FE/t",
+    "drive.mode": "MODE",
+    "drive.mode_in": "IN: shaft to bus",
+    "drive.mode_out": "OUT: bus to shaft",
+    "drive.speed": "SPEED",
+    "drive.slow": "(slow)",
+    "drive.stress": "STRESS",
+    "drive.uses_su": "uses %s SU",
+    "drive.gives_su": "gives %s SU",
+    "drive.fe_in_row": "FE IN",
+    "drive.fe_drawn": "FE DRAWN",
+    "drive.none": "None",
+    "drive.status.turning_in": "Feeding the bus from the shaft",
+    "drive.status.turning_out": "Turning the shaft from the bus",
+    "drive.status.still_in": "Still: no shaft turning it",
+    "drive.status.still_out": "Still: the bus is at its reserve",
+    "drive.status.slow": "Slow: under 32 RPM feeds nothing",
+    "drive.status.no_bus": "Still: not aboard an assembled construct",
+    "drive.done": "DONE",
+})
+
+# the Fuel Tank T2 to T4 (MB-60g, D356): their names and tooltips, the screen's title
+_TANK_TIERS = {2: (12, 4, "twelve", "four"), 3: (16, 5, "sixteen", "five"), 4: (24, 6, "twenty-four", "six")}
+for _t, (_b, _c, _bw, _cw) in _TANK_TIERS.items():
+    KEYS[f"block.bsp_mobile.mobile_fuel_tank_t{_t}"] = f"Mobile Fuel Tank (T{_t})"
+    KEYS[f"item.bsp_mobile.mobile_fuel_tank_t{_t}.tooltip"] = (
+        f"Holds {_bw} buckets of one fuel a tile, and is tougher than the tier below. Tanks of this tier side by side join into "
+        f"one drum on a square base, up to {_cw} each way; tanks of other tiers never join it. Engines, jets and Combustors joined "
+        f"to it by Fuel Lines, or touching it, burn it. Below half its health it leaks; broken full, it bursts. Right-click it "
+        f"with an empty hand for its screen.")
+GUI.update({
+    "tank.title_tier": "FUEL TANK T%s",
+})
+
+# the Pressure Sphere (MB-60i, D358): its name and tooltip, its card's rule, the tank screen's title for it
+KEYS.update({
+    "block.bsp_mobile.mobile_pressure_sphere": "Mobile Pressure Sphere",
+    "block.bsp_mobile.mobile_pressure_sphere_part": "Mobile Pressure Sphere",
+    "item.bsp_mobile.mobile_pressure_sphere.tooltip": "A 3 × 3 × 3 sphere holding a thousand buckets of one fuel (lava, or the pack's fuels), placed and broken as one; it needs room all round. It never joins a tank. Engines, jets and Combustors joined to any of its blocks by Fuel Lines, or touching it, burn it; buckets and pipes fill it through any block. Below half its health it leaks; broken full, it bursts harder than any tank. Right-click it with an empty hand for its screen.",
+})
+GUI.update({
+    "card.rule.sphere": "Feeds the engines and jets joined to it; 3 × 3 × 3",
+    "tank.title_sphere": "PRESSURE SPHERE",
+})
+
+# the Fuel Line T2 to T4 (MB-60h, D357): their names and tooltips
+for _t in (2, 3, 4):
+    KEYS[f"block.bsp_mobile.mobile_fuel_line_t{_t}"] = f"Mobile Fuel Line (T{_t})"
+    KEYS[f"item.bsp_mobile.mobile_fuel_line_t{_t}.tooltip"] = (
+        "Joins tanks to engines, jets and Combustors beside it on any side, and joins lines of every tier. Carries as much as "
+        "any line; tougher than the tier below. Cut it and the engines past the cut starve.")
+
+# the energy bus (MB-60b, D320 to D322, D327): the HUD's BUS and FE lines, the HELM tab's BUS line, the pre-flight hint
+GUI.update({
+    "hud.bus": "BUS",
+    "hud.fe": "FE",
+    "hud.fe_flow": "+%s -%s/t",
+    "helm.bus_label": "BUS",
+    "helm.bus_drawing": "%s · %s min · +%s / -%s FE/t",
+    "helm.bus_idle": "%s · +%s / -%s FE/t",
+    "preflight.fuel_bus_hint": "The tanks and the energy bus are empty: fill a tank or feed the bus before flying",
+})
+
 KEYS.update({"gui.bsp_mobile." + k: v for k, v in GUI.items()})
 
 

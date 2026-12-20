@@ -26,7 +26,25 @@ public final class MobileConfig {
     public static final ForgeConfigSpec.BooleanValue FUEL_REQUIRED;
     public static final ForgeConfigSpec.ConfigValue<List<? extends String>> FUEL_FLUIDS;
     public static final ForgeConfigSpec.IntValue FUEL_TANK_CAPACITY;
+    // the Fuel Tank T2 to T4 (MB-60g, D356)
+    public static final ForgeConfigSpec.ConfigValue<List<? extends Integer>> FUEL_TANK_TIER_CAPACITY;
+    // the Pressure Sphere (MB-60i, D358)
+    public static final ForgeConfigSpec.IntValue FUEL_SPHERE_CAPACITY;
     public static final ForgeConfigSpec.DoubleValue FUEL_ENGINE_RATE, FUEL_JET_RATE, FUEL_JET_MEDIUM_RATE, FUEL_JET_LARGE_RATE, FUEL_BUILT_JET_RATE;
+    // the energy bus (MB-60b, D320 to D322)
+    public static final ForgeConfigSpec.ConfigValue<List<? extends Integer>> BUS_CAPACITY;
+    public static final ForgeConfigSpec.DoubleValue BUS_ENGINE_DRAW;
+    // the Firebox (MB-60c, D323)
+    public static final ForgeConfigSpec.IntValue FIREBOX_OUTPUT;
+    public static final ForgeConfigSpec.DoubleValue FIREBOX_BOILER_BONUS;
+    // the Combustors (MB-60d, D335)
+    public static final ForgeConfigSpec.DoubleValue COMBUSTOR_T2_RATE, COMBUSTOR_T3_RATE, COMBUSTOR_FE_PER_WORTH;
+    // the Power Couplings (MB-60e, D325, D343, D344)
+    public static final ForgeConfigSpec.IntValue COUPLING_RATE, COUPLING_HEAVY_RATE;
+    public static final ForgeConfigSpec.DoubleValue COUPLING_RESERVE;
+    // the Drive Couplings (MB-60f, D326)
+    public static final ForgeConfigSpec.DoubleValue DRIVE_RPM_PER_FE, DRIVE_SU_PER_RPM;
+    public static final ForgeConfigSpec.IntValue DRIVE_MIN_RPM, DRIVE_OUT_RPM, DRIVE_OUT_CAPACITY, DRIVE_OUT_DRAW;
     public static final ForgeConfigSpec.DoubleValue PARTS_ENGINE_THRUST, PARTS_JET_THRUST, PARTS_JET_MEDIUM_THRUST, PARTS_JET_LARGE_THRUST,
             PARTS_FLOATER_LIFT, PARTS_BALLOON_LIFT, PARTS_WING_LIFT, PARTS_WING_DRAG, PARTS_WING_CAMBER,
             PARTS_WHEEL_DRIVE, PARTS_TRACK_DRIVE, PARTS_PROPELLER_LIGHT_THRUST, PARTS_PROPELLER_HEAVY_THRUST,
@@ -124,11 +142,43 @@ public final class MobileConfig {
                 .defineList("fluids", List.of("minecraft:lava=1", "createdieselgenerators:diesel=4", "createdieselgenerators:gasoline=4",
                         "immersiveengineering:biodiesel=3", "thermal:refined_fuel=5", "mekanism:ethylene=3"), o -> o instanceof String s && s.contains("="));
         FUEL_TANK_CAPACITY = b.comment("A Mobile Fuel Tank's capacity, millibuckets.").defineInRange("tankCapacity", 8000, 1000, 1000000);
+        FUEL_TANK_TIER_CAPACITY = b.comment("The Mobile Fuel Tank T2, T3 and T4's capacity a tile, millibuckets (tankCapacity is the T1's).")
+                .defineList("tankTierCapacity", List.of(12000, 16000, 24000), o -> o instanceof Integer i && i >= 1000 && i <= 1000000);
+        FUEL_SPHERE_CAPACITY = b.comment("The Mobile Pressure Sphere's capacity, millibuckets (the whole sphere).").defineInRange("sphereCapacity", 1000000, 1000, 100000000);
         FUEL_ENGINE_RATE = b.comment("What a Mobile Engine burns a second at full throttle (worth).").defineInRange("engineRate", 10.0, 0.0, 100000.0);
         FUEL_JET_RATE = b.comment("A Mobile Jet Engine's.").defineInRange("jetRate", 20.0, 0.0, 100000.0);
         FUEL_JET_MEDIUM_RATE = b.comment("A Mobile Jet Engine, Medium's.").defineInRange("jetMediumRate", 120.0, 0.0, 100000.0);
         FUEL_JET_LARGE_RATE = b.comment("A Mobile Jet Engine, Large's.").defineInRange("jetLargeRate", 400.0, 0.0, 100000.0);
         FUEL_BUILT_JET_RATE = b.comment("A Built Jet's, for each of its tiles.").defineInRange("builtJetRate", 10.0, 0.0, 100000.0);
+        b.pop();
+        b.comment("The energy bus: a store of FE in every construct's core that its machines feed and its engines draw from (MB-60b).").push("bus");
+        BUS_CAPACITY = b.comment("The bus's size by the core's tier, FE, one number per tier (the last one serves any tier past the list).")
+                .defineList("capacity", List.of(200000, 300000, 400000, 500000, 600000), o -> o instanceof Integer i && i >= 0);
+        BUS_ENGINE_DRAW = b.comment("What a Mobile Engine draws from the bus at full throttle, FE a tick (it burns its tanks for what the bus cannot give).")
+                .defineInRange("engineDraw", 40.0, 0.0, 1000000.0);
+        b.pop();
+        b.comment("The Firebox: furnace fuel burnt into the energy bus (MB-60c).").push("firebox");
+        FIREBOX_OUTPUT = b.comment("What a lit Firebox tile gives the bus, FE a tick (a piece of fuel lasts its furnace burn time).").defineInRange("output", 40, 0, 1000000);
+        FIREBOX_BOILER_BONUS = b.comment("A Boiler Firebox's (2 x 2 x N) extra FE from the same fuel, as a share (0.25: a quarter more).").defineInRange("boilerBonus", 0.25, 0.0, 10.0);
+        b.pop();
+        b.comment("The Combustors: tank fuel burnt into the energy bus (MB-60d).").push("combustor");
+        COMBUSTOR_T2_RATE = b.comment("The most a T2 Combustor cell burns a second (worth).").defineInRange("t2Rate", 20.0, 0.0, 100000.0);
+        COMBUSTOR_T3_RATE = b.comment("The most a T3 Combustor cell burns a second (worth).").defineInRange("t3Rate", 30.0, 0.0, 100000.0);
+        COMBUSTOR_FE_PER_WORTH = b.comment("The FE a Combustor gets from a worth of fuel (an engine burning it itself gets 80).").defineInRange("fePerWorth", 100.0, 0.0, 1000000.0);
+        b.pop();
+        b.comment("The Power Couplings: FE in from cables on the back and sides, out of the front (MB-60e).").push("coupling");
+        COUPLING_RATE = b.comment("The most a Power Coupling moves each way, FE a tick.").defineInRange("rate", 1000, 0, 10000000);
+        COUPLING_HEAVY_RATE = b.comment("The most a Heavy Power Coupling moves each way, FE a tick (shared by its four blocks).").defineInRange("heavyRate", 4000, 0, 10000000);
+        COUPLING_RESERVE = b.comment("The share of the bus a coupling never gives out, kept for the engines.").defineInRange("reserve", 0.25, 0.0, 1.0);
+        b.pop();
+        b.comment("The Drive Couplings: Create's rotation into the bus (IN), or the bus turning a shaft (OUT), each port (MB-60f; needs Create).").push("drive");
+        DRIVE_RPM_PER_FE = b.comment("IN: the RPM for each FE a tick it gives the bus (2: 128 FE a tick at 256 RPM).").defineInRange("rpmPerFe", 2.0, 0.01, 10000.0);
+        DRIVE_SU_PER_RPM = b.comment("IN: the stress it puts on the shaft, SU for each RPM. Keep IN's SU for each FE (this times rpmPerFe) above OUT's (outCapacity / outDraw), or OUT turning IN makes FE from nothing (B325).")
+                .defineInRange("suPerRpm", 16.0, 0.0, 10000.0);
+        DRIVE_MIN_RPM = b.comment("IN: below this speed it gives nothing (slow).").defineInRange("minRpm", 32, 0, 256);
+        DRIVE_OUT_RPM = b.comment("OUT: the speed it turns the shaft at.").defineInRange("outRpm", 64, 1, 256);
+        DRIVE_OUT_CAPACITY = b.comment("OUT: the stress capacity it gives the shaft, SU.").defineInRange("outCapacity", 1024, 0, 1000000);
+        DRIVE_OUT_DRAW = b.comment("OUT: what it draws from the bus while turning, FE a tick (never below coupling.reserve).").defineInRange("outDraw", 40, 0, 1000000);
         b.pop();
         b.comment("The parts aboard a construct, counted by number anywhere in it.").push("parts");
         PARTS_ENGINE_THRUST = b.comment("One Mobile Engine's full thrust, kilonewtons (a block of oak planks weighs 5).").defineInRange("engineThrust", 40.0, 0.0, 1000000.0);
@@ -272,11 +322,45 @@ public final class MobileConfig {
         }
     }
     public static int fuelTankCapacity() { return intOr(FUEL_TANK_CAPACITY, 8000); }
+    public static int fuelSphereCapacity() { return intOr(FUEL_SPHERE_CAPACITY, 1000000); }
+    /** A tank tile's capacity by its tier (MB-60g, D356): T1 {@link #fuelTankCapacity()}, T2 to T4 from the list. */
+    public static int fuelTankCapacity(int tier) {
+        if (tier <= 1) {
+            return fuelTankCapacity();
+        }
+        List<? extends Integer> list;
+        try {
+            list = SPEC.isLoaded() ? FUEL_TANK_TIER_CAPACITY.get() : List.of(12000, 16000, 24000);
+        } catch (IllegalStateException e) {
+            list = List.of(12000, 16000, 24000);
+        }
+        return list.isEmpty() ? fuelTankCapacity() : list.get(Math.min(tier - 2, list.size() - 1));
+    }
     public static double fuelEngineRate() { return doubleOr(FUEL_ENGINE_RATE, 10.0); }
     public static double fuelJetRate() { return doubleOr(FUEL_JET_RATE, 20.0); }
     public static double fuelJetMediumRate() { return doubleOr(FUEL_JET_MEDIUM_RATE, 120.0); }
     public static double fuelJetLargeRate() { return doubleOr(FUEL_JET_LARGE_RATE, 400.0); }
     public static double fuelBuiltJetRate() { return doubleOr(FUEL_BUILT_JET_RATE, 10.0); }
+    public static List<? extends Integer> busCapacity() {
+        try {
+            return SPEC.isLoaded() ? BUS_CAPACITY.get() : List.of(200000, 300000, 400000, 500000, 600000);
+        } catch (IllegalStateException e) {
+            return List.of(200000, 300000, 400000, 500000, 600000);
+        }
+    }
+    public static double busEngineDraw() { return doubleOr(BUS_ENGINE_DRAW, 40.0); }
+    public static int fireboxOutput() { return intOr(FIREBOX_OUTPUT, 40); }
+    public static double fireboxBoilerBonus() { return doubleOr(FIREBOX_BOILER_BONUS, 0.25); }
+    public static double combustorRate(int tier) { return tier >= 3 ? doubleOr(COMBUSTOR_T3_RATE, 30.0) : doubleOr(COMBUSTOR_T2_RATE, 20.0); }
+    public static double combustorFePerWorth() { return doubleOr(COMBUSTOR_FE_PER_WORTH, 100.0); }
+    public static int couplingRate(boolean heavy) { return heavy ? intOr(COUPLING_HEAVY_RATE, 4000) : intOr(COUPLING_RATE, 1000); }
+    public static double couplingReserve() { return doubleOr(COUPLING_RESERVE, 0.25); }
+    public static double driveRpmPerFe() { return doubleOr(DRIVE_RPM_PER_FE, 2.0); }
+    public static double driveSuPerRpm() { return doubleOr(DRIVE_SU_PER_RPM, 16.0); }
+    public static int driveMinRpm() { return intOr(DRIVE_MIN_RPM, 32); }
+    public static int driveOutRpm() { return intOr(DRIVE_OUT_RPM, 64); }
+    public static int driveOutCapacity() { return intOr(DRIVE_OUT_CAPACITY, 1024); }
+    public static int driveOutDraw() { return intOr(DRIVE_OUT_DRAW, 40); }
 
     public static int limitPerServer() { return intOr(LIMIT_PER_SERVER, 50); }
     public static int limitPerPlayer() { return intOr(LIMIT_PER_PLAYER, 3); }

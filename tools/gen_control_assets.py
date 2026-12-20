@@ -183,12 +183,17 @@ GLASS = (0x9F, 0xD3, 0xFF, 255)
 HAZARD = ((0xFF, 0xD2, 0x3A, 255), (0x1B, 0x1F, 0x27, 255))
 
 
-def tank_side(level):
-    """The drum's side, Look A of tools/preview/fuel_concepts.html: hoops, a hazard band, a gauge filled to level (0 to 4)."""
+# the hoops' colour by tier (MB-60g, DS38: T2 olive, T3 yellow, T4 white); T1 keeps its dark iron
+TANK_HOOPS = {1: None, 2: (0x7A, 0x84, 0x3E, 255), 3: (0xE0, 0xB8, 0x2E, 255), 4: (0xE8, 0xE6, 0xDC, 255)}
+
+
+def tank_side(level, tier=1):
+    """The drum's side, Look A of tools/preview/fuel_concepts.html: hoops, a hazard band, a gauge filled to level (0 to 4).
+    T2 to T4 (MB-60g) paint the hoops in their tier's colour."""
     rows = solid(IRON)
     for x in range(16):
         for y in (0, 1, 14, 15):
-            rows[y][x] = IRON_D
+            rows[y][x] = TANK_HOOPS[tier] or IRON_D
         for y in (4, 5):
             rows[y][x] = HAZARD[((x + y) // 2) % 2]
     for y in range(7, 14):
@@ -213,10 +218,11 @@ def tank_top():
     return rows
 
 
-def line_tex():
+def line_tex(tier=1):
+    """The line's pipe: dark iron with a stripe along it, iron at T1, the tier's colour at T2 to T4 (MB-60h)."""
     rows = solid(IRON_D)
     for x in range(16):
-        rows[7][x] = rows[8][x] = IRON
+        rows[7][x] = rows[8][x] = TANK_HOOPS.get(tier) or IRON
     return rows
 
 
@@ -232,6 +238,17 @@ def fuel():
     write(ASSETS / "models/item" / "mobile_fuel_tank_t1.json", {"parent": f"{MOD}:block/mobile_fuel_tank_3"})
     # the tank under its old id (a stand-in that becomes the T1 tank on its first tick)
     write(ASSETS / "blockstates" / "mobile_fuel_tank.json", {"variants": {"": {"model": f"{MOD}:block/mobile_fuel_tank_3"}}})
+    # the T2 to T4 tanks (MB-60g): the T1's stand-in with the hoops in the tier's colour, one look for every tile
+    for t in (2, 3, 4):
+        name = f"mobile_fuel_tank_t{t}"
+        png(ASSETS / "textures/block" / f"{name}_side.png", tank_side(3, t))
+        write(ASSETS / "models/block" / f"{name}.json", {"parent": "minecraft:block/cube_bottom_top", "textures": {
+            "side": tex(f"{name}_side"), "top": tex("mobile_fuel_tank_top"), "bottom": tex("mobile_fuel_tank_top")}})
+        write(ASSETS / "blockstates" / f"{name}.json", {"variants": {"": {"model": f"{MOD}:block/{name}"}}})
+        write(ASSETS / "models/item" / f"{name}.json", {"parent": f"{MOD}:block/{name}"})
+        write(DATA / MOD / "loot_tables/blocks" / f"{name}.json", {"type": "minecraft:block", "pools": [{
+            "rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{MOD}:{name}"}],
+            "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
     png(ASSETS / "textures/block" / "mobile_fuel_line.png", line_tex())
     textures = {"particle": tex("mobile_fuel_line"), "line": tex("mobile_fuel_line"), "gold": tex("mobile_throttle_lamp_hold")}
     sides = ("north", "south", "east", "west", "up", "down")
@@ -249,6 +266,22 @@ def fuel():
     east = [{"from": [11, 5, 5], "to": [16, 11, 11], "faces": {d: face("#line") for d in sides}}]
     west = [{"from": [0, 5, 5], "to": [5, 11, 11], "faces": {d: face("#line") for d in sides}}]
     write(ASSETS / "models/item" / "mobile_fuel_line_t1.json", {"parent": "minecraft:block/block", "textures": textures, "elements": core + east + west})
+    # the T2 to T4 lines (MB-60h): the T1's pipe with its stripe in the tier's colour, the same gold couplings
+    for t in (2, 3, 4):
+        name = f"mobile_fuel_line_t{t}"
+        png(ASSETS / "textures/block" / f"{name}.png", line_tex(t))
+        tiered = textures | {"particle": tex(name), "line": tex(name)}
+        write(ASSETS / "models/block" / f"{name}_core.json", {"parent": "minecraft:block/block", "textures": tiered, "elements": core})
+        write(ASSETS / "models/block" / f"{name}_arm.json", {"parent": "minecraft:block/block", "textures": tiered, "elements": arm})
+        tier_parts = [{"apply": {"model": f"{MOD}:block/{name}_core"}}]
+        for d in ("north", "east", "south", "west", "up", "down"):
+            x, y = orientation(d)
+            tier_parts.append({"when": {d: "true"}, "apply": turned(f"{MOD}:block/{name}_arm", x, y)})
+        write(ASSETS / "blockstates" / f"{name}.json", {"multipart": tier_parts})
+        write(ASSETS / "models/item" / f"{name}.json", {"parent": "minecraft:block/block", "textures": tiered, "elements": core + east + west})
+        write(DATA / MOD / "loot_tables/blocks" / f"{name}.json", {"type": "minecraft:block", "pools": [{
+            "rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{MOD}:{name}"}],
+            "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
     # the valve and the flow gauge (MB-20a, D118): STAND-INS until the design's gate valve and dial arrive (D142): the
     # line's arms round a bigger hub in textures the mod already has, gold while the valve passes, red while it is shut
     hub = lambda key: [{"from": [4, 4, 4], "to": [12, 12, 12], "faces": {d: face(key) for d in sides}}]

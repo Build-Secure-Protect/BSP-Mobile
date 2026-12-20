@@ -93,7 +93,7 @@ public final class Damage {
                 break;
             }
             BlockState lost = level.getBlockState(p);
-            double fuel = level.getBlockEntity(p) instanceof FuelTankBlockEntity tank ? tank.energy() : 0;
+            Fuel.Charge fuel = Fuel.chargeAt(level, p); // a tank's, or a Pressure Sphere's through any block (MB-60i)
             if (level.destroyBlock(p, true)) {
                 Losses.note(level, shipId, p, lost);
                 broken.add(p);

@@ -16,17 +16,35 @@ import net.minecraft.world.level.material.MapColor;
  * The Mobile Fuel Line (MB-15h, D92; Look A of tools/preview/fuel_concepts.html): a dark iron pipe with gold
  * couplings, joining any tank, line, engine or jet beside it on any side. A fuel network is the tanks and lines that
  * touch; an engine or jet touching one draws from its tanks. Cut it and the engines past the cut starve.
+ * <p>
+ * T2 to T4 (MB-60h, D357) carry the same: any flow, joining every tier; a tier is only harder, so it has more health
+ * (35, 45, 55, 70). The Valve and the Flow Gauge are T1 lines and serve every tier (D118).
  */
 public class FuelLineBlock extends PipeBlock {
+    /** Hardness by tier, for health 20 plus 10 a point (D357): 35, 45, 55, 70. */
+    private static final float[] HARDNESS = {1.5F, 2.5F, 3.5F, 5.0F};
+    private final int tier;
+
     public FuelLineBlock() {
-        super(0.1875F, Properties.of().mapColor(MapColor.METAL).strength(1.5F, 6.0F).sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops());
+        this(1);
+    }
+
+    public FuelLineBlock(int tier) {
+        super(0.1875F, Properties.of().mapColor(MapColor.METAL).strength(HARDNESS[Math.max(1, Math.min(4, tier)) - 1], 6.0F).sound(SoundType.METAL).noOcclusion()
+                .requiresCorrectToolForDrops());
+        this.tier = Math.max(1, Math.min(4, tier));
         registerDefaultState(stateDefinition.any().setValue(NORTH, false).setValue(EAST, false).setValue(SOUTH, false).setValue(WEST, false)
                 .setValue(UP, false).setValue(DOWN, false));
     }
 
-    /** True for what a line joins: tanks, lines, engines and any block of a jet. */
+    public int tier() {
+        return tier;
+    }
+
+    /** True for what a line joins: tanks, lines, engines, any block of a jet or of a Pressure Sphere (MB-60i). */
     public static boolean joins(BlockState state) {
         return state.getBlock() instanceof FuelLineBlock || state.getBlock() instanceof FuelTankBlock || state.getBlock() instanceof EngineBlock
+                || state.getBlock() instanceof PressureSphereBlock || state.getBlock() instanceof PressureSpherePartBlock
                 || state.getBlock() instanceof JetBlock || state.getBlock() instanceof JetPartBlock;
     }
 

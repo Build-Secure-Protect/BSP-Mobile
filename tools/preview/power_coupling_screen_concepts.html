@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Power Coupling screen: three options (MB-60e)</title>
+<style>
+/* MB-60e, Stream F: the Power Coupling's screen in the machine family's Look C, Flow (DS50), at GUI pixel size in a
+   480 x 270 window or the smallest, 320 x 240. The Power Coupling (1,000 FE a tick) or the Heavy (4,000), D325: FE comes
+   in from cables on its back and sides and goes out of its front; `state` none, flowing, full (DS42's lamps: red, green
+   chasing, amber). */
+:root{ --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --fg:#e8eaf0; --muted:#9aa3b5; --acc:#19d3b0; color-scheme:dark; }
+body{ margin:0; background:var(--bg); color:var(--fg); font:14px/1.5 system-ui,sans-serif; }
+.wrap{ max-width:1100px; margin:0 auto; padding:28px 16px 56px; display:flex; flex-direction:column; gap:20px; }
+h1{ font-size:26px; margin:0; } h2{ font-size:18px; font-weight:500; margin:0; } h2 small{ font-size:13px; color:var(--acc); margin-left:6px; }
+.lede{ color:var(--muted); margin:0; max-width:82ch; }
+.card{ background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:14px; display:flex; flex-direction:column; gap:10px; }
+.card p{ margin:0; color:var(--muted); font-size:13px; max-width:92ch; } .card p b{ color:var(--fg); font-weight:500; }
+.controls{ display:flex; flex-wrap:wrap; gap:10px 20px; align-items:center; font-size:13px; color:var(--muted); position:sticky; top:0; background:var(--bg); padding:8px 0; z-index:1; }
+.controls label{ display:flex; gap:8px; align-items:center; }
+.controls select{ font:inherit; background:var(--panel); color:var(--fg); border:1px solid var(--line); border-radius:4px; padding:3px 6px; }
+canvas.gui{ width:100%; max-width:960px; image-rendering:pixelated; border-radius:4px; display:block; border:1px solid var(--line); }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>The Power Coupling's screen: three options</h1>
+<p class="lede">MB-60e. One screen for the <b>Power Coupling</b> (1,000 FE a tick) and the <b>Heavy Power Coupling</b> (4,000), in the machine family's Flow look (DS50). It is the first machine that works <b>both ways</b>: FE in from cables on its back and sides into the bus, and FE out of its front from the bus. No item slot, no inventory: every option fits the smallest window. Pick the window, the coupling and what it is doing.</p>
+</header>
+<div class="controls">
+<label>Window <select id="win"><option value="480">480 x 270 (1080p, auto)</option><option value="320">320 x 240 (smallest)</option></select></label>
+<label>Coupling <select id="kind"><option value="1">Power Coupling</option><option value="4">Heavy Power Coupling</option></select></label>
+<label>State <select id="state"><option value="in">Flowing in (a generator on its side)</option><option value="out">Flowing out (a battery at its front)</option><option value="both">Both ways</option><option value="full">Full (the bus is full, nothing to take)</option><option value="none">None (nothing joined, or no bus)</option></select></label>
+</div>
+<section class="card"><h2>A · Two flow lines <small>in above, out below</small></h2>
+<p>The Tank's <b>256 x 168 panel</b> with <b>two flow lines</b>: <b>CABLES → COUPLING → BUS</b> for what comes in (back and sides), and under it <b>BUS → COUPLING → FRONT</b> for what goes out, each arrow's figure beside it; the COUPLING boxes show DS42's lamp ring. Rows IN, OUT, BUS, STATUS. The clearest about the two ways; the most space.</p>
+<canvas class="gui" id="cA" width="480" height="270"></canvas></section>
+<section class="card"><h2>B · One line, both ways <small>the family's one line</small></h2>
+<p>One flow line <b>SIDES ⇄ COUPLING ⇄ FRONT</b> with the <b>BUS</b> box under the coupling: IN's dashes run left to right above the line, OUT's right to left below it; rows in two columns (IN and OUT, BUS and STATE). <b>256 x 132</b>. The family's single line, read both ways; denser.</p>
+<canvas class="gui" id="cB" width="480" height="270"></canvas></section>
+<section class="card"><h2>C · The dial <small>the switchgear's face</small></h2>
+<p>The middle is <b>DS42's switchgear face</b>: a brass dial whose needle shows the net flow (in to the right, out to the left) inside the <b>ring of lamps</b> (green chasing while it flows, amber when the bus is full, red when nothing is joined); IN on the left, OUT on the right, the bus's bar under. Rows under. <b>256 x 150</b>. The most like the block; the two ways are read off the needle.</p>
+<canvas class="gui" id="cC" width="480" height="270"></canvas></section>
+</div>
+<script>
+(function(){
+  'use strict';
+  const C = { panel:'#10151C', teal:'#19D3B0', gold:'#FFD23A', muted:'#9AA3B5', dim:'#2A2F3A', text:'#E8EAF0', ink:'#10151C', back:'#05070a', red:'#E5484D', green:'#7dffb0', greenDim:'#2a7a4a', amber:'#FFB347', galv:'#9AA6B2' };
+  const win = document.getElementById('win'), kind = document.getElementById('kind'), state = document.getElementById('state');
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function figures(){
+    const k = +kind.value, rate = 1000*k, s = state.value;
+    const inn = { in: rate*.6, out: 0, both: rate*.4, full: 0, none: 0 }[s], out = { in: 0, out: rate*.25, both: rate*.25, full: 0, none: 0 }[s];
+    return { k, rate, s, inn: Math.round(inn), out: Math.round(out), bus: s === 'full' ? 1 : s === 'none' ? .58 : .58,
+      lamp: s === 'full' ? 'full' : (inn + out > 0 ? 'flowing' : 'none'), name: k > 1 ? 'HEAVY POWER COUPLING' : 'POWER COUPLING',
+      status: { in:'Taking FE in from its sides', out:'Giving FE out of its front', both:'Taking in and giving out', full:'Full: the bus takes no more', none:'None: nothing joined to it' }[s] };
+  }
+  function txt(x, s, px, py, col, align, big){ x.fillStyle = col || C.text; x.font = (big ? '10px' : '8px') + ' monospace'; x.textAlign = align || 'left'; x.textBaseline = 'top'; x.fillText(s, px, py); }
+  function bar(x, px, py, w, h, f, col){ x.fillStyle = C.dim; x.fillRect(px, py, w, h); x.fillStyle = col; x.fillRect(px, py, Math.round(Math.max(0, Math.min(w, w*f))), h); }
+  function arrow(x, x0, x1, y, on, T, back){ const L = x1 - x0; for (let s = 0; s < 4; s++){ const d = ((T*20 + s*8) % 32); const off = Math.round(d*(L - 3)/32); x.fillStyle = on ? C.teal : C.dim; x.fillRect(back ? x1 - 3 - off : x0 + off, y, 3, 2); }
+    x.fillStyle = on ? C.teal : C.dim; x.fillRect(back ? x0 : x1 - 3, y - 2, 3, 6); }
+  function panel(x, w, h){ x.fillStyle = C.panel; x.fillRect(0, 0, w, h); x.strokeStyle = C.dim; x.strokeRect(.5, .5, w - 1, h - 1); }
+  function key(x, px, py, w, label){ x.fillStyle = C.dim; x.fillRect(px, py, w, 12); txt(x, label, px + w/2, py + 2, C.text, 'center'); }
+  function lamps(x, cx, cy, r, f, T, n){ n = n || 8; for (let i = 0; i < n; i++){ const a = i*2*Math.PI/n - Math.PI/2; let c = C.red;
+      if (f.lamp === 'flowing') c = Math.floor(T*8) % n === i ? C.green : C.greenDim; else if (f.lamp === 'full') c = C.amber; x.fillStyle = c; x.fillRect(Math.round(cx + Math.cos(a)*r) - 2, Math.round(cy + Math.sin(a)*r) - 2, 4, 4); } }
+  function box(x, bx, by, w, h, label, fill, col){ x.fillStyle = fill; x.fillRect(bx, by, w, h); txt(x, label, bx + w/2, by + 3, col || C.text, 'center'); }
+  function title(x, f){ txt(x, f.name, 8, 8, C.galv, 'left', true); txt(x, (f.rate).toLocaleString('en') + ' FE/t', 248, 9, C.muted, 'right'); }
+  function frame(x, w, h){ const W = +win.value, H = W === 480 ? 270 : 240; x.canvas.width = W; x.canvas.height = H; x.fillStyle = C.back; x.fillRect(0, 0, W, H);
+    const s = Math.min(1, (H - 8)/h, (W - 8)/w); x.save(); x.translate(Math.round((W - w*s)/2), Math.round((H - h*s)/2)); x.scale(s, s);
+    return () => { x.restore(); txt(x, W + ' x ' + H + (s < 1 ? '  ·  scaled ' + Math.round(s*100) + ' %' : '  ·  unscaled') + '  ·  GUI ' + w + ' x ' + h, 4, H - 10, s < 1 ? C.gold : C.muted); }; }
+  const fe = v => '+' + v.toLocaleString('en') + ' FE/t';
+  function drawA(x, f, T){ const done = frame(x, 256, 168); panel(x, 256, 168); title(x, f);
+    // in
+    box(x, 12, 30, 56, 26, 'CABLES', C.dim); box(x, 100, 30, 56, 26, 'COUPLING', C.galv, C.ink); lamps(x, 128, 49, 5, f, T, 6); box(x, 188, 30, 56, 26, 'BUS', C.dim); bar(x, 194, 46, 44, 3, f.bus, f.bus >= 1 ? C.gold : C.teal);
+    arrow(x, 68, 100, 42, f.inn > 0, T); arrow(x, 156, 188, 42, f.inn > 0, T); txt(x, 'IN ' + fe(f.inn), 128, 20, f.inn > 0 ? C.teal : C.muted, 'center');
+    // out
+    box(x, 12, 70, 56, 26, 'BUS', C.dim); box(x, 100, 70, 56, 26, 'COUPLING', C.galv, C.ink); lamps(x, 128, 89, 5, f, T, 6); box(x, 188, 70, 56, 26, 'FRONT', C.dim);
+    arrow(x, 68, 100, 82, f.out > 0, T); arrow(x, 156, 188, 82, f.out > 0, T); txt(x, 'OUT ' + fe(f.out), 128, 99, f.out > 0 ? C.teal : C.muted, 'center');
+    const rows = [['IN (back, sides)', fe(f.inn)], ['OUT (front)', fe(f.out)], ['BUS', Math.round(f.bus*100) + ' %'], ['STATE', f.status]];
+    rows.forEach((r, i) => { const y = 112 + i*9; txt(x, r[0], 12, y, C.muted); txt(x, r[1], 244, y, C.text, 'right'); });
+    key(x, 12, 152, 56, 'DONE'); done(); }
+  function drawB(x, f, T){ const done = frame(x, 256, 132); panel(x, 256, 132); title(x, f);
+    box(x, 12, 30, 56, 26, 'SIDES', C.dim); box(x, 100, 30, 56, 26, 'COUPLING', C.galv, C.ink); lamps(x, 128, 49, 5, f, T, 6); box(x, 188, 30, 56, 26, 'FRONT', C.dim);
+    arrow(x, 68, 100, 38, f.inn > 0, T); arrow(x, 156, 188, 48, f.out > 0, T, true); arrow(x, 68, 100, 48, false, T, true); arrow(x, 156, 188, 38, false, T);
+    x.fillStyle = C.dim; x.fillRect(100, 62, 56, 16); txt(x, 'BUS', 112, 66, C.text); bar(x, 128, 68, 24, 3, f.bus, f.bus >= 1 ? C.gold : C.teal);
+    x.fillStyle = C.teal; x.fillRect(127, 56, 2, 6);
+    const L = [['IN', fe(f.inn)], ['OUT', fe(f.out)]], R = [['BUS', Math.round(f.bus*100) + ' %'], ['STATE', f.lamp]];
+    L.forEach((r, i) => { const y = 86 + i*10; txt(x, r[0], 12, y, C.muted); txt(x, r[1], 122, y, C.text, 'right'); });
+    R.forEach((r, i) => { const y = 86 + i*10; txt(x, r[0], 134, y, C.muted); txt(x, r[1], 244, y, C.text, 'right'); });
+    txt(x, f.status, 12, 110, f.lamp === 'flowing' ? C.teal : C.gold); key(x, 196, 108, 48, 'DONE'); done(); }
+  function drawC(x, f, T){ const done = frame(x, 256, 150); panel(x, 256, 150); title(x, f);
+    box(x, 10, 40, 52, 30, 'IN', C.dim); txt(x, fe(f.inn), 36, 56, f.inn > 0 ? C.teal : C.muted, 'center');
+    box(x, 194, 40, 52, 30, 'OUT', C.dim); txt(x, fe(f.out), 220, 56, f.out > 0 ? C.teal : C.muted, 'center');
+    x.fillStyle = C.galv; x.fillRect(92, 24, 72, 66); lamps(x, 128, 57, 28, f, T, 12);
+    x.fillStyle = '#f2ead8'; x.beginPath(); x.arc(128, 57, 19, 0, Math.PI*2); x.fill(); x.strokeStyle = '#c9a145'; x.lineWidth = 2; x.stroke(); x.lineWidth = 1;
+    const net = (f.inn - f.out)/f.rate, a = -Math.PI/2 + net*Math.PI*.7 + (reduce ? 0 : Math.sin(T*3)*.02);
+    x.strokeStyle = '#a4322a'; x.beginPath(); x.moveTo(128, 57); x.lineTo(128 + Math.cos(a)*16, 57 + Math.sin(a)*16); x.stroke(); txt(x, 'OUT', 112, 62, '#5a4a30'); txt(x, 'IN', 136, 62, '#5a4a30');
+    arrow(x, 62, 92, 55, f.inn > 0, T); arrow(x, 164, 194, 55, f.out > 0, T);
+    txt(x, 'BUS', 92, 96, C.muted); bar(x, 112, 98, 52, 4, f.bus, f.bus >= 1 ? C.gold : C.teal); txt(x, Math.round(f.bus*100) + ' %', 170, 96, C.text);
+    txt(x, f.status, 12, 112, f.lamp === 'flowing' ? C.teal : C.gold); key(x, 12, 130, 56, 'DONE'); done(); }
+  const cs = ['cA', 'cB', 'cC'].map(id => document.getElementById(id).getContext('2d'));
+  let T = 0, last = performance.now();
+  function tick(now){ T += Math.min(.05, (now - last)/1000)*(reduce ? 0 : 1); last = now; const f = figures(); drawA(cs[0], f, T); drawB(cs[1], f, T); drawC(cs[2], f, T); requestAnimationFrame(tick); }
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
