@@ -43,17 +43,41 @@ import java.util.List;
  */
 public class HelmBlock extends BaseEntityBlock {
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
+    /** True while its construct is assembled and not parked: the gauges lit (DR19; MB-50e, D300). A redraw only. */
+    public static final net.minecraft.world.level.block.state.properties.BooleanProperty LIVE =
+            net.minecraft.world.level.block.state.properties.BooleanProperty.create("live");
+    /** The helm's tier, 1 to 4 (MB-50e, D119, D289): the same controls at every tier, a tougher block. */
+    private final int tier;
     private static final VoxelShape SHAPE = Shapes.or(Block.box(2, 0, 2, 14, 2, 14), Block.box(4, 2, 4, 12, 12, 12), Block.box(1, 4, 1, 15, 16, 2));
 
     public HelmBlock() {
-        super(Properties.of().mapColor(MapColor.COLOR_GRAY).strength(3.0F, 6.0F).sound(SoundType.METAL).noOcclusion()
+        this(1);
+    }
+
+    public HelmBlock(int tier) {
+        super(Properties.of().mapColor(MapColor.COLOR_GRAY).strength(hardness(tier), resistance(tier)).sound(SoundType.METAL).noOcclusion()
                 .requiresCorrectToolForDrops().pushReaction(PushReaction.BLOCK));
-        registerDefaultState(stateDefinition.any().setValue(FACING, net.minecraft.core.Direction.NORTH));
+        this.tier = tier;
+        registerDefaultState(stateDefinition.any().setValue(FACING, net.minecraft.core.Direction.NORTH).setValue(LIVE, false));
+    }
+
+    public int tier() {
+        return tier;
+    }
+
+    /** A helm's hardness: 3 at T1, a quarter more a tier (D289, D292's rule on the helm's own figure). */
+    public static float hardness(int tier) {
+        return 3.0F * (1 + 0.25F * (Math.max(1, tier) - 1));
+    }
+
+    /** A helm's blast resistance: 6 at T1, a quarter more a tier. */
+    public static float resistance(int tier) {
+        return 6.0F * (1 + 0.25F * (Math.max(1, tier) - 1));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING);
+        builder.add(FACING, LIVE);
     }
 
     @Override
@@ -65,6 +89,17 @@ public class HelmBlock extends BaseEntityBlock {
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
         return SHAPE;
+    }
+
+    /** Turned and mirrored with a structure, as a Bridge Console's desks are. */
+    @Override
+    public BlockState rotate(BlockState state, net.minecraft.world.level.block.Rotation rotation) {
+        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
+    }
+
+    @Override
+    public BlockState mirror(BlockState state, net.minecraft.world.level.block.Mirror mirror) {
+        return state.rotate(mirror.getRotation(state.getValue(FACING)));
     }
 
     @Override
@@ -118,7 +153,7 @@ public class HelmBlock extends BaseEntityBlock {
         @Override
         public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> lines, TooltipFlag flag) {
             super.appendHoverText(stack, level, lines, flag);
-            lines.add(Component.translatable("item.bsp_mobile.mobile_helm_t1.tooltip").withStyle(ChatFormatting.GRAY));
+            lines.add(Component.translatable("item.bsp_mobile." + net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(this).getPath() + ".tooltip").withStyle(ChatFormatting.GRAY)); // its own tier's line (MB-50e)
         }
     }
 }

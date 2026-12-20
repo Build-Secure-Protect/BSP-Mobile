@@ -1,0 +1,97 @@
+{
+  "textures": {
+    "particle": "bsp_mobile:block/mobile_throttle_t3_side",
+    "top": "bsp_mobile:block/mobile_throttle_t3_top",
+    "side": "bsp_mobile:block/mobile_throttle_t3_side",
+    "plate": "bsp_mobile:block/mobile_control_plate",
+    "handle": "bsp_mobile:block/mobile_throttle_handle",
+    "knob": "bsp_mobile:block/mobile_throttle_knob",
+    "off": "bsp_mobile:block/mobile_throttle_lamp_off",
+    "hold": "bsp_mobile:block/mobile_throttle_lamp_hold",
+    "short": "bsp_mobile:block/mobile_throttle_lamp_short"
+  },
+  "elements": [
+    {
+      "from": [
+        -1,
+        0,
+        1
+      ],
+      "to": [
+        0,
+        10,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#side",
+          "uv": [
+            0,
+            6,
+            1,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#side",
+          "uv": [
+            0,
+            6,
+            1,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#side",
+          "uv": [
+            1,
+            6,
+            15,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#side",
+          "uv": [
+            1,
+            6,
+            15,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#side",
+          "uv": [
+            0,
+            1,
+            1,
+            15
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        -1.25,
+        4,
+        4
+      ],
+      "to": [
+        -1,
+        8,
+        12
+      ],
+      "faces": {
+        "west": {
+          "texture": "#plate",
+          "uv": [
+            4,
+            4,
+            12,
+            8
+          ]
+        }
+      }
+    }
+  ]
+}

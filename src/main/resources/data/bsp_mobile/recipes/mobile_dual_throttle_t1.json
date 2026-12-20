@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "TT",
+    "I "
+  ],
+  "key": {
+    "T": {
+      "item": "bsp_mobile:mobile_throttle_t1"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    }
+  },
+  "result": {
+    "item": "bsp_mobile:mobile_dual_throttle_t1",
+    "count": 1
+  }
+}

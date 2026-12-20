@@ -50,26 +50,6 @@
             16
           ],
           "cullface": "south"
-        },
-        "east": {
-          "texture": "#side",
-          "uv": [
-            0,
-            8,
-            16,
-            16
-          ],
-          "cullface": "east"
-        },
-        "west": {
-          "texture": "#side",
-          "uv": [
-            0,
-            8,
-            16,
-            16
-          ],
-          "cullface": "west"
         }
       }
     },

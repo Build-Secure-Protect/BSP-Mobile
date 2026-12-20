@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "bsp_mobile:block/mobile_dual_throttle_t3"
+    },
+    "facing=east": {
+      "model": "bsp_mobile:block/mobile_dual_throttle_t3",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "bsp_mobile:block/mobile_dual_throttle_t3",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "bsp_mobile:block/mobile_dual_throttle_t3",
+      "y": 270
+    }
+  }
+}

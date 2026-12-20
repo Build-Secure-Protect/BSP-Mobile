@@ -106,7 +106,7 @@ public record Parts(int engines, int floaters, int balloons, int wings, int jets
                 push.add(new Drive.Part(wheel.track() ? Drive.Kind.TRACK : Drive.Kind.WHEEL, p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5,
                         facing.getStepX(), 0, facing.getStepZ(), 1000 * (wheel.track() ? MobileConfig.partsTrackDrive() : MobileConfig.partsWheelDrive()),
                         -1, true, false, p.asLong()));
-            } else if (block instanceof ThrottleBlock || block instanceof ChannelBlock) {
+            } else if (block instanceof ThrottleBlock || block instanceof ChannelBlock || block instanceof DualThrottleBlock) {
                 controls.add(p.immutable());
             } else if (block instanceof PartBlock part) {
                 switch (part.kind()) {

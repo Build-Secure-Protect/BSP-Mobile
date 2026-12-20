@@ -32,9 +32,40 @@ import org.jetbrains.annotations.Nullable;
  * with it. The cage and heart are the block model; the ring is drawn by the client's renderer.
  */
 public class MobileCoreBlock extends BaseEntityBlock {
+    /** The core's bought tier, 1 to 5, and whether it is locked: its look (DR19, DS45; MB-50g). Redraws only, kept in step by its ticker. */
+    public static final net.minecraft.world.level.block.state.properties.IntegerProperty TIER =
+            net.minecraft.world.level.block.state.properties.IntegerProperty.create("tier", 1, 5);
+    public static final net.minecraft.world.level.block.state.properties.BooleanProperty LOCKED =
+            net.minecraft.world.level.block.state.properties.BooleanProperty.create("locked");
+
     public MobileCoreBlock() {
         super(Properties.of().mapColor(MapColor.COLOR_GRAY).strength(5.0F, 6.0F).sound(SoundType.METAL).noOcclusion()
                 .requiresCorrectToolForDrops().pushReaction(PushReaction.BLOCK));
+        registerDefaultState(stateDefinition.any().setValue(TIER, 1).setValue(LOCKED, false));
+    }
+
+    @Override
+    protected void createBlockStateDefinition(net.minecraft.world.level.block.state.StateDefinition.Builder<net.minecraft.world.level.block.Block, BlockState> builder) {
+        builder.add(TIER, LOCKED);
+    }
+
+    /**
+     * Once a second (spread by position), the core's look follows its block entity: the tier it has bought (1 to 5) and
+     * whether it is locked (MB-50g). Set with flag 2, a redraw only, so the construct does not gather again (DR19
+     * section 5); whatever changed them (a purchase, a lock, an unlock, a steal, an admin, an old save) shows within a second.
+     */
+    public static void showState(Level level, BlockPos pos, MobileCoreBlockEntity be, boolean now) {
+        if (!now && (level.getGameTime() + (pos.asLong() & 15)) % 20 != 0) {
+            return;
+        }
+        BlockState s = level.getBlockState(pos);
+        if (!(s.getBlock() instanceof MobileCoreBlock)) {
+            return;
+        }
+        int tier = Math.max(1, Math.min(5, be.tier()));
+        if (s.getValue(TIER) != tier || s.getValue(LOCKED) != be.locked()) {
+            level.setBlock(pos, s.setValue(TIER, tier).setValue(LOCKED, be.locked()), net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+        }
     }
 
     @Override
@@ -70,6 +101,7 @@ public class MobileCoreBlock extends BaseEntityBlock {
         }
         return createTickerHelper(type, ModBlocks.MOBILE_CORE_ENTITY.get(), (lvl, pos, st, be) -> {
             LockService.tick((ServerLevel) lvl, be);
+            showState(lvl, pos, be, false); // its tier and lock look (MB-50g)
             HelmService.tickCore((ServerLevel) lvl, be);
             PlanService.tick((ServerLevel) lvl, be);
         });
@@ -87,6 +119,7 @@ public class MobileCoreBlock extends BaseEntityBlock {
                 return InteractionResult.CONSUME;
             }
             if (RateLimit.CORE_VIEW.allow(sp, server.getGameTime())) {
+                BridgeConsolePartBlock.forget(sp); // opened at the core, not from a Bridge Console's desk (MB-50f)
                 CoreService.open(sp, server, pos); // a full gather: at most one every 10 ticks a player (MB-22b)
             }
         }

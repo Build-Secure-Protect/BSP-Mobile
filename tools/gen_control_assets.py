@@ -7,7 +7,7 @@ loot tables. Edit this script, never the output.
 
   python3 tools/gen_control_assets.py
 """
-from gen_core_assets import png, write, MOD, ASSETS, DATA, orientation, turned, _plate, IRON, IRON_D, IRON_L, DARK, GOLD
+from gen_core_assets import png, write, MOD, ASSETS, DATA, orientation, turned, _plate, IRON, IRON_D, IRON_L, DARK, GOLD, TIER_COLOURS
 
 TEAL = (0x19, 0xD3, 0xB0, 255)
 RED = (0xD8, 0x32, 0x2C, 255)
@@ -73,20 +73,50 @@ def face(texture, uv=None, tint=False, cull=None):
     return f
 
 
+# the throttle's tiers (MB-50c, D293): the T1's model in each tier's colours (DS43, DS44): T2 olive with iron notches,
+# T3 yellow and T4 white with a teal lit scale along the slot
+THROTTLE_TIERS = {t: colours + (t >= 3,) for t, colours in TIER_COLOURS.items()}  # (body, edge, light, lit scale)
+
+
+def throttle_tier_top(base, dark, light, lit):
+    rows = _plate(base, dark, light)
+    for y in range(2, 14):
+        for x in (7, 8):
+            rows[y][x] = DARK
+    if lit:                           # the lit scale: a tick a row, longer at off, half and full
+        for y in range(2, 14):
+            rows[y][5] = rows[y][10] = TEAL
+        for y in (2, 7, 13):
+            rows[y][4] = rows[y][11] = TEAL
+    else:
+        for y in (2, 7, 13):
+            rows[y][5] = rows[y][10] = IRON_L
+    return rows
+
+
 def throttle_models():
-    textures = {"particle": tex("mobile_throttle_side"), "top": tex("mobile_throttle_top"), "side": tex("mobile_throttle_side"),
-                "plate": tex("mobile_control_plate"), "handle": tex("mobile_throttle_handle"), "knob": tex("mobile_throttle_knob"),
-                "off": tex("mobile_throttle_lamp_off"), "hold": tex("mobile_throttle_lamp_hold"), "short": tex("mobile_throttle_lamp_short")}
+    common = {"plate": tex("mobile_control_plate"), "handle": tex("mobile_throttle_handle"), "knob": tex("mobile_throttle_knob"),
+              "off": tex("mobile_throttle_lamp_off"), "hold": tex("mobile_throttle_lamp_hold"), "short": tex("mobile_throttle_lamp_short")}
+    textures = {"particle": tex("mobile_throttle_side"), "top": tex("mobile_throttle_top"), "side": tex("mobile_throttle_side")} | common
+    # the body has no side walls of its own: a bank's levers drop the walls between them (MB-50a, D286), so each wall
+    # is its own model, drawn on a lone lever and on a bank's outer ends
     base = [{"from": [0, 0, 0], "to": [16, 8, 16], "faces": {
                 "up": face("#top"), "down": face("#side", cull="down"), "north": face("#side", [0, 8, 16, 16], cull="north"),
-                "south": face("#side", [0, 8, 16, 16], cull="south"), "east": face("#side", [0, 8, 16, 16], cull="east"),
-                "west": face("#side", [0, 8, 16, 16], cull="west")}},
+                "south": face("#side", [0, 8, 16, 16], cull="south")}},
             # the channel plate on the front (north in the model)
             {"from": [2, 2, -0.25], "to": [10, 6, 0], "faces": {"north": face("#plate", [2, 2, 10, 6], tint=True),
                                                                  "up": face("#plate", [2, 0, 10, 1], tint=True),
                                                                  "east": face("#plate", [0, 2, 1, 6], tint=True),
                                                                  "west": face("#plate", [0, 2, 1, 6], tint=True)}}]
-    write(ASSETS / "models/block" / "mobile_throttle.json", {"parent": "minecraft:block/block", "textures": textures, "elements": base})
+    walls = {side: [{"from": [0, 0, 0], "to": [16, 8, 16], "faces": {side: face("#side", [0, 8, 16, 16], cull=side)}}] for side in ("west", "east")}
+    # a bank's end caps (D286): a cheek a little taller than the desk on the outer side of its first (left, west in the
+    # model) and last (right, east) levers, a name plate on its outside; the stand-in for DS44's caps
+    caps = {"west": [{"from": [-1, 0, 1], "to": [0, 10, 15], "faces": {d: face("#side", [1, 6, 15, 16] if d in ("west", "east") else [0, 6, 1, 16])
+                                                                             for d in ("north", "south", "east", "west")} | {"up": face("#side", [0, 1, 1, 15])}},
+                     {"from": [-1.25, 4, 4], "to": [-1, 8, 12], "faces": {"west": face("#plate", [4, 4, 12, 8])}}],
+            "east": [{"from": [16, 0, 1], "to": [17, 10, 15], "faces": {d: face("#side", [1, 6, 15, 16] if d in ("west", "east") else [0, 6, 1, 16])
+                                                                              for d in ("north", "south", "east", "west")} | {"up": face("#side", [0, 1, 1, 15])}},
+                     {"from": [17, 4, 4], "to": [17.25, 8, 12], "faces": {"east": face("#plate", [4, 4, 12, 8])}}]}
     handles = []
     for level in range(11):
         z = 12 - level            # back (z 12) closed, front (z 2) full
@@ -97,21 +127,43 @@ def throttle_models():
     for state in ("off", "hold", "short"):
         write(ASSETS / "models/block" / f"mobile_throttle_lamp_{state}.json", {"textures": textures, "elements": [
             {"from": [11, 2, -0.25], "to": [14, 6, 0], "faces": {"north": face("#" + state), "up": face("#" + state, [11, 0, 14, 1])}}]})
-    # the item: the base with the handle half open and the lamp off
-    write(ASSETS / "models/block" / "mobile_throttle_inventory.json", {"parent": "minecraft:block/block", "textures": textures,
-          "elements": base + handles[5] + [{"from": [11, 2, -0.25], "to": [14, 6, 0], "faces": {"north": face("#off")}}]})
-    write(ASSETS / "models/item" / "mobile_throttle_t1.json", {"parent": f"{MOD}:block/mobile_throttle_inventory"})  # MB-22h, D165
-    parts = []
-    for f in FACINGS:
-        x, y = orientation(f)
-        parts.append({"when": {"facing": f}, "apply": turned(f"{MOD}:block/mobile_throttle", x, y)})
-        for level in range(11):
-            parts.append({"when": {"facing": f, "level": str(level)}, "apply": turned(f"{MOD}:block/mobile_throttle_handle_{level}", x, y)})
-        parts.append({"when": {"facing": f, "hold": "false"}, "apply": turned(f"{MOD}:block/mobile_throttle_lamp_off", x, y)})
-        parts.append({"when": {"facing": f, "hold": "true", "short": "false"}, "apply": turned(f"{MOD}:block/mobile_throttle_lamp_hold", x, y)})
-        parts.append({"when": {"facing": f, "hold": "true", "short": "true"}, "apply": turned(f"{MOD}:block/mobile_throttle_lamp_short", x, y)})
+
+    def body(prefix, item_id, tex_):
+        """The body, walls, caps and item of one tier (prefix mobile_throttle for T1, mobile_throttle_tN above); the
+        handles and lamps are shared by every tier."""
+        write(ASSETS / "models/block" / f"{prefix}.json", {"parent": "minecraft:block/block", "textures": tex_, "elements": base})
+        for side, els in walls.items():
+            write(ASSETS / "models/block" / f"{prefix}_wall_{side}.json", {"textures": tex_, "elements": els})
+        for side, els in caps.items():
+            write(ASSETS / "models/block" / f"{prefix}_cap_{side}.json", {"textures": tex_, "elements": els})
+        # the item: the base with the handle half open and the lamp off
+        write(ASSETS / "models/block" / f"{prefix}_inventory.json", {"parent": "minecraft:block/block", "textures": tex_,
+              "elements": base + walls["west"] + walls["east"] + handles[5] + [{"from": [11, 2, -0.25], "to": [14, 6, 0], "faces": {"north": face("#off")}}]})
+        write(ASSETS / "models/item" / f"{item_id}.json", {"parent": f"{MOD}:block/{prefix}_inventory"})
+        parts = []
+        for f in FACINGS:
+            x, y = orientation(f)
+            parts.append({"when": {"facing": f}, "apply": turned(f"{MOD}:block/{prefix}", x, y)})
+            # a bank's place across (MB-50a): walls on a lone lever and the outer ends, caps on the first and last levers
+            parts.append({"when": {"facing": f, "across": "single|first"}, "apply": turned(f"{MOD}:block/{prefix}_wall_west", x, y)})
+            parts.append({"when": {"facing": f, "across": "single|last"}, "apply": turned(f"{MOD}:block/{prefix}_wall_east", x, y)})
+            parts.append({"when": {"facing": f, "across": "first"}, "apply": turned(f"{MOD}:block/{prefix}_cap_west", x, y)})
+            parts.append({"when": {"facing": f, "across": "last"}, "apply": turned(f"{MOD}:block/{prefix}_cap_east", x, y)})
+            for level in range(11):
+                parts.append({"when": {"facing": f, "level": str(level)}, "apply": turned(f"{MOD}:block/mobile_throttle_handle_{level}", x, y)})
+            parts.append({"when": {"facing": f, "hold": "false"}, "apply": turned(f"{MOD}:block/mobile_throttle_lamp_off", x, y)})
+            parts.append({"when": {"facing": f, "hold": "true", "short": "false"}, "apply": turned(f"{MOD}:block/mobile_throttle_lamp_hold", x, y)})
+            parts.append({"when": {"facing": f, "hold": "true", "short": "true"}, "apply": turned(f"{MOD}:block/mobile_throttle_lamp_short", x, y)})
+        return parts
+
+    parts = body("mobile_throttle", "mobile_throttle_t1", textures)  # MB-22h, D165: the T1's models keep their old names
     for block_id in ("mobile_throttle_t1", "mobile_throttle"):  # the T1 throttle, and the stand-in under its old id (MB-22h)
         write(ASSETS / "blockstates" / f"{block_id}.json", {"multipart": parts})
+    for t, (b, d, l, lit) in THROTTLE_TIERS.items():
+        png(ASSETS / "textures/block" / f"mobile_throttle_t{t}_top.png", throttle_tier_top(b, d, l, lit))
+        png(ASSETS / "textures/block" / f"mobile_throttle_t{t}_side.png", _plate(b, d, l))
+        tier_tex = {"particle": tex(f"mobile_throttle_t{t}_side"), "top": tex(f"mobile_throttle_t{t}_top"), "side": tex(f"mobile_throttle_t{t}_side")} | common
+        write(ASSETS / "blockstates" / f"mobile_throttle_t{t}.json", {"multipart": body(f"mobile_throttle_t{t}", f"mobile_throttle_t{t}", tier_tex)})
 
 
 def receiver_models():
@@ -449,7 +501,7 @@ def main():
         png(ASSETS / "textures/block" / f"{name}.png", painter())
     throttle_models()
     receiver_models()
-    for name in ("mobile_throttle_t1", "mobile_channel_receiver", "mobile_structural_frame", "mobile_fuel_tank_t1", "mobile_fuel_line_t1", "mobile_damage_control", "mobile_wheel", "mobile_track",
+    for name in ("mobile_throttle_t1", "mobile_throttle_t2", "mobile_throttle_t3", "mobile_throttle_t4", "mobile_channel_receiver", "mobile_structural_frame", "mobile_fuel_tank_t1", "mobile_fuel_line_t1", "mobile_damage_control", "mobile_wheel", "mobile_track",
                  "mobile_fuel_valve", "mobile_flow_gauge", "mobile_air_propeller_light_t1", "mobile_air_propeller_heavy_t1",
                  "mobile_paddlewheel_small", "mobile_paddlewheel_large", "mobile_marine_propeller", "mobile_marine_propeller_large",
                  "mobile_lift_rotor", "mobile_gyro", "mobile_gyro_medium", "mobile_gyro_large", "mobile_control_moment_gyro",
@@ -460,7 +512,7 @@ def main():
     # the Engineer's Wrench (MB-19a): the Repair Wrench's picture stands in until the design's spanners arrive (DS54)
     for t in range(1, 6):
         write(ASSETS / "models/item" / f"mobile_engineers_wrench_t{t}.json", {"parent": "minecraft:item/handheld", "textures": {"layer0": f"{MOD}:item/mobile_repair_wrench"}})
-    print(f"controls: {len(TEXTURES)} textures, the throttle (base, 11 handles, 3 lamps, multipart) and the receiver, 2 loot tables")
+    print(f"controls: {len(TEXTURES)} textures, the throttle T1 to T4 (base, 2 walls, 2 bank caps, 11 handles, 3 lamps, multipart) and the receiver, 2 loot tables")
 
 
 if __name__ == "__main__":

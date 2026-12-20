@@ -80,9 +80,27 @@ public final class HelmService {
         be.clearSeat();
     }
 
+    /**
+     * Once a second (spread by position), the helm's {@code live} follows its construct: assembled and not parked
+     * (MB-50e, D300). Set as a redraw only (flag 2), so the construct does not gather again.
+     */
+    static void showLive(ServerLevel level, BlockPos pos, boolean live) {
+        if ((level.getGameTime() + (pos.asLong() & 15)) % 20 != 0) {
+            return;
+        }
+        net.minecraft.world.level.block.state.BlockState s = level.getBlockState(pos);
+        if (s.hasProperty(HelmBlock.LIVE) && s.getValue(HelmBlock.LIVE) != live) {
+            level.setBlock(pos, s.setValue(HelmBlock.LIVE, live), net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+            if (s.getBlock() instanceof BridgeConsoleBlock console) {
+                console.desksLive(level, pos, s, live); // the desks light with it (MB-50f, D305)
+            }
+        }
+    }
+
     /** The helm's ticker. */
     public static void tick(ServerLevel level, HelmBlockEntity be) {
         Construct c = ValkyrienSkiesBridge.constructAt(level, be.getBlockPos()).orElse(null);
+        showLive(level, be.getBlockPos(), c != null && !c.parked());
         if (c == null) {
             if (be.shipId() != 0) {
                 leave(level, be);

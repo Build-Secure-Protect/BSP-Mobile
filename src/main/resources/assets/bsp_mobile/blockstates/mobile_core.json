@@ -1,7 +1,52 @@
 {
-  "variants": {
-    "": {
-      "model": "bsp_mobile:block/mobile_core"
+  "multipart": [
+    {
+      "when": {
+        "tier": "1"
+      },
+      "apply": {
+        "model": "bsp_mobile:block/mobile_core"
+      }
+    },
+    {
+      "when": {
+        "tier": "2"
+      },
+      "apply": {
+        "model": "bsp_mobile:block/mobile_core_t2"
+      }
+    },
+    {
+      "when": {
+        "tier": "3"
+      },
+      "apply": {
+        "model": "bsp_mobile:block/mobile_core_t3"
+      }
+    },
+    {
+      "when": {
+        "tier": "4"
+      },
+      "apply": {
+        "model": "bsp_mobile:block/mobile_core_t4"
+      }
+    },
+    {
+      "when": {
+        "tier": "5"
+      },
+      "apply": {
+        "model": "bsp_mobile:block/mobile_core_t5"
+      }
+    },
+    {
+      "when": {
+        "locked": "true"
+      },
+      "apply": {
+        "model": "bsp_mobile:block/mobile_core_lock"
+      }
     }
-  }
+  ]
 }

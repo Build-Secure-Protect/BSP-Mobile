@@ -238,7 +238,10 @@ public final class CoreService {
         // chunk, or generate it, for whoever sent the position (MB-22a)
         Vec3 where = ValkyrienSkiesBridge.toWorld(level, Vec3.atCenterOf(pos));
         if (player.position().distanceTo(where) > REACH + 1.0 || !level.isLoaded(pos)) {
-            return false;
+            // or at the Bridge Console the screen was opened from, aboard the same construct (MB-50f, D302)
+            if (!BridgeConsolePartBlock.reachesCore(player, level, pos)) {
+                return false;
+            }
         }
         return core(level, pos).isPresent();
     }

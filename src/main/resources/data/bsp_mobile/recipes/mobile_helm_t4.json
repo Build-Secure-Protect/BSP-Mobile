@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CSC",
+    "SHS",
+    "CSC"
+  ],
+  "key": {
+    "C": {
+      "item": "bsp_core:magnatite_ingot"
+    },
+    "S": {
+      "item": "bsp_core:magnatite_ingot"
+    },
+    "H": {
+      "item": "bsp_mobile:mobile_helm_t3"
+    }
+  },
+  "result": {
+    "item": "bsp_mobile:mobile_helm_t4",
+    "count": 1
+  }
+}

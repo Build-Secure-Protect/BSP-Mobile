@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "MMM",
+    "MHM",
+    "MMM"
+  ],
+  "key": {
+    "M": {
+      "item": "bsp_core:magnatite_ingot"
+    },
+    "H": {
+      "item": "bsp_mobile:mobile_bridge_console_t3"
+    }
+  },
+  "result": {
+    "item": "bsp_mobile:mobile_bridge_console_t4",
+    "count": 1
+  }
+}

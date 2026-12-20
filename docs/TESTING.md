@@ -907,3 +907,105 @@ Headless: 142 required GameTests pass twice, with BSP-Core 1.28.0 and BSP Region
 
 In game:
 - [ ] In the test instance `Build Secure Protect (BSP-Mobile)` (the pack's current mods, with `bsp-mobile-0.1.1.jar`, Valkyrien Skies 2.4.11 and Kotlin for Forge 4.12.0): the game starts and a world loads. Then follow the checklist in the vault, `BSP-Mobile/User Notes/Mobile - In-Game Pass 2026-11-22 (Checklist).md`.
+
+## 2026-12-05: MB-50a, the Throttle Bank on the T1 throttle (D280 to D286)
+
+Headless: 147 required GameTests pass twice. The five new ones (`ThrottleBankGameTests`): three levers side by side facing the same way read first, middle and last from the left looking along their facing, a fourth stands alone, and a south-facing row reads the other way; a lever facing another way, in front or above joins nothing; breaking the middle lever leaves the ends alone and a lever put back joins again; each lever in a bank drives its own channel, level and HOLD, and working one leaves the others and the bank as they were; an old save's throttle with no `across` loads as a lone lever, and the old-id stand-in beside two levers renews into the bank's last lever with its channel, HOLD and hold height. The throttle has 11,264 states (from 2,816; `across` only, no `formed`, D284).
+
+In game:
+- [ ] Place three T1 throttles side by side facing the same way: the walls between them go, the two ends show a raised cap with a white name plate, and the levers read as one desk. A fourth beside them stands as a lone lever.
+- [ ] Each lever in a bank: a dye sets only its own channel; its top steps only its own handle; sneak and right-click puts only it on HOLD; right-clicking its side opens its own Throttle screen.
+- [ ] Break the middle lever: the two left show their own walls again, with no caps.
+- [ ] Throttles facing different ways, one in front of another, or stacked, stay lone levers.
+- [ ] A bank aboard a live construct drives its channels as single throttles did; the lever item in the hand and in the inventory looks as before.
+- [ ] A world from before with throttles side by side: they look as before until one of them is placed or broken, then they join.
+
+## 2026-12-05: MB-50b, the Throttle Bank screen (D287 C Faders, D288)
+
+Headless: 149 required GameTests pass twice. The two new ones (`ThrottleBankGameTests`): a bank lists its levers left to right looking along their facing (west to east facing north, east to west facing south), a fourth lever is a bank of one and a block that is not a throttle has none; the faders' layout (`client/FaderLayout`) fits a bank of 1 to 9 levers in a 320 × 240 window (160 to 214 wide, 146 tall), finds each lever's column, its chip, lamp and fader, reads every knob back as its own level, and keeps the bottom keys apart on the right of the line. No packet changed: every change goes to its lever through the Throttle screen's own packet, with its reach, rate and lock checks.
+
+In game:
+- [ ] Right-click a side of the middle lever of a bank of three: THROTTLE BANK opens with three faders, the middle one chosen (teal knob, ringed chip). Right-click a side of a lone lever: its own Throttle screen opens as before.
+- [ ] Drag each fader: only that lever's handle moves in the world, and its value under the fader follows (0 to 10). Let go mid-drag and the fader stays where it was dropped.
+- [ ] Click a chip: that lever's channel steps to the next colour; right-click steps back. The chip on the lever's block changes colour too.
+- [ ] Click a lamp: that lever goes on HOLD (gold knob and lamp, gold lamp on the block), and the bottom line shows its target; − and + move it by one, Shift by ten. A lever not on HOLD shows "TGT -" and dim keys.
+- [ ] The bottom line names the chosen lever's number and channel; long names are cut with "...".
+- [ ] Break a lever while the screen is open: the screen shows what is left of the bank; break them all and it closes.
+- [ ] A locked construct: a player the lock does not admit sees the screen but nothing they click changes (the line "locked" shows).
+- [ ] At GUI scale 4 in a small window, the panel fits.
+
+## 2026-12-06: MB-50c, the T2 to T4 throttles (D289 to D293)
+
+Headless: 152 required GameTests pass twice. The three new ones (`ThrottleTierGameTests`): a T2, T3 and T4 bank fills to 5, 7 and 9 levers (first, middles, last) and one lever more stands alone; T1 to T4 levers side by side never join; every tier carries the throttle's block entity, holds its height and drives its channel as the T1 does; hardness 2, 2.5, 3, 3.5, blast resistance 6, 7.5, 9, 10.5 and health 40, 45, 50, 55 from T1 to T4; each T2 to T4 recipe takes one throttle of the tier below and four ingots and makes one.
+
+In game:
+- [ ] Craft a T2 throttle from a T1 with two iron ingots (left and right) and two copper ingots (above and below); a T3 from a T2 with four Tetrium ingots; a T4 from a T3 with four Magnatite ingots. Each shows as "Mobile Throttle (T2)" and so on, with its tooltip naming its bank's length.
+- [ ] The looks: T2 olive with iron notches, T3 yellow and T4 white with a teal scale along the slot; the knob, channel plate and lamp as T1; in the hand and in the inventory too.
+- [ ] Five T2 levers side by side make one bank with caps at both ends; a sixth stands alone. Seven for T3, nine for T4. The bank screen shows every lever.
+- [ ] A T1 lever beside a T2 lever: both stay lone levers.
+- [ ] Each tier works as T1 aboard: the dye, the top's steps, HOLD, its own screen.
+- [ ] A T4 lever takes a little longer to break than a T1.
+
+## 2026-12-06: MB-50d, the Dual Throttle T1 to T4 (D294 to D299)
+
+Headless: 156 required GameTests pass twice. The four new ones (`DualThrottleGameTests`): facing north the west half of the top is the left lever (and the right facing south); steps, a dye and sneak work only the lever under the hand; each lever drives its own channel on the bus, HOLD holds its own height and the target moves at most ten; it counts as a control aboard; both levers are saved and read back; throttles either side never join it into a bank; the screen's packet carries the lever (0 for a single throttle) and each kind's action refuses the other's block; T1 to T4 are as tough as the throttle of their tier, keep their levers in the block entity, and are crafted as D297 says. **Packet change:** `ThrottleActionPacket` gains a lever byte.
+
+In game:
+- [ ] Craft a Dual Throttle from two T1 throttles side by side over an iron ingot; T2 to T4 from the tier below with four ingots on its sides. Names "Dual Throttle", "Dual Throttle (T2)" and so on; the item shows two levers half open.
+- [ ] Place one: two slots in its top, two white plates on its front. Standing behind it (looking the way it faces), the left half of the top works the left lever: the front steps it up, the back down; the lever moves in the world.
+- [ ] A dye on the right half colours only the right plate; sneak and right-click the left half: only the left lamp turns gold.
+- [ ] Right-click a side: DUAL THROTTLE opens with two faders, L and R; dragging, the chips, the lamps and the target work as on the bank screen and move the right lever in the world.
+- [ ] Aboard a live construct, each lever drives its own channel (two engines on two dyes go at two speeds).
+- [ ] Beside single throttles facing the same way, it stays its own block; the throttles beside it stay lone levers.
+- [ ] T2 olive, T3 yellow with teal scales, T4 white with teal scales.
+- [ ] Another player watching sees the levers move and the plates' colours change without the chunk flickering.
+
+## 2026-12-06: MB-50e, the helms T2 to T4 and the live gauge (D300, D301)
+
+Headless: 159 required GameTests pass twice. The three new ones (`HelmTierGameTests`): T1 to T4 helms have hardness 3, 3.75, 4.5, 5.25 and blast resistance 6, 7.5, 9, 10.5, the helm's block entity, and are not live when set down; each T2 to T4 recipe is the helm below ringed by eight, making one; an old save's helm without `live` reads as off with its facing; a helm on no construct goes dark; a T2 helm aboard an assembled construct is dark while parked, lit when let go and dark when parked again (the test steps the helm's tick itself: blocks aboard do not tick on the headless server).
+
+In game:
+- [ ] Craft a T2 helm from a T1 ringed by four iron and four copper ingots (iron on the sides, copper on the corners); T3 with eight Tetrium, T4 with eight Magnatite. Names "Mobile Helm (T2)" and so on; olive, yellow and white pedestals and wheel rims.
+- [ ] Each tier drives exactly like a T1: W, S, A and D, sprint, the HUD, a locked-out driver stood up.
+- [ ] The small gauge on the driver's side of the pedestal is dark on an unassembled build and on a parked construct, and turns teal within a second of MAKE LIVE; it goes dark when the construct parks itself.
+- [ ] An old world's helms load with the gauge dark and light when their construct is made live.
+
+## 2026-12-06: MB-50f, the Bridge Console T3 and T4 (D302 to D305)
+
+Headless: 163 required GameTests pass twice. The four new ones (`BridgeConsoleGameTests`): one item places the helm with the left desk (slice 1) and right desk (slice 2), and nothing when a side is taken; breaking a desk breaks the console and drops its item once; the desks go dark with the helm on no construct; T3 and T4 are as tough as their helms and crafted by D304; aboard an assembled construct with the core thirteen blocks away, the core screen is out of reach until opened from the left desk, then within reach from that desk, out of reach twelve blocks from it, never from the right desk; damage aimed at the desks knocks off neither. No packet change.
+
+In game:
+- [ ] Craft a T3 Bridge Console from a T3 helm ringed by eight Tetrium ingots; a T4 from it ringed by eight Magnatite. The item looks like the tier's helm.
+- [ ] Place it with a free block either side: a yellow (T3) or white (T4) desk appears left and right, the helm in the middle facing where you looked. With a side blocked, nothing is placed and the line "No room" shows.
+- [ ] Drive from the middle as from a helm.
+- [ ] Right-click the left desk: the core's screen opens, whatever the distance to the core, and its keys work (assemble, release, MAKE LIVE, the anchor). Walk away from the desk: the screen closes as it does at the core.
+- [ ] Right-click the right desk: Damage Control for this construct opens.
+- [ ] A player the lock does not admit can read both screens but act on neither; STEAL is still refused away from the core.
+- [ ] The desks' gauges (T3, amber) and screen (T4) light with the helm's gauge while live and go dark when parked.
+- [ ] Break a desk or the middle: the whole console goes and drops one item. A blast or a crash never knocks off a desk.
+
+## 2026-12-06: MB-50g, the Mobile Core's tier and lock looks (DR19, DS45)
+
+Headless: 165 required GameTests pass twice. The two new ones (`CoreLookGameTests`): a new core shows tier 1, unlocked; after buying tier 3 and locking, the blockstate shows tier 3 and locked within a second while the core's own data is untouched, then tier 5 and unlocked; an old save's core with no properties reads as tier 1, unlocked; a tier past five shows as five. The states are set as a redraw only (flag 2), by the core's own ticker once a second, so whatever changes the tier or the lock (a purchase, the lock, UNLOCK, a steal, an admin, a paste, an old save) shows without a hook of its own.
+
+In game:
+- [ ] Place a core: the grey cage as before. Buy tier II on UPGRADE: within a second the cage turns olive; tier III yellow, IV white, V orange.
+- [ ] Lock it with a Mobile Core Lock: an iron band and four violet padlocks with teal keyholes appear; UNLOCK takes them off; a finished steal keeps them (the thief's lock).
+- [ ] Aboard a live construct, the same, with no stutter or regather when the look changes.
+- [ ] An old world's cores show their real tier and lock within a second of loading.
+
+## 2026-12-06: Stream C audit (B280 to B283)
+
+Headless: 166 required GameTests pass twice (one optional, the headless drive test, fails as before); a clean compile shows the 22 known warnings. The new one (`BridgeConsoleGameTests.the_console_turns_and_mirrors_as_one`): a helm and a console's middle turn with a structure, and under either mirror each desk still points at its middle and sits on its own side.
+
+Fixed:
+- B280: a Bridge Console's desk kept its slice when mirrored, so a mirrored console's desks pointed away from their middle and broke it. A mirror now swaps left and right.
+- B281: the helm (and so the console's middle) did not turn or mirror with a structure (from before the stream: `HelmBlock` had no `rotate` or `mirror`).
+- B282: the Throttle Bank screen kept its chosen lever by number, so when a lever was added or broken to its left, the fader, the − and + keys and the bottom line moved to another lever. It now follows the chosen lever itself; if that lever goes, the one now in its place is chosen.
+- B283: a stray comment in `HelmService` (no change in behaviour).
+
+Known, not fixed: a Dual Throttle in a mirrored structure keeps its levers' settings on their old sides (a block cannot reach its block entity's data when mirrored).
+
+In game:
+- [ ] Open a bank of three from its right lever; break the left lever: the screen shows two faders, the right lever still chosen.
+- [ ] Save a Bridge Console in a structure block and load it mirrored and turned: whole, its left desk opening the core screen.

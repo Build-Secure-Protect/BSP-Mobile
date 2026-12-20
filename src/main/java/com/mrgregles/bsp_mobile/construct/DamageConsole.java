@@ -29,7 +29,8 @@ public final class DamageConsole {
         if (b instanceof FuelTankBlock || b instanceof FuelLineBlock) {
             return FUEL;
         }
-        if (b instanceof MobileCoreBlock || b instanceof HelmBlock || b instanceof ThrottleBlock || b instanceof ChannelBlock || b instanceof ConsoleBlock) {
+        if (b instanceof MobileCoreBlock || b instanceof HelmBlock || b instanceof ThrottleBlock || b instanceof ChannelBlock || b instanceof ConsoleBlock
+                || b instanceof DualThrottleBlock || b instanceof BridgeConsolePartBlock) {
             return CONTROLS;
         }
         if (b instanceof WheelBlock) {
