@@ -26,6 +26,8 @@ import java.util.Locale;
  */
 public class TankScreen extends Screen {
     private static final int W = 256, H = 168, TIER_1 = 0xFFC9A145, EVERY = 10, GIVE_UP = 100;
+    /** The tiers' colours (DS38: T1 copper, T2 olive, T3 yellow, T4 white; MB-60g). */
+    private static final int[] TIERS = {TIER_1, 0xFF9AA55A, 0xFFE5C33A, 0xFFE8E6DC};
     private final BlockPos pos;
     @Nullable
     private TankViewPacket view;
@@ -98,14 +100,19 @@ public class TankScreen extends Screen {
         int px = (width - W) / 2, py = (height - H) / 2;
         g.fill(px, py, px + W, py + H, Ui.PANEL);
         Ui.frame(g, px, py, W, H, Ui.DIM);
-        Ui.textTo(g, font, Tr.t("tank.title"), px + 8, py + 8, TIER_1, 1f, 150);
+        // the tier from the block the client sees (MB-60g): T1 keeps its title, T2 to T4 name theirs; the Pressure Sphere
+        // (MB-60i, D358) is PRESSURE SPHERE in T4's colour
+        var seen = Minecraft.getInstance().level == null ? null : Minecraft.getInstance().level.getBlockState(pos).getBlock();
+        boolean sphere = seen instanceof com.mrgregles.bsp_mobile.construct.PressureSphereBlock;
+        int tier = sphere ? 4 : seen instanceof com.mrgregles.bsp_mobile.construct.FuelTankBlock t ? t.tier() : 1, colour = TIERS[tier - 1];
+        Ui.textTo(g, font, sphere ? Tr.t("tank.title_sphere") : tier > 1 ? Tr.t("tank.title_tier", tier) : Tr.t("tank.title"), px + 8, py + 8, colour, 1f, 150);
         FuelTankBlockEntity.Summary s = view == null ? null : view.summary();
         double in = rate(true), out = rate(false);
         // the flow line
         String[] boxes = {Tr.t("tank.pipes"), Tr.t("tank.tank"), Tr.t("tank.engines")};
         int[] bx = {px + 12, px + 100, px + 188};
         for (int i = 0; i < 3; i++) {
-            g.fill(bx[i], py + 50, bx[i] + 56, py + 80, i == 1 ? TIER_1 : Ui.DIM);
+            g.fill(bx[i], py + 50, bx[i] + 56, py + 80, i == 1 ? colour : Ui.DIM);
             String label = Ui.fit(font, boxes[i], 52, 0.75f);
             Ui.text(g, font, label, bx[i] + 28 - Ui.width(font, label, 0.75f) / 2, py + 62, i == 1 ? Ui.INK : Ui.TEXT, 0.75f);
         }

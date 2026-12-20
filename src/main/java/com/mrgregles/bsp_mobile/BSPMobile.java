@@ -31,6 +31,7 @@ public class BSPMobile {
         ModBlocks.register(context.getModEventBus());
         com.mrgregles.bsp_mobile.registry.ModSounds.register(context.getModEventBus());
         com.mrgregles.bsp_mobile.registry.ModParticles.register(context.getModEventBus());
+        com.mrgregles.bsp_mobile.registry.ModMenus.register(context.getModEventBus()); // the machines' menus (MB-60c)
         context.getModEventBus().addListener(com.mrgregles.bsp_mobile.registry.Renames::onRegister);
         MobileNetwork.register();
         context.getModEventBus().addListener((FMLCommonSetupEvent e) -> e.enqueueWork(() -> {

@@ -128,8 +128,10 @@ public final class Health {
             core.setChanged();
             CHANGED.add(shipId);
             Losses.note(level, shipId, p, state);
-            double fuel = level.getBlockEntity(p) instanceof FuelTankBlockEntity tank ? tank.energy() : 0;
-            level.destroyBlock(p, level.random.nextDouble() < MobileConfig.damageDropChance());
+            Fuel.Charge fuel = Fuel.chargeAt(level, p); // a tank's, or a Pressure Sphere's through any block (MB-60i)
+            boolean drop = level.random.nextDouble() < MobileConfig.damageDropChance();
+            WholeBreak.note(level, p, drop); // a multiblock's filler: its whole drops by the same roll (B326)
+            level.destroyBlock(p, drop);
             Fuel.burst(level, p, fuel);
             return true;
         }

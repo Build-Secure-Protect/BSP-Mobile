@@ -98,6 +98,12 @@ public final class Wrench {
         if (s.getBlock() instanceof PontoonBlock) {
             return new View(target, name, -1, "look.bsp_mobile." + s.getValue(PontoonBlock.STYLE).getSerializedName(), null, 0).switches(level, s);
         }
+        if (s.hasProperty(DriveCoupling.MODE)) {
+            // a Drive or Gearbox Coupling (MB-60f, D352): IN and OUT are its looks, kept on its root
+            target = DriveCoupling.root(level, pos);
+            s = level.getBlockState(target);
+            return new View(target, s.getBlock().getDescriptionId(), -1, "look.bsp_mobile.mode_" + s.getValue(DriveCoupling.MODE).getSerializedName(), null, 0);
+        }
         if (s.getBlock() instanceof PartBlock || s.getBlock() instanceof FuelTankBlock || s.getBlock() instanceof WheelBlock) {
             return new View(target, name, -1, null, null, 0).switches(level, s);
         }
@@ -163,6 +169,8 @@ public final class Wrench {
                     e.setStyle(MarinePropellerBlock.Style.values()[(e.style().ordinal() + 1) % MarinePropellerBlock.Style.values().length]);
                 } else if (s.getBlock() instanceof PaddlewheelBlock) {
                     PaddlewheelBlock.setBoxed(level, Grown.box(level, v.target()), !s.getValue(PaddlewheelBlock.BOXED));
+                } else if (s.hasProperty(DriveCoupling.MODE)) {
+                    DriveCoupling.flip(level, v.target()); // the Drive Couplings: IN and OUT (MB-60f, D352)
                 }
             }
             case STEER, REV -> {

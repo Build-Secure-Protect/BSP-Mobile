@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "MMM",
+    "MXM",
+    "MMM"
+  ],
+  "key": {
+    "M": {
+      "item": "bsp_core:magnatite_ingot"
+    },
+    "X": {
+      "item": "bsp_mobile:mobile_fuel_tank_t3"
+    }
+  },
+  "result": {
+    "item": "bsp_mobile:mobile_fuel_tank_t4",
+    "count": 1
+  }
+}

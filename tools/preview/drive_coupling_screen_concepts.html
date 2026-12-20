@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Drive Coupling screen: three options (MB-60f)</title>
+<style>
+/* MB-60f, Stream F: the Drive Coupling's screen in the machine family's Look C, Flow (DS50), at GUI pixel size in a
+   480 x 270 window or the smallest, 320 x 240. The Drive Coupling (one shaft) or the Gearbox Coupling (four), D326: IN,
+   Create's rotation feeds the bus (1 FE a tick for every 2 RPM, 4 SU a RPM; nothing under 32 RPM); OUT, the bus turns the
+   shaft at 64 RPM with 1,024 SU for 40 FE a tick. `state` none, turning, slow (DS42's lamps; red under 32 RPM). */
+:root{ --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --fg:#e8eaf0; --muted:#9aa3b5; --acc:#19d3b0; color-scheme:dark; }
+body{ margin:0; background:var(--bg); color:var(--fg); font:14px/1.5 system-ui,sans-serif; }
+.wrap{ max-width:1100px; margin:0 auto; padding:28px 16px 56px; display:flex; flex-direction:column; gap:20px; }
+h1{ font-size:26px; margin:0; } h2{ font-size:18px; font-weight:500; margin:0; } h2 small{ font-size:13px; color:var(--acc); margin-left:6px; }
+.lede{ color:var(--muted); margin:0; max-width:82ch; }
+.card{ background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:14px; display:flex; flex-direction:column; gap:10px; }
+.card p{ margin:0; color:var(--muted); font-size:13px; max-width:92ch; } .card p b{ color:var(--fg); font-weight:500; }
+.controls{ display:flex; flex-wrap:wrap; gap:10px 20px; align-items:center; font-size:13px; color:var(--muted); position:sticky; top:0; background:var(--bg); padding:8px 0; z-index:1; }
+.controls label{ display:flex; gap:8px; align-items:center; }
+.controls select{ font:inherit; background:var(--panel); color:var(--fg); border:1px solid var(--line); border-radius:4px; padding:3px 6px; }
+canvas.gui{ width:100%; max-width:960px; image-rendering:pixelated; border-radius:4px; display:block; border:1px solid var(--line); }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>The Drive Coupling's screen: three options</h1>
+<p class="lede">MB-60f. One screen for the <b>Drive Coupling</b> (one shaft port) and the <b>Gearbox Coupling</b> (four), in the machine family's Flow look (DS50). It runs one way at a time: <b>IN</b>, a Create shaft turning it feeds the bus; <b>OUT</b>, the bus turns the shaft. What is new: the <b>mode</b>, the shaft's <b>speed</b> and <b>stress</b>, and the red <b>slow</b> state under 32 RPM. No item slot: every option fits the smallest window. Pick the window, the coupling, the mode and the speed.</p>
+</header>
+<div class="controls">
+<label>Window <select id="win"><option value="480">480 x 270 (1080p, auto)</option><option value="320">320 x 240 (smallest)</option></select></label>
+<label>Coupling <select id="kind"><option value="1">Drive Coupling</option><option value="4">Gearbox Coupling</option></select></label>
+<label>Mode <select id="mode"><option value="in">IN: the shaft feeds the bus</option><option value="out">OUT: the bus turns the shaft</option></select></label>
+<label>Shaft <select id="rpm"><option value="256">256 RPM</option><option value="64">64 RPM</option><option value="16">16 RPM (slow)</option><option value="0">Still (nothing joined, or the bus empty)</option></select></label>
+</div>
+<section class="card"><h2>A · The Tank's layout, turned by the mode <small>one line</small></h2>
+<p>The <b>256 x 168 panel</b> with one flow line that <b>runs the way the mode does</b>: <b>SHAFT → COUPLING → BUS</b> while IN, <b>BUS → COUPLING → SHAFT</b> while OUT; the coupling's box shows the claw coupling turning at the shaft's speed with DS42's lamps. Rows MODE, SPEED, STRESS, FE/t, BUS. The mode is set with the Engineer's Wrench (D326), so the screen only shows it.</p>
+<canvas class="gui" id="cA" width="480" height="270"></canvas></section>
+<section class="card"><h2>B · A MODE key <small>switch it on the screen</small></h2>
+<p>As A in two columns (256 x 132), with a <b>MODE key</b> that flips IN and OUT from the screen as well as with the wrench (a small packet to the server, logged as a packet change). Denser; the only option where the screen does something.</p>
+<canvas class="gui" id="cB" width="480" height="270"></canvas></section>
+<section class="card"><h2>C · The flywheel and the speed dial <small>DS42's drive face</small></h2>
+<p>The middle is <b>DS42's window onto the flywheel</b>, turning at the shaft's speed, with a <b>speed dial</b> under it marked red below 32 RPM; for a Gearbox, <b>four small flywheels</b>, one per port. The mode as an arrow over it. Rows under. 256 x 150. The most like the block.</p>
+<canvas class="gui" id="cC" width="480" height="270"></canvas></section>
+</div>
+<script>
+(function(){
+  'use strict';
+  const C = { panel:'#10151C', teal:'#19D3B0', gold:'#FFD23A', muted:'#9AA3B5', dim:'#2A2F3A', text:'#E8EAF0', ink:'#10151C', back:'#05070a', red:'#E5484D', green:'#7dffb0', greenDim:'#2a7a4a', andesite:'#A6A38F', brass:'#C9A145' };
+  const win = document.getElementById('win'), kind = document.getElementById('kind'), mode = document.getElementById('mode'), rpm = document.getElementById('rpm');
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function figures(){
+    const k = +kind.value, m = mode.value, r0 = +rpm.value;
+    const r = m === 'out' ? (r0 === 0 ? 0 : 64) : r0, slow = m === 'in' && r > 0 && r < 32;
+    const fe = m === 'in' ? (slow ? 0 : Math.round(r/2)*k) : (r > 0 ? 40*k : 0), su = m === 'in' ? 4*r*k : (r > 0 ? 1024*k : 0);
+    return { k, m, r, slow, fe, su, bus: .58, state: r === 0 ? 'none' : slow ? 'slow' : 'turning', name: k > 1 ? 'GEARBOX COUPLING' : 'DRIVE COUPLING',
+      status: r === 0 ? (m === 'in' ? 'Still: no shaft turning it' : 'Still: the bus is empty') : slow ? 'Slow: under 32 RPM feeds nothing' : m === 'in' ? 'Feeding the bus from the shaft' : 'Turning the shaft from the bus' };
+  }
+  function txt(x, s, px, py, col, align, big){ x.fillStyle = col || C.text; x.font = (big ? '10px' : '8px') + ' monospace'; x.textAlign = align || 'left'; x.textBaseline = 'top'; x.fillText(s, px, py); }
+  function bar(x, px, py, w, h, f, col){ x.fillStyle = C.dim; x.fillRect(px, py, w, h); x.fillStyle = col; x.fillRect(px, py, Math.round(Math.max(0, Math.min(w, w*f))), h); }
+  function arrow(x, x0, x1, y, on, T){ for (let s = 0; s < 4; s++){ const d = ((T*20 + s*8) % 32); x.fillStyle = on ? C.teal : C.dim; x.fillRect(Math.round(x0 + d*(x1 - x0 - 3)/32), y, 3, 2); } x.fillStyle = on ? C.teal : C.dim; x.fillRect(x1 - 3, y - 2, 3, 6); }
+  function panel(x, w, h){ x.fillStyle = C.panel; x.fillRect(0, 0, w, h); x.strokeStyle = C.dim; x.strokeRect(.5, .5, w - 1, h - 1); }
+  function key(x, px, py, w, label, hi){ x.fillStyle = hi ? C.teal : C.dim; x.fillRect(px, py, w, 12); txt(x, label, px + w/2, py + 2, hi ? C.ink : C.text, 'center'); }
+  function claw(x, cx, cy, r, f, T){ const a = T*f.r/60*2*Math.PI*(reduce ? 0 : 1)*.25; for (let i = 0; i < 4; i++){ const b = a + i*Math.PI/2; x.fillStyle = '#8a8478'; x.fillRect(Math.round(cx + Math.cos(b)*r) - 2, Math.round(cy + Math.sin(b)*r) - 2, 4, 4); } x.fillStyle = C.brass; x.fillRect(cx - 3, cy - 3, 6, 6); }
+  function lampsRow(x, px, py, f){ const c = f.state === 'turning' ? C.green : f.state === 'slow' ? C.red : C.red; for (let i = 0; i < 3; i++){ x.fillStyle = f.state === 'none' && i > 0 ? C.dim : c; x.fillRect(px + i*6, py, 4, 3); } }
+  function title(x, f){ txt(x, f.name, 8, 8, C.andesite, 'left', true); txt(x, f.m === 'in' ? 'MODE IN' : 'MODE OUT', 248, 9, C.muted, 'right'); }
+  function frame(x, w, h){ const W = +win.value, H = W === 480 ? 270 : 240; x.canvas.width = W; x.canvas.height = H; x.fillStyle = C.back; x.fillRect(0, 0, W, H);
+    const s = Math.min(1, (H - 8)/h, (W - 8)/w); x.save(); x.translate(Math.round((W - w*s)/2), Math.round((H - h*s)/2)); x.scale(s, s);
+    return () => { x.restore(); txt(x, W + ' x ' + H + (s < 1 ? '  ·  scaled ' + Math.round(s*100) + ' %' : '  ·  unscaled') + '  ·  GUI ' + w + ' x ' + h, 4, H - 10, s < 1 ? C.gold : C.muted); }; }
+  const on = f => f.fe > 0;
+  function boxes(x, f, y, T){ const ends = f.m === 'in' ? ['SHAFT', 'BUS'] : ['BUS', 'SHAFT'];
+    x.fillStyle = C.dim; x.fillRect(12, y, 56, 30); txt(x, ends[0] + (f.k > 1 && ends[0] === 'SHAFT' ? ' x4' : ''), 40, y + 11, C.text, 'center');
+    x.fillStyle = C.andesite; x.fillRect(100, y, 56, 30); txt(x, 'COUPLING', 128, y + 2, C.ink, 'center'); claw(x, 128, y + 19, 6, f, T); lampsRow(x, 139, y + 25, f);
+    x.fillStyle = C.dim; x.fillRect(188, y, 56, 30); txt(x, ends[1] + (f.k > 1 && ends[1] === 'SHAFT' ? ' x4' : ''), 216, y + 6, C.text, 'center'); if (ends[1] === 'BUS') bar(x, 194, y + 18, 44, 4, f.bus, C.teal);
+    arrow(x, 68, 100, y + 14, f.r > 0, T); arrow(x, 156, 188, y + 14, on(f), T); }
+  const rows = f => [['MODE', f.m === 'in' ? 'IN: shaft to bus' : 'OUT: bus to shaft'], ['SPEED', f.r + ' RPM' + (f.slow ? ' (slow)' : '')],
+    ['STRESS', (f.m === 'in' ? 'uses ' : 'gives ') + f.su.toLocaleString('en') + ' SU'], [f.m === 'in' ? 'FE IN' : 'FE DRAWN', (f.m === 'in' ? '+' : '-') + f.fe + ' FE/t'], ['BUS', Math.round(f.bus*100) + ' %']];
+  function drawA(x, f, T){ const done = frame(x, 256, 168); panel(x, 256, 168); title(x, f); boxes(x, f, 50, T);
+    txt(x, f.r + ' RPM', 84, 38, f.slow ? C.red : C.muted, 'center'); txt(x, (f.m === 'in' ? '+' : '-') + f.fe + ' FE/t', 172, 86, on(f) ? C.teal : C.muted, 'center');
+    rows(f).forEach((r, i) => { const y = 104 + i*9; txt(x, r[0], 12, y, C.muted); txt(x, r[1], 244, y, r[0] === 'SPEED' && f.slow ? C.red : C.text, 'right'); });
+    key(x, 12, 152, 56, 'DONE'); txt(x, f.status, 76, 154, f.state === 'turning' ? C.teal : C.gold); done(); }
+  function drawB(x, f, T){ const done = frame(x, 256, 132); panel(x, 256, 132); title(x, f); boxes(x, f, 30, T);
+    const R = rows(f); const L = [R[1], R[2]], Rt = [R[3], R[4]];
+    L.forEach((r, i) => { const y = 72 + i*10; txt(x, r[0], 12, y, C.muted); txt(x, r[1], 122, y, r[0] === 'SPEED' && f.slow ? C.red : C.text, 'right'); });
+    Rt.forEach((r, i) => { const y = 72 + i*10; txt(x, r[0], 134, y, C.muted); txt(x, r[1], 244, y, C.text, 'right'); });
+    txt(x, f.status, 12, 96, f.state === 'turning' ? C.teal : C.gold); key(x, 12, 112, 72, 'MODE: ' + f.m.toUpperCase(), true); key(x, 196, 112, 48, 'DONE'); done(); }
+  function drawC(x, f, T){ const done = frame(x, 256, 150); panel(x, 256, 150); title(x, f);
+    x.fillStyle = C.andesite; x.fillRect(78, 26, 100, 60); const n = f.k > 1 ? 4 : 1;
+    for (let i = 0; i < n; i++){ const cx = n > 1 ? 92 + i*24 : 128, cy = 48, r = n > 1 ? 9 : 16; x.fillStyle = '#1a1d22'; x.beginPath(); x.arc(cx, cy, r + 2, 0, Math.PI*2); x.fill();
+      const a = T*f.r/60*2*Math.PI*(reduce ? 0 : 1)*.25; x.strokeStyle = '#8a8478'; x.lineWidth = 2; for (let s = 0; s < 3; s++){ const b = a + s*2*Math.PI/3; x.beginPath(); x.moveTo(cx, cy); x.lineTo(cx + Math.cos(b)*r, cy + Math.sin(b)*r); x.stroke(); } x.lineWidth = 1; x.strokeStyle = C.brass; x.beginPath(); x.arc(cx, cy, r, 0, Math.PI*2); x.stroke(); }
+    // the speed dial
+    x.fillStyle = '#f2ead8'; x.fillRect(96, 70, 64, 12); x.fillStyle = '#e5b0a8'; x.fillRect(96, 70, Math.round(64*32/256), 12); x.fillStyle = '#a4322a'; x.fillRect(96 + Math.round(64*Math.min(f.r, 256)/256), 69, 2, 14);
+    txt(x, f.m === 'in' ? 'SHAFT  >>  BUS' : 'BUS  >>  SHAFT', 128, 90, C.teal, 'center');
+    txt(x, f.r + ' RPM', 40, 50, f.slow ? C.red : C.text, 'center'); txt(x, (f.m === 'in' ? '+' : '-') + f.fe + ' FE/t', 216, 50, on(f) ? C.teal : C.muted, 'center');
+    const R = rows(f).slice(2); R.forEach((r, i) => { const y = 102 + i*9; txt(x, r[0], 12, y, C.muted); txt(x, r[1], 244, y, C.text, 'right'); });
+    key(x, 12, 132, 56, 'DONE'); txt(x, f.status, 76, 134, f.state === 'turning' ? C.teal : C.gold); done(); }
+  const cs = ['cA', 'cB', 'cC'].map(id => document.getElementById(id).getContext('2d'));
+  let T = 0, last = performance.now();
+  function tick(now){ T += Math.min(.05, (now - last)/1000)*(reduce ? 0 : 1); last = now; const f = figures(); drawA(cs[0], f, T); drawB(cs[1], f, T); drawC(cs[2], f, T); requestAnimationFrame(tick); }
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

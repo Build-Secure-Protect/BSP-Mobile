@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "bsp_mobile:block/mobile_jet_nacelle",
+    "north": "bsp_mobile:block/mobile_jet_nozzle",
+    "south": "bsp_mobile:block/mobile_jet_nacelle",
+    "east": "bsp_mobile:block/mobile_jet_nacelle",
+    "west": "bsp_mobile:block/mobile_jet_nacelle",
+    "up": "bsp_mobile:block/mobile_jet_nacelle",
+    "down": "bsp_mobile:block/mobile_jet_nacelle"
+  }
+}

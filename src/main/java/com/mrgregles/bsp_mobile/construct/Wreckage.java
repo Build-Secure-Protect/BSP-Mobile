@@ -62,8 +62,10 @@ public final class Wreckage {
                 p.level().sendParticles(ParticleTypes.LARGE_SMOKE, world.x, world.y, world.z, 4, 0.5, 0.5, 0.5, 0.02);
                 p.level().sendParticles(ParticleTypes.POOF, world.x, world.y, world.z, 3, 0.4, 0.4, 0.4, 0.02);
                 Losses.note(p.level(), at, p.level().getBlockState(at));
-                double fuel = p.level().getBlockEntity(at) instanceof FuelTankBlockEntity tank ? tank.energy() : 0;
-                p.level().destroyBlock(at, p.level().random.nextDouble() < MobileConfig.damageDropChance());
+                Fuel.Charge fuel = Fuel.chargeAt(p.level(), at); // a tank's, or a Pressure Sphere's through any block (MB-60i)
+                boolean drop = p.level().random.nextDouble() < MobileConfig.damageDropChance();
+                com.mrgregles.bsp_mobile.construct.WholeBreak.note(p.level(), at, drop); // a multiblock's filler: its whole drops by the same roll (B326)
+                p.level().destroyBlock(at, drop);
                 Fuel.burst(p.level(), at, fuel);
             }
             if (!p.blocks().isEmpty()) {

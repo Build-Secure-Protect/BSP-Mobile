@@ -71,6 +71,23 @@
     "bsp_mobile:mobile_jet_t4",
     "bsp_mobile:mobile_vectoring_nozzle_t4",
     "bsp_mobile:mobile_lift_fan_t4",
-    "bsp_mobile:mobile_lift_fan_t3"
+    "bsp_mobile:mobile_lift_fan_t3",
+    "bsp_mobile:mobile_firebox",
+    "bsp_mobile:mobile_combustor_t2",
+    "bsp_mobile:mobile_combustor_t3",
+    "bsp_mobile:mobile_power_coupling",
+    "bsp_mobile:mobile_heavy_power_coupling",
+    "bsp_mobile:mobile_heavy_power_coupling_part",
+    "bsp_mobile:mobile_drive_coupling",
+    "bsp_mobile:mobile_gearbox_coupling",
+    "bsp_mobile:mobile_gearbox_coupling_part",
+    "bsp_mobile:mobile_fuel_tank_t2",
+    "bsp_mobile:mobile_fuel_tank_t3",
+    "bsp_mobile:mobile_fuel_tank_t4",
+    "bsp_mobile:mobile_fuel_line_t2",
+    "bsp_mobile:mobile_fuel_line_t3",
+    "bsp_mobile:mobile_fuel_line_t4",
+    "bsp_mobile:mobile_pressure_sphere",
+    "bsp_mobile:mobile_pressure_sphere_part"
   ]
 }

@@ -42,7 +42,7 @@ public final class Losses {
         if (b instanceof BalloonBlock) {
             return Kind.BALLOON;
         }
-        if (b instanceof FuelTankBlock || b instanceof RenamedTankBlock) {
+        if (b instanceof FuelTankBlock || b instanceof RenamedTankBlock || b instanceof PressureSphereBlock || b instanceof PressureSpherePartBlock) {
             return Kind.TANK;
         }
         var key = ForgeRegistries.BLOCKS.getKey(b);

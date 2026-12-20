@@ -14,8 +14,8 @@ import java.util.Locale;
 
 /**
  * The Helm HUD (MB-19e, C1, DS46 Look A Corner Stack): a 118 x 66 panel in the bottom-left corner above the chat
- * line while the player sits at a helm. FUEL (the tanks, until the energy bus: D135) with its bar, % and minutes left;
- * BURN a second; LIFT against the weight as two thin bars and a % (gold under 100); speed and climb; the height above
+ * line while the player sits at a helm. FUEL (the tanks, D135) with its bar, % and minutes left and BURN a second; or,
+ * with a bus machine aboard or charge in the bus (MB-60b, D327), BUS with its bar, % and minutes and FE a tick in and out; LIFT against the weight as two thin bars and a % (gold under 100); speed and climb; the height above
  * the ground; a STRESS bar (teal, gold past 45 %, red past 60 %). The warnings stack above it, one line each, gold or
  * red. Shown for a second after the last word from the server (it sends four times a second while the player sits).
  */
@@ -43,19 +43,29 @@ public final class HelmHudOverlay {
         Font font = mc.font;
         int px = 4, py = height - 94;
         panel(g, px, py, W, H);
-        // FUEL: bar, % and minutes
-        Ui.textTo(g, font, Tr.t("hud.fuel"), px + 4, py + 4, Ui.MUTED, S, 21);
-        if (p.fill() < 0) {
-            Ui.textTo(g, font, Tr.t("hud.none"), px + 26, py + 4, Ui.MUTED, S, W - 30);
-        } else {
-            bar(g, px + 26, py + 5, 54, 5, p.fill(), (p.warnings() & (HelmHud.LOW_FUEL | HelmHud.OUT_OF_FUEL)) != 0 ? Ui.GOLD : Ui.TEAL);
-            String m = p.minutes() >= 0 ? Math.round(p.fill() * 100) + "% " + Math.round(p.minutes()) + "m" : Math.round(p.fill() * 100) + "%";
+        boolean fuelWarn = (p.warnings() & (HelmHud.LOW_FUEL | HelmHud.OUT_OF_FUEL)) != 0;
+        if (p.busFill() >= 0) {
+            // BUS: bar, % and minutes at this draw; FE: in and out a tick (MB-60b)
+            Ui.textTo(g, font, Tr.t("hud.bus"), px + 4, py + 4, Ui.MUTED, S, 21);
+            bar(g, px + 26, py + 5, 54, 5, p.busFill(), fuelWarn ? Ui.GOLD : Ui.TEAL);
+            String m = Math.round(p.busFill() * 100) + "%" + (p.busMinutes() >= 0 ? " " + Math.round(p.busMinutes()) + "m" : "");
             Ui.textTo(g, font, m, px + 84, py + 4, Ui.TEXT, S, W - 86);
-        }
-        // BURN: what the tanks give a second (FE in and out once the bus exists)
-        Ui.textTo(g, font, Tr.t("hud.burn"), px + 4, py + 14, Ui.MUTED, S, 21);
-        if (p.fill() >= 0) {
-            Ui.text(g, font, String.format(Locale.ROOT, "-%.1f/s", p.burn()), px + 26, py + 14, p.starved() > 0 ? Ui.GOLD : Ui.TEAL, S);
+            Ui.textTo(g, font, Tr.t("hud.fe"), px + 4, py + 14, Ui.MUTED, S, 21);
+            Ui.textTo(g, font, Tr.t("hud.fe_flow", Math.round(p.feIn()), Math.round(p.feOut())), px + 26, py + 14, p.starved() > 0 ? Ui.GOLD : Ui.TEAL, S, W - 30);
+        } else {
+            // FUEL: bar, % and minutes; BURN: what the tanks give a second
+            Ui.textTo(g, font, Tr.t("hud.fuel"), px + 4, py + 4, Ui.MUTED, S, 21);
+            if (p.fill() < 0) {
+                Ui.textTo(g, font, Tr.t("hud.none"), px + 26, py + 4, Ui.MUTED, S, W - 30);
+            } else {
+                bar(g, px + 26, py + 5, 54, 5, p.fill(), fuelWarn ? Ui.GOLD : Ui.TEAL);
+                String m = p.minutes() >= 0 ? Math.round(p.fill() * 100) + "% " + Math.round(p.minutes()) + "m" : Math.round(p.fill() * 100) + "%";
+                Ui.textTo(g, font, m, px + 84, py + 4, Ui.TEXT, S, W - 86);
+            }
+            Ui.textTo(g, font, Tr.t("hud.burn"), px + 4, py + 14, Ui.MUTED, S, 21);
+            if (p.fill() >= 0) {
+                Ui.text(g, font, String.format(Locale.ROOT, "-%.1f/s", p.burn()), px + 26, py + 14, p.starved() > 0 ? Ui.GOLD : Ui.TEAL, S);
+            }
         }
         // LIFT against the weight
         Ui.textTo(g, font, Tr.t("hud.lift"), px + 4, py + 24, Ui.MUTED, S, 21);
@@ -83,7 +93,8 @@ public final class HelmHudOverlay {
             add(lines, colours, p.starved() > 0 ? Tr.t("hud.warn.out_of_fuel_parts", p.starved()) : Tr.t("hud.warn.out_of_fuel"), Ui.BAD);
         }
         if ((w & HelmHud.LOW_FUEL) != 0) {
-            add(lines, colours, p.minutes() >= 0 ? Tr.t("hud.warn.low_fuel_minutes", Math.round(p.minutes())) : Tr.t("hud.warn.low_fuel"), Ui.GOLD);
+            double left = p.busFill() >= 0 ? p.busMinutes() : p.minutes();
+            add(lines, colours, left >= 0 ? Tr.t("hud.warn.low_fuel_minutes", Math.round(left)) : Tr.t("hud.warn.low_fuel"), Ui.GOLD);
         }
         if ((w & HelmHud.TOO_HEAVY) != 0) {
             add(lines, colours, Tr.t("hud.warn.too_heavy"), Ui.BAD);

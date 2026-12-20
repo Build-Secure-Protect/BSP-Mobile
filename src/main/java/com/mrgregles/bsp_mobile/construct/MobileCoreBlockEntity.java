@@ -40,6 +40,8 @@ public class MobileCoreBlockEntity extends BlockEntity {
     private int planNext;
     private boolean planRunning;
     private int pulseTicks;
+    /** The energy bus's charge, FE (MB-60b, D320, D321): saved with the core, never put on its item, so it is lost when the core breaks. */
+    private long busCharge;
     // what the core's own ticker knows about the construct (never saved): the parts and rules aboard, the helms, the region
     @Nullable
     private Parts aboardParts;
@@ -65,6 +67,19 @@ public class MobileCoreBlockEntity extends BlockEntity {
 
     public int tier() {
         return tier;
+    }
+
+    /** The energy bus's charge, FE ({@link EnergyBus} keeps it within the tier's size). */
+    public long busCharge() {
+        return busCharge;
+    }
+
+    /** Sets the bus's charge; saved, not sent to clients (the HUD and the HELM tab carry it), so no block update. */
+    void setBusCharge(long fe) {
+        if (fe != busCharge) {
+            busCharge = Math.max(0, fe);
+            setChanged();
+        }
     }
 
     @Nullable
@@ -322,6 +337,7 @@ public class MobileCoreBlockEntity extends BlockEntity {
         tag.putString("OwnerName", ownerName);
         tag.putLong("Ship", shipId);
         tag.putBoolean("Locked", locked);
+        tag.putLong("Bus", busCharge);
         if (thief != null) {
             tag.putUUID("Thief", thief);
             tag.putString("ThiefName", thiefName);
@@ -419,6 +435,7 @@ public class MobileCoreBlockEntity extends BlockEntity {
         ownerName = tag.getString("OwnerName");
         shipId = tag.getLong("Ship");
         locked = tag.getBoolean("Locked");
+        busCharge = Math.max(0, tag.getLong("Bus"));
         thief = tag.hasUUID("Thief") ? tag.getUUID("Thief") : null;
         thiefName = tag.getString("ThiefName");
         stealTotal = tag.getInt("StealTotal");
@@ -454,6 +471,7 @@ public class MobileCoreBlockEntity extends BlockEntity {
         CompoundTag tag = saveWithoutMetadata();
         tag.remove("Health"); // the clients get health as bands, only near the construct (MB-15f)
         tag.remove("Plated"); // and the plating with them (MB-15g)
+        tag.remove("Bus"); // the bus's charge changes every second: the HUD and the HELM tab carry it (MB-60b)
         return tag;
     }
 

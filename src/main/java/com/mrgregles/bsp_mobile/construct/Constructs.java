@@ -108,6 +108,7 @@ public final class Constructs {
         }
         Wreckage.clear();
         Fuel.clearBursts();
+        WholeBreak.clear(); // B326's drop notes
         CoreService.clearQueues(); // the queues that hold a level (MB-22d, audit E2)
         DamageEvents.clearHurts();
         Losses.clear();

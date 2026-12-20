@@ -160,6 +160,74 @@
     "mass": 400
   },
   {
+    "block": "bsp_mobile:mobile_firebox",
+    "mass": 1500
+  },
+  {
+    "block": "bsp_mobile:mobile_combustor_t2",
+    "mass": 1200
+  },
+  {
+    "block": "bsp_mobile:mobile_combustor_t3",
+    "mass": 1200
+  },
+  {
+    "block": "bsp_mobile:mobile_power_coupling",
+    "mass": 800
+  },
+  {
+    "block": "bsp_mobile:mobile_heavy_power_coupling",
+    "mass": 800
+  },
+  {
+    "block": "bsp_mobile:mobile_heavy_power_coupling_part",
+    "mass": 800
+  },
+  {
+    "block": "bsp_mobile:mobile_drive_coupling",
+    "mass": 900
+  },
+  {
+    "block": "bsp_mobile:mobile_gearbox_coupling",
+    "mass": 900
+  },
+  {
+    "block": "bsp_mobile:mobile_gearbox_coupling_part",
+    "mass": 900
+  },
+  {
+    "block": "bsp_mobile:mobile_fuel_tank_t2",
+    "mass": 1750
+  },
+  {
+    "block": "bsp_mobile:mobile_fuel_tank_t3",
+    "mass": 2000
+  },
+  {
+    "block": "bsp_mobile:mobile_fuel_tank_t4",
+    "mass": 2500
+  },
+  {
+    "block": "bsp_mobile:mobile_fuel_line_t2",
+    "mass": 250
+  },
+  {
+    "block": "bsp_mobile:mobile_fuel_line_t3",
+    "mass": 300
+  },
+  {
+    "block": "bsp_mobile:mobile_fuel_line_t4",
+    "mass": 400
+  },
+  {
+    "block": "bsp_mobile:mobile_pressure_sphere",
+    "mass": 2500
+  },
+  {
+    "block": "bsp_mobile:mobile_pressure_sphere_part",
+    "mass": 2500
+  },
+  {
     "block": "bsp_mobile:mobile_gyro",
     "mass": 500
   },

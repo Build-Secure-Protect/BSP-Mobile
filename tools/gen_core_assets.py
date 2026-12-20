@@ -272,7 +272,16 @@ def data():
                                                                                                 f"{MOD}:mobile_control_moment_gyro", f"{MOD}:mobile_control_moment_gyro_part",
                                                                                                 f"{MOD}:mobile_jet_t3", f"{MOD}:mobile_vectoring_nozzle_t3", f"{MOD}:mobile_small_jet_t3",
                                                                                                 f"{MOD}:mobile_small_jet_t4", f"{MOD}:mobile_jet_t4", f"{MOD}:mobile_vectoring_nozzle_t4", f"{MOD}:mobile_lift_fan_t4",
-                                                                                                f"{MOD}:mobile_lift_fan_t3"]})
+                                                                                                f"{MOD}:mobile_lift_fan_t3",
+                                                                                                f"{MOD}:mobile_firebox",
+                                                                                                f"{MOD}:mobile_combustor_t2", f"{MOD}:mobile_combustor_t3",
+                                                                                                f"{MOD}:mobile_power_coupling", f"{MOD}:mobile_heavy_power_coupling",
+                                                                                                f"{MOD}:mobile_heavy_power_coupling_part",
+                                                                                                f"{MOD}:mobile_drive_coupling", f"{MOD}:mobile_gearbox_coupling",
+                                                                                                f"{MOD}:mobile_gearbox_coupling_part",
+                                                                                                f"{MOD}:mobile_fuel_tank_t2", f"{MOD}:mobile_fuel_tank_t3", f"{MOD}:mobile_fuel_tank_t4",
+                                                                                                f"{MOD}:mobile_fuel_line_t2", f"{MOD}:mobile_fuel_line_t3", f"{MOD}:mobile_fuel_line_t4",
+                                                                                                f"{MOD}:mobile_pressure_sphere", f"{MOD}:mobile_pressure_sphere_part"]})
     write(DATA / "minecraft/tags/blocks/mineable/axe.json", {"replace": False, "values": [f"{MOD}:mobile_paddlewheel_small", f"{MOD}:mobile_paddlewheel_large"]})
     write(DATA / "minecraft/tags/blocks/mineable/hoe.json", {"replace": False, "values": [f"{MOD}:mobile_balloon_t1", f"{MOD}:mobile_balloon"]})
     write(DATA / "minecraft/tags/blocks/needs_stone_tool.json", {"replace": False, "values": [f"{MOD}:{NAME}"]})
@@ -481,6 +490,13 @@ MASSES = {
     "mobile_lift_rotor": 1500, "mobile_lift_rotor_part": 1500,
     "mobile_lift_rotor_coaxial": 2000, "mobile_lift_rotor_coaxial_part": 2000,  # MB-30g (D236): a second head
     "mobile_ducted_fan": 1500, "mobile_ducted_fan_part": 400,  # MB-30j (D419): the hub and 24 duct blocks
+    "mobile_firebox": 1500,  # the Firebox (MB-60c): a cast-iron stove, as heavy as a full tank
+    "mobile_combustor_t2": 1200, "mobile_combustor_t3": 1200,  # the Combustors (MB-60d): a finned column
+    "mobile_power_coupling": 800, "mobile_heavy_power_coupling": 800, "mobile_heavy_power_coupling_part": 800,  # the Power Couplings (MB-60e)
+    "mobile_drive_coupling": 900, "mobile_gearbox_coupling": 900, "mobile_gearbox_coupling_part": 900,  # the Drive Couplings (MB-60f)
+    "mobile_fuel_tank_t2": 1750, "mobile_fuel_tank_t3": 2000, "mobile_fuel_tank_t4": 2500,  # the Fuel Tank T2 to T4 (MB-60g): thicker plate a tier
+    "mobile_fuel_line_t2": 250, "mobile_fuel_line_t3": 300, "mobile_fuel_line_t4": 400,  # the Fuel Line T2 to T4 (MB-60h)
+    "mobile_pressure_sphere": 2500, "mobile_pressure_sphere_part": 2500,  # the Pressure Sphere (MB-60i): as heavy a block as a T4 tank
     "mobile_gyro": 500, "mobile_gyro_medium": 800, "mobile_gyro_medium_part": 800, "mobile_gyro_large": 1000, "mobile_gyro_large_part": 1000,
     "mobile_control_moment_gyro": 900, "mobile_control_moment_gyro_part": 900,
     "mobile_jet_t3": 600, "mobile_vectoring_nozzle_t3": 300, "mobile_lift_fan_t3": 500, "mobile_small_jet_t3": 1200,

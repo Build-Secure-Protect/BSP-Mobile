@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "category": "misc",
+  "pattern": [
+    "DBD",
+    "BGB",
+    "DBD"
+  ],
+  "key": {
+    "D": {
+      "item": "bsp_mobile:mobile_drive_coupling"
+    },
+    "B": {
+      "item": "create:brass_ingot"
+    },
+    "G": {
+      "item": "create:gearbox"
+    }
+  },
+  "result": {
+    "item": "bsp_mobile:mobile_gearbox_coupling",
+    "count": 1
+  }
+}

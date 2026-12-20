@@ -332,6 +332,41 @@ public final class ModBlocks {
             () -> new PartBlock.PartBlockItem(MOBILE_FUEL_TANK.get(), "mobile_fuel_tank_t1", new Item.Properties()));
     public static final RegistryObject<Item> MOBILE_FUEL_LINE_ITEM = ITEMS.register("mobile_fuel_line_t1",
             () -> new PartBlock.PartBlockItem(MOBILE_FUEL_LINE.get(), "mobile_fuel_line_t1", new Item.Properties()));
+    // the Fuel Line T2 to T4 (MB-60h, D357): any flow as the T1, joining every tier; only tougher a tier
+    public static final RegistryObject<com.mrgregles.bsp_mobile.construct.FuelLineBlock> MOBILE_FUEL_LINE_T2 = BLOCKS.register("mobile_fuel_line_t2",
+            () -> new com.mrgregles.bsp_mobile.construct.FuelLineBlock(2));
+    public static final RegistryObject<com.mrgregles.bsp_mobile.construct.FuelLineBlock> MOBILE_FUEL_LINE_T3 = BLOCKS.register("mobile_fuel_line_t3",
+            () -> new com.mrgregles.bsp_mobile.construct.FuelLineBlock(3));
+    public static final RegistryObject<com.mrgregles.bsp_mobile.construct.FuelLineBlock> MOBILE_FUEL_LINE_T4 = BLOCKS.register("mobile_fuel_line_t4",
+            () -> new com.mrgregles.bsp_mobile.construct.FuelLineBlock(4));
+    public static final RegistryObject<Item> MOBILE_FUEL_LINE_T2_ITEM = ITEMS.register("mobile_fuel_line_t2",
+            () -> new PartBlock.PartBlockItem(MOBILE_FUEL_LINE_T2.get(), "mobile_fuel_line_t2", new Item.Properties()));
+    public static final RegistryObject<Item> MOBILE_FUEL_LINE_T3_ITEM = ITEMS.register("mobile_fuel_line_t3",
+            () -> new PartBlock.PartBlockItem(MOBILE_FUEL_LINE_T3.get(), "mobile_fuel_line_t3", new Item.Properties()));
+    public static final RegistryObject<Item> MOBILE_FUEL_LINE_T4_ITEM = ITEMS.register("mobile_fuel_line_t4",
+            () -> new PartBlock.PartBlockItem(MOBILE_FUEL_LINE_T4.get(), "mobile_fuel_line_t4", new Item.Properties()));
+    // the Pressure Sphere (MB-60i, D358): a fixed 3 x 3 x 3 store of 1,000 buckets, its controller a tank's block entity
+    public static final RegistryObject<com.mrgregles.bsp_mobile.construct.PressureSphereBlock> MOBILE_PRESSURE_SPHERE = BLOCKS.register("mobile_pressure_sphere",
+            com.mrgregles.bsp_mobile.construct.PressureSphereBlock::new);
+    public static final RegistryObject<com.mrgregles.bsp_mobile.construct.PressureSpherePartBlock> MOBILE_PRESSURE_SPHERE_PART = BLOCKS.register("mobile_pressure_sphere_part",
+            com.mrgregles.bsp_mobile.construct.PressureSpherePartBlock::new);
+    public static final RegistryObject<Item> MOBILE_PRESSURE_SPHERE_ITEM = ITEMS.register("mobile_pressure_sphere",
+            () -> new PartBlock.PartBlockItem(MOBILE_PRESSURE_SPHERE.get(), "mobile_pressure_sphere", new Item.Properties()));
+    public static final RegistryObject<BlockEntityType<com.mrgregles.bsp_mobile.construct.PressureSpherePartBlockEntity>> MOBILE_PRESSURE_SPHERE_PART_ENTITY = BLOCK_ENTITIES.register("mobile_pressure_sphere_part",
+            () -> BlockEntityType.Builder.of(com.mrgregles.bsp_mobile.construct.PressureSpherePartBlockEntity::new, MOBILE_PRESSURE_SPHERE_PART.get()).build(null));
+    // the Fuel Tank T2 to T4 (MB-60g, D356): the T1's drum, more a tile, a side longer and tougher a tier; tiers never join
+    public static final RegistryObject<com.mrgregles.bsp_mobile.construct.FuelTankBlock> MOBILE_FUEL_TANK_T2 = BLOCKS.register("mobile_fuel_tank_t2",
+            () -> new com.mrgregles.bsp_mobile.construct.FuelTankBlock(2));
+    public static final RegistryObject<com.mrgregles.bsp_mobile.construct.FuelTankBlock> MOBILE_FUEL_TANK_T3 = BLOCKS.register("mobile_fuel_tank_t3",
+            () -> new com.mrgregles.bsp_mobile.construct.FuelTankBlock(3));
+    public static final RegistryObject<com.mrgregles.bsp_mobile.construct.FuelTankBlock> MOBILE_FUEL_TANK_T4 = BLOCKS.register("mobile_fuel_tank_t4",
+            () -> new com.mrgregles.bsp_mobile.construct.FuelTankBlock(4));
+    public static final RegistryObject<Item> MOBILE_FUEL_TANK_T2_ITEM = ITEMS.register("mobile_fuel_tank_t2",
+            () -> new PartBlock.PartBlockItem(MOBILE_FUEL_TANK_T2.get(), "mobile_fuel_tank_t2", new Item.Properties()));
+    public static final RegistryObject<Item> MOBILE_FUEL_TANK_T3_ITEM = ITEMS.register("mobile_fuel_tank_t3",
+            () -> new PartBlock.PartBlockItem(MOBILE_FUEL_TANK_T3.get(), "mobile_fuel_tank_t3", new Item.Properties()));
+    public static final RegistryObject<Item> MOBILE_FUEL_TANK_T4_ITEM = ITEMS.register("mobile_fuel_tank_t4",
+            () -> new PartBlock.PartBlockItem(MOBILE_FUEL_TANK_T4.get(), "mobile_fuel_tank_t4", new Item.Properties()));
     // the fuel line's fittings (MB-20a, DR15, D118): the valve and the flow gauge
     public static final RegistryObject<com.mrgregles.bsp_mobile.construct.FuelValveBlock> MOBILE_FUEL_VALVE = BLOCKS.register("mobile_fuel_valve",
             com.mrgregles.bsp_mobile.construct.FuelValveBlock::new);
@@ -343,7 +378,63 @@ public final class ModBlocks {
             () -> new PartBlock.PartBlockItem(MOBILE_FLOW_GAUGE.get(), "mobile_flow_gauge", new Item.Properties()));
     @SuppressWarnings("DataFlowIssue")
     public static final RegistryObject<BlockEntityType<com.mrgregles.bsp_mobile.construct.FuelTankBlockEntity>> MOBILE_FUEL_TANK_ENTITY = BLOCK_ENTITIES.register("mobile_fuel_tank",
-            () -> BlockEntityType.Builder.of(com.mrgregles.bsp_mobile.construct.FuelTankBlockEntity::new, MOBILE_FUEL_TANK.get(), RENAMED_FUEL_TANK.get()).build(null));
+            () -> BlockEntityType.Builder.of(com.mrgregles.bsp_mobile.construct.FuelTankBlockEntity::new, MOBILE_FUEL_TANK.get(), RENAMED_FUEL_TANK.get(),
+                    MOBILE_FUEL_TANK_T2.get(), MOBILE_FUEL_TANK_T3.get(), MOBILE_FUEL_TANK_T4.get(), MOBILE_PRESSURE_SPHERE.get()).build(null));
+
+    // the Firebox (MB-60c, D323): furnace fuel into the energy bus; a 2 x 2 x N box is the Boiler Firebox
+    public static final RegistryObject<com.mrgregles.bsp_mobile.construct.FireboxBlock> MOBILE_FIREBOX = BLOCKS.register("mobile_firebox",
+            com.mrgregles.bsp_mobile.construct.FireboxBlock::new);
+    public static final RegistryObject<Item> MOBILE_FIREBOX_ITEM = ITEMS.register("mobile_firebox",
+            () -> new PartBlock.PartBlockItem(MOBILE_FIREBOX.get(), "mobile_firebox", new Item.Properties()));
+    @SuppressWarnings("DataFlowIssue")
+    public static final RegistryObject<BlockEntityType<com.mrgregles.bsp_mobile.construct.FireboxBlockEntity>> MOBILE_FIREBOX_ENTITY = BLOCK_ENTITIES.register("mobile_firebox",
+            () -> BlockEntityType.Builder.of(com.mrgregles.bsp_mobile.construct.FireboxBlockEntity::new, MOBILE_FIREBOX.get()).build(null));
+
+    // the Combustors (MB-60d, D324): tank fuel into the energy bus; a row of cells is a Combustion Bank
+    public static final RegistryObject<com.mrgregles.bsp_mobile.construct.CombustorBlock> MOBILE_COMBUSTOR_T2 = BLOCKS.register("mobile_combustor_t2",
+            () -> new com.mrgregles.bsp_mobile.construct.CombustorBlock(2));
+    public static final RegistryObject<com.mrgregles.bsp_mobile.construct.CombustorBlock> MOBILE_COMBUSTOR_T3 = BLOCKS.register("mobile_combustor_t3",
+            () -> new com.mrgregles.bsp_mobile.construct.CombustorBlock(3));
+    public static final RegistryObject<Item> MOBILE_COMBUSTOR_T2_ITEM = ITEMS.register("mobile_combustor_t2",
+            () -> new PartBlock.PartBlockItem(MOBILE_COMBUSTOR_T2.get(), "mobile_combustor", new Item.Properties()));
+    public static final RegistryObject<Item> MOBILE_COMBUSTOR_T3_ITEM = ITEMS.register("mobile_combustor_t3",
+            () -> new PartBlock.PartBlockItem(MOBILE_COMBUSTOR_T3.get(), "mobile_combustor", new Item.Properties()));
+    @SuppressWarnings("DataFlowIssue")
+    public static final RegistryObject<BlockEntityType<com.mrgregles.bsp_mobile.construct.CombustorBlockEntity>> MOBILE_COMBUSTOR_ENTITY = BLOCK_ENTITIES.register("mobile_combustor",
+            () -> BlockEntityType.Builder.of(com.mrgregles.bsp_mobile.construct.CombustorBlockEntity::new, MOBILE_COMBUSTOR_T2.get(), MOBILE_COMBUSTOR_T3.get()).build(null));
+
+    // the Power Couplings (MB-60e, D325): FE in from cables, out of the front; the Heavy a fixed 2 x 2 x 1 plate
+    public static final RegistryObject<com.mrgregles.bsp_mobile.construct.PowerCouplingBlock> MOBILE_POWER_COUPLING = BLOCKS.register("mobile_power_coupling",
+            com.mrgregles.bsp_mobile.construct.PowerCouplingBlock::new);
+    public static final RegistryObject<com.mrgregles.bsp_mobile.construct.HeavyPowerCouplingBlock> MOBILE_HEAVY_POWER_COUPLING = BLOCKS.register("mobile_heavy_power_coupling",
+            com.mrgregles.bsp_mobile.construct.HeavyPowerCouplingBlock::new);
+    public static final RegistryObject<com.mrgregles.bsp_mobile.construct.HeavyPowerCouplingPartBlock> MOBILE_HEAVY_POWER_COUPLING_PART = BLOCKS.register("mobile_heavy_power_coupling_part",
+            com.mrgregles.bsp_mobile.construct.HeavyPowerCouplingPartBlock::new);
+    public static final RegistryObject<Item> MOBILE_POWER_COUPLING_ITEM = ITEMS.register("mobile_power_coupling",
+            () -> new PartBlock.PartBlockItem(MOBILE_POWER_COUPLING.get(), "mobile_power_coupling", new Item.Properties()));
+    public static final RegistryObject<Item> MOBILE_HEAVY_POWER_COUPLING_ITEM = ITEMS.register("mobile_heavy_power_coupling",
+            () -> new PartBlock.PartBlockItem(MOBILE_HEAVY_POWER_COUPLING.get(), "mobile_heavy_power_coupling", new Item.Properties()));
+    @SuppressWarnings("DataFlowIssue")
+    public static final RegistryObject<BlockEntityType<com.mrgregles.bsp_mobile.construct.PowerCouplingBlockEntity>> MOBILE_POWER_COUPLING_ENTITY = BLOCK_ENTITIES.register("mobile_power_coupling",
+            () -> BlockEntityType.Builder.of(com.mrgregles.bsp_mobile.construct.PowerCouplingBlockEntity::new, MOBILE_POWER_COUPLING.get(),
+                    MOBILE_HEAVY_POWER_COUPLING.get(), MOBILE_HEAVY_POWER_COUPLING_PART.get()).build(null));
+
+    // the Drive Couplings (MB-60f, D326, D350): with Create, kinetic blocks from compat/create; without it, blocks that only place
+    /** True when Create is loaded: the Drive and Gearbox Couplings are Create's kinetic blocks (D350). */
+    public static final boolean CREATE = net.minecraftforge.fml.ModList.get() != null && net.minecraftforge.fml.ModList.get().isLoaded("create");
+    public static final RegistryObject<Block> MOBILE_DRIVE_COUPLING = BLOCKS.register("mobile_drive_coupling",
+            () -> CREATE ? com.mrgregles.bsp_mobile.compat.create.CreateCouplings.drive() : new com.mrgregles.bsp_mobile.construct.DriveCouplingBlocks.Drive());
+    public static final RegistryObject<Block> MOBILE_GEARBOX_COUPLING = BLOCKS.register("mobile_gearbox_coupling",
+            () -> CREATE ? com.mrgregles.bsp_mobile.compat.create.CreateCouplings.gearbox() : new com.mrgregles.bsp_mobile.construct.DriveCouplingBlocks.Gearbox());
+    public static final RegistryObject<Block> MOBILE_GEARBOX_COUPLING_PART = BLOCKS.register("mobile_gearbox_coupling_part",
+            () -> CREATE ? com.mrgregles.bsp_mobile.compat.create.CreateCouplings.gearboxPart() : new com.mrgregles.bsp_mobile.construct.DriveCouplingBlocks.GearboxPart());
+    public static final RegistryObject<Item> MOBILE_DRIVE_COUPLING_ITEM = ITEMS.register("mobile_drive_coupling",
+            () -> new PartBlock.PartBlockItem(MOBILE_DRIVE_COUPLING.get(), "mobile_drive_coupling", new Item.Properties()));
+    public static final RegistryObject<Item> MOBILE_GEARBOX_COUPLING_ITEM = ITEMS.register("mobile_gearbox_coupling",
+            () -> new PartBlock.PartBlockItem(MOBILE_GEARBOX_COUPLING.get(), "mobile_gearbox_coupling", new Item.Properties()));
+    /** Create's block-entity type for the three, registered only with Create (null without it). */
+    public static final RegistryObject<BlockEntityType<?>> MOBILE_DRIVE_COUPLING_ENTITY = CREATE
+            ? BLOCK_ENTITIES.register("mobile_drive_coupling", () -> com.mrgregles.bsp_mobile.compat.create.CreateCouplings.type()) : null;
 
     // ground (MB-15j): wheels and tracks
     public static final RegistryObject<com.mrgregles.bsp_mobile.construct.WheelBlock> MOBILE_WHEEL = BLOCKS.register("mobile_wheel", () -> new com.mrgregles.bsp_mobile.construct.WheelBlock(false));
@@ -443,9 +534,23 @@ public final class ModBlocks {
             event.accept(MOBILE_STRUCTURAL_FRAME_ITEM);
             event.accept(MOBILE_HULL_PLATING);
             event.accept(MOBILE_FUEL_TANK_ITEM);
+            event.accept(MOBILE_FUEL_TANK_T2_ITEM);
+            event.accept(MOBILE_FUEL_TANK_T3_ITEM);
+            event.accept(MOBILE_FUEL_TANK_T4_ITEM);
+            event.accept(MOBILE_PRESSURE_SPHERE_ITEM);
             event.accept(MOBILE_FUEL_LINE_ITEM);
+            event.accept(MOBILE_FUEL_LINE_T2_ITEM);
+            event.accept(MOBILE_FUEL_LINE_T3_ITEM);
+            event.accept(MOBILE_FUEL_LINE_T4_ITEM);
             event.accept(MOBILE_FUEL_VALVE_ITEM);
             event.accept(MOBILE_FLOW_GAUGE_ITEM);
+            event.accept(MOBILE_FIREBOX_ITEM);
+            event.accept(MOBILE_COMBUSTOR_T2_ITEM);
+            event.accept(MOBILE_COMBUSTOR_T3_ITEM);
+            event.accept(MOBILE_POWER_COUPLING_ITEM);
+            event.accept(MOBILE_HEAVY_POWER_COUPLING_ITEM);
+            event.accept(MOBILE_DRIVE_COUPLING_ITEM);
+            event.accept(MOBILE_GEARBOX_COUPLING_ITEM);
             event.accept(MOBILE_AIR_PROPELLER_LIGHT_ITEM);
             event.accept(MOBILE_AIR_PROPELLER_HEAVY_ITEM);
             event.accept(MOBILE_AIR_PROPELLER_LIGHT_T2_ITEM);

@@ -78,6 +78,16 @@ repositories {
         url = 'https://thedarkcolour.github.io/KotlinForForge/'
         content { includeGroup 'thedarkcolour' }
     }
+    // Create's maven: Create and the Flywheel and Ponder it ships, for compiling compat/create (MB-60f).
+    maven {
+        name = 'Create'
+        url = 'https://maven.createmod.net'
+        content {
+            includeGroup 'com.simibubi.create'
+            includeGroup 'dev.engine-room.flywheel'
+            includeGroup 'net.createmod.ponder'
+        }
+    }
     // BSP-Core has no published artifact: its built jar is picked up from the sibling repo.
     flatDir { dirs bsp_core_libs }
     flatDir { dirs bsp_region_guard_libs }
@@ -107,6 +117,10 @@ dependencies {
     // BSP Region Guard, optional at runtime: only compat/RegionGuard touches it. Dev runs load it so the GameTests can set its flags.
     compileOnly fg.deobf("blank:bsp-region-guard:${bsp_region_guard_version}")
     runtimeOnly fg.deobf("blank:bsp-region-guard:${bsp_region_guard_version}")
+    // Create, optional at runtime: only compat/create touches it (the Drive Couplings, MB-60f). Compile only: not in the dev runs.
+    compileOnly fg.deobf("com.simibubi.create:create-1.20.1:${create_version}:slim") { transitive = false }
+    compileOnly fg.deobf("dev.engine-room.flywheel:flywheel-forge-api-1.20.1:${flywheel_version}") { transitive = false }
+    compileOnly fg.deobf("net.createmod.ponder:Ponder-Forge-1.20.1:${ponder_version}") { transitive = false }
     // Region Guard's own dependency, for dev runs only: the LuckPerms API it is compiled against (the servers have LuckPerms).
     minecraftLibrary "net.luckperms:api:${luckperms_api_version}"
 }
@@ -119,6 +133,7 @@ tasks.named('processResources', ProcessResources).configure {
             mod_id: mod_id, mod_name: mod_name, mod_license: mod_license, mod_version: mod_version,
             mod_authors: mod_authors, mod_description: mod_description,
             vs2_version_range: vs2_version_range, bsp_core_version_range: bsp_core_version_range, bsp_region_guard_version_range: bsp_region_guard_version_range,
+            create_version_range: create_version_range,
     ]
     inputs.properties replaceProperties
     filesMatching(['META-INF/mods.toml', 'pack.mcmeta']) {

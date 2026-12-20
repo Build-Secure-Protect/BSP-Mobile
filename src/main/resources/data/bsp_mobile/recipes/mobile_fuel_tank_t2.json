@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CIC",
+    "IXI",
+    "CIC"
+  ],
+  "key": {
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "X": {
+      "item": "bsp_mobile:mobile_fuel_tank_t1"
+    }
+  },
+  "result": {
+    "item": "bsp_mobile:mobile_fuel_tank_t2",
+    "count": 1
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PBP",
+    "BRB",
+    "PBP"
+  ],
+  "key": {
+    "P": {
+      "item": "bsp_mobile:mobile_power_coupling"
+    },
+    "B": {
+      "item": "minecraft:iron_block"
+    },
+    "R": {
+      "item": "minecraft:redstone_block"
+    }
+  },
+  "result": {
+    "item": "bsp_mobile:mobile_heavy_power_coupling",
+    "count": 1
+  }
+}

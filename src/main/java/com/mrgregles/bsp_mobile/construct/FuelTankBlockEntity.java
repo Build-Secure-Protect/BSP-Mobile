@@ -17,7 +17,8 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * A tank tile's fluid (MB-15h): one fuel the config lists, {@code fuel.tankCapacity} millibuckets a tile. Each tile
+ * A tank tile's fluid (MB-15h): one fuel the config lists, {@code fuel.tankCapacity} millibuckets a tile (T2 to T4 more,
+ * {@link FuelTankBlock#capacity}, MB-60g). Each tile
  * keeps its own share, so nothing is lost when boxes join or split (MB-17b); buckets and pipes see the whole box as one
  * tank through any tile ({@link BoxHandler}), filling it from the bottom and emptying it from the top.
  */
@@ -52,6 +53,7 @@ public class FuelTankBlockEntity extends BlockEntity {
 
     public FuelTankBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlocks.MOBILE_FUEL_TANK_ENTITY.get(), pos, state);
+        tank.setCapacity(FuelTankBlock.capacity(state));
     }
 
     public FluidTank tank() {
@@ -181,7 +183,7 @@ public class FuelTankBlockEntity extends BlockEntity {
                 if (done >= resource.getAmount()) {
                     break;
                 }
-                done += t.tank.fill(new FluidStack(resource, resource.getAmount() - done), action);
+                done += Math.max(0, t.tank.fill(new FluidStack(resource, resource.getAmount() - done), action)); // never a tile's negative (B327)
             }
             return done;
         }
@@ -236,5 +238,8 @@ public class FuelTankBlockEntity extends BlockEntity {
     public void load(CompoundTag tag) {
         super.load(tag);
         tank.readFromNBT(tag.getCompound("Tank"));
+        if (tank.getFluidAmount() > tank.getCapacity()) {
+            tank.getFluid().setAmount(tank.getCapacity()); // B327: a capacity lowered in the config since it was saved
+        }
     }
 }

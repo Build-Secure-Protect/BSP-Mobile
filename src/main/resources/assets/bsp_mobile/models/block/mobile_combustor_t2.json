@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "bsp_mobile:block/mobile_engine",
+    "north": "bsp_mobile:block/mobile_engine_exhaust",
+    "south": "bsp_mobile:block/mobile_engine",
+    "east": "bsp_mobile:block/mobile_engine",
+    "west": "bsp_mobile:block/mobile_engine",
+    "up": "bsp_mobile:block/mobile_engine",
+    "down": "bsp_mobile:block/mobile_engine"
+  }
+}
