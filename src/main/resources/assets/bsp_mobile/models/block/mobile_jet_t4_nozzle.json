@@ -1,0 +1,7 @@
+{
+  "parent": "bsp_mobile:block/mobile_jet_t3_nozzle",
+  "textures": {
+    "particle": "bsp_mobile:block/mobile_control_plate",
+    "side": "bsp_mobile:block/mobile_control_plate"
+  }
+}

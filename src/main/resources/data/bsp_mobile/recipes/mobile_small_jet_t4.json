@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "MMM",
+    "MJM",
+    "MMM"
+  ],
+  "key": {
+    "M": {
+      "item": "bsp_core:magnatite_ingot"
+    },
+    "J": {
+      "item": "bsp_mobile:mobile_small_jet_t3"
+    }
+  },
+  "result": {
+    "item": "bsp_mobile:mobile_small_jet_t4",
+    "count": 1
+  }
+}

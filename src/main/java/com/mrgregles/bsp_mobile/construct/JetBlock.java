@@ -1,5 +1,7 @@
 package com.mrgregles.bsp_mobile.construct;
 
+import com.mrgregles.bsp_mobile.MobileConfig;
+
 import com.mrgregles.bsp_mobile.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -37,17 +39,43 @@ public class JetBlock extends BaseEntityBlock {
     /** Which way a vertical engine's top points (ignored, and kept north, while it lies level). */
     public static final DirectionProperty ROLL = DirectionProperty.create("roll", Direction.Plane.HORIZONTAL);
     private final JetSize size;
+    private final int tier;
 
     public JetBlock(JetSize size) {
-        super(Properties.of().mapColor(MapColor.COLOR_GRAY).strength(3.0F, 6.0F).sound(SoundType.METAL).noOcclusion()
+        this(size, 3);
+    }
+
+    /** A jet of a tier (MB-30c, D211): the Small Jet T4 pushes and burns its own figures and is a quarter tougher than the T3. */
+    public JetBlock(JetSize size, int tier) {
+        super(Properties.of().mapColor(MapColor.COLOR_GRAY).strength(3.0F * (1 + 0.25F * (tier - 3)), 6.0F * (1 + 0.25F * (tier - 3))).sound(SoundType.METAL).noOcclusion()
                 .requiresCorrectToolForDrops().pushReaction(PushReaction.BLOCK));
         this.size = size;
+        this.tier = tier;
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(ROLL, Direction.NORTH).setValue(Channels.PART_CHANNEL, Channels.HELM)
                 .setValue(Steering.STEER, false).setValue(Steering.REV, false));
     }
 
     public JetSize size() {
         return size;
+    }
+
+    /** Its tier: 3, or 4 for the Small Jet T4 (MB-30c). */
+    public int tier() {
+        return tier;
+    }
+
+    /** Its full thrust, newtons: its size's, or the T4's own figure (D211). */
+    public double thrust() {
+        return size == JetSize.SMALL && tier >= 4 ? 1000 * MobileConfig.partsJetT4Thrust() : size.thrust();
+    }
+
+    /** What it burns at full throttle, worth a second (D211). */
+    public double rate() {
+        return switch (size) {
+            case SMALL -> tier >= 4 ? MobileConfig.fuelJetT4Rate() : MobileConfig.fuelJetRate();
+            case MEDIUM -> MobileConfig.fuelJetMediumRate();
+            case LARGE -> MobileConfig.fuelJetLargeRate();
+        };
     }
 
     @Override

@@ -33,6 +33,11 @@ public class MarinePropellerBlock extends AirPropellerBlock implements EntityBlo
         super(large);
     }
 
+    /** A marine propeller of a later tier, with its own properties (the Ducted, MB-30h). */
+    protected MarinePropellerBlock(boolean large, int tier, Properties properties) {
+        super(large, tier, properties);
+    }
+
     @Override
     public Drive.Kind kind() {
         return Drive.Kind.MARINE;

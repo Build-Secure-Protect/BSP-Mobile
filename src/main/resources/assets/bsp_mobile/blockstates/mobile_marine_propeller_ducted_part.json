@@ -1,0 +1,9 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "bsp_mobile:block/mobile_marine_propeller_ducted_part"
+      }
+    }
+  ]
+}

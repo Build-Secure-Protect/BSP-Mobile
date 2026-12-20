@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "MPM",
+    "MLM",
+    "MMM"
+  ],
+  "key": {
+    "M": {
+      "item": "bsp_core:magnatite_ingot"
+    },
+    "P": {
+      "item": "minecraft:piston"
+    },
+    "L": {
+      "item": "bsp_mobile:mobile_marine_propeller_large"
+    }
+  },
+  "result": {
+    "item": "bsp_mobile:mobile_azimuth_pod",
+    "count": 1
+  }
+}

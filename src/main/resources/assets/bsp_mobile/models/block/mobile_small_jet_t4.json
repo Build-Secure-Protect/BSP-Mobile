@@ -1,0 +1,8 @@
+{
+  "parent": "bsp_mobile:block/mobile_jet_engine",
+  "textures": {
+    "particle": "bsp_mobile:block/mobile_control_plate",
+    "nacelle": "bsp_mobile:block/mobile_control_plate",
+    "nozzle": "bsp_mobile:block/mobile_throttle_knob"
+  }
+}

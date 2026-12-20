@@ -1,0 +1,7 @@
+{
+  "parent": "bsp_mobile:block/mobile_lift_fan_t3_fan",
+  "textures": {
+    "particle": "bsp_mobile:block/mobile_control_plate",
+    "side": "bsp_mobile:block/mobile_control_plate"
+  }
+}

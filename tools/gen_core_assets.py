@@ -260,12 +260,18 @@ def data():
                                                                                                 f"{MOD}:mobile_fuel_tank_t1", f"{MOD}:mobile_fuel_line_t1", f"{MOD}:mobile_fuel_line", f"{MOD}:mobile_damage_control",
                                                                                                 f"{MOD}:mobile_wheel", f"{MOD}:mobile_track", f"{MOD}:mobile_fuel_valve", f"{MOD}:mobile_flow_gauge",
                                                                                                 f"{MOD}:mobile_air_propeller_light_t1", f"{MOD}:mobile_air_propeller_heavy_t1",
+                                                                                                f"{MOD}:mobile_air_propeller_light_t2", f"{MOD}:mobile_air_propeller_heavy_t2", f"{MOD}:mobile_air_propeller_contra_t2",
                                                                                                 f"{MOD}:mobile_marine_propeller", f"{MOD}:mobile_marine_propeller_large",
+                                                                                                f"{MOD}:mobile_marine_propeller_ducted", f"{MOD}:mobile_marine_propeller_ducted_part",
+                                                                                                f"{MOD}:mobile_azimuth_pod", f"{MOD}:mobile_azimuth_pod_part",
                                                                                                 f"{MOD}:mobile_lift_rotor", f"{MOD}:mobile_lift_rotor_part",
+                                                                                                f"{MOD}:mobile_lift_rotor_coaxial", f"{MOD}:mobile_lift_rotor_coaxial_part",
+                                                                                                f"{MOD}:mobile_ducted_fan", f"{MOD}:mobile_ducted_fan_part",
                                                                                                 f"{MOD}:mobile_gyro", f"{MOD}:mobile_gyro_medium", f"{MOD}:mobile_gyro_medium_part",
                                                                                                 f"{MOD}:mobile_gyro_large", f"{MOD}:mobile_gyro_large_part",
                                                                                                 f"{MOD}:mobile_control_moment_gyro", f"{MOD}:mobile_control_moment_gyro_part",
                                                                                                 f"{MOD}:mobile_jet_t3", f"{MOD}:mobile_vectoring_nozzle_t3", f"{MOD}:mobile_small_jet_t3",
+                                                                                                f"{MOD}:mobile_small_jet_t4", f"{MOD}:mobile_jet_t4", f"{MOD}:mobile_vectoring_nozzle_t4", f"{MOD}:mobile_lift_fan_t4",
                                                                                                 f"{MOD}:mobile_lift_fan_t3"]})
     write(DATA / "minecraft/tags/blocks/mineable/axe.json", {"replace": False, "values": [f"{MOD}:mobile_paddlewheel_small", f"{MOD}:mobile_paddlewheel_large"]})
     write(DATA / "minecraft/tags/blocks/mineable/hoe.json", {"replace": False, "values": [f"{MOD}:mobile_balloon_t1", f"{MOD}:mobile_balloon"]})
@@ -466,12 +472,22 @@ MASSES = {
     "mobile_throttle_t1": 300, "mobile_channel_receiver": 400, "mobile_structural_frame": 4000, "mobile_fuel_tank_t1": 1500, "mobile_fuel_line_t1": 200, "mobile_damage_control": 1000, "mobile_wheel": 400, "mobile_track": 800,
     "mobile_fuel_valve": 250, "mobile_flow_gauge": 250,
     "mobile_air_propeller_light_t1": 300, "mobile_air_propeller_heavy_t1": 700,
+    "mobile_air_propeller_light_t2": 300, "mobile_air_propeller_heavy_t2": 700,  # MB-30a (D200): the T1's mass
+    "mobile_air_propeller_contra_t2": 900,  # MB-30b: a Heavy's hub with a second disc
     "mobile_paddlewheel_small": 400, "mobile_paddlewheel_large": 900,
     "mobile_marine_propeller": 300, "mobile_marine_propeller_large": 800,
+    "mobile_marine_propeller_ducted": 800, "mobile_marine_propeller_ducted_part": 400,  # MB-30h (D403): the Large's hub in a ring
+    "mobile_azimuth_pod": 800, "mobile_azimuth_pod_part": 400,  # MB-30i (D412): the pod and its mount
     "mobile_lift_rotor": 1500, "mobile_lift_rotor_part": 1500,
+    "mobile_lift_rotor_coaxial": 2000, "mobile_lift_rotor_coaxial_part": 2000,  # MB-30g (D236): a second head
+    "mobile_ducted_fan": 1500, "mobile_ducted_fan_part": 400,  # MB-30j (D419): the hub and 24 duct blocks
     "mobile_gyro": 500, "mobile_gyro_medium": 800, "mobile_gyro_medium_part": 800, "mobile_gyro_large": 1000, "mobile_gyro_large_part": 1000,
     "mobile_control_moment_gyro": 900, "mobile_control_moment_gyro_part": 900,
     "mobile_jet_t3": 600, "mobile_vectoring_nozzle_t3": 300, "mobile_lift_fan_t3": 500, "mobile_small_jet_t3": 1200,
+    "mobile_small_jet_t4": 1200,  # MB-30c: the T3's mass
+    "mobile_jet_t4": 600,  # MB-30d: the T3's mass
+    "mobile_vectoring_nozzle_t4": 300,  # MB-30e: the T3's mass
+    "mobile_lift_fan_t4": 500,  # MB-30f: the T3's mass
 }
 # the T2 to T4 throttles (MB-50c): the T1's weight
 MASSES.update({f"mobile_throttle_t{_t}": 300 for _t in (2, 3, 4)})

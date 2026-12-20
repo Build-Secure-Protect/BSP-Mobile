@@ -214,6 +214,8 @@ public final class ConstructCache {
                 || state.getBlock() instanceof ThrottleBlock || state.getBlock() instanceof ChannelBlock || state.getBlock() instanceof FrameBlock
                 || state.getBlock() instanceof WheelBlock || state.getBlock() instanceof ConsoleBlock || state.getBlock() instanceof AirPropellerBlock
                 || state.getBlock() instanceof PaddlewheelBlock || state.getBlock() instanceof LiftRotorBlock || state.getBlock() instanceof LiftRotorPartBlock
+                || state.getBlock() instanceof DuctedMarinePropellerPartBlock || state.getBlock() instanceof AzimuthPodPartBlock
+                || state.getBlock() instanceof DuctedFanPartBlock
                 || state.getBlock() instanceof GyroBlock || state.getBlock() instanceof GyroPartBlock || state.getBlock() instanceof BuiltJetBlock
                 || state.getBlock() instanceof VectoringNozzleBlock || state.getBlock() instanceof LiftFanBlock
                 || state.getBlock() instanceof DualThrottleBlock)) {

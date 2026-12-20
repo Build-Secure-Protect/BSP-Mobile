@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "MMM",
+    "MRM",
+    "MMM"
+  ],
+  "key": {
+    "M": {
+      "item": "bsp_core:magnatite_ingot"
+    },
+    "R": {
+      "item": "bsp_mobile:mobile_lift_rotor"
+    }
+  },
+  "result": {
+    "item": "bsp_mobile:mobile_ducted_fan",
+    "count": 1
+  }
+}

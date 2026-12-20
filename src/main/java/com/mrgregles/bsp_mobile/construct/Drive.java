@@ -107,6 +107,8 @@ public final class Drive {
     public static final double STEER_GAIN = 0.5, STEER_ARM = 0.25;
     /** The most a Vectoring Nozzle swings a jet's push, degrees (MB-20i, D153). */
     public static final double VECTOR_DEGREES = 20;
+    /** The most an Azimuth Pod swings its push, degrees (MB-30i, D407): a vectored marine part. */
+    public static final double POD_DEGREES = 45;
 
     /** Seconds: a gyro's damping against the spin, for each newton-metre a radian of its steadying (MB-20f). */
     public static final double GYRO_DAMPING = 0.5;
@@ -366,7 +368,9 @@ public final class Drive {
                 // a Vectoring Nozzle (MB-20i, D153): the push swings sideways, the way that turns the construct as A or D asks
                 double sx = -dz, sz = dx, arm = rz * sx - rx * sz;
                 if (Math.abs(arm) > 1e-6) {
-                    double angle = Math.toRadians(VECTOR_DEGREES) * Math.min(1, Math.abs(c.left())), way = Math.signum(arm) * Math.signum(c.left());
+                    // an Azimuth Pod swings further (D407); going astern its swing turns the other way, so the turn is still the one asked for
+                    double angle = Math.toRadians(p.kind() == Kind.MARINE ? POD_DEGREES : VECTOR_DEGREES) * Math.min(1, Math.abs(c.left())),
+                            way = Math.signum(arm) * Math.signum(c.left()) * (f < 0 ? -1 : 1);
                     double nx = Math.cos(angle) * dx + Math.sin(angle) * way * sx, nz = Math.cos(angle) * dz + Math.sin(angle) * way * sz;
                     dx = nx;
                     dz = nz;

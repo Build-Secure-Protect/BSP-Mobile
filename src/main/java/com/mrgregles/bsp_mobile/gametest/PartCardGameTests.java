@@ -31,8 +31,9 @@ public class PartCardGameTests {
                 ModBlocks.MOBILE_WHEEL_ITEM.get(), ModBlocks.MOBILE_TRACK_ITEM.get());
         for (var item : parts) {
             PartCards.Card c = PartCards.of(item);
-            if (c == null || c.tier() != 1 || c.stats().isEmpty() || c.stats().stream().anyMatch(s -> s.share() < 0 || s.share() > 1 || s.best() < s.value())) {
-                h.fail("a T1 card with figures no better than the best of their kind: " + item + " " + c);
+            int tier = item instanceof net.minecraft.world.item.BlockItem bi && bi.getBlock() instanceof com.mrgregles.bsp_mobile.construct.JetBlock ? 3 : 1; // the jets are T3 (B201, MB-30c)
+            if (c == null || c.tier() != tier || c.stats().isEmpty() || c.stats().stream().anyMatch(s -> s.share() < 0 || s.share() > 1 || s.best() < s.value())) {
+                h.fail("a card of the part's tier (T1, the jets T3) with figures no better than the best of their kind: " + item + " " + c);
                 return;
             }
         }

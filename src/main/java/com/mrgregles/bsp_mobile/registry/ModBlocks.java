@@ -106,6 +106,9 @@ public final class ModBlocks {
     public static final RegistryObject<JetBlock> MOBILE_JET_ENGINE = registerJet(JetSize.SMALL);
     public static final RegistryObject<JetBlock> MOBILE_JET_ENGINE_MEDIUM = registerJet(JetSize.MEDIUM);
     public static final RegistryObject<JetBlock> MOBILE_JET_ENGINE_LARGE = registerJet(JetSize.LARGE);
+    // the Small Jet T4 (MB-30c, D211 to D215): the T3's rules, its own thrust and burn; a stand-in look (D142)
+    public static final RegistryObject<JetBlock> MOBILE_SMALL_JET_T4 = BLOCKS.register("mobile_small_jet_t4", () -> new JetBlock(JetSize.SMALL, 4));
+    public static final RegistryObject<Item> MOBILE_SMALL_JET_T4_ITEM = smallJetT4Item();
     // the small jet under its old id (MB-20k, see Renames): a stand-in that becomes the mobile_small_jet_t3
     public static final RegistryObject<com.mrgregles.bsp_mobile.construct.RenamedJetBlock> RENAMED_SMALL_JET = BLOCKS.register("mobile_jet_engine",
             () -> new com.mrgregles.bsp_mobile.construct.RenamedJetBlock(net.minecraft.world.level.block.state.BlockBehaviour.Properties.of()
@@ -114,7 +117,8 @@ public final class ModBlocks {
     public static final RegistryObject<JetPartBlock> MOBILE_JET_ENGINE_LARGE_PART = BLOCKS.register("mobile_jet_engine_large_part", JetPartBlock.Large::new);
     @SuppressWarnings("DataFlowIssue")
     public static final RegistryObject<BlockEntityType<JetBlockEntity>> MOBILE_JET_ENTITY = BLOCK_ENTITIES.register("mobile_jet_engine",
-            () -> BlockEntityType.Builder.of(JetBlockEntity::new, MOBILE_JET_ENGINE.get(), MOBILE_JET_ENGINE_MEDIUM.get(), MOBILE_JET_ENGINE_LARGE.get()).build(null));
+            () -> BlockEntityType.Builder.of(JetBlockEntity::new, MOBILE_JET_ENGINE.get(), MOBILE_JET_ENGINE_MEDIUM.get(), MOBILE_JET_ENGINE_LARGE.get(),
+                    MOBILE_SMALL_JET_T4.get()).build(null));
     // the Air Propellers (MB-20b, DS28, D110): turned by an engine they touch; stand-in looks until the hand-over (D142)
     public static final RegistryObject<com.mrgregles.bsp_mobile.construct.AirPropellerBlock> MOBILE_AIR_PROPELLER_LIGHT = BLOCKS.register("mobile_air_propeller_light_t1",
             () -> new com.mrgregles.bsp_mobile.construct.AirPropellerBlock(false));
@@ -124,6 +128,20 @@ public final class ModBlocks {
             () -> new PartBlock.PartBlockItem(MOBILE_AIR_PROPELLER_LIGHT.get(), "mobile_air_propeller_light_t1", new Item.Properties()));
     public static final RegistryObject<Item> MOBILE_AIR_PROPELLER_HEAVY_ITEM = ITEMS.register("mobile_air_propeller_heavy_t1",
             () -> new PartBlock.PartBlockItem(MOBILE_AIR_PROPELLER_HEAVY.get(), "mobile_air_propeller_heavy_t1", new Item.Properties()));
+    // the T2 Air Propellers (MB-30a, D200 to D204): the T1's rules, more thrust and burn; stand-in looks (D142)
+    public static final RegistryObject<com.mrgregles.bsp_mobile.construct.AirPropellerBlock> MOBILE_AIR_PROPELLER_LIGHT_T2 = BLOCKS.register("mobile_air_propeller_light_t2",
+            () -> new com.mrgregles.bsp_mobile.construct.AirPropellerBlock(false, 2));
+    public static final RegistryObject<com.mrgregles.bsp_mobile.construct.AirPropellerBlock> MOBILE_AIR_PROPELLER_HEAVY_T2 = BLOCKS.register("mobile_air_propeller_heavy_t2",
+            () -> new com.mrgregles.bsp_mobile.construct.AirPropellerBlock(true, 2));
+    public static final RegistryObject<Item> MOBILE_AIR_PROPELLER_LIGHT_T2_ITEM = ITEMS.register("mobile_air_propeller_light_t2",
+            () -> new PartBlock.PartBlockItem(MOBILE_AIR_PROPELLER_LIGHT_T2.get(), "mobile_air_propeller_light_t2", new Item.Properties()));
+    public static final RegistryObject<Item> MOBILE_AIR_PROPELLER_HEAVY_T2_ITEM = ITEMS.register("mobile_air_propeller_heavy_t2",
+            () -> new PartBlock.PartBlockItem(MOBILE_AIR_PROPELLER_HEAVY_T2.get(), "mobile_air_propeller_heavy_t2", new Item.Properties()));
+    // the Contra-rotating Air Propeller T2 (MB-30b, D205 to D210): two discs, a 3-tile engine; a stand-in look (D142)
+    public static final RegistryObject<com.mrgregles.bsp_mobile.construct.ContraPropellerBlock> MOBILE_AIR_PROPELLER_CONTRA_T2 = BLOCKS.register("mobile_air_propeller_contra_t2",
+            com.mrgregles.bsp_mobile.construct.ContraPropellerBlock::new);
+    public static final RegistryObject<Item> MOBILE_AIR_PROPELLER_CONTRA_T2_ITEM = ITEMS.register("mobile_air_propeller_contra_t2",
+            () -> new PartBlock.PartBlockItem(MOBILE_AIR_PROPELLER_CONTRA_T2.get(), "mobile_air_propeller_contra_t2", new Item.Properties()));
     // the Paddlewheels (MB-20c, DS29, D110): grown along the axle; stand-in looks until the hand-over (D142)
     public static final RegistryObject<com.mrgregles.bsp_mobile.construct.PaddlewheelBlock> MOBILE_PADDLEWHEEL_SMALL = BLOCKS.register("mobile_paddlewheel_small",
             () -> new com.mrgregles.bsp_mobile.construct.PaddlewheelBlock(false));
@@ -143,11 +161,26 @@ public final class ModBlocks {
             () -> new com.mrgregles.bsp_mobile.construct.MarinePropellerBlock(true));
     @SuppressWarnings("DataFlowIssue")
     public static final RegistryObject<BlockEntityType<com.mrgregles.bsp_mobile.construct.MarinePropellerBlock.Entity>> MOBILE_MARINE_PROPELLER_ENTITY = BLOCK_ENTITIES.register("mobile_marine_propeller",
-            () -> BlockEntityType.Builder.of(com.mrgregles.bsp_mobile.construct.MarinePropellerBlock.Entity::new, MOBILE_MARINE_PROPELLER.get(), MOBILE_MARINE_PROPELLER_LARGE.get()).build(null));
+            () -> BlockEntityType.Builder.of(com.mrgregles.bsp_mobile.construct.MarinePropellerBlock.Entity::new, MOBILE_MARINE_PROPELLER.get(), MOBILE_MARINE_PROPELLER_LARGE.get(),
+                    ModBlocks.MOBILE_MARINE_PROPELLER_DUCTED.get(), ModBlocks.MOBILE_AZIMUTH_POD.get()).build(null));
     public static final RegistryObject<Item> MOBILE_MARINE_PROPELLER_ITEM = ITEMS.register("mobile_marine_propeller",
             () -> new PartBlock.PartBlockItem(MOBILE_MARINE_PROPELLER.get(), "mobile_marine_propeller", new Item.Properties()));
     public static final RegistryObject<Item> MOBILE_MARINE_PROPELLER_LARGE_ITEM = ITEMS.register("mobile_marine_propeller_large",
             () -> new PartBlock.PartBlockItem(MOBILE_MARINE_PROPELLER_LARGE.get(), "mobile_marine_propeller_large", new Item.Properties()));
+    // the Ducted Marine Propeller (MB-30h, D238, D239, D400 to D404): T3, a hub in a 3×3 ring of fillers; stand-ins (D142)
+    public static final RegistryObject<com.mrgregles.bsp_mobile.construct.DuctedMarinePropellerBlock> MOBILE_MARINE_PROPELLER_DUCTED = BLOCKS.register("mobile_marine_propeller_ducted",
+            com.mrgregles.bsp_mobile.construct.DuctedMarinePropellerBlock::new);
+    public static final RegistryObject<com.mrgregles.bsp_mobile.construct.DuctedMarinePropellerPartBlock> MOBILE_MARINE_PROPELLER_DUCTED_PART = BLOCKS.register("mobile_marine_propeller_ducted_part",
+            com.mrgregles.bsp_mobile.construct.DuctedMarinePropellerPartBlock::new);
+    public static final RegistryObject<Item> MOBILE_MARINE_PROPELLER_DUCTED_ITEM = ITEMS.register("mobile_marine_propeller_ducted",
+            () -> new PartBlock.PartBlockItem(MOBILE_MARINE_PROPELLER_DUCTED.get(), "mobile_marine_propeller_ducted", new Item.Properties()));
+    // the Azimuth Pod (MB-30i, D405 to D412): T4, a pod below its mount, its push swinging with A and D; stand-ins (D142)
+    public static final RegistryObject<com.mrgregles.bsp_mobile.construct.AzimuthPodBlock> MOBILE_AZIMUTH_POD = BLOCKS.register("mobile_azimuth_pod",
+            com.mrgregles.bsp_mobile.construct.AzimuthPodBlock::new);
+    public static final RegistryObject<com.mrgregles.bsp_mobile.construct.AzimuthPodPartBlock> MOBILE_AZIMUTH_POD_PART = BLOCKS.register("mobile_azimuth_pod_part",
+            com.mrgregles.bsp_mobile.construct.AzimuthPodPartBlock::new);
+    public static final RegistryObject<Item> MOBILE_AZIMUTH_POD_ITEM = ITEMS.register("mobile_azimuth_pod",
+            () -> new com.mrgregles.bsp_mobile.construct.AzimuthPodBlock.Item(MOBILE_AZIMUTH_POD.get(), new Item.Properties()));
     // the Lift Rotor (MB-20e, DS33, D110): T3, a 2×2 base of a controller and three fillers; stand-ins (D142)
     public static final RegistryObject<com.mrgregles.bsp_mobile.construct.LiftRotorBlock> MOBILE_LIFT_ROTOR = BLOCKS.register("mobile_lift_rotor",
             com.mrgregles.bsp_mobile.construct.LiftRotorBlock::new);
@@ -155,6 +188,20 @@ public final class ModBlocks {
             com.mrgregles.bsp_mobile.construct.LiftRotorPartBlock::new);
     public static final RegistryObject<Item> MOBILE_LIFT_ROTOR_ITEM = ITEMS.register("mobile_lift_rotor",
             () -> new PartBlock.PartBlockItem(MOBILE_LIFT_ROTOR.get(), "mobile_lift_rotor", new Item.Properties()));
+    // the Coaxial Lift Rotor (MB-30g, D231 to D237): T3, the Lift Rotor's base with two heads; stand-ins (D142)
+    public static final RegistryObject<com.mrgregles.bsp_mobile.construct.CoaxialLiftRotorBlock> MOBILE_LIFT_ROTOR_COAXIAL = BLOCKS.register("mobile_lift_rotor_coaxial",
+            com.mrgregles.bsp_mobile.construct.CoaxialLiftRotorBlock::new);
+    public static final RegistryObject<com.mrgregles.bsp_mobile.construct.CoaxialLiftRotorPartBlock> MOBILE_LIFT_ROTOR_COAXIAL_PART = BLOCKS.register("mobile_lift_rotor_coaxial_part",
+            com.mrgregles.bsp_mobile.construct.CoaxialLiftRotorPartBlock::new);
+    public static final RegistryObject<Item> MOBILE_LIFT_ROTOR_COAXIAL_ITEM = ITEMS.register("mobile_lift_rotor_coaxial",
+            () -> new PartBlock.PartBlockItem(MOBILE_LIFT_ROTOR_COAXIAL.get(), "mobile_lift_rotor_coaxial", new Item.Properties()));
+    // the Ducted Fan (MB-30j, D413 to D420): T4, the Lift Rotor's ducted version, a hub in a 5×5 of fillers; stand-ins (D142)
+    public static final RegistryObject<com.mrgregles.bsp_mobile.construct.DuctedFanBlock> MOBILE_DUCTED_FAN = BLOCKS.register("mobile_ducted_fan",
+            com.mrgregles.bsp_mobile.construct.DuctedFanBlock::new);
+    public static final RegistryObject<com.mrgregles.bsp_mobile.construct.DuctedFanPartBlock> MOBILE_DUCTED_FAN_PART = BLOCKS.register("mobile_ducted_fan_part",
+            com.mrgregles.bsp_mobile.construct.DuctedFanPartBlock::new);
+    public static final RegistryObject<Item> MOBILE_DUCTED_FAN_ITEM = ITEMS.register("mobile_ducted_fan",
+            () -> new PartBlock.PartBlockItem(MOBILE_DUCTED_FAN.get(), "mobile_ducted_fan", new Item.Properties()));
     // the gyros (MB-20f, DS37, DR11): steadying beyond the core's own; the bigger ones a cube of fillers; stand-ins (D142)
     public static final RegistryObject<com.mrgregles.bsp_mobile.construct.GyroBlock> MOBILE_GYRO = BLOCKS.register("mobile_gyro",
             () -> new com.mrgregles.bsp_mobile.construct.GyroBlock(1, 2, com.mrgregles.bsp_mobile.MobileConfig::partsGyro, null));
@@ -180,9 +227,15 @@ public final class ModBlocks {
             com.mrgregles.bsp_mobile.construct.BuiltJetBlock::new);
     @SuppressWarnings("DataFlowIssue")
     public static final RegistryObject<BlockEntityType<com.mrgregles.bsp_mobile.construct.PartChannelEntity.BuiltJet>> MOBILE_BUILT_JET_ENTITY = BLOCK_ENTITIES.register("mobile_jet_t3",
-            () -> BlockEntityType.Builder.of(com.mrgregles.bsp_mobile.construct.PartChannelEntity.BuiltJet::new, MOBILE_BUILT_JET.get()).build(null));
+            () -> BlockEntityType.Builder.of(com.mrgregles.bsp_mobile.construct.PartChannelEntity.BuiltJet::new, MOBILE_BUILT_JET.get(),
+                    ModBlocks.MOBILE_BUILT_JET_T4.get()).build(null)); // the T4 shares it (MB-30d; named in full: it is declared below)
     public static final RegistryObject<Item> MOBILE_BUILT_JET_ITEM = ITEMS.register("mobile_jet_t3",
             () -> new PartBlock.PartBlockItem(MOBILE_BUILT_JET.get(), "mobile_jet_t3", new Item.Properties()));
+    // the Built Jet T4 (MB-30d, D216 to D221): its own block, so a T3 tile never joins a T4 tile; a stand-in look (D142)
+    public static final RegistryObject<com.mrgregles.bsp_mobile.construct.BuiltJetBlock> MOBILE_BUILT_JET_T4 = BLOCKS.register("mobile_jet_t4",
+            () -> new com.mrgregles.bsp_mobile.construct.BuiltJetBlock(4));
+    public static final RegistryObject<Item> MOBILE_BUILT_JET_T4_ITEM = ITEMS.register("mobile_jet_t4",
+            () -> new PartBlock.PartBlockItem(MOBILE_BUILT_JET_T4.get(), "mobile_jet_t4", new Item.Properties()));
     public static final RegistryObject<Item> MOBILE_COMBUSTION_CHAMBER = ITEMS.register("mobile_combustion_chamber",
             () -> new com.mrgregles.bsp_mobile.construct.CombustionChamberItem(new Item.Properties()));
     // the Vectoring Nozzle (MB-20i, DR4): behind a Built Jet's exhaust, swinging its push with A and D; a stand-in (D142)
@@ -190,14 +243,25 @@ public final class ModBlocks {
             com.mrgregles.bsp_mobile.construct.VectoringNozzleBlock::new);
     public static final RegistryObject<Item> MOBILE_VECTORING_NOZZLE_ITEM = ITEMS.register("mobile_vectoring_nozzle_t3",
             () -> new PartBlock.PartBlockItem(MOBILE_VECTORING_NOZZLE.get(), "mobile_vectoring_nozzle_t3", new Item.Properties()));
+    // the Vectoring Nozzle T4 (MB-30e, D222 to D226): the T3's rules on a Built Jet T4; a stand-in look (D142)
+    public static final RegistryObject<com.mrgregles.bsp_mobile.construct.VectoringNozzleBlock> MOBILE_VECTORING_NOZZLE_T4 = BLOCKS.register("mobile_vectoring_nozzle_t4",
+            () -> new com.mrgregles.bsp_mobile.construct.VectoringNozzleBlock(4));
+    public static final RegistryObject<Item> MOBILE_VECTORING_NOZZLE_T4_ITEM = ITEMS.register("mobile_vectoring_nozzle_t4",
+            () -> new PartBlock.PartBlockItem(MOBILE_VECTORING_NOZZLE_T4.get(), "mobile_vectoring_nozzle_t4", new Item.Properties()));
     // the Lift Fan (MB-20j, DS24, DS32 C): T3, a grown panel 1 or 2 thick; stand-ins (D142)
     public static final RegistryObject<com.mrgregles.bsp_mobile.construct.LiftFanBlock> MOBILE_LIFT_FAN = BLOCKS.register("mobile_lift_fan_t3",
             com.mrgregles.bsp_mobile.construct.LiftFanBlock::new);
     @SuppressWarnings("DataFlowIssue")
     public static final RegistryObject<BlockEntityType<com.mrgregles.bsp_mobile.construct.PartChannelEntity.LiftFan>> MOBILE_LIFT_FAN_ENTITY = BLOCK_ENTITIES.register("mobile_lift_fan_t3",
-            () -> BlockEntityType.Builder.of(com.mrgregles.bsp_mobile.construct.PartChannelEntity.LiftFan::new, MOBILE_LIFT_FAN.get()).build(null));
+            () -> BlockEntityType.Builder.of(com.mrgregles.bsp_mobile.construct.PartChannelEntity.LiftFan::new, MOBILE_LIFT_FAN.get(),
+                    ModBlocks.MOBILE_LIFT_FAN_T4.get()).build(null)); // the T4 shares it (MB-30f; named in full: it is declared below)
     public static final RegistryObject<Item> MOBILE_LIFT_FAN_ITEM = ITEMS.register("mobile_lift_fan_t3",
             () -> new PartBlock.PartBlockItem(MOBILE_LIFT_FAN.get(), "mobile_lift_fan_t3", new Item.Properties()));
+    // the Lift Fan T4 (MB-30f, D227 to D230): its own block, so a T3 tile never joins a T4 tile; stand-ins (D142)
+    public static final RegistryObject<com.mrgregles.bsp_mobile.construct.LiftFanBlock> MOBILE_LIFT_FAN_T4 = BLOCKS.register("mobile_lift_fan_t4",
+            () -> new com.mrgregles.bsp_mobile.construct.LiftFanBlock(4));
+    public static final RegistryObject<Item> MOBILE_LIFT_FAN_T4_ITEM = ITEMS.register("mobile_lift_fan_t4",
+            () -> new PartBlock.PartBlockItem(MOBILE_LIFT_FAN_T4.get(), "mobile_lift_fan_t4", new Item.Properties()));
     // the controls (MB-15b, D85, D86): a throttle per channel, a receiver from redstone
     public static final RegistryObject<com.mrgregles.bsp_mobile.construct.ThrottleBlock> MOBILE_THROTTLE = BLOCKS.register("mobile_throttle_t1",
             com.mrgregles.bsp_mobile.construct.ThrottleBlock::new);
@@ -311,6 +375,13 @@ public final class ModBlocks {
         return block;
     }
 
+    /** The Small Jet T4's item, in the creative tab beside the T3's (MB-30c). */
+    private static RegistryObject<Item> smallJetT4Item() {
+        RegistryObject<Item> item = ITEMS.register("mobile_small_jet_t4", () -> new PartBlock.PartBlockItem(MOBILE_SMALL_JET_T4.get(), "mobile_small_jet_t4", new Item.Properties()));
+        PART_ITEMS.add(item);
+        return item;
+    }
+
     public static JetBlock jet(JetSize size) {
         return switch (size) {
             case SMALL -> MOBILE_JET_ENGINE.get();
@@ -377,16 +448,26 @@ public final class ModBlocks {
             event.accept(MOBILE_FLOW_GAUGE_ITEM);
             event.accept(MOBILE_AIR_PROPELLER_LIGHT_ITEM);
             event.accept(MOBILE_AIR_PROPELLER_HEAVY_ITEM);
+            event.accept(MOBILE_AIR_PROPELLER_LIGHT_T2_ITEM);
+            event.accept(MOBILE_AIR_PROPELLER_HEAVY_T2_ITEM);
+            event.accept(MOBILE_AIR_PROPELLER_CONTRA_T2_ITEM);
             event.accept(MOBILE_PADDLEWHEEL_SMALL_ITEM);
             event.accept(MOBILE_PADDLEWHEEL_LARGE_ITEM);
             event.accept(MOBILE_MARINE_PROPELLER_ITEM);
             event.accept(MOBILE_MARINE_PROPELLER_LARGE_ITEM);
+            event.accept(MOBILE_MARINE_PROPELLER_DUCTED_ITEM);
+            event.accept(MOBILE_AZIMUTH_POD_ITEM);
             event.accept(MOBILE_LIFT_ROTOR_ITEM);
+            event.accept(MOBILE_LIFT_ROTOR_COAXIAL_ITEM);
+            event.accept(MOBILE_DUCTED_FAN_ITEM);
             GYRO_ITEMS.forEach(g -> event.accept(g.get()));
             event.accept(MOBILE_BUILT_JET_ITEM);
+            event.accept(MOBILE_BUILT_JET_T4_ITEM);
             event.accept(MOBILE_COMBUSTION_CHAMBER);
             event.accept(MOBILE_VECTORING_NOZZLE_ITEM);
+            event.accept(MOBILE_VECTORING_NOZZLE_T4_ITEM);
             event.accept(MOBILE_LIFT_FAN_ITEM);
+            event.accept(MOBILE_LIFT_FAN_T4_ITEM);
             event.accept(MOBILE_DAMAGE_CONTROL_ITEM);
             event.accept(MOBILE_WHEEL_ITEM);
             event.accept(MOBILE_TRACK_ITEM);

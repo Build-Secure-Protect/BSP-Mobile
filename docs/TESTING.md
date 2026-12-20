@@ -1009,3 +1009,176 @@ Known, not fixed: a Dual Throttle in a mirrored structure keeps its levers' sett
 In game:
 - [ ] Open a bank of three from its right lever; break the left lever: the screen shows two faders, the right lever still chosen.
 - [ ] Save a Bridge Console in a structure block and load it mirrored and turned: whole, its left desk opening the core screen.
+
+## 2026-12-05: MB-30a, the T2 Air Propellers and the propellers' roll (D200 to D204)
+
+Headless: 146 required GameTests pass twice (`AirPropellerTierGameTests`, four tests). A Light T2 on a one-tile engine pulls with 180 kN and its engine burns 1.5 times a tile's rate, so the push per fuel matches the T1. A Heavy T2 gives half its thrust on a one-tile engine and all 600 kN on a two-tile engine, and its 5-wide disc is blocked two above the hub. The T2s are a quarter harder, their cards say T2, and each recipe is its T1 ringed by iron and copper. Every propeller placed on a top face takes the placer's facing as its roll and on a side keeps north. Rotation and mirroring turn the roll. Roll changes nothing it pushes.
+
+In game:
+- [ ] The creative tab lists the Light Air Propeller T2 and Heavy Air Propeller T2 after the T1s; their sides are in the jet nacelle's texture, the T1s' in the engine's.
+- [ ] Craft each T2 from its T1 in the middle, iron ingots on the four sides and copper ingots on the four corners; it makes one.
+- [ ] Hover each T2: the card shows T2, 180 or 600 kN, the disc and the engine tiles.
+- [ ] On a construct, a Light T2 on a one-tile engine pulls harder than a T1 on the same engine (HELM tab parts table), and the fuel burns faster (the HUD's BURN line).
+- [ ] A Heavy T2 on a one-tile engine reads half its thrust; on a two-tile engine, full.
+- [ ] Place a Light T2 and a Marine Propeller on top of a block while looking each of the four ways: F3 shows `facing=up` and `roll` matching the way you looked; the stand-in's turbine face turns with it. Placed on a side, `roll=north`.
+- [ ] A world from before with Air and Marine Propellers placed: they load with `roll=north` and work as before.
+
+## 2026-12-05: MB-30b, the Contra-rotating Air Propeller T2 (D205 to D210)
+
+Headless: 149 required GameTests pass twice (`ContraPropellerGameTests`, three tests). On a 2-tile engine it pulls with two thirds of 900 kN and on a 3-tile engine with all of it. Its tiles burn 1.5 times their rate, so its push per fuel is the Heavy T1's. A plank in the hub's disc, in front of the hub, or anywhere in the front disc stops it, and the pre-flight check counts it. A plank two in front does not stop it. It is a quarter harder than a T1, its card says T2 with a disc 5 across and a 3-tile engine, and its recipe is two Heavy T2s round a gold block.
+
+In game:
+- [ ] The creative tab lists the Contra-rotating Air Propeller T2 after the Heavy T2; its stand-in shows the turbine face on its front and its back.
+- [ ] Craft it: Heavy Air Propeller T2 top middle and bottom middle, a gold block in the centre, iron ingots either side of it, copper ingots in the corners; it makes one.
+- [ ] Hover it: the card shows T2, 900 kN, a disc 5 across and a 3-tile engine.
+- [ ] On a construct, on a 3-tile engine it pulls harder than a Heavy T2 on a 2-tile engine (HELM tab parts table); on a 2-tile engine it reads two thirds.
+- [ ] A block a step in front of its hub, or anywhere in the 5-wide ring a block in front, stops it and the pre-flight check says a disc is blocked; a block two in front does not.
+
+## 2026-12-05: MB-30c, the Small Jet T4 (D211 to D215, B201)
+
+Headless: 151 required GameTests pass twice (`SmallJetT4GameTests`, two tests; `PartCardGameTests` now expects T3 on the jets' cards). The T4 pushes 750 kN against its facing and burns 30 a second, so its push per fuel is the T3's. It carries the jets' block entity and is a quarter harder than the T3. The T3's card says T3 and the T4's says T4 with its figures. It is crafted from the T3 ringed by eight Magnatite ingots.
+
+In game:
+- [ ] The creative tab lists the Mobile Jet Engine T4 after the Mobile Jet Engine. Its nacelle is light grey and its nozzle teal; its band shows the channel's colour as the T3's does, and a dye changes it.
+- [ ] Craft it from a Mobile Jet Engine ringed by eight Magnatite ingots.
+- [ ] Hover the Mobile Jet Engine: its card says T3. Hover the T4: T4, 750 kN, 30 a second.
+- [ ] Aboard a construct it pushes as the T3 does but harder (HELM tab parts table), and burns faster (the HUD's BURN line); its fan spins, it sounds and it smokes as the T3.
+- [ ] Placed looking down, it blows downward and lifts.
+
+## 2026-12-05: MB-30d, the Built Jet T4 (D216 to D221)
+
+Headless: 155 required GameTests pass twice (`BuiltJetT4GameTests`, four tests).
+- Three T4 tiles are one jet, each pushing 375 kN and burning 15 a second, the T3's push per fuel.
+- Seven in a row form one jet; eight split into a jet of 7 and a lone tile. Four side by side form one jet 4 across.
+- A T3 tile behind a T4 tile stays a separate lone tile, and neither pushes.
+- A 2-long T4 pushes nothing until the Combustion Chamber is fitted, then pushes the T4's thrust.
+- A T3 Vectoring Nozzle on a T3 jet's exhaust vectors it; on a T4 jet's it does not.
+- It is a quarter harder than the T3, its card says T4 and grows to 4 × 4 × 7, and four tiles come from iron and Magnatite round a Mobile Jet Engine T4.
+
+In game:
+- [ ] The creative tab lists the Built Jet T4 after the Built Jet; its tiles are light grey with the T3's lip, turbine and nozzle faces.
+- [ ] Craft four from a Mobile Jet Engine T4 with iron ingots in the corners and Magnatite ingots on the sides.
+- [ ] Hover it: the card says T4, 375 kN and 15 a second a tile; Shift lists the sizes up to 4 × 4 × 7.
+- [ ] Build a 3-long T4 jet beside a 3-long Built Jet: each forms on its own, the T4's tiles light grey, and a T4 tile placed against the T3 jet's intake stays apart.
+- [ ] A 2-long T4 jet with a Combustion Chamber used on it pushes; broken, the chamber comes back once.
+- [ ] A Vectoring Nozzle on a T4 jet's exhaust does not swing its push with A and D (the T4 nozzle comes with MB-30e); on a Built Jet it does.
+- [ ] Aboard a construct, a T4 jet pushes harder than a T3 jet of the same size (HELM tab parts table) and burns faster.
+
+## 2026-12-06: MB-30e, the Vectoring Nozzle T4 (D222 to D226)
+
+Headless: 157 required GameTests pass twice (`VectoringNozzleT4GameTests`, two tests). T4 nozzles on both exhaust tiles of a 2-wide T4 jet make every tile's push vector. With a T3 nozzle on one of the two it does not vector, and a T4 nozzle on a T3 jet does not vector it. It is a quarter harder than the T3, its card says T4 and 20 degrees, and its recipe is a Built Jet T4 tile, Magnatite and a piston. Pitch vectoring waits (D222).
+
+In game:
+- [ ] The creative tab lists the Vectoring Nozzle T4 after the Vectoring Nozzle; light grey sides, the nozzle face behind.
+- [ ] Craft it: Magnatite, piston, Magnatite on top; Magnatite, a Built Jet T4 tile, Magnatite below. It makes one.
+- [ ] Hover it: the card says T4 and 20 degrees.
+- [ ] Fit one on each exhaust tile of a Built Jet T4 aboard a construct: A and D swing the push and turn the construct, as the T3 nozzle does on a Built Jet. Swap one for a T3 nozzle: the swing stops.
+- [ ] Space and V do what they did before (climb, descend, or the elevator with wings); the nozzles do not tilt up or down.
+
+## 2026-12-06: MB-30f, the Lift Fan T4 (D227 to D230)
+
+Headless: 160 required GameTests pass twice (`LiftFanT4GameTests`, three tests).
+- A 2×2 T4 panel blowing down lifts with four fan tiles at 450 kN, each burning 15 a second (the T3's push per fuel). At 2 thick, the four columns push and burn half as much again.
+- A 6×6 T4 panel forms whole. A seventh row splits off, and a third layer does not join the panel.
+- A T3 tile beside a T4 tile stays apart.
+- It is a quarter harder than the T3, its card says T4 and grows to 6 × 6 × 2, and four tiles come from Magnatite and iron round a Heavy Air Propeller T2.
+
+In game:
+- [ ] The creative tab lists the Lift Fan T4 after the Lift Fan; light grey housing, the turbine face on fan tiles.
+- [ ] Craft four from a Heavy Air Propeller T2 with Magnatite ingots in the corners and iron ingots on the sides.
+- [ ] Hover it: the card says T4, 450 kN a fan tile and 675 at 2 thick; Shift lists sizes up to 6 × 6 × 2.
+- [ ] Lay a 6×6 panel facing down: one big fan's circle of fan tiles, the corners plates. Lay a Lift Fan tile against it: it stays apart.
+- [ ] Aboard a construct, a T4 panel lifts more than a Lift Fan panel of the same size (HELM tab parts table) and burns faster.
+
+## 2026-12-06: MB-30g, the Coaxial Lift Rotor (D231 to D237)
+
+Headless: 163 required GameTests pass twice (`CoaxialLiftRotorGameTests`, three tests; `LiftRotorGameTests` and the gyro test that sets a Lift Rotor down pass unchanged).
+- Set down whole, its three fillers are its own and find their controller.
+- On a 4-tile engine it lifts up from the base's middle at two thirds of 3,000 kN, burning four tiles' rate; on a 6-tile engine (3 by 2) at full, burning six. Its lift per fuel is the Lift Rotor's, its discs check clear, and it thins with the air.
+- A plank in the mast, the lower disc (two above), the upper disc (three above) or the upper head's middle stops it and the pre-flight check counts one; a plank beyond the upper disc's round edge or four above does not.
+- A Lift Rotor is whole with its own fillers, and a plank three above its base leaves it turning.
+- A filler mined breaks the whole Coaxial.
+- It is as hard as the Lift Rotor; its card says T3, 3,000 kN, a disc 5 across and a 6-tile engine (the Lift Rotor's card still says 2,000 kN and 4 tiles); one comes from two Lift Rotors, a gold block, iron and copper.
+
+In game:
+- [ ] The creative tab lists the Coaxial Lift Rotor after the Lift Rotor; the base shows the jet's nacelle on its sides, the turbine face on its lifting side.
+- [ ] Craft one from two Lift Rotors above and below a gold block, iron ingots either side, copper ingots in the corners.
+- [ ] Place it on a deck: the whole 2×2 base goes down; middle-click a filler picks the Coaxial; mining a filler drops one Coaxial.
+- [ ] Hover it: the card says T3, 3,000 kN, a disc 5 across, a 6-tile engine.
+- [ ] Aboard a construct with a 3-by-2 engine touching the base, it lifts more than a Lift Rotor (HELM tab parts table) and its engine burns six tiles' rate; a block three above the base stops it and the pre-flight check names it.
+- [ ] It sounds, smokes and raises downwash as the Lift Rotor does; a dye or the wrench sets its channel.
+
+## 2026-12-06: MB-30h, the Ducted Marine Propeller (D238, D239, D400 to D404)
+
+Headless: 166 required GameTests pass twice (`DuctedMarinePropellerGameTests`, three tests; `MarinePropellerGameTests` passes unchanged).
+- On a 2-tile engine behind it: one part, the water's kind, pulling north from its hub at two thirds of 525 kN, burning two tiles' rate; on 3 tiles at full, the Large's push per fuel.
+- Planks flush round its ring in its plane and right in front of its hub leave it turning and the disc check passing.
+- Water two above the hub gives a full bite, water two below none.
+- A one-tile engine beside a ring block turns it at a third; so does one touching a ring block from the front (D400; B204 fixed this in the review).
+- Facing up, the ring lies level with the hub and every ring block finds the hub; it is not set down where a ring cell is taken.
+- The wrench's LOOK on a ring block shows Cast Bronze and makes the hub Scimitar.
+- A ring block mined breaks the whole and drops one.
+- Every block is a quarter harder than the Large; its card says T3, 525 kN, 3 across and a 3-tile engine (the Large's still T2); one comes from a Large ringed by eight Tetrium ingots.
+
+In game:
+- [ ] The creative tab lists it after the Large Marine Propeller; the hub is the Large's hub, the ring blocks the jet's duct texture.
+- [ ] Craft one from a Large Marine Propeller ringed by eight Tetrium ingots.
+- [ ] Place it on an engine's back face with room round it: the whole 3×3 goes down; with a block in the way it does not place. Middle-click a ring block picks it.
+- [ ] Hover it: the card says T3, 525 kN, 3 across, a 3-tile engine.
+- [ ] Set flush into a boat's stern under water with a 3-tile engine: it drives the boat (HELM tab parts table); raised out of the water it stops pushing.
+- [ ] The wrench on a ring block shows the hub's channel and look; LOOK switches Cast Bronze and Scimitar; a dye on a ring block sets the channel.
+- [ ] Mining a ring block breaks the whole and drops one Ducted Marine Propeller.
+
+## 2026-12-06: MB-30i, the Azimuth Pod (D405 to D412)
+
+Headless: 169 required GameTests pass twice (`AzimuthPodGameTests`, three tests; the Vectoring Nozzle and Marine Propeller tests pass unchanged).
+- On a 2-tile engine behind the pod: one part, the water's kind, swinging, pushing north from the pod at half of 787.5 kN, burning two tiles; on a 2×2 engine at full, each tile burning more than the plain rate, the Large's push per fuel.
+- A plank right in front of the pod leaves it turning and the disc check passing.
+- Water above the mount gives a full bite, water below the pod none.
+- A one-tile engine beside the mount turns it at a quarter; one in front of the pod does not.
+- The force maths, A held, the pod 3 behind the centre of mass: its push swings 45 degrees and turns the construct left harder, ahead and astern.
+- Its item aimed at a plank's underside puts the mount there and the pod below, facing the placer; with the cell below taken it is not placed and the item is kept.
+- The wrench's LOOK on the mount shows Cast Bronze and makes the pod Scimitar; a dye on the mount sets the pod's channel.
+- The mount mined breaks the whole and drops one.
+- Both blocks a quarter harder than the Ducted; its card says T4, 787.5 kN, 1 across, a 4-tile engine and 45 degrees (the Ducted's still T3, no swing); one comes from a Large, a piston and seven Magnatite ingots.
+
+In game:
+- [ ] The creative tab lists it after the Ducted Marine Propeller; the pod is the Large's hub, the mount a block with the jet nacelle's sides.
+- [ ] Craft one from a Large Marine Propeller, a piston and seven Magnatite ingots.
+- [ ] Aim at a hull's underside: the mount goes there and the pod below, its blades toward you; with a block below it does not place. Middle-click the mount picks it. (Placing goes through Valkyrien Skies' own placing on a ship: check it on a moving construct too.)
+- [ ] Hover it: the card says T4, 787.5 kN, a 4-tile engine, 45 degrees.
+- [ ] Under a boat's stern in water with a 4-tile engine on the mount: it drives the boat; holding A or D turns the boat harder than without it, ahead and astern; raised out of the water it stops pushing.
+- [ ] The wrench on the mount shows the pod's channel and look; LOOK switches Cast Bronze and Scimitar; a dye on the mount sets the channel.
+- [ ] Mining the mount, or the pod, breaks the whole and drops one Azimuth Pod.
+
+## 2026-12-06: MB-30j, the Ducted Fan (D413 to D420)
+
+Headless: 172 required GameTests pass three times in a row (`DuctedFanGameTests`, three tests; the Lift Rotor and Coaxial tests pass unchanged). The drop checks of the Ducted Marine Propeller, the Azimuth Pod and the Ducted Fan clear items an earlier run left (B202).
+- On a 3-tile engine below the hub: one rotor part lifting from the hub at half of 3,000 kN, burning three tiles; on 6 tiles at full, the Lift Rotor's lift per fuel.
+- Planks flush above the hub and a corner, beside an edge and below a filler leave it turning and the disc check passing.
+- A one-tile engine beside an edge filler turns it at a sixth; one on its lifting side does not.
+- Facing north, every filler stands in the hub's plane and finds the hub, and its part pushes north; it is not set down where a cell is taken.
+- The wrench on a filler shows the hub; a dye on a filler sets the hub's channel.
+- A filler mined breaks the whole and drops one.
+- Every block a quarter harder than the Lift Rotor; its card says T4, 3,000 kN, 5 across and a 6-tile engine (the Lift Rotor's still T3); one comes from a Lift Rotor ringed by eight Magnatite ingots.
+
+In game:
+- [ ] The creative tab lists it after the Coaxial Lift Rotor; the hub shows the jet turbine, the fillers the jet's duct texture.
+- [ ] Craft one from a Lift Rotor ringed by eight Magnatite ingots.
+- [ ] Place it on a deck with room round it: the whole 5×5 goes down; with a block in the way it does not place. Middle-click a filler picks it.
+- [ ] Hover it: the card says T4, 3,000 kN, a 6-tile engine.
+- [ ] Set flush in a deck with a 6-tile engine below: it lifts the construct (HELM tab parts table, the flight computer sharing it); placed on a side face it pushes that way.
+- [ ] The wrench on a filler shows the hub's channel; a dye on a filler sets it.
+- [ ] Mining a filler breaks the whole and drops one Ducted Fan.
+
+## 2026-12-20: Stream P's review (B203 to B206)
+
+Headless: 174 required GameTests pass twice, built against BSP-Core 1.33.0 and BSP Region Guard 0.11.2 by command-line override (`-Pbsp_core_version=1.33.0 -Pbsp_region_guard_version=0.11.2`): the 0.9.0 Region Guard jar named in `gradle.properties` is no longer in its `build/libs`.
+- B203: the Small Jet T4's card lists its own Small row at 750 kN, and no T3 sizes; the T3 jet's card still lists its three sizes.
+- B204: an engine touching a Ducted Marine Propeller's ring block from the front turns it (D400).
+- B205: an Azimuth Pod aimed where the pod's cell holds deep snow is not placed, and nothing lands a cell further off.
+- B206: every filler of a Ducted Marine Propeller and a Ducted Fan, mirrored both ways in several facings, still finds its hub.
+
+In game:
+- [ ] Shift over the Small Jet T4's card: one Small row at 750 kN.
+- [ ] Save a Ducted Fan and a Ducted Marine Propeller with a structure block and load them mirrored: a dye and the wrench on every filler reach the hub; mining a filler breaks the whole.
