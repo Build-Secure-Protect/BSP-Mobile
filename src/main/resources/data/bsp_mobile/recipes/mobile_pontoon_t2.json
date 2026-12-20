@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CIC",
+    "IPI",
+    "CIC"
+  ],
+  "key": {
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "P": {
+      "item": "bsp_mobile:mobile_pontoon_t1"
+    }
+  },
+  "result": {
+    "item": "bsp_mobile:mobile_pontoon_t2",
+    "count": 1
+  }
+}

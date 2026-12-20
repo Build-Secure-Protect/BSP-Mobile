@@ -2,6 +2,7 @@
   "replace": false,
   "values": [
     "bsp_mobile:mobile_balloon_t1",
-    "bsp_mobile:mobile_balloon"
+    "bsp_mobile:mobile_balloon",
+    "bsp_mobile:mobile_balloon_t2"
   ]
 }

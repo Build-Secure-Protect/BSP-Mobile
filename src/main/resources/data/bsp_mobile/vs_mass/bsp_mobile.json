@@ -158,5 +158,29 @@
   {
     "block": "bsp_mobile:mobile_small_jet_t3",
     "mass": 1200
+  },
+  {
+    "block": "bsp_mobile:mobile_balloon_t2",
+    "mass": 50
+  },
+  {
+    "block": "bsp_mobile:mobile_pontoon_t2",
+    "mass": 300
+  },
+  {
+    "block": "bsp_mobile:mobile_pontoon_t3",
+    "mass": 300
+  },
+  {
+    "block": "bsp_mobile:mobile_wing_t2",
+    "mass": 150
+  },
+  {
+    "block": "bsp_mobile:mobile_wing_t3",
+    "mass": 150
+  },
+  {
+    "block": "bsp_mobile:mobile_wing_t4",
+    "mass": 150
   }
 ]

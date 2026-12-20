@@ -83,7 +83,9 @@ public final class Health {
                 out = new ArrayList<>(parts);
             }
             BlockPos at = BlockPos.of(p.block());
-            out.set(i, p.withOutput(output(fraction(level, core, at), seconds, p.block())));
+            double share = fraction(level, core, at);
+            // a rigid cell lifts fully until holed, then nothing (MB-40g, D364)
+            out.set(i, p.withOutput(level.getBlockState(at).getBlock() instanceof RigidCellBlock ? RigidCellBlock.output(share) : output(share, seconds, p.block())));
         }
         return out == null ? parts : out;
     }
@@ -137,6 +139,7 @@ public final class Health {
         core.setChanged();
         CHANGED.add(shipId);
         BalloonBlock.health(level, p, fraction(level, core, p)); // holed: the envelope goes slack (MB-17c)
+        RigidCellBlock.health(level, shipId, p, fraction(level, core, p)); // holed: a rigid cell pops, its frame stays (MB-40g)
         return false;
     }
 
@@ -153,6 +156,7 @@ public final class Health {
         CHANGED.add(core.shipId());
         double left = fraction(level, core, p);
         BalloonBlock.health(level, p, left);
+        RigidCellBlock.health(level, core.shipId(), p, left); // mended above half: it fills again (MB-40g)
         return left;
     }
 

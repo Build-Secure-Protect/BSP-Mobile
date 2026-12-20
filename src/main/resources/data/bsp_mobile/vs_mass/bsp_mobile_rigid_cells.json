@@ -1,0 +1,10 @@
+[
+  {
+    "block": "bsp_mobile:mobile_rigid_cell_t2",
+    "mass": 150
+  },
+  {
+    "block": "bsp_mobile:mobile_rigid_cell_t3",
+    "mass": 150
+  }
+]

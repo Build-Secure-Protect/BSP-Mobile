@@ -18,7 +18,7 @@ import java.util.List;
 public final class Drive {
     private Drive() {}
 
-    public enum Kind { ENGINE, JET, BALLOON, FLOATER, WHEEL, TRACK, PROPELLER, PADDLEWHEEL, MARINE, ROTOR, GYRO }
+    public enum Kind { ENGINE, JET, BALLOON, FLOATER, WHEEL, TRACK, PROPELLER, PADDLEWHEEL, MARINE, ROTOR, GYRO, RUDDER, ELEVATOR, AILERON, FLAP, SHIPS_RUDDER }
 
     /** What a part does for the helm, from which way it pushes against the helm's facing. */
     public enum Role { FORWARD, BACK, LIFT, DOWN, SIDE }
@@ -116,6 +116,31 @@ public final class Drive {
     /** No floater in water. */
     public static final float[] NO_WATER = new float[0];
 
+    /**
+     * The control surfaces' swing this tick (MB-40a, D243), each -1 to 1: {@code yaw} the rudders' (positive with A),
+     * {@code pitch} the elevators' (positive with space, MB-40b), {@code roll} the ailerons' (positive with A, banking
+     * left, MB-40c); {@code degrees} a full swing's angle (D243) and {@code bank} the most the gyroscope lets the
+     * ailerons bank the construct (D259), both from the config; {@code flaps} how far each dye channel's flaps are
+     * lowered, 0 to 1 (MB-40d), and {@code flapDrag} a flap's drag as a share of its lift (D268). The server swings
+     * them toward the keys and channels ({@link Surfaces#swing}, {@link Surfaces#lower}); the maths reads them as they are.
+     */
+    public record Deflection(double yaw, double pitch, double roll, double degrees, double bank, float[] flaps, double flapDrag) {
+        /** With the default bank limit, 30 degrees, and every flap up. */
+        public Deflection(double yaw, double pitch, double roll, double degrees) {
+            this(yaw, pitch, roll, degrees, 30);
+        }
+
+        /** With every flap up. */
+        public Deflection(double yaw, double pitch, double roll, double degrees, double bank) {
+            this(yaw, pitch, roll, degrees, bank, NO_CHANNELS, 0.5);
+        }
+
+        /** How far a flap on {@code channel} is lowered: nothing on the helm's (D265). */
+        public double flap(int channel) {
+            return channel >= 0 && channel < flaps.length ? Math.max(0, Math.min(1, flaps[channel])) : 0;
+        }
+    }
+
     /** How much of a floater (a block with its middle at {@code y}) lies under a surface at {@code surface}: 0 to 1. */
     public static double submerged(double y, double surface) {
         return Double.isNaN(surface) ? 0 : Math.max(0, Math.min(1, surface - (y - 0.5)));
@@ -133,7 +158,22 @@ public final class Drive {
     public record Command(List<Part> parts, int blocks, double forward, double left, double up, boolean sprint,
                           double facingX, double facingZ, double gravity, double airDensity, double y, double ceilingY,
                           double maxSpeed, double buoyancy, Tuning tuning, float[] channels, int holdMask, double holdY,
-                          float[] waterY, boolean wings, double turbulence, double gust, double roughSpeed, float[] groundY) {
+                          float[] waterY, boolean wings, double turbulence, double gust, double roughSpeed, float[] groundY, Deflection surfaces) {
+        /** {@code surfaces}: the control surfaces' swing (MB-40a); the other constructors leave them at the centre. */
+        public Command(List<Part> parts, int blocks, double forward, double left, double up, boolean sprint,
+                       double facingX, double facingZ, double gravity, double airDensity, double y, double ceilingY,
+                       double maxSpeed, double buoyancy, Tuning tuning, float[] channels, int holdMask, double holdY,
+                       float[] waterY, boolean wings, double turbulence, double gust, double roughSpeed, float[] groundY) {
+            this(parts, blocks, forward, left, up, sprint, facingX, facingZ, gravity, airDensity, y, ceilingY, maxSpeed, buoyancy, tuning, channels, holdMask, holdY,
+                    waterY, wings, turbulence, gust, roughSpeed, groundY, Surfaces.CENTRE);
+        }
+
+        /** The same command with the control surfaces swung so (MB-40a). */
+        public Command withSurfaces(Deflection d) {
+            return new Command(parts, blocks, forward, left, up, sprint, facingX, facingZ, gravity, airDensity, y, ceilingY, maxSpeed, buoyancy, tuning, channels,
+                    holdMask, holdY, waterY, wings, turbulence, gust, roughSpeed, groundY, d == null ? Surfaces.CENTRE : d);
+        }
+
         /** {@code groundY}: per part, the ground's height under a wheel or track (NaN, or none, when there is none within reach: MB-15j). */
         public Command(List<Part> parts, int blocks, double forward, double left, double up, boolean sprint,
                        double facingX, double facingZ, double gravity, double airDensity, double y, double ceilingY,
@@ -484,6 +524,54 @@ public final class Drive {
             ty += rz * f * dx - rx * f * dz;
             tz += rx * f * dy - ry * f * dx;
         }
+        // the rudders (MB-40a, D240 to D242): each pushes sideways by the air it meets, turning the construct as A or D
+        // ask, on top of the helm's own turn (D241); the elevators (MB-40b, D249 to D251) up or down, pitching the nose
+        // as space and V ask, on top of the helm's own pitch; the ailerons (MB-40c, D257, D258) up or down, banking the
+        // construct as A or D ask, the two sides opposite; nothing at standstill or under water. A surface's throttle
+        // shows its swing. The flaps (MB-40d, D264) add lift and drag by how far their channel lowers them; a flap's
+        // throttle shows that.
+        double yawSwing = c.surfaces().yaw(), pitchSwing = c.surfaces().pitch(), rollSwing = c.surfaces().roll(), surfaceDegrees = c.surfaces().degrees();
+        boolean ailerons = false;
+        for (int i = 0; i < n; i++) {
+            Part p = parts.get(i);
+            if (p.kind() == Kind.SHIPS_RUDDER) {
+                // a ship's rudder tile (MB-40e, D271): the rudder's push in water, by how deep the tile lies
+                t[i] = yawSwing;
+                double[] r = Surfaces.shipsRudder(p, b, c.facingX(), c.facingZ(), yawSwing, surfaceDegrees, Surfaces.depth(p, b, ux, uy, uz, c.waterY(), i));
+                fx += r[0];
+                fy += r[1];
+                fz += r[2];
+                tx += r[3];
+                ty += r[4];
+                tz += r[5];
+                continue;
+            }
+            if (p.kind() != Kind.RUDDER && p.kind() != Kind.ELEVATOR && p.kind() != Kind.AILERON && p.kind() != Kind.FLAP) {
+                continue;
+            }
+            t[i] = switch (p.kind()) {
+                case RUDDER -> yawSwing;
+                case ELEVATOR -> pitchSwing;
+                case FLAP -> c.surfaces().flap(p.channel());
+                default -> rollSwing;
+            };
+            if (Surfaces.underWater(p, b, ux, uy, uz, c.waterY(), i)) {
+                continue; // nor does an aileron under water let the gyroscope give way (B241)
+            }
+            ailerons |= p.kind() == Kind.AILERON && p.force() > 0 && p.output() > 0;
+            double[] r = switch (p.kind()) {
+                case RUDDER -> Surfaces.rudder(p, b, c.facingX(), c.facingZ(), rho, yawSwing, surfaceDegrees);
+                case ELEVATOR -> Surfaces.elevator(p, b, c.facingX(), c.facingZ(), rho, pitchSwing, surfaceDegrees);
+                case FLAP -> Surfaces.flap(p, b, c.facingX(), c.facingZ(), rho, t[i], c.surfaces().flapDrag());
+                default -> Surfaces.aileron(p, b, c.facingX(), c.facingZ(), rho, rollSwing, surfaceDegrees);
+            };
+            fx += r[0];
+            fy += r[1];
+            fz += r[2];
+            tx += r[3];
+            ty += r[4];
+            tz += r[5];
+        }
         // the turn (A and D): a torque that seeks the turn rate and stops with the key
         double wanted = c.left() * Math.toRadians(k.turnRate());
         ty += b.iyy() * (wanted - b.wy()) * 2.0;
@@ -512,6 +600,25 @@ public final class Drive {
             double pitch = inertia * (wantedPitch - rate) * 2.0;
             gx += pitch * ax;
             gz += pitch * az;
+        }
+        // the ailerons (MB-40c, D259): while A or D is held on a construct with working ailerons, the gyroscope and the
+        // gyros give way about the roll axis and let the ailerons bank it up to the limit the way asked; past it they
+        // hold it back to the limit; released, they level it as before
+        if (ailerons && c.left() != 0) {
+            double ax = -c.facingX(), az = -c.facingZ(); // the roll axis reversed: the left side dipping positive
+            double along = gx * ax + gz * az;
+            gx -= along * ax;
+            gz -= along * az;
+            double bank = Math.asin(Math.max(-1, Math.min(1, ux * -c.facingZ() + uz * c.facingX()))); // banked left positive: the world's up leans to the right
+            double way = Math.signum(c.left());
+            double over = bank * way - Math.toRadians(c.surfaces().bank());
+            if (over > 0) {
+                double inertia = b.ixx() * ax * ax + b.izz() * az * az;
+                double rate = b.wx() * ax + b.wz() * az;
+                double hold = -way * (inertia * k.levelling() + steady) * Math.sin(over) - (inertia * k.spinDamping() + steady * GYRO_DAMPING) * rate;
+                gx += hold * ax;
+                gz += hold * az;
+            }
         }
         tx += gx;
         tz += gz;

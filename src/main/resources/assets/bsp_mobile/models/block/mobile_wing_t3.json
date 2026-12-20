@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "bsp_mobile:block/mobile_wing_t3",
+    "top": "bsp_mobile:block/mobile_wing_t3",
+    "side": "bsp_mobile:block/mobile_wing_t3"
+  }
+}

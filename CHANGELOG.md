@@ -7,6 +7,67 @@ All notable changes to this project are documented in this file. The format is b
 ### Changed
 - Built and tested against BSP-Core 1.28.0 and BSP Region Guard 0.9.0, the versions the pack carries. The supported ranges are unchanged (BSP-Core 1.4.5 or newer, Region Guard 0.5.0 or newer).
 
+### Added
+- The Rudder (T1), the first control surface, on a stand-in look until the design's arrives:
+  - Rudders join along their hinge line, up to three long, and up to two deep. Placed, a rudder stands upright with its trailing edge the way the player looks; placed sneaking it lies flat, and still turns the construct left and right.
+  - It swings up to 25 degrees with the helm's A and D, side to side in a quarter of a second, and back to the centre when the key is let go.
+  - It pushes the construct's tail (or nose) sideways by the air it meets: 16 kN a tile at full swing at 20 blocks a second at sea level, rising with the square of the speed and thinning with the air. It always turns the construct the way A or D asks, harder the farther it sits fore or aft of the centre of mass, and the other way when flying backward. Its push fades as the construct turns faster and stops once the construct turns as fast as the rudder's angle and the speed allow; it never holds a turn back. It does nothing standing still or under water.
+  - The helm's own turn is unchanged: rudders add to it, so a construct with rudders turns faster the faster it flies.
+  - The HELM tab's parts table has a row for each rudder, showing its swing; the rudder has a part card (its side force at 20 blocks a second and its swing) and a recipe (a Mobile Wing between two iron ingots, over a piston).
+  - Its swing travels in its block entity's data, at most four times a second, ready for the design's moving surface; the stand-in itself does not move.
+  - Config: `parts.rudderForce` (40 newtons a tile for each (block a second) squared), `parts.surfaceDeflection` (25 degrees), `parts.surfaceSwingSeconds` (0.25).
+- The Elevator (T1), the second control surface, on a stand-in look (the rudder's, with a lighter hinge bar):
+  - It works as the rudder does, about the other axis: it pushes the tail (or nose) up or down by the air it meets, 16 kN a tile at full swing at 20 blocks a second, always pitching the nose the way the keys ask, the other way flying backward, fading as the nose pitches faster and never holding it back, and doing nothing standing still or under water.
+  - It follows space (nose up) and V (nose down) on a winged construct whose helm has no balloon, lift jet or rotor, as the helm's own pitch does; there space and V still climb and descend on the lifters and the elevators stay at the centre. The helm's own pitch is unchanged: elevators add to it. Released, it swings back to the centre and the gyroscope levels the nose.
+  - Elevators lie flat when placed (sneak to stand one upright), join along the hinge up to three long and two deep, and share the rudder's swing (25 degrees, a quarter of a second).
+  - A row in the parts table, a part card (its pitching force at 20 blocks a second) and a recipe (a Mobile Wing between two iron ingots, under a piston).
+  - Config: `parts.elevatorForce` (40).
+- The Aileron (T1), the third control surface, on a stand-in look (the surfaces' plate, with a banded hinge bar):
+  - It banks the construct with A (the left side dips) and D, pushing up or down by the air it meets: 16 kN a tile at full swing at 20 blocks a second. The farther out to the side it sits, the harder it rolls; one on the centre line does nothing. Ailerons on the two sides push opposite ways by themselves, so a pair rolls with no net lift. Like the other surfaces, it fades as the construct rolls faster, never holds a roll back, and does nothing standing still or under water.
+  - While A or D is held on a construct with working ailerons, the core's gyroscope and the gyros let it bank up to 30 degrees and hold it there; let go and they level it as before. A banked wing's lift helps the turn.
+  - Ailerons lie flat when placed (sneak to stand one upright), join along the hinge up to three long and two deep, and share the surfaces' swing.
+  - A row in the parts table, a part card (its rolling force at 20 blocks a second) and a recipe (a Mobile Wing between two pistons, with an iron ingot above and below, makes two).
+  - Config: `parts.aileronForce` (40) and `parts.aileronBank` (30 degrees).
+- The Flap (T1), the fourth control surface, on a stand-in look (the surfaces' plate, its hinge bar in the dye colour of its channel):
+  - Use a dye on a flap to put the whole flap on that channel; the throttle (or receiver) on that channel lowers it, 0 up and 1 fully down (40 degrees), at the surfaces' swing speed. On no channel it stays up. The Engineer's Wrench sets its channel too.
+  - Lowered, it adds lift and drag as the construct flies, for taking off and landing slowly: fully lowered, 16 kN of lift and 8 kN of drag a tile at 20 blocks a second, rising with the square of the speed and thinning with the air. Flaps behind the centre of mass also tip the nose down a little. It does nothing standing still, flying backward or under water.
+  - Flaps lie flat when placed (sneak to stand one upright) and join along the hinge up to three long and two deep, the whole flap on one channel.
+  - A row in the parts table (its lowering, its channel), a part card (lift and drag at 20 blocks a second) and a recipe (a Mobile Wing between two iron ingots, a piston above and redstone below).
+  - On a construct with no helm, flaps still answer their channels, taking the construct's north as its forward.
+  - Config: `parts.flapLift` (40), `parts.flapDrag` (20) and `parts.flapDeflection` (40 degrees).
+- The Ship's Rudder, a rudder for water, on a stand-in look (a board on a post, a tiller on the top tile):
+  - Up to three stack into one rudder, its trailing edge the way the player looks; a single tile works.
+  - It swings with A and D like the other surfaces and turns the construct by the water it meets: wholly under, 25 kN a tile at 5 blocks a second, rising with the square of the speed and less for a tile only partly under. It turns the way A or D asks, harder the farther it sits fore or aft, and the other way going astern; it fades as the construct turns faster and never holds a turn back; it does nothing out of the water or standing still. The helm's own turn is unchanged.
+  - A row in the parts table (its swing), a part card (its side force in water) and a recipe (three spruce planks beside an iron, a copper and an iron ingot).
+  - Config: `parts.shipsRudderForce` (1000 newtons a tile for each (block a second) squared).
+- The Mobile Balloon T2, on a stand-in look (the T1's quilted envelope in doped silver, with two bands in its channel's colour):
+  - It lifts 300 kN a tile at sea level, half as much again as the T1, thinning with the air, and has a quarter more health (35 points against 28). It weighs the same as the T1.
+  - Balloons T2 join into one envelope up to four tiles each way, sharing one dye channel, and go slack while holed, as the T1 does. A T2 never joins a T1.
+  - It counts as a balloon in the HELM tab and its parts table; its part card says T2. Recipe: a Mobile Balloon in the middle, four iron ingots on the sides and four copper ingots on the corners.
+  - Config: `parts.balloonT2Lift` (300 kN).
+- The Mobile Rigid Cell (T2) and Rigid Cell T3, gas cells in an iron frame, on a stand-in look (a riveted lattice round the Balloon T2's silver cell, its bands in the channel's colour; the T3's lattice darker):
+  - They lift 300 kN (T2) and 450 kN (T3) a tile at sea level, thinning with the air, and keep that full lift until holed (below half their health), where a balloon's lift falls with its health. Holed, a cell pops with the balloon's pop and shreds, lifts nothing and shows only its frame; it never sags. Mended above half (Repair Wrench, Damage Control), it fills and lifts fully again. At no health the frame breaks as any block does.
+  - An iron frame's health: 50 points at T2, 62.5 at T3. 150 kg a tile; mined with a pickaxe.
+  - Cells join into one envelope up to four (T2) or five (T3) tiles each way, sharing one dye channel; the two tiers and the balloons never join one another.
+  - Their own "Rigid cell" row in the HELM tab's parts table, counted with the balloons in its parts line; a part card per tier. Recipes: a Balloon T2 with iron bars on the sides and iron ingots on the corners makes a Rigid Cell; a Rigid Cell ringed by eight Tetrium ingots makes a T3.
+  - Config: `parts.rigidCellT2Lift` (300 kN), `parts.rigidCellT3Lift` (450 kN).
+- The Mobile Pontoon T2 and T3, on stand-in looks (the T1's banded plate in light steel with red-oxide bands, and in dark steel with black bands):
+  - Wholly under water a tile floats 90 kN (T2) or 120 kN (T3), against the T1's 60, by how deep it lies as before. A quarter more health a tier (62.5 and 75 points); they weigh as the T1.
+  - Hulls join up to four (T2) or five (T3) tiles each way; the tiers never join one another. Both styles at every tier: a cask when placed, the Engineer's Wrench switches the whole hull, and a hull takes the look most of its tiles had.
+  - They count as pontoons in the HELM tab and its parts table; a part card per tier. Recipes: a Mobile Pontoon ringed by four iron ingots (sides) and four copper ingots (corners) makes a T2; a T2 ringed by eight Tetrium ingots makes a T3.
+  - Config: `parts.pontoonT2Lift` (90 kN), `parts.pontoonT3Lift` (120 kN).
+- The Mobile Wing T2, T3 and T4, on stand-in looks (the T1's slab in riveted aluminium, yellow, and white with a teal Tetrium stripe):
+  - Lift power 150, 200 and 250 a tile (the T1's 100), with drag rising with it (30, 40, 50), so a T2 tile acts as one and a half T1 tiles; the same 6 degree camber at every tier. A quarter more health a tier (62.5, 75, 87.5 points); 150 kg a tile.
+  - Wings join up to four, five and six tiles each way, one thick, and stand as fins when placed sneaking, at every tier; the tiers never join one another.
+  - Each wing tile now goes to Valkyrien Skies' aerodynamics with its own tier's figures; the T1's are unchanged.
+  - They count as wings in the HELM tab and its parts table; a part card per tier. Recipes: the tier below ringed by four iron and four copper ingots (T2), eight Tetrium ingots (T3), eight Magnatite ingots (T4).
+  - Config: `parts.wingT2Lift`, `wingT3Lift`, `wingT4Lift` (150, 200, 250) and `parts.wingT2Drag`, `wingT3Drag`, `wingT4Drag` (30, 40, 50).
+- The Rudder, Elevator, Aileron and Flap T2, T3 and T4, on stand-in looks (each job's T1 hinge bar, a flap's in its channel's colour, on a plate in the Wing T2 to T4's skin):
+  - Full-swing force 60, 80 and 100 N a tile per (block a second) squared (the T1's 40): 24, 32 and 40 kN a tile at 20 blocks a second. A flap's lift rises the same way and its drag stays half its lift. The same swing (25 degrees, a quarter second), flap lowering (40 degrees) and bank limit (30 degrees) at every tier. A quarter more health a tier (62.5, 75, 87.5 points); 150 kg a tile.
+  - Hinge lines up to four, five and six tiles, still one or two deep, standing or flat as each job's T1 (the other stance placed sneaking); a flap of any tier takes a dye channel. The tiers never join one another.
+  - Each counts in its job's HELM tab row and parts table as the T1; a part card per tier. Recipes: the same surface of the tier below ringed by four iron and four copper ingots (T2), eight Tetrium ingots (T3), eight Magnatite ingots (T4), making one.
+  - Config: `parts.rudderT2Force` … `rudderT4Force`, `elevatorT2Force` … `elevatorT4Force`, `aileronT2Force` … `aileronT4Force` (60, 80, 100 each) and `parts.flapT2Lift` … `flapT4Lift` (60, 80, 100).
+
 ## [0.1.1] - 2026-11-24
 
 ### Changed

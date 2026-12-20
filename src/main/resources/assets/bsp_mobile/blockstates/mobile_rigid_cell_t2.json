@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "popped=false": {
+      "model": "bsp_mobile:block/mobile_rigid_cell_t2"
+    },
+    "popped=true": {
+      "model": "bsp_mobile:block/mobile_rigid_cell_t2_popped"
+    }
+  }
+}

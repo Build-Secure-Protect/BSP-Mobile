@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "TTT",
+    "TPT",
+    "TTT"
+  ],
+  "key": {
+    "T": {
+      "item": "bsp_core:tetrium_ingot"
+    },
+    "P": {
+      "item": "bsp_mobile:mobile_pontoon_t2"
+    }
+  },
+  "result": {
+    "item": "bsp_mobile:mobile_pontoon_t3",
+    "count": 1
+  }
+}

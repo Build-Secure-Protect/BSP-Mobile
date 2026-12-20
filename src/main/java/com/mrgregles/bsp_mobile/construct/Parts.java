@@ -66,6 +66,7 @@ public record Parts(int engines, int floaters, int balloons, int wings, int jets
             }
         }
         java.util.Map<BlockPos, Boolean> vectored = new java.util.HashMap<>(); // a Built Jet's box (its least cell) to whether its nozzles vector it
+        java.util.Set<BlockPos> surfaced = new java.util.HashSet<>(); // the control surfaces' tiles already in a box's part (MB-40a)
         for (BlockPos p : blocks) {
             BlockState state = level.getBlockState(p);
             var block = state.getBlock();
@@ -122,16 +123,43 @@ public record Parts(int engines, int floaters, int balloons, int wings, int jets
                     case FLOATER -> {
                         f++;
                         push.add(new Drive.Part(Drive.Kind.FLOATER, p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, 0, 1, 0,
-                                1000 * MobileConfig.partsFloaterLift(), -1, false, true, p.asLong()));
+                                1000 * PontoonBlock.lift(state), -1, false, true, p.asLong()));
                     }
                     case BALLOON -> {
                         b++;
                         push.add(new Drive.Part(Drive.Kind.BALLOON, p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, 0, 1, 0,
-                                1000 * MobileConfig.partsBalloonLift(), Channels.of(level, p, state), false, true, p.asLong()));
+                                1000 * BalloonBlock.lift(state), Channels.of(level, p, state), false, true, p.asLong()));
                     }
                     case WING -> {
                         w++;
                         wingsAt.add(p.immutable());
+                    }
+                    case SURFACE -> {
+                        if (block instanceof ShipsRudderBlock) {
+                            // a ship's rudder (MB-40e, D271): a part a tile, each pushing by how deep it lies in the water
+                            push.add(new Drive.Part(Drive.Kind.SHIPS_RUDDER, p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, 0, 0, 0,
+                                    ShipsRudderBlock.forcePerTile(), -1, false, false, p.asLong()));
+                            break;
+                        }
+                        // a control surface (MB-40a): one part for its whole box, at the box's middle, its full-swing force
+                        // a (block a second) squared for all its tiles, its health and swing held by the controller
+                        if (surfaced.contains(p) || !(block instanceof SurfaceBlock surface)) {
+                            break;
+                        }
+                        List<BlockPos> cells = Grown.box(level, p);
+                        surfaced.addAll(cells);
+                        double mx = 0, my = 0, mz = 0;
+                        for (BlockPos q : cells) {
+                            mx += q.getX() + 0.5;
+                            my += q.getY() + 0.5;
+                            mz += q.getZ() + 0.5;
+                        }
+                        BlockPos controller = SurfaceBlock.controller(level, cells);
+                        int k = cells.size();
+                        // a flap answers its box's dye channel (MB-40d, D265); the others the helm
+                        int channel = surface.job() == SurfaceBlock.Job.FLAP ? Channels.of(level, controller, level.getBlockState(controller)) : -1;
+                        push.add(new Drive.Part(surface.job().kind, mx / k, my / k, mz / k, 0, 0, 0, surface.forcePerTile() * k, channel, false, false,
+                                controller.asLong()));
                     }
                 }
             }

@@ -21,6 +21,12 @@ import java.util.Map;
 public final class HelmTable {
     /** The kinds, in the order the table lists them. */
     public static final int ENGINE = 0, JET = 1, WING = 2, BALLOON = 3, PONTOON = 4, PROPELLER = 5, PADDLEWHEEL = 6, MARINE = 7, ROTOR = 8;
+    /** The control surfaces (MB-40a, D248): a row per box, its swing as the output. */
+    public static final int RUDDER = 9, ELEVATOR = 10, AILERON = 11, FLAP = 12, SHIPS_RUDDER = 13;
+    /** The Rigid Cell (MB-40g, D368): a row per envelope, apart from the balloons. */
+    public static final int RIGID_CELL = 14;
+    /** How many kinds there are. */
+    static final int KINDS = 15;
     /** The most rows sent. */
     public static final int MAX = 64;
 
@@ -50,7 +56,7 @@ public final class HelmTable {
         List<Drive.Part> thrusters = parts.thrusters();
         for (int i = 0; i < thrusters.size(); i++) {
             Drive.Part p = thrusters.get(i);
-            int kind = switch (p.kind()) {
+            int base = switch (p.kind()) {
                 case ENGINE -> ENGINE;
                 case JET -> JET;
                 case PROPELLER -> PROPELLER;
@@ -59,20 +65,26 @@ public final class HelmTable {
                 case ROTOR -> ROTOR;
                 case BALLOON -> BALLOON;
                 case FLOATER -> PONTOON;
+                case RUDDER -> RUDDER;
+                case ELEVATOR -> ELEVATOR;
+                case AILERON -> AILERON;
+                case FLAP -> FLAP;
+                case SHIPS_RUDDER -> SHIPS_RUDDER;
                 default -> -1;
             };
-            if (kind < 0 || p.block() == 0) {
+            if (base < 0 || p.block() == 0) {
                 continue;
             }
             BlockPos at = BlockPos.of(p.block());
-            boolean single = (kind == JET && !(level.getBlockState(at).getBlock() instanceof BuiltJetBlock) && !(level.getBlockState(at).getBlock() instanceof LiftFanBlock)) || kind == PROPELLER || kind == MARINE || kind == ROTOR;
+            int kind = base == BALLOON && level.getBlockState(at).getBlock() instanceof RigidCellBlock ? RIGID_CELL : base;
+            boolean single = kind < RUDDER && ((kind == JET && !(level.getBlockState(at).getBlock() instanceof BuiltJetBlock) && !(level.getBlockState(at).getBlock() instanceof LiftFanBlock)) || kind == PROPELLER || kind == MARINE || kind == ROTOR);
             List<BlockPos> cells = single ? List.of(at) : Grown.box(level, at);
             Group g = groups.computeIfAbsent(key(cells), k -> new Group(kind, k));
             if (g.channel == -2) {
                 g.channel = p.channel();
             }
             double t = live && i < throttles.length ? Math.abs(throttles[i]) : 0;
-            boolean passive = (kind == BALLOON && p.channel() < 0) || kind == PONTOON;
+            boolean passive = ((kind == BALLOON || kind == RIGID_CELL) && p.channel() < 0) || kind == PONTOON;
             g.output = Math.max(g.output, passive ? (live ? 1 : 0) : t);
             g.health = Math.min(g.health, least(level, core, cells));
         }
@@ -86,7 +98,7 @@ public final class HelmTable {
         List<Group> sorted = new ArrayList<>(groups.values());
         sorted.sort(Comparator.<Group>comparingInt(g -> g.kind).thenComparingLong(g -> g.key));
         List<Row> rows = new ArrayList<>();
-        int[] numbers = new int[9];
+        int[] numbers = new int[KINDS];
         for (Group g : sorted) {
             if (rows.size() >= MAX) {
                 break;

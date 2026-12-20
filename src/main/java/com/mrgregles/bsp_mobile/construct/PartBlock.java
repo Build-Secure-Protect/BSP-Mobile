@@ -25,15 +25,20 @@ import java.util.List;
  * blocks otherwise; the wing is a bottom half-slab. The jet engines are {@link JetBlock}s, counted by size.
  */
 public class PartBlock extends Block {
-    public enum Kind { ENGINE, FLOATER, BALLOON, WING }
+    public enum Kind { ENGINE, FLOATER, BALLOON, WING, SURFACE }
 
     private static final VoxelShape SLAB = Block.box(0, 0, 0, 16, 8, 16);
     private final Kind kind;
 
     public PartBlock(Kind kind) {
-        super(kind == Kind.BALLOON
+        this(kind, kind == Kind.BALLOON
                 ? Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(0.8F).sound(SoundType.WOOL)
                 : Properties.of().mapColor(MapColor.COLOR_GRAY).strength(3.0F, 6.0F).sound(SoundType.METAL).requiresCorrectToolForDrops());
+    }
+
+    /** A part with its own properties (a higher tier's toughness, MB-40f). */
+    protected PartBlock(Kind kind, Properties properties) {
+        super(properties);
         this.kind = kind;
         if (stateDefinition.any().hasProperty(Channels.PART_CHANNEL)) {
             registerDefaultState(stateDefinition.any().setValue(Channels.PART_CHANNEL, Channels.HELM));

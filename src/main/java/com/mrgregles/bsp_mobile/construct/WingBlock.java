@@ -23,6 +23,11 @@ import java.util.List;
  * lift across instead of up; fins and flat wings never join. DR19's id list gives a wing its own frame: {@code along}
  * is the span (from the left, or the bottom for a fin), {@code across} the chord ({@code first} the nose). A flat wing
  * is a bottom half-slab; a fin a half-thick plate standing on the chord.
+ * <p>
+ * The Wing T2 to T4 (MB-40i, D373 to D378) are the same family as their own blocks ({@link #tier(int)}): Stream L's tier
+ * rule (D278) gives each tier half the T1's lift power again, its drag rising with it, a cap one block longer each way
+ * and a quarter more health; the camber stays (D374). Each wing goes to the engine with its own figures
+ * ({@link #spec}). Tiles join only tiles of their own block, so the tiers never join.
  */
 public class WingBlock extends PartBlock implements Grown.Tile {
     public static final BooleanProperty UPRIGHT = BooleanProperty.create("upright");
@@ -30,8 +35,70 @@ public class WingBlock extends PartBlock implements Grown.Tile {
     public static final int CAP = 3;
     private static final VoxelShape FLAT = Block.box(0, 0, 0, 16, 8, 16), FIN_X = Block.box(0, 0, 0, 8, 16, 16), FIN_Z = Block.box(0, 0, 0, 16, 16, 8);
 
+    private final int tier;
+
     public WingBlock() {
         super(Kind.WING);
+        this.tier = 1;
+        defaults();
+    }
+
+    private WingBlock(int tier, Properties properties) {
+        super(Kind.WING, properties);
+        this.tier = tier;
+        defaults();
+    }
+
+    /** The Wing T2, T3 or T4: a quarter more health a tier than the T1's 50 (D373: hardness 4.25, 5.5, 6.75). */
+    public static WingBlock tier(int tier) {
+        float hardness = 3.0F + 1.25F * (tier - 1), resistance = 6.0F + 1.5F * (tier - 1);
+        return new WingBlock(tier, Properties.of().mapColor(net.minecraft.world.level.material.MapColor.METAL).strength(hardness, resistance)
+                .sound(net.minecraft.world.level.block.SoundType.METAL).requiresCorrectToolForDrops());
+    }
+
+    public int tier() {
+        return tier;
+    }
+
+    /** The longest side, by tier (D121 at T1; D278: one block more a tier). */
+    public int cap() {
+        return CAP + tier - 1;
+    }
+
+    private static int tierOf(BlockState state) {
+        return state.getBlock() instanceof WingBlock w ? w.tier : 1;
+    }
+
+    /** A tile's lift power for the engine's aerodynamics, by its tier (D373). */
+    public static double lift(BlockState state) {
+        return switch (tierOf(state)) {
+            case 4 -> com.mrgregles.bsp_mobile.MobileConfig.partsWingT4Lift();
+            case 3 -> com.mrgregles.bsp_mobile.MobileConfig.partsWingT3Lift();
+            case 2 -> com.mrgregles.bsp_mobile.MobileConfig.partsWingT2Lift();
+            default -> com.mrgregles.bsp_mobile.MobileConfig.partsWingLift();
+        };
+    }
+
+    /** A tile's drag power, by its tier (D373: rising with its lift). */
+    public static double drag(BlockState state) {
+        return switch (tierOf(state)) {
+            case 4 -> com.mrgregles.bsp_mobile.MobileConfig.partsWingT4Drag();
+            case 3 -> com.mrgregles.bsp_mobile.MobileConfig.partsWingT3Drag();
+            case 2 -> com.mrgregles.bsp_mobile.MobileConfig.partsWingT2Drag();
+            default -> com.mrgregles.bsp_mobile.MobileConfig.partsWingDrag();
+        };
+    }
+
+    /**
+     * What the engine is given for this tile: the way it lifts, its tier's lift and drag, and {@code camber} (radians)
+     * for a flat wing, none for a fin (MB-15c, MB-17d; the same camber at every tier, D374).
+     */
+    public static com.mrgregles.bsp_mobile.compat.ValkyrienSkiesBridge.WingSpec spec(BlockState state, double camber) {
+        Direction n = normal(state);
+        return new com.mrgregles.bsp_mobile.compat.ValkyrienSkiesBridge.WingSpec(n, lift(state), drag(state), n == Direction.UP ? camber : 0.0);
+    }
+
+    private void defaults() {
         registerDefaultState(stateDefinition.any().setValue(Grown.FACING, Direction.NORTH).setValue(UPRIGHT, false)
                 .setValue(Grown.ALONG, Grown.Place.SINGLE).setValue(Grown.ACROSS, Grown.Place.SINGLE).setValue(Grown.FORMED, true));
     }
@@ -62,9 +129,9 @@ public class WingBlock extends PartBlock implements Grown.Tile {
     @Override
     public int limit(Direction.Axis axis, Direction facing, BlockState state) {
         if (!state.getValue(UPRIGHT)) {
-            return axis == Direction.Axis.Y ? 1 : CAP; // a flat wing is one tile thick
+            return axis == Direction.Axis.Y ? 1 : cap(); // a flat wing is one tile thick
         }
-        return axis == facing.getClockWise().getAxis() ? 1 : CAP; // a fin is one tile thick across its plane
+        return axis == facing.getClockWise().getAxis() ? 1 : cap(); // a fin is one tile thick across its plane
     }
 
     @Override
