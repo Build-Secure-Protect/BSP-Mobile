@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IMI",
+    "MJM",
+    "IMI"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "M": {
+      "item": "bsp_core:magnatite_ingot"
+    },
+    "J": {
+      "item": "bsp_mobile:mobile_small_jet_t4"
+    }
+  },
+  "result": {
+    "item": "bsp_mobile:mobile_jet_t4",
+    "count": 4
+  }
+}

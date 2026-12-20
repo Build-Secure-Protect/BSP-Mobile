@@ -35,6 +35,10 @@ import java.util.List;
  * more, a nozzle at the exhaust and more combustion. Each tile pushes {@code parts.builtJetThrust} and burns
  * {@code fuel.builtJetRate}; a jet 1 long, or 2 long without its chamber, pushes nothing. Its channel, STEER and REV
  * are the whole jet's. Breaking it gives its tiles back, and its chamber once.
+ * <p>
+ * The T4 (MB-30d, D216 to D221) is its own block, so a T3 tile never joins a T4 tile: each tile pushes and burns its own
+ * figures ({@code parts.builtJetT4Thrust}, {@code fuel.builtJetT4Rate}), its caps are a block longer and wider, it is a
+ * quarter tougher, and the same Combustion Chamber fits it.
  */
 public class BuiltJetBlock extends Block implements EntityBlock, Grown.Tile, Steering.Switched {
     public enum Stage implements StringRepresentable {
@@ -50,9 +54,17 @@ public class BuiltJetBlock extends Block implements EntityBlock, Grown.Tile, Ste
     public static final BooleanProperty CHAMBER = BooleanProperty.create("chamber");
     /** The longest and the widest at T3. */
     public static final int LENGTH = 6, WIDE = 3;
+    private final int tier;
 
     public BuiltJetBlock() {
-        super(Properties.of().mapColor(MapColor.METAL).strength(4.0F, 6.0F).sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops());
+        this(3);
+    }
+
+    /** A Built Jet of a tier: 3, or 4 (MB-30d). */
+    public BuiltJetBlock(int tier) {
+        super(Properties.of().mapColor(MapColor.METAL).strength(4.0F * (1 + 0.25F * (tier - 3)), 6.0F * (1 + 0.25F * (tier - 3))).sound(SoundType.METAL)
+                .noOcclusion().requiresCorrectToolForDrops());
+        this.tier = tier;
         registerDefaultState(stateDefinition.any().setValue(JetBlock.FACING, Direction.NORTH).setValue(JetBlock.ROLL, Direction.NORTH)
                 .setValue(Grown.ALONG, Grown.Place.SINGLE).setValue(Grown.ACROSS, Grown.Place.SINGLE).setValue(Grown.UP, Grown.Place.SINGLE)
                 .setValue(Grown.FORMED, true).setValue(STAGE, Stage.INTAKE).setValue(CHAMBER, false));
@@ -92,7 +104,23 @@ public class BuiltJetBlock extends Block implements EntityBlock, Grown.Tile, Ste
 
     @Override
     public int limit(Direction.Axis axis, Direction facing, BlockState state) {
-        return axis == state.getValue(JetBlock.FACING).getAxis() ? LENGTH : WIDE;
+        int more = tier - 3; // a block longer and wider a tier (D216)
+        return axis == state.getValue(JetBlock.FACING).getAxis() ? LENGTH + more : WIDE + more;
+    }
+
+    /** Its tier: 3, or 4 (MB-30d). */
+    public int tier() {
+        return tier;
+    }
+
+    /** One tile's full thrust at its tier, newtons (D216). */
+    public double tileThrust() {
+        return tier >= 4 ? 1000 * MobileConfig.partsBuiltJetT4Thrust() : thrust();
+    }
+
+    /** One tile's burn at its tier, worth a second (D216). */
+    public double rate() {
+        return tier >= 4 ? MobileConfig.fuelBuiltJetT4Rate() : MobileConfig.fuelBuiltJetRate();
     }
 
     /** A tile's stage from its place: {@code fromIntake} 0 at the intake end of a jet {@code length} long. */
@@ -156,7 +184,7 @@ public class BuiltJetBlock extends Block implements EntityBlock, Grown.Tile, Ste
         return length >= 3 || (length == 2 && state.getValue(CHAMBER));
     }
 
-    /** One tile's full thrust, newtons. */
+    /** One T3 tile's full thrust, newtons ({@link #tileThrust} for a tile of any tier). */
     public static double thrust() {
         return 1000 * MobileConfig.partsBuiltJetThrust();
     }

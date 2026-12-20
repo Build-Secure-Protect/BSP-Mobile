@@ -73,6 +73,15 @@ def face(texture, uv=None, tint=False, cull=None):
     return f
 
 
+def rolled(model):
+    """A propeller's blockstate (MB-30a, D203): facing six ways, and when it faces up or down its roll turns it about its front."""
+    variants = {}
+    for f in ("north", "east", "south", "west", "up", "down"):
+        for r in ("north", "east", "south", "west"):
+            variants[f"facing={f},roll={r}"] = turned(model, *orientation(f, r if f in ("up", "down") else "north"))
+    return {"variants": variants}
+
+
 def throttle_models():
     textures = {"particle": tex("mobile_throttle_side"), "top": tex("mobile_throttle_top"), "side": tex("mobile_throttle_side"),
                 "plate": tex("mobile_control_plate"), "handle": tex("mobile_throttle_handle"), "knob": tex("mobile_throttle_knob"),
@@ -263,15 +272,24 @@ def fuel():
     write(ASSETS / "models/item" / "mobile_fuel_valve.json", {"parent": "minecraft:block/block", "textures": fit, "elements": hub("#open") + east + west})
     write(ASSETS / "models/item" / "mobile_flow_gauge.json", {"parent": "minecraft:block/block", "textures": fit, "elements": hub("#dial") + east + west})
     # the Air Propellers (MB-20b): STAND-INS until the design's hub, spinner and blades arrive (D142): a hub in the
-    # engine's texture with the jet's turbine on its front, bigger for the Heavy; facing six ways (built facing north)
-    props = {"particle": tex("mobile_engine"), "side": tex("mobile_engine"), "front": tex("mobile_jet_turbine")}
-    for name, lo, hi in (("mobile_air_propeller_light_t1", 3, 13), ("mobile_air_propeller_heavy_t1", 2, 14)):
+    # engine's texture with the jet's turbine on its front, bigger for the Heavy; facing six ways (built facing north),
+    # and a roll when facing up or down (MB-30a, D203). The T2s (MB-30a, D204): the same hubs, their sides the jet's nacelle
+    for name, lo, hi, side in (("mobile_air_propeller_light_t1", 3, 13, "mobile_engine"), ("mobile_air_propeller_heavy_t1", 2, 14, "mobile_engine"),
+                               ("mobile_air_propeller_light_t2", 3, 13, "mobile_jet_nacelle"), ("mobile_air_propeller_heavy_t2", 2, 14, "mobile_jet_nacelle")):
+        props = {"particle": tex(side), "side": tex(side), "front": tex("mobile_jet_turbine")}
         faces = {d: face("#side") for d in ("south", "east", "west", "up", "down")} | {"north": face("#front")}
         write(ASSETS / "models/block" / f"{name}.json", {"parent": "minecraft:block/block", "textures": props,
                                                          "elements": [{"from": [lo, lo, lo], "to": [hi, hi, hi], "faces": faces}]})
-        write(ASSETS / "blockstates" / f"{name}.json", {"multipart": [{"when": {"facing": d}, "apply": turned(f"{MOD}:block/{name}", *orientation(d))}
-                                                                     for d in ("north", "east", "south", "west", "up", "down")]})
+        write(ASSETS / "blockstates" / f"{name}.json", rolled(f"{MOD}:block/{name}"))
         write(ASSETS / "models/item" / f"{name}.json", {"parent": f"{MOD}:block/{name}"})
+    # the Contra-rotating Air Propeller T2 (MB-30b, D210): STAND-IN: the Heavy T2's hub, the turbine on its front and back (two discs)
+    name = "mobile_air_propeller_contra_t2"
+    props = {"particle": tex("mobile_jet_nacelle"), "side": tex("mobile_jet_nacelle"), "front": tex("mobile_jet_turbine")}
+    faces = {d: face("#side") for d in ("east", "west", "up", "down")} | {"north": face("#front"), "south": face("#front")}
+    write(ASSETS / "models/block" / f"{name}.json", {"parent": "minecraft:block/block", "textures": props,
+                                                     "elements": [{"from": [2, 2, 2], "to": [14, 14, 14], "faces": faces}]})
+    write(ASSETS / "blockstates" / f"{name}.json", rolled(f"{MOD}:block/{name}"))
+    write(ASSETS / "models/item" / f"{name}.json", {"parent": f"{MOD}:block/{name}"})
     # the Marine Propellers (MB-20d): STAND-INS until the design's housings and blades arrive (D142): a hub in the
     # engine's texture with the jet's blade on its front (8 px for the screw, 12 px for the Large), facing six ways
     marine = {"particle": tex("mobile_engine"), "side": tex("mobile_engine"), "front": tex("mobile_jet_blade")}
@@ -279,8 +297,7 @@ def fuel():
         faces = {d: face("#side") for d in ("south", "east", "west", "up", "down")} | {"north": face("#front")}
         write(ASSETS / "models/block" / f"{name}.json", {"parent": "minecraft:block/block", "textures": marine,
                                                          "elements": [{"from": [lo, lo, lo], "to": [hi, hi, hi], "faces": faces}]})
-        write(ASSETS / "blockstates" / f"{name}.json", {"multipart": [{"when": {"facing": d}, "apply": turned(f"{MOD}:block/{name}", *orientation(d))}
-                                                                     for d in ("north", "east", "south", "west", "up", "down")]})
+        write(ASSETS / "blockstates" / f"{name}.json", rolled(f"{MOD}:block/{name}"))  # with its roll (MB-30a, D203)
         write(ASSETS / "models/item" / f"{name}.json", {"parent": f"{MOD}:block/{name}"})
     # the Lift Rotor (MB-20e): STAND-INS until the design's gearbox, mast and blades arrive (D142): the base a full block
     # in the engine's texture, the controller's face (the way it lifts) the jet's turbine; the fillers plain
@@ -320,6 +337,14 @@ def fuel():
         {"when": {"facing": d, "stage": st}, "apply": turned(f"{MOD}:block/mobile_jet_t3_{st}", *orientation(d))}
         for d in ("north", "east", "south", "west", "up", "down") for st in looks]})
     write(ASSETS / "models/item" / "mobile_jet_t3.json", {"parent": f"{MOD}:block/mobile_jet_t3_intake"})
+    # the Built Jet T4 (MB-30d, D221): STAND-INS: the T3's stage models with the control plate's light grey as the shell
+    t4 = {"particle": tex("mobile_control_plate"), "side": tex("mobile_control_plate")}
+    for stage in looks:
+        write(ASSETS / "models/block" / f"mobile_jet_t4_{stage}.json", {"parent": f"{MOD}:block/mobile_jet_t3_{stage}", "textures": t4})
+    write(ASSETS / "blockstates" / "mobile_jet_t4.json", {"multipart": [
+        {"when": {"facing": d, "stage": st}, "apply": turned(f"{MOD}:block/mobile_jet_t4_{st}", *orientation(d))}
+        for d in ("north", "east", "south", "west", "up", "down") for st in looks]})
+    write(ASSETS / "models/item" / "mobile_jet_t4.json", {"parent": f"{MOD}:block/mobile_jet_t4_intake"})
     write(ASSETS / "models/item" / "mobile_combustion_chamber.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"{MOD}:block/mobile_jet_turbine"}})
     # the Vectoring Nozzle (MB-20i): a STAND-IN until the design's collar and nozzle arrive (D142): a 12 px block in the
     # jet's duct, its exhaust face (north) the nozzle, turned six ways
@@ -330,6 +355,12 @@ def fuel():
     write(ASSETS / "blockstates" / "mobile_vectoring_nozzle_t3.json", {"multipart": [
         {"when": {"facing": d}, "apply": turned(f"{MOD}:block/mobile_vectoring_nozzle_t3", *orientation(d))} for d in ("north", "east", "south", "west", "up", "down")]})
     write(ASSETS / "models/item" / "mobile_vectoring_nozzle_t3.json", {"parent": f"{MOD}:block/mobile_vectoring_nozzle_t3"})
+    # the Vectoring Nozzle T4 (MB-30e, D226): STAND-IN: the T3's block with the control plate's light grey sides
+    write(ASSETS / "models/block" / "mobile_vectoring_nozzle_t4.json", {"parent": f"{MOD}:block/mobile_vectoring_nozzle_t3",
+                                                                       "textures": {"particle": tex("mobile_control_plate"), "side": tex("mobile_control_plate")}})
+    write(ASSETS / "blockstates" / "mobile_vectoring_nozzle_t4.json", {"multipart": [
+        {"when": {"facing": d}, "apply": turned(f"{MOD}:block/mobile_vectoring_nozzle_t4", *orientation(d))} for d in ("north", "east", "south", "west", "up", "down")]})
+    write(ASSETS / "models/item" / "mobile_vectoring_nozzle_t4.json", {"parent": f"{MOD}:block/mobile_vectoring_nozzle_t4"})
     # the Lift Fan (MB-20j): STAND-INS until the design's Armoured panel arrives (D142): full blocks in the jet's nacelle;
     # a fan tile shows the turbine on its blowing face (north, built facing north) and the lip on the other; a housing
     # plate is plain; turned six ways by facing
@@ -342,6 +373,14 @@ def fuel():
         {"when": {"facing": d, "fan": str(fn).lower()}, "apply": turned(f"{MOD}:block/mobile_lift_fan_t3_{'fan' if fn else 'plate'}", *orientation(d))}
         for d in ("north", "east", "south", "west", "up", "down") for fn in (True, False)]})
     write(ASSETS / "models/item" / "mobile_lift_fan_t3.json", {"parent": f"{MOD}:block/mobile_lift_fan_t3_fan"})
+    # the Lift Fan T4 (MB-30f, D230): STAND-INS: the T3's fan and plate with the control plate's light grey as the housing
+    for piece in ("fan", "plate"):
+        write(ASSETS / "models/block" / f"mobile_lift_fan_t4_{piece}.json", {"parent": f"{MOD}:block/mobile_lift_fan_t3_{piece}",
+                                                                             "textures": {"particle": tex("mobile_control_plate"), "side": tex("mobile_control_plate")}})
+    write(ASSETS / "blockstates" / "mobile_lift_fan_t4.json", {"multipart": [
+        {"when": {"facing": d, "fan": str(fn).lower()}, "apply": turned(f"{MOD}:block/mobile_lift_fan_t4_{'fan' if fn else 'plate'}", *orientation(d))}
+        for d in ("north", "east", "south", "west", "up", "down") for fn in (True, False)]})
+    write(ASSETS / "models/item" / "mobile_lift_fan_t4.json", {"parent": f"{MOD}:block/mobile_lift_fan_t4_fan"})
     # the Paddlewheels (MB-20c): STAND-INS until the design's stern wheel arrives (D142): an axle hub in the wheel's
     # textures, the hub's face on the axle's ends; the paddle box a frame-textured shell; facing four ways
     wheel = {"particle": tex("mobile_wheel_hub"), "hub": tex("mobile_wheel_hub"), "tyre": tex("mobile_wheel_tyre"), "box": tex("mobile_structural_frame")}
@@ -451,9 +490,10 @@ def main():
     receiver_models()
     for name in ("mobile_throttle_t1", "mobile_channel_receiver", "mobile_structural_frame", "mobile_fuel_tank_t1", "mobile_fuel_line_t1", "mobile_damage_control", "mobile_wheel", "mobile_track",
                  "mobile_fuel_valve", "mobile_flow_gauge", "mobile_air_propeller_light_t1", "mobile_air_propeller_heavy_t1",
+                 "mobile_air_propeller_light_t2", "mobile_air_propeller_heavy_t2", "mobile_air_propeller_contra_t2",
                  "mobile_paddlewheel_small", "mobile_paddlewheel_large", "mobile_marine_propeller", "mobile_marine_propeller_large",
                  "mobile_lift_rotor", "mobile_gyro", "mobile_gyro_medium", "mobile_gyro_large", "mobile_control_moment_gyro",
-                 "mobile_jet_t3", "mobile_vectoring_nozzle_t3", "mobile_lift_fan_t3"):
+                 "mobile_jet_t3", "mobile_vectoring_nozzle_t3", "mobile_lift_fan_t3", "mobile_jet_t4", "mobile_vectoring_nozzle_t4", "mobile_lift_fan_t4"):
         write(DATA / MOD / "loot_tables/blocks" / f"{name}.json", {"type": "minecraft:block", "pools": [{
             "rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{MOD}:{name}"}],
             "conditions": [{"condition": "minecraft:survives_explosion"}]}]})

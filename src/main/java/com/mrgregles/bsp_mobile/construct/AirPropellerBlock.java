@@ -34,20 +34,47 @@ import java.util.List;
  * full with an engine of {@link #needs} tiles or more, and less with a smaller one; less again in thin air. It does not
  * turn without an engine, or while any block of its construct stands in its disc (DR9). Its channel is in its
  * blockstate, set with a dye or the Engineer's Wrench, as a jet's.
+ * <p>
+ * Tiers (MB-30a, D169, D200): the T2 pushes its own config figure (×1.5 the T1's by default) with the same engine, and
+ * that engine burns its tile rate times {@link #burn} (the T2's thrust over the T1's), so the push per fuel holds; it is
+ * a quarter tougher. {@code roll} (D203) is the way the part's top points when it faces up or down (the placer's
+ * horizontal facing), north otherwise; it changes no push and is there for the blades' turn in the looks.
  */
 public class AirPropellerBlock extends Block {
     public static final DirectionProperty FACING = DirectionalBlock.FACING;
+    public static final DirectionProperty ROLL = DirectionProperty.create("roll", Direction.Plane.HORIZONTAL);
     private final boolean heavy;
+    private final int tier;
 
     public AirPropellerBlock(boolean heavy) {
-        super(Properties.of().mapColor(MapColor.METAL).strength(3.0F, 6.0F).sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops());
+        this(heavy, 1);
+    }
+
+    public AirPropellerBlock(boolean heavy, int tier) {
+        this(heavy, tier, Properties.of().mapColor(MapColor.METAL).strength(3.0F * tough(tier), 6.0F * tough(tier)).sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops());
+    }
+
+    /** With its own properties: a family whose first tier is above T1 sets its own toughness (the Ducted Marine Propeller, MB-30h). */
+    protected AirPropellerBlock(boolean heavy, int tier, Properties properties) {
+        super(properties);
         this.heavy = heavy;
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(Channels.PART_CHANNEL, Channels.HELM)
+        this.tier = tier;
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(ROLL, Direction.NORTH).setValue(Channels.PART_CHANNEL, Channels.HELM)
                 .setValue(Steering.STEER, false).setValue(Steering.REV, false));
+    }
+
+    /** Health and strength rise by a quarter a tier (D169). */
+    private static float tough(int tier) {
+        return 1 + 0.25F * (tier - 1);
     }
 
     public boolean heavy() {
         return heavy;
+    }
+
+    /** Its tier: 1, or 2 for the T2 Air Propellers (MB-30a). */
+    public int tier() {
+        return tier;
     }
 
     /** The drive's kind for it (the Marine Propeller is the water's). */
@@ -67,17 +94,37 @@ public class AirPropellerBlock extends Block {
 
     /** Full thrust at sea level, newtons. */
     public double thrust() {
+        if (tier >= 2) {
+            return 1000 * (heavy ? MobileConfig.partsPropellerHeavyT2Thrust() : MobileConfig.partsPropellerLightT2Thrust());
+        }
         return 1000 * (heavy ? MobileConfig.partsPropellerHeavyThrust() : MobileConfig.partsPropellerLightThrust());
+    }
+
+    /**
+     * What its engine burns a tile, against a tile's plain rate (D200): 1 at T1; above, its thrust over the T1's of its
+     * size, so the push per fuel stays the T1's (D169).
+     */
+    public double burn() {
+        if (tier < 2) {
+            return 1;
+        }
+        double t1 = heavy ? MobileConfig.partsPropellerHeavyThrust() : MobileConfig.partsPropellerLightThrust();
+        return t1 <= 0 ? 1 : thrust() / (1000 * t1);
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, Channels.PART_CHANNEL, Steering.STEER, Steering.REV);
+        builder.add(FACING, ROLL, Channels.PART_CHANNEL, Steering.STEER, Steering.REV);
     }
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext ctx) {
-        return defaultBlockState().setValue(FACING, ctx.getClickedFace());
+        return facing(defaultBlockState(), ctx.getClickedFace(), ctx.getHorizontalDirection());
+    }
+
+    /** The state facing {@code facing}, its roll {@code roll} when it faces up or down, else north (D203). */
+    public static BlockState facing(BlockState state, Direction facing, Direction roll) {
+        return state.setValue(FACING, facing).setValue(ROLL, facing.getAxis().isVertical() && roll.getAxis().isHorizontal() ? roll : Direction.NORTH);
     }
 
     @Override
@@ -98,17 +145,23 @@ public class AirPropellerBlock extends Block {
 
     @Override
     public BlockState rotate(BlockState state, Rotation rotation) {
-        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
+        return facing(state, rotation.rotate(state.getValue(FACING)), rotation.rotate(state.getValue(ROLL)));
     }
 
     @Override
     public BlockState mirror(BlockState state, Mirror mirror) {
-        return state.setValue(FACING, mirror.mirror(state.getValue(FACING)));
+        return facing(state, mirror.mirror(state.getValue(FACING)), mirror.mirror(state.getValue(ROLL)));
     }
 
     /** The Mobile Engine tile that turns the propeller at {@code pos}: the block behind it, else any other it touches but its front. */
     @Nullable
     public static BlockPos driver(BlockGetter level, BlockPos pos, BlockState state) {
+        if (state.getBlock() instanceof DuctedMarinePropellerBlock) {
+            return DuctedMarinePropellerBlock.ringDriver(level, pos, state); // an engine touching any block of its ring (D400)
+        }
+        if (state.getBlock() instanceof AzimuthPodBlock) {
+            return AzimuthPodBlock.podDriver(level, pos, state); // an engine touching the mount, or the pod but its front (D406)
+        }
         Direction f = state.getValue(FACING);
         BlockPos behind = pos.relative(f.getOpposite());
         if (level.getBlockState(behind).getBlock() instanceof EngineBlock) {

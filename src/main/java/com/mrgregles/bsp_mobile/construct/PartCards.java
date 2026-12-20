@@ -52,61 +52,74 @@ public final class PartCards {
                     sizes((Grown.Tile) b, b, kn), "card.unit.kn");
         }
         if (b instanceof JetBlock jet) {
-            JetSize size = jet.size();
-            double burn = switch (size) {
-                case SMALL -> MobileConfig.fuelJetRate();
-                case MEDIUM -> MobileConfig.fuelJetMediumRate();
-                case LARGE -> MobileConfig.fuelJetLargeRate();
-            };
+            double burn = jet.rate(); // by size and tier (MB-30c)
             List<Size> jets = new ArrayList<>();
             for (JetSize s : JetSize.values()) {
-                jets.add(new Size(1, 1, s.blocks(), s.thrust() / 1000, "card.jet." + s.name().toLowerCase(java.util.Locale.ROOT)));
+                if (jet.tier() >= 4 && s != jet.size()) {
+                    continue; // the T4 comes in its own size only (B203)
+                }
+                double kn = (s == jet.size() ? jet.thrust() : s.thrust()) / 1000; // its own row at its tier's thrust (B203)
+                jets.add(new Size(1, 1, s.blocks(), kn, "card.jet." + s.name().toLowerCase(java.util.Locale.ROOT)));
             }
-            return new Card(1, "card.rule.channel", List.of(
-                    new Stat("card.thrust", size.thrust() / 1000, "card.unit.kn", bestJet),
+            return new Card(jet.tier(), "card.rule.channel", List.of( // the jet's tier, not 1 (B201, D215)
+                    new Stat("card.thrust", jet.thrust() / 1000, "card.unit.kn", bestJet),
                     new Stat("card.burns", burn, "card.unit.worth_s", bestJetBurn)), jets, "card.unit.kn");
         }
-        if (b instanceof BuiltJetBlock) {
-            double kn = MobileConfig.partsBuiltJetThrust();
-            return new Card(3, "card.rule.built_jet", List.of(
-                    new Stat("card.thrust", kn, "card.unit.kn_tile", kn),
-                    new Stat("card.burns", MobileConfig.fuelBuiltJetRate(), "card.unit.worth_s_tile", MobileConfig.fuelBuiltJetRate())),
+        if (b instanceof BuiltJetBlock built) {
+            // its tier's figures (MB-30d); the bars against the best tier's
+            double kn = built.tileThrust() / 1000, best = Math.max(MobileConfig.partsBuiltJetThrust(), MobileConfig.partsBuiltJetT4Thrust());
+            double bestBurn = Math.max(MobileConfig.fuelBuiltJetRate(), MobileConfig.fuelBuiltJetT4Rate());
+            return new Card(built.tier(), "card.rule.built_jet", List.of(
+                    new Stat("card.thrust", kn, "card.unit.kn_tile", best),
+                    new Stat("card.burns", built.rate(), "card.unit.worth_s_tile", bestBurn)),
                     sizes((Grown.Tile) b, b, kn), "card.unit.kn");
         }
-        if (b instanceof LiftFanBlock) {
-            double kn = MobileConfig.partsLiftFanThrust();
-            return new Card(3, "card.rule.lift_fan", List.of(
-                    new Stat("card.thrust", kn, "card.unit.kn_fan_tile", kn * LiftFanBlock.DEEP),
-                    new Stat("card.deep", kn * LiftFanBlock.DEEP, "card.unit.kn_fan_tile", kn * LiftFanBlock.DEEP)), sizes((Grown.Tile) b, b, kn), "card.unit.kn");
+        if (b instanceof LiftFanBlock fan) {
+            // its tier's figures, the bars against the best tier's (MB-30f)
+            double kn = fan.fanThrust() / 1000, best = Math.max(MobileConfig.partsLiftFanThrust(), MobileConfig.partsLiftFanT4Thrust()) * LiftFanBlock.DEEP;
+            return new Card(fan.tier(), "card.rule.lift_fan", List.of(
+                    new Stat("card.thrust", kn, "card.unit.kn_fan_tile", best),
+                    new Stat("card.deep", kn * LiftFanBlock.DEEP, "card.unit.kn_fan_tile", best)), sizes((Grown.Tile) b, b, kn), "card.unit.kn");
         }
-        if (b instanceof VectoringNozzleBlock) {
-            return new Card(3, "card.rule.vectoring", List.of(new Stat("card.swing", Drive.VECTOR_DEGREES, "card.unit.degrees", Drive.VECTOR_DEGREES)), List.of(), "card.unit.degrees");
+        if (b instanceof VectoringNozzleBlock nozzle) {
+            // its tier (MB-30e)
+            return new Card(nozzle.tier(), "card.rule.vectoring", List.of(new Stat("card.swing", Drive.VECTOR_DEGREES, "card.unit.degrees", Drive.VECTOR_DEGREES)), List.of(), "card.unit.degrees");
         }
         if (b instanceof GyroBlock gyro) {
             double best = Math.max(Math.max(MobileConfig.partsGyro(), MobileConfig.partsGyroMedium()), Math.max(MobileConfig.partsGyroLarge(), MobileConfig.partsGyroCmg()));
             return new Card(gyro.tier(), "card.rule.gyro", List.of(new Stat("card.steadying", gyro.steadying() / 1000, "card.unit.knm", best),
                     new Stat("card.size", gyro.size(), "card.unit.cube", 3)), List.of(), "card.unit.knm");
         }
-        if (b instanceof LiftRotorBlock) {
-            double kn = MobileConfig.partsLiftRotorThrust();
-            return new Card(3, "card.rule.rotor", List.of(
-                    new Stat("card.thrust", kn, "card.unit.kn", kn),
+        if (b instanceof LiftRotorBlock rotor) {
+            double kn = rotor.lift() / 1000;
+            // the bars against the strongest rotor, the Coaxial (MB-30g) or the Ducted Fan (MB-30j, T4)
+            double best = Math.max(Math.max(MobileConfig.partsLiftRotorThrust(), MobileConfig.partsLiftRotorCoaxialThrust()), MobileConfig.partsDuctedFanThrust());
+            return new Card(rotor instanceof DuctedFanBlock ? 4 : 3, "card.rule.rotor", List.of(
+                    new Stat("card.thrust", kn, "card.unit.kn", best),
                     new Stat("card.disc", LiftRotorBlock.DISC, "card.unit.blocks_across", LiftRotorBlock.DISC),
-                    new Stat("card.engine", LiftRotorBlock.NEEDS, "card.unit.tiles", LiftRotorBlock.NEEDS)), List.of(), "card.unit.kn");
+                    new Stat("card.engine", rotor.needs(), "card.unit.tiles", Math.max(CoaxialLiftRotorBlock.NEEDS, DuctedFanBlock.NEEDS))), List.of(), "card.unit.kn");
         }
         if (b instanceof MarinePropellerBlock marine) {
-            double best = Math.max(MobileConfig.partsMarineThrust(), MobileConfig.partsMarineLargeThrust());
-            return new Card(2, "card.rule.marine", List.of(
+            // the family starts at T2; the Ducted is T3 (MB-30h), the Azimuth Pod T4 with its swing (MB-30i), and the bars count them
+            double best = Math.max(Math.max(Math.max(MobileConfig.partsMarineThrust(), MobileConfig.partsMarineLargeThrust()), MobileConfig.partsMarineDuctedThrust()),
+                    MobileConfig.partsMarineAzimuthThrust());
+            List<Stat> stats = new java.util.ArrayList<>(List.of(
                     new Stat("card.thrust", marine.thrust() / 1000, "card.unit.kn", best),
                     new Stat("card.disc", marine.disc(), "card.unit.blocks_across", 3),
-                    new Stat("card.engine", marine.needs(), "card.unit.tiles", 2)), List.of(), "card.unit.kn");
+                    new Stat("card.engine", marine.needs(), "card.unit.tiles", AzimuthPodBlock.NEEDS)));
+            if (marine instanceof AzimuthPodBlock) {
+                stats.add(new Stat("card.swing", Drive.POD_DEGREES, "card.unit.degrees", Drive.POD_DEGREES));
+            }
+            return new Card(Math.max(2, marine.tier()), marine instanceof AzimuthPodBlock ? "card.rule.azimuth" : "card.rule.marine", List.copyOf(stats), List.of(), "card.unit.kn");
         }
         if (b instanceof AirPropellerBlock prop) {
-            double light = MobileConfig.partsPropellerLightThrust(), heavy = MobileConfig.partsPropellerHeavyThrust();
-            return new Card(1, "card.rule.propeller", List.of(
-                    new Stat("card.thrust", prop.thrust() / 1000, "card.unit.kn", Math.max(light, heavy)),
+            double best = Math.max(Math.max(MobileConfig.partsPropellerLightThrust(), MobileConfig.partsPropellerHeavyThrust()),
+                    Math.max(Math.max(MobileConfig.partsPropellerLightT2Thrust(), MobileConfig.partsPropellerHeavyT2Thrust()),
+                            MobileConfig.partsPropellerContraThrust())); // the T2s too (MB-30a), the Contra (MB-30b)
+            return new Card(prop.tier(), "card.rule.propeller", List.of(
+                    new Stat("card.thrust", prop.thrust() / 1000, "card.unit.kn", best),
                     new Stat("card.disc", prop.disc(), "card.unit.blocks_across", 5),
-                    new Stat("card.engine", prop.needs(), "card.unit.tiles", 2)), List.of(), "card.unit.kn");
+                    new Stat("card.engine", prop.needs(), "card.unit.tiles", 3)), List.of(), "card.unit.kn"); // the Contra's 3 (MB-30b)
         }
         if (b instanceof PaddlewheelBlock wheel) {
             double best = Math.max(MobileConfig.partsPaddlewheelSmallThrust(), MobileConfig.partsPaddlewheelLargeThrust());

@@ -48,14 +48,15 @@ public record Parts(int engines, int floaters, int balloons, int wings, int jets
                 Direction facing = state.getValue(AirPropellerBlock.FACING);
                 boolean own = claim(AirPropellerBlock.engine(level, p, state), turning);
                 push.add(Steering.apply(new Drive.Part(prop.kind(), p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, facing.getStepX(), facing.getStepY(), facing.getStepZ(),
-                        own ? prop.thrust() * prop.share(level, p, state) : 0, Channels.of(state), true, false, p.asLong()), level, p, state));
-            } else if (state.getBlock() instanceof LiftRotorBlock) {
-                // a lift rotor (MB-20e): it lifts from the middle of its base along its facing
+                        own ? prop.thrust() * prop.share(level, p, state) : 0, Channels.of(state), true, false, p.asLong()), level, p, state)
+                        .withVector(prop instanceof AzimuthPodBlock)); // an Azimuth Pod's push swings with A and D (MB-30i, D407)
+            } else if (state.getBlock() instanceof LiftRotorBlock rotor) {
+                // a lift rotor (MB-20e) or a Coaxial (MB-30g): it lifts from the middle of its base along its facing
                 Direction facing = state.getValue(LiftRotorBlock.FACING);
                 boolean own = claim(LiftRotorBlock.engine(level, p, state), turning);
-                double[] mid = LiftRotorBlock.middle(p, facing, state.getValue(LiftRotorBlock.ROLL));
+                double[] mid = rotor.centre(p, facing, state.getValue(LiftRotorBlock.ROLL)); // the Ducted Fan's hub (MB-30j)
                 push.add(new Drive.Part(Drive.Kind.ROTOR, mid[0], mid[1], mid[2], facing.getStepX(), facing.getStepY(), facing.getStepZ(),
-                        own ? LiftRotorBlock.thrust() * LiftRotorBlock.share(level, p, state) : 0, Channels.of(state), false, false, p.asLong()));
+                        own ? rotor.lift() * LiftRotorBlock.share(level, p, state) : 0, Channels.of(state), false, false, p.asLong()));
             } else if (state.getBlock() instanceof PaddlewheelBlock wheel) {
                 // a paddlewheel tile (MB-20c): it pushes at the bottom of its disc, where the paddles bite; the wheel claims its engine once
                 Direction facing = state.getValue(Grown.FACING);
@@ -78,8 +79,8 @@ public record Parts(int engines, int floaters, int balloons, int wings, int jets
                 Direction facing = state.getValue(JetBlock.FACING), roll = state.getValue(JetBlock.ROLL);
                 double[] mid = jet.size().middle(p, facing, roll);
                 push.add(Steering.apply(new Drive.Part(Drive.Kind.JET, mid[0], mid[1], mid[2], -facing.getStepX(), -facing.getStepY(), -facing.getStepZ(),
-                        jet.size().thrust(), Channels.of(state), false, false, p.asLong()), level, p, state));
-            } else if (block instanceof BuiltJetBlock) {
+                        jet.thrust(), Channels.of(state), false, false, p.asLong()), level, p, state)); // its tier's thrust (MB-30c)
+            } else if (block instanceof BuiltJetBlock built) {
                 // a Built Jet tile (MB-20h): it pushes against its exhaust while its jet works; one jet counted at its corner
                 Direction facing = state.getValue(JetBlock.FACING);
                 if (state.getValue(Grown.ALONG).ordinal() <= 1 && state.getValue(Grown.ACROSS).ordinal() <= 1 && state.getValue(Grown.UP).ordinal() <= 1) {
@@ -89,7 +90,7 @@ public record Parts(int engines, int floaters, int balloons, int wings, int jets
                 BlockPos key = box.stream().min(java.util.Comparator.comparingLong(BlockPos::asLong)).orElse(p);
                 boolean vector = vectored.computeIfAbsent(key, k -> VectoringNozzleBlock.vectored(level, p, state));
                 push.add(Steering.apply(new Drive.Part(Drive.Kind.JET, p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, -facing.getStepX(), -facing.getStepY(), -facing.getStepZ(),
-                        BuiltJetBlock.works(level, p, state) ? BuiltJetBlock.thrust() : 0, Channels.of(level, p, state), false, false, p.asLong()), level, p, state).withVector(vector));
+                        BuiltJetBlock.works(level, p, state) ? built.tileThrust() : 0, Channels.of(level, p, state), false, false, p.asLong()), level, p, state).withVector(vector)); // its tier's (MB-30d)
             } else if (block instanceof LiftFanBlock) {
                 // a Lift Fan tile (MB-20j): a fan tile on the blowing layer pushes against its facing; a panel counts as one
                 // jet at its corner, as a Built Jet does, so the core's screen lists it (MB-22e)

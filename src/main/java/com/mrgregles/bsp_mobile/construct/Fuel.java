@@ -128,7 +128,9 @@ public final class Fuel {
             }
             case PROPELLER, MARINE -> {
                 BlockState s = p.block() == 0 ? null : level.getBlockState(BlockPos.of(p.block()));
-                yield s != null && s.getBlock() instanceof AirPropellerBlock ? MobileConfig.fuelEngineRate() * AirPropellerBlock.engine(level, BlockPos.of(p.block()), s).size() : 0;
+                // a T2 propeller's engine burns more a tile, as it pushes more (MB-30a, D200)
+                yield s != null && s.getBlock() instanceof AirPropellerBlock prop
+                        ? MobileConfig.fuelEngineRate() * AirPropellerBlock.engine(level, BlockPos.of(p.block()), s).size() * prop.burn() : 0;
             }
             // a paddlewheel tile burns its share of the engine that turns its wheel (MB-20c)
             case PADDLEWHEEL -> {
@@ -141,18 +143,13 @@ public final class Fuel {
             }
             case JET -> {
                 BlockState s = p.block() == 0 ? null : level.getBlockState(BlockPos.of(p.block()));
-                if (s != null && s.getBlock() instanceof BuiltJetBlock) {
-                    yield MobileConfig.fuelBuiltJetRate(); // a tile of a Built Jet (MB-20h)
+                if (s != null && s.getBlock() instanceof BuiltJetBlock built) {
+                    yield built.rate(); // a tile of a Built Jet (MB-20h), at its tier (MB-30d)
                 }
-                if (s != null && s.getBlock() instanceof LiftFanBlock) {
-                    yield MobileConfig.fuelBuiltJetRate() * (s.getValue(Grown.UP) == Grown.Place.FIRST ? LiftFanBlock.DEEP : 1); // a fan column (MB-20j)
+                if (s != null && s.getBlock() instanceof LiftFanBlock fan) {
+                    yield fan.rate() * (s.getValue(Grown.UP) == Grown.Place.FIRST ? LiftFanBlock.DEEP : 1); // a fan column (MB-20j), at its tier (MB-30f)
                 }
-                JetSize size = s != null && s.getBlock() instanceof JetBlock jet ? jet.size() : JetSize.SMALL;
-                yield switch (size) {
-                    case SMALL -> MobileConfig.fuelJetRate();
-                    case MEDIUM -> MobileConfig.fuelJetMediumRate();
-                    case LARGE -> MobileConfig.fuelJetLargeRate();
-                };
+                yield s != null && s.getBlock() instanceof JetBlock jet ? jet.rate() : MobileConfig.fuelJetRate(); // by size and tier (MB-30c)
             }
             default -> 0;
         };
@@ -238,7 +235,7 @@ public final class Fuel {
         }
         if (s.getBlock() instanceof LiftRotorBlock) {
             List<BlockPos> out = new ArrayList<>(LiftRotorBlock.engine(level, at, s));
-            out.addAll(LiftRotorBlock.base(at, s.getValue(LiftRotorBlock.FACING), s.getValue(LiftRotorBlock.ROLL)));
+            out.addAll(((LiftRotorBlock) s.getBlock()).cells(at, s.getValue(LiftRotorBlock.FACING), s.getValue(LiftRotorBlock.ROLL))); // the Ducted Fan's 5×5 (MB-30j)
             return out;
         }
         if (s.getBlock() instanceof PaddlewheelBlock) {

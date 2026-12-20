@@ -45,6 +45,8 @@ RECIPES_SHAPED = {
     # the Damage Control console (MB-15i)
     "mobile_damage_control": ([" G ", "IRI", "ITI"], {"G": "minecraft:glass_pane", "I": "minecraft:iron_ingot", "R": "minecraft:redstone", "T": TETRIUM}),
     "mobile_small_jet_t3": (["M M", "EBE", "M M"], {"M": MAGNATITE, "E": f"{MOD}:mobile_engine", "B": "minecraft:blaze_rod"}),
+    # the Small Jet T4 (MB-30c, D212): the T3 ringed by Magnatite
+    "mobile_small_jet_t4": (["MMM", "MJM", "MMM"], {"M": MAGNATITE, "J": f"{MOD}:mobile_small_jet_t3"}),
     # the jet engine family (D83): four small jets round a Blaze Rod with Magnatite at the corners; four Medium jets round a
     # Netherite Ingot with Tetrium at the corners
     # the Medium and Large are crafted no more (MB-20k, D155): they are Built Jets now; old stacks still place and re-form
@@ -74,14 +76,26 @@ RECIPES_COUNTED = {
     # the Air Propellers (MB-20b, D146): iron blades round a gold hub; the Heavy, four Lights round Tetrium
     "mobile_air_propeller_light_t1": ([" I ", "IGI", " I "], {"I": "minecraft:iron_ingot", "G": "minecraft:gold_ingot"}, 1),
     "mobile_air_propeller_heavy_t1": ([" L ", "LTL", " L "], {"L": f"{MOD}:mobile_air_propeller_light_t1", "T": TETRIUM}, 1),
+    # the T2 Air Propellers (MB-30a, D170, D201): the T1 ringed by iron on the sides and copper on the corners
+    "mobile_air_propeller_light_t2": (["CIC", "IPI", "CIC"], {"C": "minecraft:copper_ingot", "I": "minecraft:iron_ingot", "P": f"{MOD}:mobile_air_propeller_light_t1"}, 1),
+    "mobile_air_propeller_heavy_t2": (["CIC", "IPI", "CIC"], {"C": "minecraft:copper_ingot", "I": "minecraft:iron_ingot", "P": f"{MOD}:mobile_air_propeller_heavy_t1"}, 1),
+    # the Contra-rotating Air Propeller T2 (MB-30b, D208): two Heavy T2s above and below a gold block
+    "mobile_air_propeller_contra_t2": (["CHC", "IGI", "CHC"], {"C": "minecraft:copper_ingot", "I": "minecraft:iron_ingot", "G": "minecraft:gold_block",
+                                                               "H": f"{MOD}:mobile_air_propeller_heavy_t2"}, 1),
     # the Paddlewheels (MB-20c, D148): spruce boards round an iron block; the Large, four Smalls round Tetrium
     "mobile_paddlewheel_small": (["SPS", "PIP", "SPS"], {"S": "minecraft:stick", "P": "minecraft:spruce_planks", "I": "minecraft:iron_block"}, 1),
     "mobile_paddlewheel_large": ([" W ", "WTW", " W "], {"W": f"{MOD}:mobile_paddlewheel_small", "T": TETRIUM}, 1),
     # the Marine Propellers (MB-20d, D149): copper blades round an iron ingot; the Large, four screws round Tetrium
     "mobile_marine_propeller": ([" C ", "CIC", " C "], {"C": "minecraft:copper_ingot", "I": "minecraft:iron_ingot"}, 1),
     "mobile_marine_propeller_large": ([" M ", "MTM", " M "], {"M": f"{MOD}:mobile_marine_propeller", "T": TETRIUM}, 1),
+    # MB-30h (D402): a Large Marine Propeller ringed by eight Tetrium ingots
+    "mobile_marine_propeller_ducted": (["TTT", "TLT", "TTT"], {"T": TETRIUM, "L": f"{MOD}:mobile_marine_propeller_large"}, 1),
+    "mobile_azimuth_pod": (["MPM", "MLM", "MMM"], {"M": MAGNATITE, "P": "minecraft:piston", "L": f"{MOD}:mobile_marine_propeller_large"}, 1),  # MB-30i (D411)
     # the Lift Rotor (MB-20e, D150): three Heavy Air Propellers over an iron and gold gearbox
     "mobile_lift_rotor": (["HHH", "IGI"], {"H": f"{MOD}:mobile_air_propeller_heavy_t1", "I": "minecraft:iron_block", "G": "minecraft:gold_block"}, 1),
+    # MB-30g (D234): two Lift Rotors above and below a gold block, iron either side, copper in the corners
+    "mobile_lift_rotor_coaxial": (["CRC", "IGI", "CRC"], {"R": f"{MOD}:mobile_lift_rotor", "G": "minecraft:gold_block", "I": "minecraft:iron_ingot", "C": "minecraft:copper_ingot"}, 1),
+    "mobile_ducted_fan": (["MMM", "MRM", "MMM"], {"M": MAGNATITE, "R": f"{MOD}:mobile_lift_rotor"}, 1),  # MB-30j (D418)
     # the gyros (MB-20f, D151): the core's gyroscope in gold; then four of the size below, round Tetrium or Magnatite
     "mobile_gyro": ([" G ", "GYG", " G "], {"G": "minecraft:gold_ingot", "Y": f"{MOD}:mobile_core_gyroscope"}, 1),
     "mobile_gyro_medium": (["YY", "YY"], {"Y": f"{MOD}:mobile_gyro"}, 1),
@@ -89,11 +103,17 @@ RECIPES_COUNTED = {
     "mobile_control_moment_gyro": ([" L ", "LXL", " L "], {"L": f"{MOD}:mobile_gyro_large", "X": MAGNATITE}, 1),
     # the Built Jet (MB-20h, D152): Tetrium round a small jet makes four tiles; the chamber, a blast furnace in blaze and iron
     "mobile_jet_t3": (["ITI", "TJT", "ITI"], {"I": "minecraft:iron_ingot", "T": TETRIUM, "J": f"{MOD}:mobile_small_jet_t3"}, 4),
+    # the Built Jet T4 (MB-30d, D218): as the T3's, Magnatite for Tetrium round the Small Jet T4
+    "mobile_jet_t4": (["IMI", "MJM", "IMI"], {"I": "minecraft:iron_ingot", "M": MAGNATITE, "J": f"{MOD}:mobile_small_jet_t4"}, 4),
     "mobile_combustion_chamber": (["IBI", "BFB", "IBI"], {"I": "minecraft:iron_ingot", "B": "minecraft:blaze_powder", "F": "minecraft:blast_furnace"}, 1),
     # the Vectoring Nozzle (MB-20i, D153): a Built Jet tile in Tetrium with a piston to swing it
     "mobile_vectoring_nozzle_t3": (["TPT", "TJT"], {"T": TETRIUM, "P": "minecraft:piston", "J": f"{MOD}:mobile_jet_t3"}, 1),
+    # the Vectoring Nozzle T4 (MB-30e, D224): the T3's shape, Magnatite and a Built Jet T4 tile
+    "mobile_vectoring_nozzle_t4": (["MPM", "MJM"], {"M": MAGNATITE, "P": "minecraft:piston", "J": f"{MOD}:mobile_jet_t4"}, 1),
     # the Lift Fan (MB-20j, D154): Tetrium and iron round a Heavy Air Propeller makes four tiles
     "mobile_lift_fan_t3": (["TIT", "IHI", "TIT"], {"T": TETRIUM, "I": "minecraft:iron_ingot", "H": f"{MOD}:mobile_air_propeller_heavy_t1"}, 4),
+    # the Lift Fan T4 (MB-30f, D228): as the T3's, Magnatite for Tetrium round a Heavy Air Propeller T2
+    "mobile_lift_fan_t4": (["MIM", "IHI", "MIM"], {"M": MAGNATITE, "I": "minecraft:iron_ingot", "H": f"{MOD}:mobile_air_propeller_heavy_t2"}, 4),
     "mobile_track": (["III", "WTW"], {"I": "minecraft:iron_ingot", "W": f"{MOD}:mobile_wheel", "T": TETRIUM}, 2),
 }
 

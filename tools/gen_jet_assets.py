@@ -337,7 +337,17 @@ def main():
     write(DATA / MOD / "loot_tables/blocks" / "mobile_small_jet_t3.json", {"type": "minecraft:block", "pools": [{
         "rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{MOD}:mobile_small_jet_t3"}],
         "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
-    print(f"jet engines: {len(TEXTURES)} textures, {total_models} block models, 4 item models, 6 blockstates, 4 loot tables")
+    # the Small Jet T4 (MB-30c, D214): STAND-IN: the T3's models, the nacelle in the control plate's light grey and the
+    # nozzle in the throttle knob's teal (the T4's white composite and teal glow, DS22); the band keeps the channel's tint
+    t4 = {"particle": f"{MOD}:block/mobile_control_plate", "nacelle": f"{MOD}:block/mobile_control_plate", "nozzle": f"{MOD}:block/mobile_throttle_knob"}
+    write(ASSETS / "models/block" / "mobile_small_jet_t4.json", {"parent": f"{MOD}:block/mobile_jet_engine", "textures": t4})
+    write(ASSETS / "models/item" / "mobile_small_jet_t4.json", {"parent": f"{MOD}:item/mobile_jet_engine", "textures": t4})
+    write(ASSETS / "blockstates" / "mobile_small_jet_t4.json", {"variants": {
+        f"facing={f},roll={r}": turned(f"{MOD}:block/mobile_small_jet_t4", *orientation(f, r)) for f in facings for r in rolls}})
+    write(DATA / MOD / "loot_tables/blocks" / "mobile_small_jet_t4.json", {"type": "minecraft:block", "pools": [{
+        "rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{MOD}:mobile_small_jet_t4"}],
+        "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
+    print(f"jet engines: {len(TEXTURES)} textures, {total_models} block models, 5 item models, 7 blockstates, 5 loot tables")
 
 
 if __name__ == "__main__":

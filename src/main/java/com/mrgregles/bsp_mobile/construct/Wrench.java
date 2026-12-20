@@ -66,6 +66,18 @@ public final class Wrench {
             target = LiftRotorPartBlock.controllerPos(pos, s);
             s = level.getBlockState(target);
         }
+        if (s.getBlock() instanceof DuctedMarinePropellerPartBlock) {
+            target = DuctedMarinePropellerPartBlock.controllerPos(pos, s); // a Ducted Marine Propeller's ring block: its hub (MB-30h, D401)
+            s = level.getBlockState(target);
+        }
+        if (s.getBlock() instanceof DuctedFanPartBlock) {
+            target = DuctedFanPartBlock.controllerPos(pos, s); // a Ducted Fan's filler: its hub (MB-30j, D415)
+            s = level.getBlockState(target);
+        }
+        if (s.getBlock() instanceof AzimuthPodPartBlock) {
+            target = AzimuthPodPartBlock.controllerPos(pos); // an Azimuth Pod's mount: its pod (MB-30i, D410)
+            s = level.getBlockState(target);
+        }
         String name = s.getBlock().getDescriptionId();
         if (s.getBlock() instanceof EngineBlock) {
             return new View(target, name, channelOf(level, target, s), null, s.getValue(EngineBlock.FACING), s.getValue(EngineBlock.TURN)).switches(level, s);

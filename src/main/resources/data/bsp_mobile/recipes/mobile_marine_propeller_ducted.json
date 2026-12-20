@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "TTT",
+    "TLT",
+    "TTT"
+  ],
+  "key": {
+    "T": {
+      "item": "bsp_core:tetrium_ingot"
+    },
+    "L": {
+      "item": "bsp_mobile:mobile_marine_propeller_large"
+    }
+  },
+  "result": {
+    "item": "bsp_mobile:mobile_marine_propeller_ducted",
+    "count": 1
+  }
+}

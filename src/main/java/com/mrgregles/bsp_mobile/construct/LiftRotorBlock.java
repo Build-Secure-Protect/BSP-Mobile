@@ -38,20 +38,75 @@ import java.util.List;
  * blades sweep a disc {@link #DISC} across one block above the mast: the mast's cells and the disc must be clear of the
  * construct (DR9). A Mobile Engine touching the base turns it (pushing nothing of its own); full thrust takes an engine
  * of {@link #NEEDS} tiles, less in proportion. It lifts along its facing, thinning with the air, so the flight computer
- * shares it out as lift. Its channel is on the controller, as a jet's. T3. The Coaxial waits (D150).
+ * shares it out as lift. Its channel is on the controller, as a jet's. T3. Its figures, heads and fillers are read from
+ * the block, so the {@link CoaxialLiftRotorBlock} (MB-30g) shares its rules.
  */
 public class LiftRotorBlock extends Block {
     public static final DirectionProperty FACING = BlockStateProperties.FACING, ROLL = DirectionProperty.create("roll", Direction.Plane.HORIZONTAL);
     public static final int DISC = 5, NEEDS = 4;
 
     public LiftRotorBlock() {
-        super(Properties.of().mapColor(MapColor.METAL).strength(5.0F, 6.0F).sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops().pushReaction(PushReaction.BLOCK));
+        this(Properties.of().mapColor(MapColor.METAL).strength(5.0F, 6.0F).sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops().pushReaction(PushReaction.BLOCK));
+    }
+
+    /** With its own properties: a later tier sets its own toughness (the Ducted Fan, MB-30j). */
+    protected LiftRotorBlock(Properties properties) {
+        super(properties);
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.UP).setValue(ROLL, Direction.NORTH).setValue(Channels.PART_CHANNEL, Channels.HELM));
     }
 
     /** Full thrust at sea level, newtons. */
     public static double thrust() {
         return 1000 * MobileConfig.partsLiftRotorThrust();
+    }
+
+    /** This rotor's full thrust at sea level, newtons. */
+    public double lift() {
+        return thrust();
+    }
+
+    /** The engine tiles that turn it at full thrust. */
+    public int needs() {
+        return NEEDS;
+    }
+
+    /** Its heads, each sweeping a disc one block above the last. */
+    public int heads() {
+        return 1;
+    }
+
+    /** Its base's filler. */
+    public LiftRotorPartBlock part() {
+        return ModBlocks.MOBILE_LIFT_ROTOR_PART.get();
+    }
+
+    /** All its blocks, the controller first: the 2×2 base here, the Ducted Fan's 5×5 (MB-30j). */
+    public List<BlockPos> cells(BlockPos controller, Direction facing, Direction roll) {
+        return base(controller, facing, roll);
+    }
+
+    /** Where it lifts from, shipyard coordinates: the middle of the base here. */
+    public double[] centre(BlockPos controller, Direction facing, Direction roll) {
+        return middle(controller, facing, roll);
+    }
+
+    /** The cells that must stay clear: the mast and its discs here; none for the Ducted Fan (D416). */
+    public List<BlockPos> swept(BlockPos controller, Direction facing, Direction roll) {
+        return sweep(controller, facing, roll, heads());
+    }
+
+    /** The Mobile Engine tile that turns it: here the first touching any cell of the base. */
+    @Nullable
+    public BlockPos driver(BlockGetter level, BlockPos controller, BlockState state) {
+        for (BlockPos c : base(controller, state.getValue(FACING), state.getValue(ROLL))) {
+            for (Direction d : Direction.values()) {
+                BlockPos n = c.relative(d);
+                if (level.getBlockState(n).getBlock() instanceof EngineBlock) {
+                    return n;
+                }
+            }
+        }
+        return null;
     }
 
     @Override
@@ -94,33 +149,46 @@ public class LiftRotorBlock extends Block {
 
     @Override
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
-        placeFillers(level, pos, state.getValue(FACING), state.getValue(ROLL));
+        fill(level, pos, state.getValue(FACING), state.getValue(ROLL));
     }
 
     public static void placeFillers(Level level, BlockPos controller, Direction facing, Direction roll) {
+        ModBlocks.MOBILE_LIFT_ROTOR.get().fill(level, controller, facing, roll);
+    }
+
+    /** Sets this rotor's fillers round its controller. */
+    public void fill(Level level, BlockPos controller, Direction facing, Direction roll) {
         List<BlockPos> cells = base(controller, facing, roll);
         for (int i = 1; i < cells.size(); i++) {
-            level.setBlock(cells.get(i), ModBlocks.MOBILE_LIFT_ROTOR_PART.get().state(facing, roll, i), Block.UPDATE_ALL);
+            level.setBlock(cells.get(i), part().state(facing, roll, i), Block.UPDATE_ALL);
         }
     }
 
-    /** Sets a whole rotor down when it fits; for tests and commands. */
+    /** Sets a whole Lift Rotor down when it fits; for tests and commands. */
     public static boolean place(Level level, BlockPos controller, Direction facing, Direction roll) {
-        LiftRotorBlock block = ModBlocks.MOBILE_LIFT_ROTOR.get();
+        return ModBlocks.MOBILE_LIFT_ROTOR.get().set(level, controller, facing, roll);
+    }
+
+    /** Sets a whole rotor of this block down when it fits; for tests and commands. */
+    public boolean set(Level level, BlockPos controller, Direction facing, Direction roll) {
         Direction r = roll.getAxis().isHorizontal() ? roll : Direction.NORTH;
-        if (!block.fits(level, controller, facing, r)) {
+        if (!fits(level, controller, facing, r)) {
             return false;
         }
-        level.setBlock(controller, block.defaultBlockState().setValue(FACING, facing).setValue(ROLL, r), Block.UPDATE_ALL);
-        placeFillers(level, controller, facing, r);
+        level.setBlock(controller, defaultBlockState().setValue(FACING, facing).setValue(ROLL, r), Block.UPDATE_ALL);
+        fill(level, controller, facing, r);
         return true;
     }
 
     /** True when every filler stands where it should. */
     public static boolean whole(LevelReader level, BlockPos controller, BlockState state) {
+        if (state.getBlock() instanceof DuctedFanBlock) {
+            return DuctedFanBlock.whole(level, controller, state); // its own 24 fillers, not a rotor's base (MB-30j)
+        }
         List<BlockPos> cells = base(controller, state.getValue(FACING), state.getValue(ROLL));
+        Block part = ((LiftRotorBlock) state.getBlock()).part();
         for (int i = 1; i < cells.size(); i++) {
-            if (!level.getBlockState(cells.get(i)).is(ModBlocks.MOBILE_LIFT_ROTOR_PART.get())) {
+            if (!level.getBlockState(cells.get(i)).is(part)) {
                 return false;
             }
         }
@@ -140,7 +208,7 @@ public class LiftRotorBlock extends Block {
         if (!state.is(newState.getBlock())) {
             List<BlockPos> cells = base(pos, state.getValue(FACING), state.getValue(ROLL));
             for (int i = 1; i < cells.size(); i++) {
-                if (level.getBlockState(cells.get(i)).is(ModBlocks.MOBILE_LIFT_ROTOR_PART.get())) {
+                if (level.getBlockState(cells.get(i)).is(part())) {
                     level.removeBlock(cells.get(i), false);
                 }
             }
@@ -163,33 +231,33 @@ public class LiftRotorBlock extends Block {
         return state.setValue(FACING, mirror.mirror(state.getValue(FACING))).setValue(ROLL, mirror.mirror(state.getValue(ROLL)));
     }
 
-    /** The engine tiles that turn it: the first engine touching any cell of the base, whole. */
+    /** The engine tiles that turn it: its {@link #driver}'s engine, whole. */
     public static List<BlockPos> engine(Level level, BlockPos controller, BlockState state) {
-        for (BlockPos c : base(controller, state.getValue(FACING), state.getValue(ROLL))) {
-            for (Direction d : Direction.values()) {
-                BlockPos n = c.relative(d);
-                if (level.getBlockState(n).getBlock() instanceof EngineBlock) {
-                    return Grown.box(level, n);
-                }
-            }
-        }
-        return List.of();
+        BlockPos d = ((LiftRotorBlock) state.getBlock()).driver(level, controller, state);
+        return d == null ? List.of() : Grown.box(level, d);
     }
 
-    /** The cells it sweeps: the mast's (the 2×2 over the base) and the disc's one above, round, centred on the base's middle. */
+    /** The cells a Lift Rotor sweeps: the mast's (the 2×2 over the base) and the disc's one above, round, centred on the base's middle. */
     public static List<BlockPos> sweep(BlockPos controller, Direction facing, Direction roll) {
+        return sweep(controller, facing, roll, 1);
+    }
+
+    /** The cells a rotor of so many heads sweeps: the mast's, then a round disc for each head, the first one above the mast (D233). */
+    public static List<BlockPos> sweep(BlockPos controller, Direction facing, Direction roll, int heads) {
         Direction[] e = edges(facing, roll);
         List<BlockPos> out = new ArrayList<>();
         for (BlockPos c : base(controller, facing, roll)) {
             out.add(c.relative(facing));
         }
-        BlockPos plane = controller.relative(facing, 2);
         double r = DISC / 2.0;
-        for (int i = -2; i <= 3; i++) {
-            for (int j = -2; j <= 3; j++) {
-                double di = i - 0.5, dj = j - 0.5;
-                if (di * di + dj * dj <= r * r) {
-                    out.add(plane.relative(e[0], i).relative(e[1], j));
+        for (int h = 0; h < heads; h++) {
+            BlockPos plane = controller.relative(facing, 2 + h);
+            for (int i = -2; i <= 3; i++) {
+                for (int j = -2; j <= 3; j++) {
+                    double di = i - 0.5, dj = j - 0.5;
+                    if (di * di + dj * dj <= r * r) {
+                        out.add(plane.relative(e[0], i).relative(e[1], j));
+                    }
                 }
             }
         }
@@ -200,7 +268,7 @@ public class LiftRotorBlock extends Block {
     public static boolean clear(BlockGetter level, BlockPos controller, BlockState state) {
         // the engine turning it does not count (D163)
         java.util.Set<BlockPos> own = level instanceof Level l ? new java.util.HashSet<>(engine(l, controller, state)) : java.util.Set.of();
-        for (BlockPos c : sweep(controller, state.getValue(FACING), state.getValue(ROLL))) {
+        for (BlockPos c : ((LiftRotorBlock) state.getBlock()).swept(controller, state.getValue(FACING), state.getValue(ROLL))) {
             BlockState s = level.getBlockState(c);
             if (!s.isAir() && !s.canBeReplaced() && !own.contains(c)) {
                 return false;
@@ -209,13 +277,13 @@ public class LiftRotorBlock extends Block {
         return true;
     }
 
-    /** Its share of full thrust: 0 blocked or with no engine, else the engine's tiles against {@link #NEEDS} (at most 1). */
+    /** Its share of full thrust: 0 blocked or with no engine, else the engine's tiles against its {@link #needs()} (at most 1). */
     public static double share(Level level, BlockPos controller, BlockState state) {
         List<BlockPos> engine = engine(level, controller, state);
         if (engine.isEmpty() || !clear(level, controller, state)) {
             return 0;
         }
-        return Math.min(1, (double) engine.size() / NEEDS);
+        return Math.min(1, (double) engine.size() / ((LiftRotorBlock) state.getBlock()).needs());
     }
 
     /** The middle of the base, where the mast stands: shipyard coordinates. */

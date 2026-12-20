@@ -23,7 +23,8 @@ public final class ClientSetup {
         event.register((state, level, pos, tint) -> partColour(state, level, pos, 0xFFD23A), ModBlocks.MOBILE_ENGINE.get());
         event.register((state, level, pos, tint) -> partColour(state, level, pos, 0xB58CFF), ModBlocks.MOBILE_BALLOON.get());
         event.register((state, level, pos, tint) -> partColour(state, level, pos, 0x19D3B0), ModBlocks.MOBILE_JET_ENGINE.get(), ModBlocks.MOBILE_JET_ENGINE_MEDIUM.get(),
-                ModBlocks.MOBILE_JET_ENGINE_LARGE.get(), ModBlocks.MOBILE_JET_ENGINE_MEDIUM_PART.get(), ModBlocks.MOBILE_JET_ENGINE_LARGE_PART.get());
+                ModBlocks.MOBILE_JET_ENGINE_LARGE.get(), ModBlocks.MOBILE_JET_ENGINE_MEDIUM_PART.get(), ModBlocks.MOBILE_JET_ENGINE_LARGE_PART.get(),
+                ModBlocks.MOBILE_SMALL_JET_T4.get()); // the Small Jet T4 (MB-30c)
         event.register((state, level, pos, tint) -> com.mrgregles.bsp_mobile.construct.Channels.colour(state.getValue(com.mrgregles.bsp_mobile.construct.Channels.CONTROL_CHANNEL)),
                 ModBlocks.MOBILE_THROTTLE.get(), ModBlocks.RENAMED_THROTTLE.get());
         event.register((state, level, pos, tint) -> {
@@ -36,7 +37,8 @@ public final class ClientSetup {
     public static void onItemColours(net.minecraftforge.client.event.RegisterColorHandlersEvent.Item event) {
         event.register((stack, tint) -> 0xFFD23A, ModBlocks.MOBILE_ENGINE.get());
         event.register((stack, tint) -> 0xB58CFF, ModBlocks.MOBILE_BALLOON.get());
-        event.register((stack, tint) -> 0x19D3B0, ModBlocks.MOBILE_JET_ENGINE.get(), ModBlocks.MOBILE_JET_ENGINE_MEDIUM.get(), ModBlocks.MOBILE_JET_ENGINE_LARGE.get());
+        event.register((stack, tint) -> 0x19D3B0, ModBlocks.MOBILE_JET_ENGINE.get(), ModBlocks.MOBILE_JET_ENGINE_MEDIUM.get(), ModBlocks.MOBILE_JET_ENGINE_LARGE.get(),
+                ModBlocks.MOBILE_SMALL_JET_T4.get()); // the Small Jet T4 (MB-30c)
         event.register((stack, tint) -> 0xF9FFFE, ModBlocks.MOBILE_THROTTLE.get(), ModBlocks.MOBILE_CHANNEL_RECEIVER.get());
         // the wrench's first screen pixel (tint 1, from T3) shows the dye of the channel it last set (DS54)
         event.register((stack, tint) -> {

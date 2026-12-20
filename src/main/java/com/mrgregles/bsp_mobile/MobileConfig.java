@@ -34,6 +34,20 @@ public final class MobileConfig {
             PARTS_MARINE_THRUST, PARTS_MARINE_LARGE_THRUST, PARTS_LIFT_ROTOR_THRUST,
             PARTS_GYRO, PARTS_GYRO_MEDIUM, PARTS_GYRO_LARGE, PARTS_GYRO_CMG, PARTS_BUILT_JET_THRUST,
             PARTS_LIFT_FAN_THRUST;
+    // the T2 Air Propellers (MB-30a, D169, D200)
+    public static final ForgeConfigSpec.DoubleValue PARTS_PROPELLER_LIGHT_T2_THRUST, PARTS_PROPELLER_HEAVY_T2_THRUST;
+    // the Contra-rotating Air Propeller T2 (MB-30b, D205)
+    public static final ForgeConfigSpec.DoubleValue PARTS_PROPELLER_CONTRA_THRUST;
+    public static final ForgeConfigSpec.DoubleValue PARTS_LIFT_ROTOR_COAXIAL_THRUST;
+    public static final ForgeConfigSpec.DoubleValue PARTS_DUCTED_FAN_THRUST;
+    public static final ForgeConfigSpec.DoubleValue PARTS_MARINE_DUCTED_THRUST;
+    public static final ForgeConfigSpec.DoubleValue PARTS_MARINE_AZIMUTH_THRUST;
+    // the Small Jet T4 (MB-30c, D211)
+    public static final ForgeConfigSpec.DoubleValue PARTS_JET_T4_THRUST, FUEL_JET_T4_RATE;
+    // the Built Jet T4 (MB-30d, D216)
+    public static final ForgeConfigSpec.DoubleValue PARTS_BUILT_JET_T4_THRUST, FUEL_BUILT_JET_T4_RATE;
+    // the Lift Fan T4 (MB-30f, D227)
+    public static final ForgeConfigSpec.DoubleValue PARTS_LIFT_FAN_T4_THRUST;
 
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
@@ -126,19 +140,28 @@ public final class MobileConfig {
         FUEL_TANK_CAPACITY = b.comment("A Mobile Fuel Tank's capacity, millibuckets.").defineInRange("tankCapacity", 8000, 1000, 1000000);
         FUEL_ENGINE_RATE = b.comment("What a Mobile Engine burns a second at full throttle (worth).").defineInRange("engineRate", 10.0, 0.0, 100000.0);
         FUEL_JET_RATE = b.comment("A Mobile Jet Engine's.").defineInRange("jetRate", 20.0, 0.0, 100000.0);
+        FUEL_JET_T4_RATE = b.comment("A Mobile Jet Engine T4's.").defineInRange("jetT4Rate", 30.0, 0.0, 100000.0);
         FUEL_JET_MEDIUM_RATE = b.comment("A Mobile Jet Engine, Medium's.").defineInRange("jetMediumRate", 120.0, 0.0, 100000.0);
         FUEL_JET_LARGE_RATE = b.comment("A Mobile Jet Engine, Large's.").defineInRange("jetLargeRate", 400.0, 0.0, 100000.0);
         FUEL_BUILT_JET_RATE = b.comment("A Built Jet's, for each of its tiles.").defineInRange("builtJetRate", 10.0, 0.0, 100000.0);
+        FUEL_BUILT_JET_T4_RATE = b.comment("A Built Jet T4's, for each of its tiles.").defineInRange("builtJetT4Rate", 15.0, 0.0, 100000.0);
         b.pop();
         b.comment("The parts aboard a construct, counted by number anywhere in it.").push("parts");
         PARTS_ENGINE_THRUST = b.comment("One Mobile Engine's full thrust, kilonewtons (a block of oak planks weighs 5).").defineInRange("engineThrust", 40.0, 0.0, 1000000.0);
         PARTS_JET_THRUST = b.comment("One Mobile Jet Engine's full thrust, kilonewtons.").defineInRange("jetThrust", 500.0, 0.0, 1000000.0);
+        PARTS_JET_T4_THRUST = b.comment("One Mobile Jet Engine T4's full thrust, kilonewtons.").defineInRange("jetT4Thrust", 750.0, 0.0, 1000000.0);
         PARTS_JET_MEDIUM_THRUST = b.comment("One Mobile Jet Engine, Medium (2 x 2 x 3), kilonewtons.").defineInRange("jetMediumThrust", 3000.0, 0.0, 1000000.0);
         PARTS_JET_LARGE_THRUST = b.comment("One Mobile Jet Engine, Large (3 x 3 x 5), kilonewtons.").defineInRange("jetLargeThrust", 10000.0, 0.0, 1000000.0);
         PARTS_PROPELLER_LIGHT_THRUST = b.comment("A Light Air Propeller's full thrust at sea level, kilonewtons, turned by an engine of at least one tile (less in thin air).")
                 .defineInRange("propellerLightThrust", 120.0, 0.0, 1000000.0);
         PARTS_PROPELLER_HEAVY_THRUST = b.comment("A Heavy Air Propeller's full thrust at sea level, kilonewtons, turned by an engine of at least two tiles (less in thin air).")
                 .defineInRange("propellerHeavyThrust", 400.0, 0.0, 1000000.0);
+        PARTS_PROPELLER_LIGHT_T2_THRUST = b.comment("A Light Air Propeller T2's full thrust at sea level, kilonewtons, turned by an engine of at least one tile (less in thin air); its engine burns this over propellerLightThrust a tile.")
+                .defineInRange("propellerLightT2Thrust", 180.0, 0.0, 1000000.0);
+        PARTS_PROPELLER_HEAVY_T2_THRUST = b.comment("A Heavy Air Propeller T2's full thrust at sea level, kilonewtons, turned by an engine of at least two tiles (less in thin air); its engine burns this over propellerHeavyThrust a tile.")
+                .defineInRange("propellerHeavyT2Thrust", 600.0, 0.0, 1000000.0);
+        PARTS_PROPELLER_CONTRA_THRUST = b.comment("A Contra-rotating Air Propeller T2's full thrust at sea level, kilonewtons, turned by an engine of at least three tiles (less in thin air); its engine burns this over three halves of propellerHeavyThrust a tile.")
+                .defineInRange("propellerContraThrust", 900.0, 0.0, 1000000.0);
         PARTS_PADDLEWHEEL_SMALL_THRUST = b.comment("A Small Paddlewheel's full thrust a tile with its paddles under water, kilonewtons, turned by an engine tile a tile.")
                 .defineInRange("paddlewheelSmallThrust", 60.0, 0.0, 1000000.0);
         PARTS_PADDLEWHEEL_LARGE_THRUST = b.comment("A Large Paddlewheel's full thrust a tile with its paddles under water, kilonewtons, turned by two engine tiles a tile.")
@@ -147,15 +170,25 @@ public final class MobileConfig {
                 .defineInRange("marineThrust", 100.0, 0.0, 1000000.0);
         PARTS_MARINE_LARGE_THRUST = b.comment("A Large Marine Propeller's full thrust with its hub under water, kilonewtons, turned by an engine of at least two tiles.")
                 .defineInRange("marineLargeThrust", 350.0, 0.0, 1000000.0);
+        PARTS_MARINE_DUCTED_THRUST = b.comment("A Ducted Marine Propeller's full thrust with its hub under water, kilonewtons, turned by an engine of at least three tiles; each tile burns the plain engine rate.")
+                .defineInRange("marineDuctedThrust", 525.0, 0.0, 1000000.0);
+        PARTS_MARINE_AZIMUTH_THRUST = b.comment("An Azimuth Pod's full thrust with its pod under water, kilonewtons, turned by an engine of at least four tiles; each tile burns more than the plain rate, so its push per fuel is the Large's.")
+                .defineInRange("marineAzimuthThrust", 787.5, 0.0, 1000000.0);
         PARTS_LIFT_ROTOR_THRUST = b.comment("A Lift Rotor's full thrust at sea level, kilonewtons, turned by an engine of at least four tiles (less in thin air).")
                 .defineInRange("liftRotorThrust", 2000.0, 0.0, 1000000.0);
+        PARTS_LIFT_ROTOR_COAXIAL_THRUST = b.comment("A Coaxial Lift Rotor's full thrust at sea level, kilonewtons, turned by an engine of at least six tiles (less in thin air); each tile burns the plain engine rate.")
+                .defineInRange("liftRotorCoaxialThrust", 3000.0, 0.0, 1000000.0);
+        PARTS_DUCTED_FAN_THRUST = b.comment("A Ducted Fan's full thrust at sea level, kilonewtons, turned by an engine of at least six tiles (less in thin air); each tile burns the plain engine rate.")
+                .defineInRange("ductedFanThrust", 3000.0, 0.0, 1000000.0);
         PARTS_GYRO = b.comment("A Gyro's steadying against pitch and roll, kilonewton-metres a radian of tilt (beyond the core's own gyroscope).")
                 .defineInRange("gyro", 500.0, 0.0, 1.0E9);
         PARTS_GYRO_MEDIUM = b.comment("A Gyro 2x2x2's steadying, kilonewton-metres a radian.").defineInRange("gyroMedium", 4000.0, 0.0, 1.0E9);
         PARTS_GYRO_LARGE = b.comment("A Large Gyro's (3x3x3) steadying, kilonewton-metres a radian.").defineInRange("gyroLarge", 15000.0, 0.0, 1.0E9);
         PARTS_GYRO_CMG = b.comment("A Control Moment Gyro's (2x2x2, T4) steadying, kilonewton-metres a radian.").defineInRange("gyroControlMoment", 40000.0, 0.0, 1.0E9);
         PARTS_BUILT_JET_THRUST = b.comment("A Built Jet's thrust for each of its tiles, kilonewtons (a 2x2x3 jet has 12).").defineInRange("builtJetThrust", 250.0, 0.0, 1000000.0);
+        PARTS_BUILT_JET_T4_THRUST = b.comment("A Built Jet T4's thrust for each of its tiles, kilonewtons.").defineInRange("builtJetT4Thrust", 375.0, 0.0, 1000000.0);
         PARTS_LIFT_FAN_THRUST = b.comment("A Lift Fan's thrust for each tile inside a fan's circle, kilonewtons (half as much again at 2 thick).").defineInRange("liftFanThrust", 300.0, 0.0, 1000000.0);
+        PARTS_LIFT_FAN_T4_THRUST = b.comment("A Lift Fan T4's thrust for each tile inside a fan's circle, kilonewtons (half as much again at 2 thick); it burns as a Built Jet T4 tile.").defineInRange("liftFanT4Thrust", 450.0, 0.0, 1000000.0);
         PARTS_FLOATER_LIFT = b.comment("One Mobile Floater's lift when it lies wholly under water, kilonewtons (a stone block weighs 25), less as it rises out.")
                 .defineInRange("floaterLift", 60.0, 0.0, 1000000.0);
         PARTS_BALLOON_LIFT = b.comment("One Mobile Balloon's lift at sea level, kilonewtons; it thins with the air higher up.").defineInRange("balloonLift", 200.0, 0.0, 1000000.0);
@@ -274,30 +307,42 @@ public final class MobileConfig {
     public static int fuelTankCapacity() { return intOr(FUEL_TANK_CAPACITY, 8000); }
     public static double fuelEngineRate() { return doubleOr(FUEL_ENGINE_RATE, 10.0); }
     public static double fuelJetRate() { return doubleOr(FUEL_JET_RATE, 20.0); }
+    public static double fuelJetT4Rate() { return doubleOr(FUEL_JET_T4_RATE, 30.0); }
     public static double fuelJetMediumRate() { return doubleOr(FUEL_JET_MEDIUM_RATE, 120.0); }
     public static double fuelJetLargeRate() { return doubleOr(FUEL_JET_LARGE_RATE, 400.0); }
     public static double fuelBuiltJetRate() { return doubleOr(FUEL_BUILT_JET_RATE, 10.0); }
+    public static double fuelBuiltJetT4Rate() { return doubleOr(FUEL_BUILT_JET_T4_RATE, 15.0); }
 
     public static int limitPerServer() { return intOr(LIMIT_PER_SERVER, 50); }
     public static int limitPerPlayer() { return intOr(LIMIT_PER_PLAYER, 3); }
 
     public static double partsEngineThrust() { return doubleOr(PARTS_ENGINE_THRUST, 40.0); }
     public static double partsJetThrust() { return doubleOr(PARTS_JET_THRUST, 500.0); }
+    public static double partsJetT4Thrust() { return doubleOr(PARTS_JET_T4_THRUST, 750.0); }
     public static double partsJetMediumThrust() { return doubleOr(PARTS_JET_MEDIUM_THRUST, 3000.0); }
     public static double partsJetLargeThrust() { return doubleOr(PARTS_JET_LARGE_THRUST, 10000.0); }
     public static double partsPropellerLightThrust() { return doubleOr(PARTS_PROPELLER_LIGHT_THRUST, 120.0); }
     public static double partsPropellerHeavyThrust() { return doubleOr(PARTS_PROPELLER_HEAVY_THRUST, 400.0); }
+    public static double partsPropellerLightT2Thrust() { return doubleOr(PARTS_PROPELLER_LIGHT_T2_THRUST, 180.0); }
+    public static double partsPropellerHeavyT2Thrust() { return doubleOr(PARTS_PROPELLER_HEAVY_T2_THRUST, 600.0); }
+    public static double partsPropellerContraThrust() { return doubleOr(PARTS_PROPELLER_CONTRA_THRUST, 900.0); }
     public static double partsPaddlewheelSmallThrust() { return doubleOr(PARTS_PADDLEWHEEL_SMALL_THRUST, 60.0); }
     public static double partsPaddlewheelLargeThrust() { return doubleOr(PARTS_PADDLEWHEEL_LARGE_THRUST, 150.0); }
     public static double partsMarineThrust() { return doubleOr(PARTS_MARINE_THRUST, 100.0); }
     public static double partsMarineLargeThrust() { return doubleOr(PARTS_MARINE_LARGE_THRUST, 350.0); }
+    public static double partsMarineDuctedThrust() { return doubleOr(PARTS_MARINE_DUCTED_THRUST, 525.0); }
+    public static double partsMarineAzimuthThrust() { return doubleOr(PARTS_MARINE_AZIMUTH_THRUST, 787.5); }
     public static double partsLiftRotorThrust() { return doubleOr(PARTS_LIFT_ROTOR_THRUST, 2000.0); }
+    public static double partsLiftRotorCoaxialThrust() { return doubleOr(PARTS_LIFT_ROTOR_COAXIAL_THRUST, 3000.0); }
+    public static double partsDuctedFanThrust() { return doubleOr(PARTS_DUCTED_FAN_THRUST, 3000.0); }
     public static double partsGyro() { return doubleOr(PARTS_GYRO, 500.0); }
     public static double partsGyroMedium() { return doubleOr(PARTS_GYRO_MEDIUM, 4000.0); }
     public static double partsGyroLarge() { return doubleOr(PARTS_GYRO_LARGE, 15000.0); }
     public static double partsGyroCmg() { return doubleOr(PARTS_GYRO_CMG, 40000.0); }
     public static double partsBuiltJetThrust() { return doubleOr(PARTS_BUILT_JET_THRUST, 250.0); }
+    public static double partsBuiltJetT4Thrust() { return doubleOr(PARTS_BUILT_JET_T4_THRUST, 375.0); }
     public static double partsLiftFanThrust() { return doubleOr(PARTS_LIFT_FAN_THRUST, 300.0); }
+    public static double partsLiftFanT4Thrust() { return doubleOr(PARTS_LIFT_FAN_T4_THRUST, 450.0); }
     public static double partsFloaterLift() { return doubleOr(PARTS_FLOATER_LIFT, 60.0); }
     public static double partsWingCamber() { return doubleOr(PARTS_WING_CAMBER, 6.0); }
     public static double partsWheelDrive() { return doubleOr(PARTS_WHEEL_DRIVE, 20.0); }

@@ -7,6 +7,41 @@ All notable changes to this project are documented in this file. The format is b
 ### Changed
 - Built and tested against BSP-Core 1.28.0 and BSP Region Guard 0.9.0, the versions the pack carries. The supported ranges are unchanged (BSP-Core 1.4.5 or newer, Region Guard 0.5.0 or newer).
 
+### Added
+- The T2 Air Propellers, Light Air Propeller T2 and Heavy Air Propeller T2 (stand-in looks until the design's arrive):
+  - Each pushes half as hard again as its T1 at sea level: 180 kN for the Light and 600 kN for the Heavy (`parts.propellerLightT2Thrust`, `propellerHeavyT2Thrust`). They need the same engine as the T1, one tile for the Light and two for the Heavy, and give less on a smaller engine.
+  - The engine turning a T2 burns its tile rate times the T2's thrust over the T1's (1.5 by default), so a T2 gets the same push from its fuel as a T1.
+  - A quarter tougher than the T1, with the T1's weight and disc (3 or 5 blocks across, kept clear of the hull).
+  - Crafted from the T1 of its size, ringed by four iron ingots on the sides and four copper ingots on the corners.
+- The Contra-rotating Air Propeller T2 (a stand-in look until the design's arrives): two 5-wide discs turning opposite ways on one hub, one at the hub and one a block in front, both kept clear of the hull.
+  - It pulls with 900 kN at sea level (`parts.propellerContraThrust`) on an engine of three tiles, and less on a smaller one. Its engine burns 1.5 times a tile's rate for each tile, so it gets the same push from its fuel as the Heavy.
+  - A quarter tougher than a T1. Crafted from two Heavy Air Propellers T2 above and below a gold block, with iron ingots either side and copper ingots in the corners.
+- The Mobile Jet Engine T4 (a stand-in look until the design's arrives): the small jet's rules, pushing 750 kN and burning 30 a second (`parts.jetT4Thrust`, `fuel.jetT4Rate`), so it gets the same push from its fuel as the T3. A quarter tougher than the T3. Crafted from a Mobile Jet Engine ringed by eight Magnatite ingots.
+- The Built Jet T4 (a stand-in look until the design's arrives): jet tiles that join into one jet up to 7 long and 4 by 4 across, each pushing 375 kN and burning 15 a second (`parts.builtJetT4Thrust`, `fuel.builtJetT4Rate`), so it gets the same push from its fuel as the Built Jet. Its tiles never join Built Jet tiles. A 2-long T4 takes the same Combustion Chamber. A quarter tougher. Four tiles are crafted from iron and Magnatite ingots round a Mobile Jet Engine T4.
+- A Vectoring Nozzle swings only a Built Jet of its own tier, so the T3 nozzle does not swing a Built Jet T4.
+- The Vectoring Nozzle T4 (a stand-in look until the design's arrives): on every exhaust tile of a Built Jet T4, A and D swing the whole jet's push sideways up to 20 degrees, as the Vectoring Nozzle does for a Built Jet. A quarter tougher. Crafted from a Built Jet T4 tile with Magnatite ingots either side and in the top corners and a piston on top.
+- The Lift Fan T4 (a stand-in look until the design's arrives): fan tiles that join into a panel up to 6 by 6 and 1 or 2 thick, each fan tile pushing 450 kN (`parts.liftFanT4Thrust`, half as much again at 2 thick) and burning as a Built Jet T4 tile, so it gets the same push from its fuel as the Lift Fan. Its tiles never join Lift Fan tiles. A quarter tougher. Four tiles are crafted from Magnatite and iron ingots round a Heavy Air Propeller T2.
+- The Coaxial Lift Rotor (a stand-in look until the design's arrives): the Lift Rotor's 2×2 base with a taller mast and two 5-wide rotors turning opposite ways, two and three blocks above the base. The mast and both discs must stay clear of the hull.
+  - It lifts 3,000 kN at sea level (`parts.liftRotorCoaxialThrust`) on an engine of six tiles touching its base, and less on a smaller one. Each tile burns its plain rate, so it gets the same lift from its fuel as the Lift Rotor.
+  - As tough as the Lift Rotor. Crafted from two Lift Rotors above and below a gold block, with iron ingots either side and copper ingots in the corners.
+- The Ducted Marine Propeller (a stand-in look until the design's arrives): a hub inside a 3×3 ring, placed whole on the face it should pull from. Its blades turn inside the ring, so it needs no clear space beyond it and can sit flush in a hull.
+  - It pulls with 525 kN with its hub under water (`parts.marineDuctedThrust`) on an engine of three tiles touching any block of it, and less on a smaller one. Each tile burns its plain rate, so it gets the same push from its fuel as the Large Marine Propeller.
+  - Cast Bronze or Scimitar, switched with the Engineer's Wrench on any block of the ring. Breaking any block of the ring breaks the whole and drops one.
+  - A quarter tougher than the Large. Crafted from a Large Marine Propeller ringed by eight Tetrium ingots.
+- The Ducted Fan (a stand-in look until the design's arrives): the Lift Rotor's T4, a fan inside a 5×5 duct, placed whole from its middle on the face it should lift from. Its blades turn inside the duct, so it needs no clear space beyond it and can sit flush in a deck. On a side face it pushes that way, as the Lift Rotor does.
+  - It lifts 3,000 kN at sea level (`parts.ductedFanThrust`), less in thin air, on an engine of six tiles touching any block of it but from its lifting side, and less on a smaller one. Each tile burns its plain rate, so it gets the same lift from its fuel as the Lift Rotor.
+  - A dye or the Engineer's Wrench on any block of it reaches its middle. Breaking any block breaks the whole and drops one.
+  - A quarter tougher than the Lift Rotor. Crafted from a Lift Rotor ringed by eight Magnatite ingots.
+- The Azimuth Pod (a stand-in look until the design's arrives): a propeller pod hanging below its mount. Aimed at a block, the mount goes where a block would go and the pod below it, its blades toward the placer; it is not placed if the space below is taken.
+  - It pushes 787.5 kN with the pod under water (`parts.marineAzimuthThrust`) on an engine of four tiles touching the mount, or the pod but in front of its blades, and less on a smaller one. Each tile burns more than its plain rate, so it gets the same push from its fuel as the Large.
+  - A and D swing its push up to 45 degrees, the way that turns the construct, going ahead or astern; the helm's own turn stays.
+  - Cast Bronze or Scimitar, switched with the Engineer's Wrench on either block; a dye on either block sets the channel. Breaking either block breaks the whole and drops one.
+  - A quarter tougher than the Ducted. Crafted from a Large Marine Propeller, a piston and seven Magnatite ingots.
+- A `roll` on the Air and Marine Propellers: placed facing up or down, the part's top points the way the placer faced; otherwise it is north. Rotating or mirroring a structure turns it. It changes no push. Propellers already placed read north.
+
+### Fixed
+- The Mobile Jet Engine's part card shows its tier, T3, instead of T1.
+
 ## [0.1.1] - 2026-11-24
 
 ### Changed

@@ -92,6 +92,18 @@
     "mass": 700
   },
   {
+    "block": "bsp_mobile:mobile_air_propeller_light_t2",
+    "mass": 300
+  },
+  {
+    "block": "bsp_mobile:mobile_air_propeller_heavy_t2",
+    "mass": 700
+  },
+  {
+    "block": "bsp_mobile:mobile_air_propeller_contra_t2",
+    "mass": 900
+  },
+  {
     "block": "bsp_mobile:mobile_paddlewheel_small",
     "mass": 400
   },
@@ -108,12 +120,44 @@
     "mass": 800
   },
   {
+    "block": "bsp_mobile:mobile_marine_propeller_ducted",
+    "mass": 800
+  },
+  {
+    "block": "bsp_mobile:mobile_marine_propeller_ducted_part",
+    "mass": 400
+  },
+  {
+    "block": "bsp_mobile:mobile_azimuth_pod",
+    "mass": 800
+  },
+  {
+    "block": "bsp_mobile:mobile_azimuth_pod_part",
+    "mass": 400
+  },
+  {
     "block": "bsp_mobile:mobile_lift_rotor",
     "mass": 1500
   },
   {
     "block": "bsp_mobile:mobile_lift_rotor_part",
     "mass": 1500
+  },
+  {
+    "block": "bsp_mobile:mobile_lift_rotor_coaxial",
+    "mass": 2000
+  },
+  {
+    "block": "bsp_mobile:mobile_lift_rotor_coaxial_part",
+    "mass": 2000
+  },
+  {
+    "block": "bsp_mobile:mobile_ducted_fan",
+    "mass": 1500
+  },
+  {
+    "block": "bsp_mobile:mobile_ducted_fan_part",
+    "mass": 400
   },
   {
     "block": "bsp_mobile:mobile_gyro",
@@ -158,5 +202,21 @@
   {
     "block": "bsp_mobile:mobile_small_jet_t3",
     "mass": 1200
+  },
+  {
+    "block": "bsp_mobile:mobile_small_jet_t4",
+    "mass": 1200
+  },
+  {
+    "block": "bsp_mobile:mobile_jet_t4",
+    "mass": 600
+  },
+  {
+    "block": "bsp_mobile:mobile_vectoring_nozzle_t4",
+    "mass": 300
+  },
+  {
+    "block": "bsp_mobile:mobile_lift_fan_t4",
+    "mass": 500
   }
 ]

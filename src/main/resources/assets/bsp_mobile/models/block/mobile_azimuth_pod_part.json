@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "side": "bsp_mobile:block/mobile_jet_nacelle",
+    "top": "bsp_mobile:block/mobile_engine",
+    "bottom": "bsp_mobile:block/mobile_engine"
+  }
+}

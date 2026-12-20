@@ -22,12 +22,24 @@ import java.util.List;
  * Jet's exhaust, one on each exhaust tile, facing as the jet (placed on its exhaust face). While every exhaust tile of a
  * jet has one, the whole jet's push swings sideways with the helm's A and D, up to {@link Drive#VECTOR_DEGREES}, the way
  * that turns the construct. It pushes nothing itself.
+ * <p>
+ * The T4 (MB-30e, D222 to D226) does the same for a Built Jet T4, a quarter tougher; a nozzle swings only a jet of its own
+ * tier (D219). Pitch vectoring waits (D222): Space and V already climb, descend or work the elevator.
  */
 public class VectoringNozzleBlock extends Block {
     private static final VoxelShape SHAPE = Block.box(2, 2, 2, 14, 14, 14);
 
+    private final int tier;
+
     public VectoringNozzleBlock() {
-        super(Properties.of().mapColor(MapColor.METAL).strength(4.0F, 6.0F).sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops());
+        this(3);
+    }
+
+    /** A nozzle of a tier: it vectors only a Built Jet of its own tier (MB-30d, D219). */
+    public VectoringNozzleBlock(int tier) {
+        super(Properties.of().mapColor(MapColor.METAL).strength(4.0F * (1 + 0.25F * (tier - 3)), 6.0F * (1 + 0.25F * (tier - 3))).sound(SoundType.METAL)
+                .noOcclusion().requiresCorrectToolForDrops());
+        this.tier = tier;
         registerDefaultState(stateDefinition.any().setValue(JetBlock.FACING, Direction.NORTH).setValue(JetBlock.ROLL, Direction.NORTH));
     }
 
@@ -48,9 +60,15 @@ public class VectoringNozzleBlock extends Block {
         return SHAPE;
     }
 
-    /** True when every exhaust tile of the Built Jet at {@code pos} has a nozzle behind it facing the jet's way. */
+    /** Its tier (MB-30d). */
+    public int tier() {
+        return tier;
+    }
+
+    /** True when every exhaust tile of the Built Jet at {@code pos} has a nozzle of its tier behind it facing the jet's way (D219). */
     public static boolean vectored(Level level, BlockPos pos, BlockState jet) {
         Direction facing = jet.getValue(JetBlock.FACING);
+        int tier = jet.getBlock() instanceof BuiltJetBlock built ? built.tier() : 3;
         List<BlockPos> box = Grown.box(level, pos);
         boolean any = false;
         for (BlockPos c : box) {
@@ -59,7 +77,7 @@ public class VectoringNozzleBlock extends Block {
                 continue; // not on the exhaust face
             }
             BlockState n = level.getBlockState(behind);
-            if (!(n.getBlock() instanceof VectoringNozzleBlock) || n.getValue(JetBlock.FACING) != facing) {
+            if (!(n.getBlock() instanceof VectoringNozzleBlock nozzle) || nozzle.tier() != tier || n.getValue(JetBlock.FACING) != facing) {
                 return false;
             }
             any = true;
