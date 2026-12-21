@@ -14,12 +14,6 @@ All notable changes to this project are documented in this file. The format is b
 - The Mobile Fuel Tank T2, T3 and T4. Each tier holds more a tile (12, 16 and 24 buckets against the T1's 8; `fuel.tankTierCapacity`), joins into a drum a side longer (up to 4, 5 and 6 each way) and is tougher (65, 80 and 100 health against 50). Tiers never join one another. A tier is crafted from the tier below: ringed by copper and iron (T2), by eight Tetrium Ingots (T3), by eight Magnatite Ingots (T4). The tank's screen names the tier in its colour. The looks are stand-ins.
 - The Mobile Fuel Line T2, T3 and T4. They carry fuel as the T1 does and join lines of every tier, the Valve and the Flow Gauge; each tier is only tougher (45, 55 and 70 health against 35). Eight lines of the tier below round a copper, Tetrium or Magnatite Ingot make eight of the next. The looks are stand-ins: the T1's pipe with a stripe in the tier's colour.
 - The Mobile Pressure Sphere (T4): a 3 × 3 × 3 block holding 1,000 buckets of any fuel a tank takes (`fuel.sphereCapacity`), placed and broken as one with one item back. Lines, engines, Combustors, buckets and other mods' pipes reach its fuel through any of its blocks; it never joins a tank. 200 health a block: below half on its most damaged block it leaks, and broken with fuel in it it bursts once with a blast of up to 6 (a tank's is at most 4). It opens the tank's screen titled PRESSURE SPHERE. Made from four T4 tanks round a Netherite Ingot with Magnatite at the corners. The look is a stand-in.
-
-### Changed
-- Built and tested against BSP-Core 1.28.0 and BSP Region Guard 0.9.0, the versions the pack carries. The supported ranges are unchanged (BSP-Core 1.4.5 or newer, Region Guard 0.5.0 or newer).
-- The throttle screens' packet carries which lever of a Dual Throttle it means (the network protocol number is set when the work is merged).
-
-### Added
 - The Throttle Bank: T1 throttles side by side, at the same height and facing the same way, join into a bank of up to three levers (`across` first, middle, last; a fourth starts a bank of its own). Each lever keeps its own channel, level, HOLD, target and screen. On the stand-in look, the walls between neighbouring levers are dropped and the bank's two ends carry a raised cap with a name plate. Throttles from older saves load as lone levers and join their neighbours the next time one of them is placed, broken or renewed.
 - The Throttle Bank screen: right-clicking a side of a lever in a bank opens one screen for the whole row, laid out as a mixing desk. Each lever has a fader to drag, its value from 0 to 10, its channel chip (click for the next colour, right-click for the one before) and a HOLD lamp to click. The bottom line names the chosen lever's channel and its target height, with − and + (Shift for ten). A lone lever keeps its own Throttle screen.
 - The Mobile Throttle at T2, T3 and T4: the same lever as T1, in banks of up to 5, 7 and 9, and tougher (hardness 2.5, 3 and 3.5; blast resistance 7.5, 9 and 10.5). Each is crafted from the tier below with four ingots on its sides: two iron and two copper at T2, Tetrium at T3, Magnatite at T4. Levers of different tiers never join one bank. Their looks are stand-ins: an olive body with iron notches at T2, a yellow (T3) or white (T4) body with a teal lit scale along the slot.
@@ -28,11 +22,6 @@ All notable changes to this project are documented in this file. The format is b
 - Every helm has a gauge on the driver's side of its pedestal, lit teal while its construct is assembled and not parked and dark otherwise (the blockstate `live`).
 - The Bridge Console, T3 and T4: three blocks wide, that tier's helm in the middle (it drives as a helm) and a desk either side. The left desk opens the construct's core screen and the right desk Damage Control, so both can be worked from where the driver stands; the lock's rules are those of the core and of Damage Control. One item places all three when both sides are free, and breaking any of them breaks the console and drops the item. Damage never knocks off its desks, as it never knocks off a helm. The desks' gauges (T3) and screen (T4) light with the helm's. T3 is crafted from a T3 helm ringed by eight Tetrium ingots, T4 from a T3 console ringed by eight Magnatite ingots. Its look is a stand-in.
 - The Mobile Core shows the tier it has bought and whether it is locked (the blockstate `tier`, 1 to 5, and `locked`), within a second of either changing: on the stand-in look, its cage takes the tier's colours from T2 (olive, yellow, white, Magnatite orange) and a locked core wears an iron chain round its middle with a padlock on each side.
-
-### Fixed
-- A helm in a structure that is turned or mirrored (a structure block, a template) now turns with it; it used to keep its old facing.
-
-### Added
 - The T2 Air Propellers, Light Air Propeller T2 and Heavy Air Propeller T2 (stand-in looks until the design's arrive):
   - Each pushes half as hard again as its T1 at sea level: 180 kN for the Light and 600 kN for the Heavy (`parts.propellerLightT2Thrust`, `propellerHeavyT2Thrust`). They need the same engine as the T1, one tile for the Light and two for the Heavy, and give less on a smaller engine.
   - The engine turning a T2 burns its tile rate times the T2's thrust over the T1's (1.5 by default), so a T2 gets the same push from its fuel as a T1.
@@ -63,11 +52,6 @@ All notable changes to this project are documented in this file. The format is b
   - Cast Bronze or Scimitar, switched with the Engineer's Wrench on either block; a dye on either block sets the channel. Breaking either block breaks the whole and drops one.
   - A quarter tougher than the Ducted. Crafted from a Large Marine Propeller, a piston and seven Magnatite ingots.
 - A `roll` on the Air and Marine Propellers: placed facing up or down, the part's top points the way the placer faced; otherwise it is north. Rotating or mirroring a structure turns it. It changes no push. Propellers already placed read north.
-
-### Fixed
-- The Mobile Jet Engine's part card shows its tier, T3, instead of T1.
-
-### Added
 - The Rudder (T1), the first control surface, on a stand-in look until the design's arrives:
   - Rudders join along their hinge line, up to three long, and up to two deep. Placed, a rudder stands upright with its trailing edge the way the player looks; placed sneaking it lies flat, and still turns the construct left and right.
   - It swings up to 25 degrees with the helm's A and D, side to side in a quarter of a second, and back to the centre when the key is let go.
@@ -127,6 +111,14 @@ All notable changes to this project are documented in this file. The format is b
   - Hinge lines up to four, five and six tiles, still one or two deep, standing or flat as each job's T1 (the other stance placed sneaking); a flap of any tier takes a dye channel. The tiers never join one another.
   - Each counts in its job's HELM tab row and parts table as the T1; a part card per tier. Recipes: the same surface of the tier below ringed by four iron and four copper ingots (T2), eight Tetrium ingots (T3), eight Magnatite ingots (T4), making one.
   - Config: `parts.rudderT2Force` … `rudderT4Force`, `elevatorT2Force` … `elevatorT4Force`, `aileronT2Force` … `aileronT4Force` (60, 80, 100 each) and `parts.flapT2Lift` … `flapT4Lift` (60, 80, 100).
+
+### Changed
+- Built and tested against BSP-Core 1.33.0 and BSP Region Guard 0.11.2. The supported ranges are unchanged (BSP-Core 1.4.5 or newer, Region Guard 0.5.0 or newer).
+- The network protocol is 19: the throttle screens' packet carries which lever of a Dual Throttle it means, the HUD and the HELM tab carry the energy bus's charge and FE in and out, and four machine screens are new. A client and server must both run this version.
+
+### Fixed
+- A helm in a structure that is turned or mirrored (a structure block, a template) now turns with it; it used to keep its old facing.
+- The Mobile Jet Engine's part card shows its tier, T3, instead of T1.
 
 ## [0.1.1] - 2026-11-24
 

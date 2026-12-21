@@ -28,6 +28,7 @@ The mod is in development and has not yet been tried on a live server.
 - Canary is not required, but where it is installed this mod turns its point-of-interest module off (a `canary.overrides.properties` inside the jar, which Canary honours over the user's `config/canary.properties`): that module replaces the search Valkyrien Skies patches, and the game would stop on world load. Villagers, bees and the like aboard a construct keep finding their beds, job sites and hives.
 - BSP-Core 1.4.5 or newer (the Shatter Coins that buy the tiers, the metals in the recipes, totems, teams and the admin list).
 - Optional: BSP Region Guard 0.5.0 or newer (the `mobile-constructs` flag per region).
+- Optional: Create 6.0 or newer (the Drive and Gearbox Couplings, which trade a Create shaft's rotation with a construct's energy bus; without Create they stand still).
 
 ## Building
 

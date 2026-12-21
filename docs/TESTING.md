@@ -1482,3 +1482,14 @@ In game:
 - [ ] Hover each item: the card says the tier, 24 / 32 / 40 kN a tile (a flap's drag 12 / 16 / 20), the 25 degree swing (a flap's 40), sizes up to 4 / 5 / 6.
 - [ ] Swap a winged construct's T1 rudder for the same size of Rudder T4: it turns harder at the same speed. Same for the elevator (pitch) and ailerons (bank rate; the bank limit stays 30 degrees).
 - [ ] Craft each: a T1 surface with iron and copper makes a T2; a T2 with eight Tetrium a T3; a T3 with eight Magnatite a T4.
+
+## 2026-12-20: the four streams merged into main (protocol 19)
+
+Headless: 255 required GameTests pass twice on `main` after merging Streams C, P, F and L in that order, with BSP-Core 1.33.0 and BSP Region Guard 0.11.2 in the dev run (142 before the streams; each merge was built and tested twice on its own: 166, 198, 227, 255). Every GameTest of the four branches is in the merge. The network protocol is 19 (the Dual Throttle's lever on the throttle screens' packet; the energy bus on the HUD and HELM tab packets; four machine menus).
+
+In game (the test instance, with the merged jar):
+- [ ] The game starts and a world loads with this jar, Valkyrien Skies 2.4.11, BSP-Core 1.33.0 and Region Guard 0.11.2, and Create in the pack.
+- [ ] A client on the old jar is refused by a server on this one (protocol 19), and the other way round.
+- [ ] One construct with a part from each stream (a Throttle Bank, a T2 Air Propeller, a Firebox feeding the bus, a Rudder): it assembles, the HELM tab lists every part, MAKE LIVE works, and each part does what its own section above says.
+- [ ] Then each stream's own sections above (MB-30a onward, MB-40a onward, MB-50a onward, MB-60b onward).
+
