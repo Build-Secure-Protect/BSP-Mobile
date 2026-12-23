@@ -154,23 +154,36 @@ public final class MobileCommands {
         CommandSourceStack src = ctx.getSource();
         String name = StringArgumentType.getString(ctx, "name");
         if (!(src.getEntity() instanceof ServerPlayer p) || !(p.level() instanceof ServerLevel level)) {
-            src.sendFailure(t("paste_failed", name));
-            return 0;
-        }
-        if (!Blueprints.names().contains(Blueprints.file(name).getFileName().toString().replaceAll("\\.nbt$", ""))) {
-            src.sendFailure(t("no_file", name));
+            src.sendFailure(t("paste_refused", name, t("paste.player")));
             return 0;
         }
         Vec3 look = p.getEyePosition().add(p.getLookAngle().scale(4));
         BlockPos at = BlockPos.containing(look).above();
-        Optional<Blueprints.Pasted> pasted = Blueprints.paste(level, name, at, p);
-        if (pasted.isEmpty() || pasted.get().shipId() == 0) {
-            src.sendFailure(t("paste_failed", name));
+        Blueprints.Pasted pasted = Blueprints.paste(level, name, at, p);
+        if (!pasted.ok()) {
+            if (pasted.standing() != null) {
+                log(src, "pasted " + name + " at " + pasted.standing().toShortString() + ", not assembled (" + pasted.reason() + "); its blocks stand there");
+            }
+            src.sendFailure(refusal(name, pasted));
             return 0;
         }
-        log(src, "pasted " + name + " as construct #" + pasted.get().shipId());
-        src.sendSuccess(() -> t("pasted", name, pasted.get().shipId(), pasted.get().blocks()), true);
+        log(src, "pasted " + name + " as construct #" + pasted.shipId());
+        src.sendSuccess(() -> t("pasted", name, pasted.shipId(), pasted.blocks()), true);
         return 1;
+    }
+
+    /** Why a paste was refused (D182), and where its blocks stand when they were set down all the same. */
+    private static Component refusal(String name, Blueprints.Pasted pasted) {
+        Component why = switch (pasted.reason()) {
+            case Blueprints.Pasted.NO_FILE -> null;
+            case Blueprints.Pasted.UNREADABLE, Blueprints.Pasted.EMPTY, Blueprints.Pasted.NO_CORE_SAVED -> t("paste." + pasted.reason());
+            default -> Component.translatable("gui.bsp_mobile.note.fail." + pasted.reason()); // the core screen's own line
+        };
+        if (why == null) {
+            return t("no_file", name);
+        }
+        BlockPos at = pasted.standing();
+        return at == null ? t("paste_refused", name, why) : t("paste_standing", name, why, at.getX(), at.getY(), at.getZ());
     }
 
     /** The admin's action in the server log (D62: Server Utilities' action log when it offers a call). */

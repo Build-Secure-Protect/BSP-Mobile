@@ -1614,3 +1614,10 @@ In game:
 - [ ] Build a construct longer than the server's view distance (or lower `view-distance` to 3), stand at the core and press ASSEMBLE: the note above the keys and the red line under the count read "Part of this construct isn't loaded yet. Wait, or have someone stand near its far end.", neither cut short, and the count has a +.
 - [ ] With a second player at the far end, the same core assembles the whole.
 - [ ] Fly away from a large construct and come back, or log out aboard and in again: its count has no + once it is drawn, and it drives as before.
+
+## 2026-12-23: MB-25a, `/mobile paste` says why it was refused (D182)
+
+Headless: 284 required GameTests pass twice; 285 twice with Create. The protocol stays 20. The two new ones (`AdminGameTests`) run the command itself and compare its whole answer: a missing file, a file that is no structure, a file without a core (its blocks stand where the message says), a core alone (refused with the core screen's line, the core standing unassembled and the admin's), and a paste that assembles, whose construct forms under the number named. A paste above the world is refused as too high with nothing standing.
+
+In game:
+- [ ] `/mobile paste` a construct in a region with `mobile-constructs deny`: the answer reads "... was not assembled. Constructs may not be assembled here. Its blocks are still standing at x, y, z.", and they are there.

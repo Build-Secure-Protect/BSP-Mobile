@@ -8,14 +8,19 @@ import com.mrgregles.bsp_mobile.construct.Constructs;
 import com.mrgregles.bsp_mobile.construct.CoreService;
 import com.mrgregles.bsp_mobile.construct.MobileCoreBlockEntity;
 import com.mrgregles.bsp_mobile.registry.ModBlocks;
+import net.minecraft.commands.CommandSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtIo;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
@@ -103,17 +108,17 @@ public class AdminGameTests {
                     h.fail("the save must hold the three blocks and be listed: " + saved + " " + Blueprints.names());
                     return;
                 }
-                Optional<Blueprints.Pasted> pasted = Blueprints.paste(level, name, pasteAt, admin);
+                Blueprints.Pasted pasted = Blueprints.paste(level, name, pasteAt, admin);
                 try {
                     java.nio.file.Files.deleteIfExists(com.mrgregles.bsp_mobile.construct.Blueprints.file(name));
                 } catch (java.io.IOException ignored) {
                     // the file is gone or never was
                 }
-                if (pasted.isEmpty() || pasted.get().shipId() == 0) {
+                if (!pasted.ok() || pasted.shipId() == 0 || pasted.standing() != null || pasted.blocks() != 3) {
                     h.fail("the paste must set the blocks down and assemble them: " + pasted);
                     return;
                 }
-                long copy = pasted.get().shipId();
+                long copy = pasted.shipId();
                 Waits.pollThen(h, TIMEOUT, () -> CoreService.coreOf(level, copy).map(be -> be.shipId() == copy).orElse(false), () -> {
                     MobileCoreBlockEntity be = CoreService.coreOf(level, copy).orElseThrow();
                     boolean good = be.name().equals("Blueprint Test") && be.tier() == 2 && admin.getUUID().equals(be.owner())
@@ -178,5 +183,145 @@ public class AdminGameTests {
                 h.fail("the construct never formed");
             });
         });
+    }
+
+    /** Writes the blocks in a box of the world as a saved construct, the way {@link Blueprints#save} does. */
+    private static void write(ServerLevel level, BlockPos from, net.minecraft.core.Vec3i size, String name) throws java.io.IOException {
+        StructureTemplate t = new StructureTemplate();
+        t.fillFromWorld(level, from, size, true, Blocks.STRUCTURE_VOID);
+        java.nio.file.Files.createDirectories(Blueprints.file(name).getParent());
+        NbtIo.writeCompressed(t.save(new CompoundTag()), Blueprints.file(name).toFile());
+    }
+
+    /** Runs {@code /mobile paste} as this player and gives back everything it answered. */
+    private static String paste(ServerPlayer admin, String name) {
+        StringBuilder said = new StringBuilder();
+        CommandSource ear = new CommandSource() {
+            @Override
+            public void sendSystemMessage(Component c) {
+                said.append(c.getString()).append('\n');
+            }
+
+            @Override
+            public boolean acceptsSuccess() {
+                return true;
+            }
+
+            @Override
+            public boolean acceptsFailure() {
+                return true;
+            }
+
+            @Override
+            public boolean shouldInformAdmins() {
+                return false;
+            }
+        };
+        admin.server.getCommands().performPrefixedCommand(admin.createCommandSourceStack().withSource(ear).withPermission(4), "mobile paste " + name);
+        return said.toString().strip();
+    }
+
+    @GameTest(template = SetupGameTests.EMPTY, timeoutTicks = 1600)
+    public void a_refused_paste_says_why_and_where_its_blocks_stand(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        ServerPlayer admin = MockPlayers.serverPlayer(h, GameType.CREATIVE);
+        String name = "gametest_refused_" + (System.nanoTime() % 100000);
+        // the command pastes one above the block four ahead of the eyes: looking south from here
+        Vec3 stand = Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(10, 3, 5)));
+        admin.moveTo(stand.x, stand.y, stand.z, 0, 0);
+        BlockPos at = BlockPos.containing(admin.getEyePosition().add(admin.getLookAngle().scale(4))).above();
+        String where = at.getX() + ", " + at.getY() + ", " + at.getZ();
+        BlockPos source = h.absolutePos(new BlockPos(3, 3, 3));
+        Waits.afterTicking(h, 1, () -> {
+            String wrong = "";
+            try {
+                // no file
+                wrong = check(wrong, "a missing file", paste(admin, name), "No saved construct named " + name + ".");
+                // a file that is no structure
+                java.nio.file.Files.createDirectories(Blueprints.file(name).getParent());
+                java.nio.file.Files.writeString(Blueprints.file(name), "not a structure");
+                wrong = check(wrong, "an unreadable file", paste(admin, name), name + " was not pasted. Its file could not be read.");
+                // blocks without a core: they stand where they were set down
+                level.setBlockAndUpdate(source, Blocks.STONE_BRICKS.defaultBlockState());
+                write(level, source, new net.minecraft.core.Vec3i(1, 1, 1), name);
+                wrong = check(wrong, "a file without a core", paste(admin, name),
+                        name + " was not assembled. Its file holds no Mobile Core. Its blocks are still standing at " + where + ".");
+                if (wrong.isEmpty() && !level.getBlockState(at).is(Blocks.STONE_BRICKS)) {
+                    wrong = "the blocks must stand where the message says";
+                }
+                // a core alone: the assembly refuses with the core screen's line, and the core stands, the admin's
+                level.setBlockAndUpdate(source, ModBlocks.MOBILE_CORE.get().defaultBlockState());
+                write(level, source, new net.minecraft.core.Vec3i(1, 1, 1), name);
+                wrong = check(wrong, "a core alone", paste(admin, name),
+                        name + " was not assembled. Nothing touches the core. Its blocks are still standing at " + where + ".");
+                if (wrong.isEmpty() && !(level.getBlockEntity(at) instanceof MobileCoreBlockEntity be && !be.isAssembled() && admin.getUUID().equals(be.owner()))) {
+                    wrong = "the core must stand unassembled, the admin's: " + level.getBlockState(at);
+                }
+                level.removeBlock(at, false);
+                // above the world: nothing is set down, so the message names no place
+                Blueprints.Pasted high = Blueprints.paste(level, name, at.atY(level.getMaxBuildHeight()), admin);
+                if (wrong.isEmpty() && (high.ok() || !high.reason().equals(Blueprints.Pasted.HEIGHT) || high.standing() != null)) {
+                    wrong = "above the world it is too high, with nothing standing: " + high;
+                }
+            } catch (java.io.IOException e) {
+                wrong = "the test's file could not be written: " + e;
+            } finally {
+                try {
+                    java.nio.file.Files.deleteIfExists(Blueprints.file(name)); // no file left behind (MB-22g)
+                } catch (java.io.IOException ignored) {
+                    // the file is gone or never was
+                }
+            }
+            if (wrong.isEmpty()) {
+                h.succeed();
+            } else {
+                h.fail(wrong);
+            }
+        });
+    }
+
+    @GameTest(template = SetupGameTests.EMPTY, timeoutTicks = 1600)
+    public void a_paste_that_assembles_says_so(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        ServerPlayer admin = MockPlayers.serverPlayer(h, GameType.CREATIVE);
+        String name = "gametest_said_" + (System.nanoTime() % 100000);
+        Vec3 stand = Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(10, 3, 5)));
+        admin.moveTo(stand.x, stand.y, stand.z, 0, 0);
+        BlockPos source = h.absolutePos(new BlockPos(3, 3, 3));
+        level.setBlockAndUpdate(source, Blocks.STONE_BRICKS.defaultBlockState());
+        level.setBlockAndUpdate(source.above(), ModBlocks.MOBILE_CORE.get().defaultBlockState());
+        Waits.afterTicking(h, 1, () -> {
+            String said;
+            try {
+                write(level, source, new net.minecraft.core.Vec3i(1, 2, 1), name);
+                said = paste(admin, name);
+            } catch (java.io.IOException e) {
+                h.fail("the test's file could not be written: " + e);
+                return;
+            } finally {
+                try {
+                    java.nio.file.Files.deleteIfExists(Blueprints.file(name)); // no file left behind (MB-22g)
+                } catch (java.io.IOException ignored) {
+                    // the file is gone or never was
+                }
+            }
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile(name + " pasted as construct #(\\d+) .*parked\\.").matcher(said);
+            if (!m.matches()) {
+                h.fail("the paste must assemble and say so: " + said);
+                return;
+            }
+            long id = Long.parseLong(m.group(1));
+            Waits.pollThen(h, TIMEOUT, () -> CoreService.coreOf(level, id).map(be -> be.shipId() == id).orElse(false), () -> {
+                ValkyrienSkiesBridge.remove(level, id, true);
+                h.succeed();
+            }, () -> {
+                ValkyrienSkiesBridge.remove(level, id, true);
+                h.fail("the construct named in the message never formed");
+            });
+        });
+    }
+
+    private static String check(String wrong, String what, String said, String expected) {
+        return !wrong.isEmpty() || said.equals(expected) ? wrong : what + " must answer \"" + expected + "\", not \"" + said + "\"";
     }
 }

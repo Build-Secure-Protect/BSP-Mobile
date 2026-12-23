@@ -14,6 +14,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraftforge.fml.loading.FMLPaths;
+import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -36,7 +37,22 @@ public final class Blueprints {
 
     public record Saved(String name, int blocks) {}
 
-    public record Pasted(long shipId, BlockPos corePos, int blocks) {}
+    /**
+     * What became of a paste (D182). {@code reason} is empty when it was assembled as {@code shipId}; else it is one of the
+     * constants below, or the assembly's own refusal ({@link CoreService.Outcome#reason()}). {@code standing} is where the
+     * blocks were left standing unassembled (the core, or the box's lowest corner without one), null when none were set down.
+     */
+    public record Pasted(long shipId, @Nullable BlockPos corePos, int blocks, String reason, @Nullable BlockPos standing) {
+        public static final String NO_FILE = "no_file", UNREADABLE = "unreadable", EMPTY = "empty", NO_CORE_SAVED = "no_core_saved", HEIGHT = "height";
+
+        public boolean ok() {
+            return reason.isEmpty();
+        }
+
+        static Pasted refused(String reason, @Nullable BlockPos standing) {
+            return new Pasted(0, null, 0, reason, standing);
+        }
+    }
 
     public static Path file(String name) {
         return DIR.resolve(name.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9_-]", "_") + ".nbt");
@@ -87,30 +103,32 @@ public final class Blueprints {
         return Optional.of(new Saved(name, blocks));
     }
 
-    /** Sets a saved construct down with its lowest corner at {@code at}, gives its core to {@code owner}, and assembles it parked. */
-    public static Optional<Pasted> paste(ServerLevel level, String name, BlockPos at, ServerPlayer owner) {
+    /** Sets a saved construct down with its lowest corner at {@code at}, gives its core to {@code owner}, and assembles it parked. Refused, the blocks already set down stay. */
+    public static Pasted paste(ServerLevel level, String name, BlockPos at, ServerPlayer owner) {
         Path f = file(name);
         if (!Files.isRegularFile(f)) {
-            return Optional.empty();
+            return Pasted.refused(Pasted.NO_FILE, null);
         }
         CompoundTag tag;
         try {
             tag = NbtIo.readCompressed(f.toFile());
         } catch (IOException e) {
             BSPMobile.LOGGER.error("BSP-Mobile: could not read the saved construct {}", name, e);
-            return Optional.empty();
+            return Pasted.refused(Pasted.UNREADABLE, null);
         }
         StructureTemplate t = new StructureTemplate();
         t.load(level.holderLookup(Registries.BLOCK), tag);
         Vec3i size = t.getSize();
         if (!t.placeInWorld(level, at, at, new StructurePlaceSettings(), level.getRandom(), 2)) {
-            return Optional.empty();
+            return Pasted.refused(Pasted.EMPTY, null);
         }
         BlockPos corePos = null;
+        boolean anySet = false;
         for (int x = 0; x < size.getX() && corePos == null; x++) {
             for (int y = 0; y < size.getY() && corePos == null; y++) {
                 for (int z = 0; z < size.getZ(); z++) {
                     BlockPos p = at.offset(x, y, z);
+                    anySet |= !level.getBlockState(p).isAir();
                     if (level.getBlockEntity(p) instanceof MobileCoreBlockEntity be) {
                         be.setOwner(owner.getUUID(), owner.getGameProfile().getName());
                         be.setShipId(0);
@@ -121,9 +139,11 @@ public final class Blueprints {
             }
         }
         if (corePos == null) {
-            return Optional.empty();
+            // the core fell outside the world, or the file never held one
+            boolean outside = at.getY() < level.getMinBuildHeight() || at.getY() + size.getY() > level.getMaxBuildHeight();
+            return Pasted.refused(outside ? Pasted.HEIGHT : Pasted.NO_CORE_SAVED, anySet ? at : null);
         }
         CoreService.Outcome out = CoreService.assemble(level, corePos);
-        return Optional.of(new Pasted(out.ok() ? out.shipId() : 0, corePos, tag.getInt("MobileBlocks")));
+        return new Pasted(out.ok() ? out.shipId() : 0, corePos, tag.getInt("MobileBlocks"), out.reason(), out.ok() ? null : corePos);
     }
 }
