@@ -195,6 +195,28 @@ public record Parts(int engines, int floaters, int balloons, int wings, int jets
         return List.of();
     }
 
+    /**
+     * As {@link #engineTiles(net.minecraft.world.level.Level, BlockPos)}, remembering the answer in {@code memo} for one
+     * pass (B37): a Paddlewheel is a part per tile, all turned by one engine, so its engine is looked up once a wheel.
+     */
+    public static List<BlockPos> engineTiles(net.minecraft.world.level.Level level, BlockPos at, java.util.Map<BlockPos, List<BlockPos>> memo) {
+        List<BlockPos> known = memo.get(at);
+        if (known != null) {
+            return known;
+        }
+        if (level.getBlockState(at).getBlock() instanceof PaddlewheelBlock) {
+            List<BlockPos> engine = PaddlewheelBlock.engine(level, at);
+            for (BlockPos t : Grown.box(level, at)) {
+                memo.put(t.immutable(), engine);
+            }
+            memo.put(at.immutable(), engine);
+            return engine;
+        }
+        List<BlockPos> engine = engineTiles(level, at);
+        memo.put(at.immutable(), engine);
+        return engine;
+    }
+
     /** True when the block is an Air Propeller (not a ducted screw or a pod) with a Mobile Engine directly behind it. */
     private static boolean behindEngine(net.minecraft.world.level.Level level, BlockPos p) {
         BlockState s = level.getBlockState(p);

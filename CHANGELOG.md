@@ -139,6 +139,7 @@ All notable changes to this project are documented in this file. The format is b
 - A Pressure Sphere released or pasted turned or mirrored still breaks, bursts and fills as one sphere.
 - A Lift Rotor, Coaxial, Ducted Fan, Ducted Marine Propeller, Azimuth Pod, gyro, Bridge Console or old jet broken by damage through one of its blocks drops only when the damage's drop roll says so, as the Pressure Sphere and couplings already did.
 - The Drive Couplings' settings have their own `driveCoupling` section in the server config, apart from the helm's `drive` settings.
+- A Mobile Engine turning a Paddlewheel several tiles wide wears as fast as one turning a single-tile wheel: once a second, by the hardest-run tile.
 
 ## [0.1.1] - 2026-11-24
 

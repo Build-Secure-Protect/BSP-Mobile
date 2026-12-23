@@ -74,6 +74,7 @@ public final class Health {
             return parts;
         }
         List<Drive.Part> out = null;
+        java.util.Map<BlockPos, List<BlockPos>> engines = new java.util.HashMap<>(); // a wheel's engine looked up once a call (B37)
         for (int i = 0; i < parts.size(); i++) {
             Drive.Part p = parts.get(i);
             if (p.block() == 0) {
@@ -84,7 +85,7 @@ public final class Health {
             // a propulsor gives no more than its most damaged engine tile allows (D175): the lower of the two counts
             double engine = 1;
             if (p.kind() == Drive.Kind.PROPELLER || p.kind() == Drive.Kind.MARINE || p.kind() == Drive.Kind.ROTOR || p.kind() == Drive.Kind.PADDLEWHEEL) {
-                for (BlockPos t : Parts.engineTiles(level, at)) {
+                for (BlockPos t : Parts.engineTiles(level, at, engines)) {
                     if (lost.containsKey(core.key(t))) {
                         engine = Math.min(engine, fraction(level, core, t));
                     }

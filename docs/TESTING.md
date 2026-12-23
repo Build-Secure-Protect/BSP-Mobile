@@ -1595,3 +1595,10 @@ In game:
 - [ ] Damage the engine behind a propeller to below half health: the propeller pulls less, by the engine's health. Run it for a few minutes: the engine's health falls, and stops at a quarter.
 - [ ] As a second player on a locked construct: the Firebox does not open ("locked"), and a lava bucket does nothing to a tank; the tank's screen still opens with an empty hand. With the Firebox's screen open, have the owner lock the core: it closes.
 
+## 2026-12-23: B37, an engine turning a wide Paddlewheel wears once
+
+Headless: 280 required GameTests pass twice; 281 twice with Create. The new one (`AuditGameTests`): a Paddlewheel three tiles wide (a part a tile) and one a tile wide, each on a one-tile engine, wear their engines once a second at full, alike; with its tiles at 0.3, 0.8 at half power and 0.5, the wide wheel's engine wears by the hardest, 0.5. The wear's sum is now `HelmService.wearing` (parts, throttles and shares in, wear per tile out), so it is tested without the physics hook.
+
+In game:
+- [ ] A Paddlewheel three tiles wide on one engine, run for a few minutes: the engine's health falls no faster than with a one-tile wheel.
+

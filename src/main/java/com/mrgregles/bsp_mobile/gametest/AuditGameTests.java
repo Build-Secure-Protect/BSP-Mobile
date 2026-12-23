@@ -290,6 +290,45 @@ public class AuditGameTests {
         h.succeed();
     }
 
+    @GameTest(template = SetupGameTests.EMPTY)
+    public void a_wide_paddlewheel_wears_its_engine_once_as_a_narrow_one_does(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        var north = ModBlocks.MOBILE_PADDLEWHEEL_SMALL.get().defaultBlockState().setValue(Grown.FACING, Direction.NORTH);
+        var engine = ModBlocks.MOBILE_ENGINE.get().defaultBlockState().setValue(EngineBlock.FACING, Direction.SOUTH);
+        // a wheel three tiles wide on a one-tile engine, and one a tile wide on its own one-tile engine
+        BlockPos wideEngine = h.absolutePos(new BlockPos(4, 4, 4)), narrowEngine = h.absolutePos(new BlockPos(4, 4, 14));
+        level.setBlock(wideEngine, engine, 3);
+        level.setBlock(narrowEngine, engine, 3);
+        Set<BlockPos> wide = new HashSet<>(List.of(wideEngine)), narrow = new HashSet<>(List.of(narrowEngine));
+        for (int x = 5; x <= 7; x++) {
+            BlockPos t = h.absolutePos(new BlockPos(x, 4, 4));
+            level.setBlock(t, north, 3);
+            wide.add(t);
+        }
+        BlockPos lone = h.absolutePos(new BlockPos(5, 4, 14));
+        level.setBlock(lone, north, 3);
+        narrow.add(lone);
+        List<Drive.Part> wideParts = Parts.count(level, wide).thrusters(), narrowParts = Parts.count(level, narrow).thrusters();
+        if (wideParts.size() != 3 || narrowParts.size() != 1 || wideParts.stream().anyMatch(p -> p.force() <= 0)) {
+            h.fail("a part a tile, every one turned: " + wideParts.size() + " " + narrowParts.size());
+            return;
+        }
+        double[] fullWide = {1, 1, 1}, ones = {1, 1, 1};
+        var w = com.mrgregles.bsp_mobile.construct.HelmService.wearing(level, wideParts, fullWide, ones);
+        var n = com.mrgregles.bsp_mobile.construct.HelmService.wearing(level, narrowParts, new double[]{1}, new double[]{1});
+        if (w.size() != 1 || n.size() != 1 || w.getOrDefault(wideEngine, 0.0) != 1.0 || n.getOrDefault(narrowEngine, 0.0) != 1.0) {
+            h.fail("each engine wears once a second at full, however wide its wheel (B37): " + w + " " + n);
+            return;
+        }
+        // tiles at different throttles and shares of power: the engine wears by the hardest-run of them
+        w = com.mrgregles.bsp_mobile.construct.HelmService.wearing(level, wideParts, new double[]{0.3, 0.8, 0.5}, new double[]{1, 0.5, 1});
+        if (w.size() != 1 || Math.abs(w.get(wideEngine) - 0.5) > 1e-9) {
+            h.fail("the engine wears by the hardest-run tile (0.8 at half its power is 0.4; 0.5 at full is 0.5): " + w);
+            return;
+        }
+        h.succeed();
+    }
+
     @GameTest(template = SetupGameTests.EMPTY, timeoutTicks = 1400)
     public void a_built_jet_is_fed_through_any_tile_and_nothing_burns_when_fuel_is_not_required(GameTestHelper h) {
         ServerLevel level = h.getLevel();

@@ -229,6 +229,7 @@ public final class HelmService {
     /**
      * Once a second, a running engine or jet wears by its throttle, down to a quarter of its health and no further (D91),
      * and so do the engine tiles that turn a propulsor (D175). The wear follows the share of power the part got (D174).
+     * Each tile wears once a second at most, however many parts it turns (B37: a wheel is a part per tile).
      */
     static void wear(ServerLevel level, long id, Parts parts) {
         if (level.getGameTime() % 20 != 0) {
@@ -239,27 +240,45 @@ public final class HelmService {
         if (core.isEmpty()) {
             return;
         }
-        for (int i = 0; i < Math.min(t.length, parts.thrusters().size()); i++) {
-            Drive.Part p = parts.thrusters().get(i);
-            if (t[i] == 0 || p.block() == 0 || p.force() <= 0) {
+        double[] supplies = new double[parts.thrusters().size()];
+        for (int i = 0; i < supplies.length; i++) {
+            supplies[i] = Fuel.supply(id, i);
+        }
+        for (var w : wearing(level, parts.thrusters(), t, supplies).entrySet()) {
+            if (Health.fraction(level, core.get(), w.getKey()) > 0.25) {
+                Health.damage(level, id, w.getKey(), (float) (w.getValue() * MobileConfig.damageEngineWear()), false);
+            }
+        }
+    }
+
+    /**
+     * How hard each tile wears this second (B37), 0 to 1 of a full second's wear: a running engine's or jet's own tile,
+     * and the engine tiles turning a propulsor (D175), each by its part's throttle times the share of power the part got
+     * (D174). A tile that several parts run (a wheel's engine, one part a tile) wears once, by the hardest of them.
+     */
+    public static java.util.Map<BlockPos, Double> wearing(net.minecraft.world.level.Level level, List<Drive.Part> parts, double[] throttles, double[] supplies) {
+        java.util.Map<BlockPos, Double> out = new java.util.HashMap<>();
+        java.util.Map<BlockPos, List<BlockPos>> engines = new java.util.HashMap<>();
+        for (int i = 0; i < Math.min(throttles.length, parts.size()); i++) {
+            Drive.Part p = parts.get(i);
+            if (throttles[i] == 0 || p.block() == 0 || p.force() <= 0) {
                 continue;
             }
-            float amount = (float) (Math.abs(t[i]) * Math.min(1, Fuel.supply(id, i)) * MobileConfig.damageEngineWear());
-            if (amount <= 0) {
+            double hard = Math.abs(throttles[i]) * Math.max(0, Math.min(1, i < supplies.length ? supplies[i] : 1));
+            if (hard <= 0) {
                 continue;
             }
             BlockPos at = BlockPos.of(p.block());
-            List<BlockPos> worn = switch (p.kind()) {
+            List<BlockPos> tiles = switch (p.kind()) {
                 case ENGINE, JET -> List.of(at);
-                case PROPELLER, MARINE, ROTOR, PADDLEWHEEL -> Parts.engineTiles(level, at); // the engine turning it (D175)
+                case PROPELLER, MARINE, ROTOR, PADDLEWHEEL -> Parts.engineTiles(level, at, engines); // the engine turning it (D175)
                 default -> List.of();
             };
-            for (BlockPos w : worn) {
-                if (Health.fraction(level, core.get(), w) > 0.25) {
-                    Health.damage(level, id, w, amount, false);
-                }
+            for (BlockPos tile : tiles) {
+                out.merge(tile, hard, Math::max);
             }
         }
+        return out;
     }
 
     /** The helm that commands a construct: the first with a driver, else the first aboard (MB-16c). */
