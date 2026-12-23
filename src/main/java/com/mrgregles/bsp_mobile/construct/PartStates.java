@@ -30,7 +30,9 @@ import java.util.concurrent.ConcurrentHashMap;
  *   <li>a fuel tank: {@link #OFF} empty, {@link #IDLE} holding fuel, {@link #LEAKING}; its level (0 to 100); its fuel
  *   (an index into the packet's fuels, -1 none);</li>
  *   <li>a fuel line (a valve, a gauge): {@link #RUNNING} while fuel flows through it to a running part, else {@link #OFF};
- *   the flow against full throttle (0 to 100; MB-20a); its fuel as a tank's.</li>
+ *   the flow against full throttle (0 to 100; MB-20a); its fuel as a tank's;</li>
+ *   <li>a Firebox's or Combustor's controller (MB-60j): its sound's state ({@link MachineSounds}), its throttle and how
+ *   fast it turns both how hard it burns while running; written whether the construct is live or parked.</li>
  * </ul>
  * The damage bands come by their own packet (MB-15f). Server thread.
  */
@@ -122,6 +124,31 @@ public final class PartStates {
                     data.write(0);
                 }
             }
+        }
+        // the Fireboxes and Combustors, for their sounds (MB-60j): heard whether the construct is live or parked (D440)
+        long now = level.getGameTime();
+        for (long m : EnergyBus.burners(level, e)) {
+            if (!seen.add(m)) {
+                continue;
+            }
+            net.minecraft.world.level.block.entity.BlockEntity be = level.getBlockEntity(BlockPos.of(m));
+            byte s;
+            double how;
+            if (be instanceof FireboxBlockEntity f) {
+                s = MachineSounds.state(MachineSounds.since(now, f.lastBurnt()), f.status() == FireboxBlockEntity.Status.HOLDING);
+                how = f.getBlockState().hasProperty(FireboxBlock.HEAT) ? Math.max(2, f.getBlockState().getValue(FireboxBlock.HEAT)) / 3.0 : 0.66;
+            } else if (be instanceof CombustorBlockEntity c) {
+                s = MachineSounds.state(MachineSounds.since(now, c.lastBurnt()), c.status() == CombustorBlockEntity.Status.PILOT);
+                how = c.most() <= 0 ? 0.5 : Math.max(0.5, c.burnt() / c.most());
+            } else {
+                continue;
+            }
+            at.add(m);
+            data.write(s);
+            data.write(hundredths(s == RUNNING ? how : 0));
+            data.write(-1);
+            data.write(0);
+            data.write(hundredths(s == RUNNING ? how : 0));
         }
         int n = Math.min(PartStatePacket.MAX, at.size());
         long[] where = new long[n];

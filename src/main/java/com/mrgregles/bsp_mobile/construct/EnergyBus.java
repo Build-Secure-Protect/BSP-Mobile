@@ -27,6 +27,8 @@ public final class EnergyBus {
     private static final Map<Long, double[]> FLOW = new ConcurrentHashMap<>();
     /** Each construct's game time at its last bill, so FE in is shared over the ticks it came in (B324). */
     private static final Map<Long, Long> BILLED = new ConcurrentHashMap<>();
+    /** Each construct's Firebox and Combustor controllers, by the blocks array they were found in (MB-60j). */
+    private static final Map<Long, Object[]> BURNERS = new ConcurrentHashMap<>();
     /** Per construct: the gathered blocks the machines were counted from, and the count (counted once a gather). */
     private static final Map<Long, Object[]> MACHINES = new ConcurrentHashMap<>();
 
@@ -126,6 +128,31 @@ public final class EnergyBus {
     }
 
     /** The machines aboard (blocks that are {@link Machine}s), counted once for each gather. */
+    /**
+     * The controllers of the Fireboxes and Combustors aboard (MB-60j, for their sounds), cached by the entry's blocks as
+     * {@link #machines} is.
+     */
+    public static long[] burners(Level level, ConstructCache.Entry e) {
+        Object[] c = BURNERS.get(e.shipId());
+        if (c != null && c[0] == e.blocks()) {
+            return (long[]) c[1];
+        }
+        java.util.List<Long> out = new java.util.ArrayList<>();
+        for (long b : e.blocks()) {
+            BlockPos at = BlockPos.of(b);
+            if (!level.isLoaded(at)) {
+                continue;
+            }
+            net.minecraft.world.level.block.state.BlockState s = level.getBlockState(at);
+            if ((s.getBlock() instanceof FireboxBlock && FireboxBlock.controller(s)) || (s.getBlock() instanceof CombustorBlock && CombustorBlock.controller(s))) {
+                out.add(b);
+            }
+        }
+        long[] found = out.stream().mapToLong(Long::longValue).toArray();
+        BURNERS.put(e.shipId(), new Object[]{e.blocks(), found});
+        return found;
+    }
+
     public static int machines(Level level, ConstructCache.Entry e) {
         Object[] c = MACHINES.get(e.shipId());
         if (c != null && c[0] == e.blocks()) {
@@ -157,6 +184,7 @@ public final class EnergyBus {
         IN.remove(id);
         FLOW.remove(id);
         BILLED.remove(id);
+        BURNERS.remove(id);
         MACHINES.remove(id);
     }
 }

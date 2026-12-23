@@ -46,6 +46,8 @@ public class CombustorBlockEntity extends BlockEntity implements MenuProvider {
     private int clock, cells = 1, fluid = -1;
     private double burnt, worth;
     private Status status = Status.DRY;
+    /** The game time it last burnt fuel, for its sound (MB-60j; -1 never; saved, so a reload does not cut its sputter). */
+    private long lastBurnt = -1;
     @Nullable
     private MobileCoreBlockEntity core;
     private final ContainerData data = new ContainerData() {
@@ -92,6 +94,23 @@ public class CombustorBlockEntity extends BlockEntity implements MenuProvider {
     /** What a cell of {@code tier} gives the bus a tick at its most (FE). */
     public static double cellOutput(int tier) {
         return MobileConfig.combustorRate(tier) * MobileConfig.combustorFePerWorth() / 20;
+    }
+
+    @Override
+    protected void saveAdditional(net.minecraft.nbt.CompoundTag tag) {
+        super.saveAdditional(tag);
+        tag.putLong("LastBurnt", lastBurnt);
+    }
+
+    @Override
+    public void load(net.minecraft.nbt.CompoundTag tag) {
+        super.load(tag);
+        lastBurnt = tag.contains("LastBurnt") ? tag.getLong("LastBurnt") : -1;
+    }
+
+    /** The game time it last burnt fuel (-1 never). */
+    public long lastBurnt() {
+        return lastBurnt;
     }
 
     public Status status() {
@@ -170,6 +189,10 @@ public class CombustorBlockEntity extends BlockEntity implements MenuProvider {
                 EnergyBus.offer(core, (long) Math.floor(burnt * perWorth), false);
                 // less room than a millibucket's worth: the pilot waits (the tanks are not dry)
                 status = burnt <= 0 ? Status.PILOT : burnt >= most() - 1e-9 ? Status.FULL : Status.BURNING;
+                if (burnt > 0) {
+                    lastBurnt = level.getGameTime();
+                    setChanged();
+                }
             }
         }
         int b = switch (status) {

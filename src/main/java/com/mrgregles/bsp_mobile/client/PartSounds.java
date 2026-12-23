@@ -86,7 +86,7 @@ public final class PartSounds {
             PartStatePacket p = parts.get(ship);
             Map<String, Family> families = new HashMap<>();
             java.util.function.Function<BlockPos, Vec3> space = null; // one matrix a construct a pass (MB-22e)
-            if (p != null && p.live()) {
+            if (p != null) { // a parked construct's parts all read OFF; its machines are heard (MB-60j, D440)
                 for (int i = 0; i < p.size(); i++) {
                     byte state = p.data()[i * PartStatePacket.WIDTH];
                     if (state == PartStates.OFF || state == PartStates.LEAKING) {

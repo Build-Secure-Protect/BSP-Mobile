@@ -111,6 +111,7 @@ All notable changes to this project are documented in this file. The format is b
   - Hinge lines up to four, five and six tiles, still one or two deep, standing or flat as each job's T1 (the other stance placed sneaking); a flap of any tier takes a dye channel. The tiers never join one another.
   - Each counts in its job's HELM tab row and parts table as the T1; a part card per tier. Recipes: the same surface of the tier below ringed by four iron and four copper ingots (T2), eight Tetrium ingots (T3), eight Magnatite ingots (T4), making one.
   - Config: `parts.rudderT2Force` … `rudderT4Force`, `elevatorT2Force` … `elevatorT4Force`, `aileronT2Force` … `aileronT4Force` (60, 80, 100 each) and `parts.flapT2Lift` … `flapT4Lift` (60, 80, 100).
+- The Firebox and the Combustors are heard: the Combustor's loop while they burn (louder the harder they burn, quieter while a full bus banks them), its start and stop as they light and go out, and a sputter as their fuel runs out. On the game's own stand-in sounds until the design's arrive, heard to 24 blocks, on a parked construct too.
 
 ### Changed
 - Built and tested against BSP-Core 1.33.0 and BSP Region Guard 0.11.2. The supported ranges are unchanged (BSP-Core 1.4.5 or newer, Region Guard 0.5.0 or newer).

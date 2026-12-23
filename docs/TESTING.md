@@ -1493,3 +1493,17 @@ In game (the test instance, with the merged jar):
 - [ ] One construct with a part from each stream (a Throttle Bank, a T2 Air Propeller, a Firebox feeding the bus, a Rudder): it assembles, the HELM tab lists every part, MAKE LIVE works, and each part does what its own section above says.
 - [ ] Then each stream's own sections above (MB-30a onward, MB-40a onward, MB-50a onward, MB-60b onward).
 
+
+## 2026-12-23: MB-60j, the machines' sounds (D341, D440 to D442; Stream F)
+
+The Firebox's and Combustor's controllers join the state sync as the `combustor` family, so the client plays them as it plays the parts. They run while they burnt within 60 ticks, are banked (idle, quieter) with fuel and a full bus, sputter for 160 ticks after their fuel runs out, then go quiet. They are heard on a parked construct too. No packet format changed.
+
+Headless: 257 required GameTests pass, three times (255 at the baseline). The two new tests are in `MachineSoundGameTests`:
+- the family, the loop id, the 24-block range, the four registered sounds, and the state rule at its edges;
+- on a parked construct, a Firebox and a Combustor go from running, to still running at once on a full bus, to banked, to sputtering when out of fuel, to off.
+
+**Not tested headlessly:** anything heard. In game:
+- [ ] A lit Firebox aboard: the blast-furnace crackle at the box, louder at heat 3, quieter when a full bus banks it; the piston start as it lights and the stop as it goes out; a fizz now and then as its fuel runs out.
+- [ ] A Combustor bank: the same, by how hard it burns; a dry tank sputters, then silence.
+- [ ] A parked construct with a burning Firebox is heard; walk 24 blocks away and it fades out.
+- [ ] A full bus with an engine drawing: no start and stop every second.

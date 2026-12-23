@@ -45,6 +45,9 @@ public final class SoundRules {
         if (b instanceof GyroBlock) {
             return "gyro";
         }
+        if (b instanceof FireboxBlock || b instanceof CombustorBlock) {
+            return "combustor"; // the machines (MB-60j): the Firebox has the Combustor's sounds, crackling instead
+        }
         return null;
     }
 
