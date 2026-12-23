@@ -1646,3 +1646,13 @@ Only read in the code: one cloud of smoke a blast.
 
 In game:
 - [ ] Light one TNT beside a construct, then judge the damage: it is half of what it was, or less, with `damage.blastPerRadius` still 12.
+
+## 2026-12-23: MB-25d, a paste without room sets nothing down (D184)
+
+Headless: 291 required GameTests pass twice; 292 twice with Create. The protocol stays 20. In `AdminGameTests`:
+- A chest in the way, the top and the bottom of the world, and a place that isn't loaded each refuse with their own line, change no block, and load nothing.
+- A paste into water, seagrass and grass works and is whole, and a gold block in one of the file's empty cells stays.
+
+In game:
+- [ ] `/mobile paste test_raft` while looking at a wall or into the ground: "test_raft was not pasted. There isn't room: other blocks are in the way.", and nothing changes.
+- [ ] Paste it over water and over long grass: it assembles as before.

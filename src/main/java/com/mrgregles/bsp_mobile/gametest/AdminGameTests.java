@@ -249,6 +249,7 @@ public class AdminGameTests {
                 if (wrong.isEmpty() && !level.getBlockState(at).is(Blocks.STONE_BRICKS)) {
                     wrong = "the blocks must stand where the message says";
                 }
+                level.removeBlock(at, false); // else there is no room for the next (D184)
                 // a core alone: the assembly refuses with the core screen's line, and the core stands, the admin's
                 level.setBlockAndUpdate(source, ModBlocks.MOBILE_CORE.get().defaultBlockState());
                 write(level, source, new net.minecraft.core.Vec3i(1, 1, 1), name);
@@ -261,7 +262,7 @@ public class AdminGameTests {
                 // above the world: nothing is set down, so the message names no place
                 Blueprints.Pasted high = Blueprints.paste(level, name, at.atY(level.getMaxBuildHeight()), admin);
                 if (wrong.isEmpty() && (high.ok() || !high.reason().equals(Blueprints.Pasted.HEIGHT) || high.standing() != null)) {
-                    wrong = "above the world it is too high, with nothing standing: " + high;
+                    wrong = "above the world there is no room, with nothing standing: " + high;
                 }
             } catch (java.io.IOException e) {
                 wrong = "the test's file could not be written: " + e;
@@ -277,6 +278,135 @@ public class AdminGameTests {
             } else {
                 h.fail(wrong);
             }
+        });
+    }
+
+    /** Every block state in a box, to tell whether a refused paste changed anything. */
+    private static java.util.List<net.minecraft.world.level.block.state.BlockState> states(ServerLevel level, BlockPos from, BlockPos to) {
+        return BlockPos.betweenClosedStream(from, to).map(p -> level.getBlockState(p)).toList();
+    }
+
+    @GameTest(template = SetupGameTests.EMPTY, timeoutTicks = 1600)
+    public void a_paste_without_room_changes_no_block(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        ServerPlayer admin = MockPlayers.serverPlayer(h, GameType.CREATIVE);
+        String name = "gametest_room_" + (System.nanoTime() % 100000);
+        Vec3 stand = Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(10, 3, 5)));
+        admin.moveTo(stand.x, stand.y, stand.z, 0, 0);
+        BlockPos at = BlockPos.containing(admin.getEyePosition().add(admin.getLookAngle().scale(4))).above();
+        BlockPos source = h.absolutePos(new BlockPos(3, 3, 3));
+        // three high and three wide: bricks below, the core on the middle one, air in the other cells
+        for (int x = 0; x < 3; x++) {
+            level.setBlockAndUpdate(source.offset(x, 0, 0), Blocks.STONE_BRICKS.defaultBlockState());
+        }
+        level.setBlockAndUpdate(source.offset(1, 1, 0), ModBlocks.MOBILE_CORE.get().defaultBlockState());
+        Waits.afterTicking(h, 1, () -> {
+            String wrong = "";
+            try {
+                write(level, source, new net.minecraft.core.Vec3i(3, 3, 1), name);
+                // the last of its bricks would land on a chest
+                BlockPos chest = at.offset(2, 0, 0);
+                level.setBlockAndUpdate(chest, Blocks.CHEST.defaultBlockState());
+                var before = states(level, at.offset(-1, -1, -1), at.offset(4, 4, 2));
+                wrong = check(wrong, "a block in the way", paste(admin, name), name + " was not pasted. There isn't room: other blocks are in the way.");
+                if (wrong.isEmpty() && !before.equals(states(level, at.offset(-1, -1, -1), at.offset(4, 4, 2)))) {
+                    wrong = "a paste refused for a block in the way must change none";
+                }
+                level.removeBlock(chest, false);
+                // the core would be above the world, the bricks still in it; then the bricks below it
+                for (int y : new int[]{level.getMaxBuildHeight() - 1, level.getMinBuildHeight() - 1}) {
+                    BlockPos edge = at.atY(y);
+                    BlockPos low = edge.atY(Math.max(y - 1, level.getMinBuildHeight())), high = edge.offset(2, 0, 0).atY(Math.min(y + 2, level.getMaxBuildHeight() - 1));
+                    before = states(level, low, high);
+                    Blueprints.Pasted p = Blueprints.paste(level, name, edge, admin);
+                    if (wrong.isEmpty() && (p.ok() || !p.reason().equals(Blueprints.Pasted.HEIGHT) || p.standing() != null || !before.equals(states(level, low, high)))) {
+                        wrong = "past the edge of the world at " + y + " it must refuse and change nothing: " + p;
+                    }
+                }
+                Vec3 up = new Vec3(stand.x, level.getMaxBuildHeight() - 3, stand.z);
+                admin.moveTo(up.x, up.y, up.z, 0, 0);
+                wrong = check(wrong, "the top of the world", paste(admin, name), name + " was not pasted. Part of it would be above or below the world.");
+                // far away, where nothing is loaded, its last column in the next chunk: refused, and nothing loaded to look
+                BlockPos far = new BlockPos((at.getX() >> 4) * 16 + 16 * 400 + 14, at.getY(), at.getZ());
+                admin.moveTo(far.getX() + 0.5, stand.y, far.getZ() - 4 + 0.5, 0, 0);
+                wrong = check(wrong, "a place not loaded", paste(admin, name), name + " was not pasted. Part of the place isn't loaded yet. Move closer, or wait.");
+                if (wrong.isEmpty() && (level.getChunkSource().getChunkNow(far.getX() >> 4, far.getZ() >> 4) != null || level.hasChunk(far.getX() >> 4, far.getZ() >> 4))) {
+                    wrong = "a refused paste must not load the place";
+                }
+            } catch (java.io.IOException e) {
+                wrong = "the test's file could not be written: " + e;
+            } finally {
+                try {
+                    java.nio.file.Files.deleteIfExists(Blueprints.file(name)); // no file left behind (MB-22g)
+                } catch (java.io.IOException ignored) {
+                    // the file is gone or never was
+                }
+            }
+            if (wrong.isEmpty()) {
+                h.succeed();
+            } else {
+                h.fail(wrong);
+            }
+        });
+    }
+
+    @GameTest(template = SetupGameTests.EMPTY, timeoutTicks = 1600)
+    public void a_paste_into_water_and_grass_works_and_its_air_clears_nothing(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        ServerPlayer admin = MockPlayers.serverPlayer(h, GameType.CREATIVE);
+        String name = "gametest_water_" + (System.nanoTime() % 100000);
+        BlockPos source = h.absolutePos(new BlockPos(3, 3, 3)), at = h.absolutePos(new BlockPos(10, 4, 10));
+        for (int x = 0; x < 3; x++) {
+            level.setBlockAndUpdate(source.offset(x, 0, 0), Blocks.STONE_BRICKS.defaultBlockState());
+        }
+        level.setBlockAndUpdate(source.offset(1, 1, 0), ModBlocks.MOBILE_CORE.get().defaultBlockState());
+        Waits.afterTicking(h, 1, () -> {
+            Blueprints.Pasted pasted;
+            BlockPos kept = at.offset(1, 4, 0); // in a cell the file holds as air, too far up to touch the rest
+            try {
+                write(level, source, new net.minecraft.core.Vec3i(3, 5, 1), name);
+                int quiet = net.minecraft.world.level.block.Block.UPDATE_CLIENTS | net.minecraft.world.level.block.Block.UPDATE_KNOWN_SHAPE;
+                level.setBlock(at, Blocks.WATER.defaultBlockState(), quiet);
+                level.setBlock(at.offset(1, 0, 0), Blocks.SEAGRASS.defaultBlockState(), quiet);
+                level.setBlock(at.offset(2, 0, 0), Blocks.GRASS.defaultBlockState(), quiet);
+                level.setBlock(at.offset(1, 1, 0), Blocks.WATER.defaultBlockState(), quiet);
+                level.setBlock(kept, Blocks.GOLD_BLOCK.defaultBlockState(), quiet);
+                pasted = Blueprints.paste(level, name, at, admin);
+            } catch (java.io.IOException e) {
+                h.fail("the test's file could not be written: " + e);
+                return;
+            } finally {
+                try {
+                    java.nio.file.Files.deleteIfExists(Blueprints.file(name)); // no file left behind (MB-22g)
+                } catch (java.io.IOException ignored) {
+                    // the file is gone or never was
+                }
+            }
+            boolean gold = level.getBlockState(kept).is(Blocks.GOLD_BLOCK);
+            level.removeBlock(kept, false);
+            if (!pasted.ok() || !gold) {
+                if (pasted.ok()) {
+                    ValkyrienSkiesBridge.remove(level, pasted.shipId(), true);
+                }
+                h.fail("water, seagrass and grass give way, and the file's air clears nothing: " + pasted + ", kept " + gold);
+                return;
+            }
+            Waits.pollThen(h, TIMEOUT, () -> CoreService.coreOf(level, pasted.shipId()).map(be -> be.shipId() == pasted.shipId()).orElse(false), () -> {
+                BlockPos core = CoreService.coreOf(level, pasted.shipId()).orElseThrow().getBlockPos();
+                boolean whole = true;
+                for (int x = -1; x <= 1; x++) {
+                    whole &= level.getBlockState(core.offset(x, -1, 0)).is(Blocks.STONE_BRICKS);
+                }
+                ValkyrienSkiesBridge.remove(level, pasted.shipId(), true);
+                if (whole) {
+                    h.succeed();
+                } else {
+                    h.fail("all three bricks must be aboard");
+                }
+            }, () -> {
+                ValkyrienSkiesBridge.remove(level, pasted.shipId(), true);
+                h.fail("the pasted construct never formed");
+            });
         });
     }
 

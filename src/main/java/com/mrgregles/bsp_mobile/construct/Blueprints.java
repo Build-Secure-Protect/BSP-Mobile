@@ -7,10 +7,16 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtIo;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LiquidBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.structure.templatesystem.BlockIgnoreProcessor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraftforge.fml.loading.FMLPaths;
@@ -43,7 +49,9 @@ public final class Blueprints {
      * blocks were left standing unassembled (the core, or the box's lowest corner without one), null when none were set down.
      */
     public record Pasted(long shipId, @Nullable BlockPos corePos, int blocks, String reason, @Nullable BlockPos standing) {
-        public static final String NO_FILE = "no_file", UNREADABLE = "unreadable", EMPTY = "empty", NO_CORE_SAVED = "no_core_saved", HEIGHT = "height";
+        public static final String NO_FILE = "no_file", UNREADABLE = "unreadable", EMPTY = "empty", NO_CORE_SAVED = "no_core_saved";
+        /** No room for it (D184): nothing was set down. */
+        public static final String HEIGHT = "outside_world", NOT_LOADED = "place_not_loaded", BLOCKED = "blocked";
 
         public boolean ok() {
             return reason.isEmpty();
@@ -103,7 +111,62 @@ public final class Blueprints {
         return Optional.of(new Saved(name, blocks));
     }
 
-    /** Sets a saved construct down with its lowest corner at {@code at}, gives its core to {@code owner}, and assembles it parked. Refused, the blocks already set down stay. */
+    /** The file's own air leaves whatever is in its place alone (D184). */
+    private static final BlockIgnoreProcessor NO_AIR = new BlockIgnoreProcessor(List.of(Blocks.AIR, Blocks.CAVE_AIR, Blocks.VOID_AIR, Blocks.STRUCTURE_VOID, Blocks.STRUCTURE_BLOCK));
+
+    /** Where a saved construct's blocks go with its lowest corner at {@code at}: every cell of the file that is not air. */
+    private static List<BlockPos> cells(ServerLevel level, CompoundTag tag, BlockPos at) {
+        ListTag palette = tag.getList("palette", Tag.TAG_COMPOUND);
+        boolean[] solid = new boolean[palette.size()];
+        for (int i = 0; i < solid.length; i++) {
+            BlockState s = NbtUtils.readBlockState(level.holderLookup(Registries.BLOCK), palette.getCompound(i));
+            solid[i] = !s.isAir() && !s.is(Blocks.STRUCTURE_VOID) && !s.is(Blocks.STRUCTURE_BLOCK);
+        }
+        List<BlockPos> out = new ArrayList<>();
+        ListTag blocks = tag.getList("blocks", Tag.TAG_COMPOUND);
+        for (int i = 0; i < blocks.size(); i++) {
+            CompoundTag b = blocks.getCompound(i);
+            int state = b.getInt("state");
+            ListTag pos = b.getList("pos", Tag.TAG_INT);
+            if (state >= 0 && state < solid.length && solid[state]) {
+                out.add(at.offset(pos.getInt(0), pos.getInt(1), pos.getInt(2)));
+            }
+        }
+        return out;
+    }
+
+    /**
+     * Why there is no room for these blocks, or null when there is (D184): one would be above or below the world, part of
+     * the file's box is not loaded (it is never loaded to look), or one would replace a block that is not air, a liquid
+     * or replaceable, as grass is.
+     */
+    @Nullable
+    private static String noRoom(ServerLevel level, BlockPos at, Vec3i size, List<BlockPos> cells) {
+        for (BlockPos p : cells) {
+            if (level.isOutsideBuildHeight(p)) {
+                return Pasted.HEIGHT;
+            }
+        }
+        for (int x = at.getX() >> 4; x <= at.getX() + size.getX() - 1 >> 4; x++) {
+            for (int z = at.getZ() >> 4; z <= at.getZ() + size.getZ() - 1 >> 4; z++) {
+                if (level.getChunkSource().getChunkNow(x, z) == null) {
+                    return Pasted.NOT_LOADED;
+                }
+            }
+        }
+        for (BlockPos p : cells) {
+            BlockState there = level.getBlockState(p);
+            if (!there.isAir() && !(there.getBlock() instanceof LiquidBlock) && !there.canBeReplaced()) {
+                return Pasted.BLOCKED;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Sets a saved construct down with its lowest corner at {@code at}, gives its core to {@code owner}, and assembles it
+     * parked. Without room for it nothing is set down (D184); refused by the assembly, the blocks set down stay.
+     */
     public static Pasted paste(ServerLevel level, String name, BlockPos at, ServerPlayer owner) {
         Path f = file(name);
         if (!Files.isRegularFile(f)) {
@@ -118,30 +181,28 @@ public final class Blueprints {
         }
         StructureTemplate t = new StructureTemplate();
         t.load(level.holderLookup(Registries.BLOCK), tag);
-        Vec3i size = t.getSize();
-        if (!t.placeInWorld(level, at, at, new StructurePlaceSettings(), level.getRandom(), 2)) {
+        List<BlockPos> cells = cells(level, tag, at);
+        if (cells.isEmpty()) {
+            return Pasted.refused(Pasted.EMPTY, null);
+        }
+        String noRoom = noRoom(level, at, t.getSize(), cells);
+        if (noRoom != null) {
+            return Pasted.refused(noRoom, null);
+        }
+        if (!t.placeInWorld(level, at, at, new StructurePlaceSettings().addProcessor(NO_AIR), level.getRandom(), 2)) {
             return Pasted.refused(Pasted.EMPTY, null);
         }
         BlockPos corePos = null;
-        boolean anySet = false;
-        for (int x = 0; x < size.getX() && corePos == null; x++) {
-            for (int y = 0; y < size.getY() && corePos == null; y++) {
-                for (int z = 0; z < size.getZ(); z++) {
-                    BlockPos p = at.offset(x, y, z);
-                    anySet |= !level.getBlockState(p).isAir();
-                    if (level.getBlockEntity(p) instanceof MobileCoreBlockEntity be) {
-                        be.setOwner(owner.getUUID(), owner.getGameProfile().getName());
-                        be.setShipId(0);
-                        corePos = p;
-                        break;
-                    }
-                }
+        for (BlockPos p : cells) {
+            if (level.getBlockEntity(p) instanceof MobileCoreBlockEntity be) {
+                be.setOwner(owner.getUUID(), owner.getGameProfile().getName());
+                be.setShipId(0);
+                corePos = p;
+                break;
             }
         }
         if (corePos == null) {
-            // the core fell outside the world, or the file never held one
-            boolean outside = at.getY() < level.getMinBuildHeight() || at.getY() + size.getY() > level.getMaxBuildHeight();
-            return Pasted.refused(outside ? Pasted.HEIGHT : Pasted.NO_CORE_SAVED, anySet ? at : null);
+            return Pasted.refused(Pasted.NO_CORE_SAVED, at);
         }
         CoreService.Outcome out = CoreService.assemble(level, corePos);
         return new Pasted(out.ok() ? out.shipId() : 0, corePos, tag.getInt("MobileBlocks"), out.reason(), out.ok() ? null : corePos);

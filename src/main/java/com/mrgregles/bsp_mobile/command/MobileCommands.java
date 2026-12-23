@@ -176,7 +176,8 @@ public final class MobileCommands {
     private static Component refusal(String name, Blueprints.Pasted pasted) {
         Component why = switch (pasted.reason()) {
             case Blueprints.Pasted.NO_FILE -> null;
-            case Blueprints.Pasted.UNREADABLE, Blueprints.Pasted.EMPTY, Blueprints.Pasted.NO_CORE_SAVED -> t("paste." + pasted.reason());
+            case Blueprints.Pasted.UNREADABLE, Blueprints.Pasted.EMPTY, Blueprints.Pasted.NO_CORE_SAVED,
+                    Blueprints.Pasted.HEIGHT, Blueprints.Pasted.NOT_LOADED, Blueprints.Pasted.BLOCKED -> t("paste." + pasted.reason());
             default -> Component.translatable("gui.bsp_mobile.note.fail." + pasted.reason()); // the core screen's own line
         };
         if (why == null) {
