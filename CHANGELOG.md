@@ -120,7 +120,7 @@ All notable changes to this project are documented in this file. The format is b
 - A helm in a structure that is turned or mirrored (a structure block, a template) now turns with it; it used to keep its old facing.
 - The Mobile Jet Engine's part card shows its tier, T3, instead of T1.
 - A Lift Rotor or Coaxial Lift Rotor pasted mirrored from a structure keeps its base whole: every filler finds its controller, it lifts from the middle of the pasted base, and breaking it takes every block. A `flip` blockstate records the base's handedness; placed rotors and old saves are unflipped and behave as before.
-- A multiblock is not placed where a player or mob stands in one of its other cells, as the game refuses a single block there (a dropped item does not stop it). This covers every part that places extra blocks: the Lift Rotors and Ducted Fan, the Ducted Marine Propeller, the Azimuth Pod's mount, the Medium and Large jets, the gyros, the Heavy Power Coupling, the Drive Coupling's Gearbox, the Pressure Sphere and the Bridge Console, and a jet stood on its nozzle when an old save is refaced.
+- A multiblock is not placed where a player or mob stands in one of its other cells, as the game refuses a single block there (a dropped item does not stop it). This covers every part that places extra blocks: the Lift Rotors and Ducted Fan, the Ducted Marine Propeller, the Azimuth Pod's mount, the Medium and Large jets, the gyros, the Heavy Power Coupling, the Drive Coupling's Gearbox, the Pressure Sphere and the Bridge Console. (Converting an old save's lying jets still counts only blocks in the way, so a mob standing there at that moment does not leave a jet lying.)
 
 ## [0.1.1] - 2026-11-24
 

@@ -12,7 +12,9 @@ import com.mrgregles.bsp_mobile.construct.HeavyPowerCouplingBlock;
 import com.mrgregles.bsp_mobile.construct.JetBlock;
 import com.mrgregles.bsp_mobile.construct.JetSize;
 import com.mrgregles.bsp_mobile.construct.LiftRotorBlock;
+import com.mrgregles.bsp_mobile.construct.MobileCoreBlockEntity;
 import com.mrgregles.bsp_mobile.construct.PressureSphere;
+import com.mrgregles.bsp_mobile.construct.Refacing;
 import com.mrgregles.bsp_mobile.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -41,7 +43,8 @@ import java.util.function.Predicate;
  * level, so pigs stand in). Every family that sets fillers asks {@link FillerCells}: the Lift Rotor,
  * the Coaxial, the Ducted Fan, the Ducted Marine Propeller, the Azimuth Pod's mount, the Medium and Large jets, the
  * gyros, the Heavy Power Coupling, the Drive Coupling's Gearbox, the Pressure Sphere and the Bridge Console. The Lift
- * Rotor's item, aimed with a pig in a filler cell, places nothing and keeps the item.
+ * Rotor's item, aimed with a pig in a filler cell, places nothing and keeps the item. An old save's jet is stood on its
+ * nozzle even with a pig in one of its new cells (B207): that converts a save once, nobody is placing a block.
  */
 @GameTestHolder(BSPMobile.MODID)
 @PrefixGameTestTemplate(false)
@@ -140,6 +143,41 @@ public class FillerCellsGameTests {
             h.fail("a dropped item does not stop a filler");
             return;
         }
+        h.succeed();
+    }
+
+    @GameTest(template = SetupGameTests.EMPTY)
+    public void an_old_jet_stands_up_with_a_mob_in_its_new_cells(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos core = h.absolutePos(new BlockPos(2, 2, 2));
+        level.setBlock(core, ModBlocks.MOBILE_CORE.get().defaultBlockState(), 3);
+        MobileCoreBlockEntity be = (MobileCoreBlockEntity) level.getBlockEntity(core);
+        net.minecraft.nbt.CompoundTag tag = be.saveWithoutMetadata();
+        tag.remove("Faced"); // as a core saved before the pass loads
+        be.load(tag);
+        BlockPos jet = h.absolutePos(new BlockPos(12, 6, 12));
+        JetBlock.place(level, jet, Direction.NORTH, JetSize.MEDIUM); // lying, as an old save has it
+        BlockPos newCell = null;
+        for (int i = 1; i < JetSize.MEDIUM.blocks() && newCell == null; i++) {
+            BlockPos c = JetSize.MEDIUM.cell(jet, i, Direction.DOWN, Direction.NORTH);
+            if (level.getBlockState(c).isAir()) {
+                newCell = c;
+            }
+        }
+        if (newCell == null) {
+            h.fail("standing up, the Medium takes a cell it did not have");
+            return;
+        }
+        Pig pig = pig(level, newCell);
+        Refacing.Result r = Refacing.apply(level, be, java.util.List.of(core, jet));
+        pig.discard();
+        net.minecraft.world.level.block.state.BlockState s = level.getBlockState(jet);
+        if (r.jets() != 1 || r.unfitted() != 0 || !(s.getBlock() instanceof JetBlock) || s.getValue(JetBlock.FACING) != Direction.DOWN || !be.faced()) {
+            h.fail("B207: a pig in one of its new cells does not leave an old jet lying for good: " + r + " " + s);
+            return;
+        }
+        level.setBlock(jet, Blocks.AIR.defaultBlockState(), 3);
+        level.setBlock(core, Blocks.AIR.defaultBlockState(), 3);
         h.succeed();
     }
 
