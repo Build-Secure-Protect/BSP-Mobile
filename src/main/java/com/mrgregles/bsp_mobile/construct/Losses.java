@@ -103,8 +103,12 @@ public final class Losses {
         }
         for (Long id : new ArrayList<>(PENDING.keySet())) {
             ServerLevel level = PENDING.get(id).level();
-            take(id).ifPresent(packet -> MobileNetwork.CHANNEL.send(
-                    PacketDistributor.TRACKING_CHUNK.with(() -> level.getChunkAt(BlockPos.of(packet.at()[0]))), packet));
+            take(id).ifPresent(packet -> {
+                BlockPos at = BlockPos.of(packet.at()[0]);
+                if (level.isLoaded(at)) { // nobody tracks a chunk that is not loaded, and looking must not load it (B32)
+                    MobileNetwork.CHANNEL.send(PacketDistributor.TRACKING_CHUNK.with(() -> level.getChunkAt(at)), packet);
+                }
+            });
         }
     }
 

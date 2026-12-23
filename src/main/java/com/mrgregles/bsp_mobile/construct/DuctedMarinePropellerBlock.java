@@ -142,7 +142,7 @@ public class DuctedMarinePropellerBlock extends MarinePropellerBlock {
     @Override
     public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (!whole(level, pos, state)) {
-            level.destroyBlock(pos, true);
+            level.destroyBlock(pos, WholeBreak.drops(level, pos)); // by damage's roll when damage broke a filler (B326, B30)
         }
     }
 

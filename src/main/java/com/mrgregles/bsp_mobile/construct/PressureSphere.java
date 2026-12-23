@@ -47,6 +47,21 @@ public final class PressureSphere {
         return out;
     }
 
+    /**
+     * A filler's slice after the structure it stands in is turned or mirrored (B28): its place from the controller turns
+     * with it, so it still points at its controller after a release at a quarter turn or a rotated paste.
+     */
+    public static int moved(int slice, net.minecraft.world.level.block.Rotation rotation, net.minecraft.world.level.block.Mirror mirror) {
+        BlockPos o = new BlockPos(slice % 3 - 1, 0, (slice % 9) / 3 - 1).rotate(rotation);
+        int x = o.getX(), z = o.getZ();
+        if (mirror == net.minecraft.world.level.block.Mirror.LEFT_RIGHT) {
+            z = -z;
+        } else if (mirror == net.minecraft.world.level.block.Mirror.FRONT_BACK) {
+            x = -x;
+        }
+        return (slice / 9) * 9 + (z + 1) * 3 + (x + 1);
+    }
+
     /** Where a filler's controller stands. */
     public static BlockPos controllerPos(BlockPos pos, int slice) {
         return offset(pos, slice, -1);

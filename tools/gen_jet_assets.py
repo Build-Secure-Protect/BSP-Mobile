@@ -325,10 +325,12 @@ def main():
                     for r in rolls:
                         variants[f"facing={f},roll={r},slice={i}"] = turned(f"{MOD}:block/{name}_part_{i}", *orientation(f, r))
             write(ASSETS / "blockstates" / f"{name}_part.json", {"variants": variants})
-        # the controller drops the engine; the fillers have no loot table (noLootTable in the block)
-        write(DATA / MOD / "loot_tables/blocks" / f"{name}.json", {"type": "minecraft:block", "pools": [{
-            "rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{MOD}:{name}"}],
-            "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
+        # the controller drops the engine; the fillers have no loot table (noLootTable in the block); the old small jet's
+        # id is a stand-in with no loot table either (it becomes mobile_small_jet_t3), so it gets no file (audit B26)
+        if name != "mobile_jet_engine":
+            write(DATA / MOD / "loot_tables/blocks" / f"{name}.json", {"type": "minecraft:block", "pools": [{
+                "rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{MOD}:{name}"}],
+                "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
     # the small jet under its new id (MB-20k, the id list's renames): the same models; "mobile_jet_engine" stays the
     # stand-in's blockstate (it becomes the new block when set down or loaded)
     write(ASSETS / "blockstates" / "mobile_small_jet_t3.json", {"variants": {

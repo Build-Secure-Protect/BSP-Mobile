@@ -190,11 +190,8 @@ public final class ConstructCache {
 
     /** The entry for a construct by its id: its core remembered, or found once by a search of its box. */
     public static Optional<Entry> forShip(ServerLevel level, long id) {
-        Entry e = ENTRIES.get(id);
-        MobileCoreBlockEntity core = null;
-        if (e != null && level.getBlockEntity(e.corePos()) instanceof MobileCoreBlockEntity be && be.shipId() == id) {
-            core = be;
-        }
+        // the remembered core only in its own world and never loading its chunk to look (B32, as knownCore)
+        MobileCoreBlockEntity core = knownCore(level, id).orElse(null);
         if (core == null) {
             core = coreFor(level, id).orElse(null); // remembered as missing on another mod's ship (MB-16e)
         }

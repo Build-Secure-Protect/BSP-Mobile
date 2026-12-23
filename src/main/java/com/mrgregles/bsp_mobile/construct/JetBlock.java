@@ -197,7 +197,7 @@ public class JetBlock extends BaseEntityBlock {
             return; // never judged (or broken) by a chunk that is not loaded (MB-22d)
         }
         if (!whole(level, pos, state)) {
-            level.destroyBlock(pos, true);
+            level.destroyBlock(pos, WholeBreak.drops(level, pos)); // by damage's roll when damage broke a filler (B326, B30)
         } else if (size != JetSize.SMALL) {
             toBuilt(level, pos, state);
         }

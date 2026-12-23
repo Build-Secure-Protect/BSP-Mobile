@@ -68,7 +68,14 @@ public class PressureSpherePartBlock extends BaseEntityBlock {
 
     @Override
     public BlockState rotate(BlockState state, Rotation rotation) {
-        return state.setValue(BlockStateProperties.HORIZONTAL_FACING, rotation.rotate(state.getValue(BlockStateProperties.HORIZONTAL_FACING)));
+        return state.setValue(BlockStateProperties.HORIZONTAL_FACING, rotation.rotate(state.getValue(BlockStateProperties.HORIZONTAL_FACING)))
+                .setValue(PressureSphere.SLICE, PressureSphere.moved(state.getValue(PressureSphere.SLICE), rotation, net.minecraft.world.level.block.Mirror.NONE)); // B28
+    }
+
+    @Override
+    public BlockState mirror(BlockState state, net.minecraft.world.level.block.Mirror mirror) {
+        return state.setValue(BlockStateProperties.HORIZONTAL_FACING, mirror.mirror(state.getValue(BlockStateProperties.HORIZONTAL_FACING)))
+                .setValue(PressureSphere.SLICE, PressureSphere.moved(state.getValue(PressureSphere.SLICE), Rotation.NONE, mirror)); // B28
     }
 
     @Override

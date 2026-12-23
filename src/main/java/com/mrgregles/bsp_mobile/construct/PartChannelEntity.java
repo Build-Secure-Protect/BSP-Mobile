@@ -46,8 +46,38 @@ public class PartChannelEntity extends BlockEntity implements Channels.Holder {
 
     /** The Built Jet's tiles (MB-20h). */
     public static class BuiltJet extends PartChannelEntity {
+        /** Where the jet's Combustion Chamber sits (B27): {@link #SEAT} on the one tile it was fitted to, {@link #CARRIES} on
+         * the jet's other tiles, {@link #NONE} with no chamber or in a save from before. */
+        public static final byte NONE = 0, SEAT = 1, CARRIES = 2;
+        private byte chamber = NONE;
+
         public BuiltJet(BlockPos pos, BlockState state) {
             super(ModBlocks.MOBILE_BUILT_JET_ENTITY.get(), pos, state);
+        }
+
+        public byte chamber() {
+            return chamber;
+        }
+
+        public void setChamber(byte mark) {
+            if (chamber != mark) {
+                chamber = mark;
+                setChanged();
+            }
+        }
+
+        @Override
+        protected void saveAdditional(CompoundTag tag) {
+            super.saveAdditional(tag);
+            if (chamber != NONE) {
+                tag.putByte("ChamberSeat", chamber);
+            }
+        }
+
+        @Override
+        public void load(CompoundTag tag) {
+            super.load(tag);
+            chamber = tag.getByte("ChamberSeat");
         }
     }
 

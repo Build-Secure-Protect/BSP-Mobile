@@ -141,25 +141,77 @@ public class BuiltJetBlock extends Block implements EntityBlock, Grown.Tile, Ste
                 .setValue(Grown.FORMED, true).setValue(STAGE, stage(fromIntake, spot.alongSize()));
     }
 
-    /** The jet takes the channel and switches most of its tiles had, and keeps a chamber any of them held. */
+    /**
+     * The jet takes the channel and switches most of its tiles had. It holds a chamber when the tile the chamber sits in is
+     * one of its tiles (B27): a jet split by a reform gives the chamber to one piece only, never to every piece that had a
+     * chambered tile. Two chambered jets joined into one give the second chamber back as an item. A save from before the
+     * seat was kept (chambered tiles with no seat and none marked as carrying one) seats it in the jet as it stands.
+     */
     @Override
     public void joined(Level level, List<BlockPos> cells) {
         PartChannelEntity.agree(level, cells);
         Steering.agree(level, cells);
-        boolean chamber = cells.stream().anyMatch(p -> level.getBlockState(p).is(this) && level.getBlockState(p).getValue(CHAMBER));
-        setChamber(level, cells, chamber);
+        List<BlockPos> seats = new java.util.ArrayList<>();
+        boolean carried = false, legacy = false;
+        for (BlockPos p : cells) {
+            BlockState s = level.getBlockState(p);
+            if (!s.is(this)) {
+                continue;
+            }
+            byte mark = level.getBlockEntity(p) instanceof PartChannelEntity.BuiltJet be ? be.chamber() : PartChannelEntity.BuiltJet.NONE;
+            if (mark == PartChannelEntity.BuiltJet.SEAT) {
+                seats.add(p);
+            } else if (mark == PartChannelEntity.BuiltJet.CARRIES) {
+                carried = true;
+            } else if (s.getValue(CHAMBER)) {
+                legacy = true;
+            }
+        }
+        if (seats.size() > 1 && !level.isClientSide) {
+            seats.sort(java.util.Comparator.comparingLong(BlockPos::asLong));
+            for (BlockPos extra : seats.subList(1, seats.size())) {
+                if (level.getBlockEntity(extra) instanceof PartChannelEntity.BuiltJet be) {
+                    be.setChamber(PartChannelEntity.BuiltJet.NONE);
+                }
+                Block.popResource(level, extra, new ItemStack(com.mrgregles.bsp_mobile.registry.ModBlocks.MOBILE_COMBUSTION_CHAMBER.get()));
+            }
+        }
+        setChamber(level, cells, !seats.isEmpty() || (legacy && !carried));
     }
 
     static void setChamber(Level level, List<BlockPos> cells, boolean on) {
         setChamber(level, cells, on, 2 | 16);
     }
 
-    /** Sets the chamber on a jet's tiles; {@code flags} 3 tells the neighbours (the construct then gathers again). */
-    static void setChamber(Level level, List<BlockPos> cells, boolean on, int flags) {
+    /**
+     * Sets the chamber on a jet's tiles; {@code flags} 3 tells the neighbours (the construct then gathers again). On, the
+     * chamber's seat stays where it is, or goes to the jet's lowest tile when it has none yet; every other tile carries it
+     * (B27). Off, no tile holds it.
+     */
+    public static void setChamber(Level level, List<BlockPos> cells, boolean on, int flags) {
+        BlockPos seat = null;
+        if (on) {
+            for (BlockPos p : cells) {
+                if (level.getBlockEntity(p) instanceof PartChannelEntity.BuiltJet be && be.chamber() == PartChannelEntity.BuiltJet.SEAT) {
+                    seat = p;
+                    break;
+                }
+            }
+            if (seat == null) {
+                seat = cells.stream().filter(p -> level.getBlockState(p).getBlock() instanceof BuiltJetBlock)
+                        .min(java.util.Comparator.comparingLong(BlockPos::asLong)).orElse(null);
+            }
+        }
         for (BlockPos p : cells) {
             BlockState s = level.getBlockState(p);
-            if (s.getBlock() instanceof BuiltJetBlock && s.getValue(CHAMBER) != on) {
+            if (!(s.getBlock() instanceof BuiltJetBlock)) {
+                continue;
+            }
+            if (s.getValue(CHAMBER) != on) {
                 level.setBlock(p, s.setValue(CHAMBER, on), flags);
+            }
+            if (level.getBlockEntity(p) instanceof PartChannelEntity.BuiltJet be) {
+                be.setChamber(!on ? PartChannelEntity.BuiltJet.NONE : p.equals(seat) ? PartChannelEntity.BuiltJet.SEAT : PartChannelEntity.BuiltJet.CARRIES);
             }
         }
     }
