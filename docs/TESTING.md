@@ -1568,3 +1568,16 @@ B284: the old-id tank and balloon tests checked three ticks after the area ticke
 
 Nothing new to check in game for the merge itself: each stream's own section above stands.
 
+## 2026-12-23: MB-24c, the audit's fixes (B11 to B32)
+
+Headless: 277 required GameTests pass twice; 278 twice with Create (`-PwithCreate`). The ten new ones (`AuditGameTests`): a driver's keys kept within -1 to 1 and never NaN; in a closed region a forward jet loses STEER while a reversible engine and a lifter keep it, and a flap keeps its force with no helm; the Bridge Console's right desk answers a console refresh; the wrench's and the tank screen's rate limits; a tank's four bills of 0.4 take two millibuckets, not four; the propeller with its engine behind it claims it before one beside it; a chambered 2-long Built Jet grown into a 3×3 and broken apart gives back one chamber; every slice of a Pressure Sphere turned and mirrored every way points at its controller; a Lift Rotor broken through a filler with a failed drop roll drops nothing; a 3-long Built Jet fed through its middle tile joins the tank's network with all three tiles, and with `fuel.required` false burns nothing.
+
+In game:
+- [ ] At a helm in a region with `mobile-constructs deny`, hold A, then D, on a construct with jets: it does not creep forward.
+- [ ] A Bridge Console's right desk: Damage Control stays open for a minute while you stand at the desk.
+- [ ] A 2×2×3 Built Jet with one fuel line touching one tile: it pushes at full thrust.
+- [ ] Hover on lift jets at a low throttle for a few minutes: the tank's level falls slowly, not a millibucket a second per tank.
+- [ ] Fit a Combustion Chamber to a 2-long Built Jet, add tiles beside it until it splits, then mine every tile: one chamber comes back.
+- [ ] Release a construct with a Pressure Sphere after turning it a quarter: mine one of the sphere's corner blocks: the whole sphere breaks as one.
+- [ ] Open `serverconfig/bsp_mobile-server.toml`: the helm's settings are under `[drive]`, the couplings' under `[driveCoupling]`.
+

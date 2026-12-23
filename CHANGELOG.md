@@ -124,6 +124,18 @@ All notable changes to this project are documented in this file. The format is b
 - The Mobile Jet Engine's part card shows its tier, T3, instead of T1.
 - A Lift Rotor or Coaxial Lift Rotor pasted mirrored from a structure keeps its base whole: every filler finds its controller, it lifts from the middle of the pasted base, and breaking it takes every block. A `flip` blockstate records the base's handedness; placed rotors and old saves are unflipped and behave as before.
 - A multiblock is not placed where a player or mob stands in one of its other cells, as the game refuses a single block there (a dropped item does not stop it). This covers every part that places extra blocks: the Lift Rotors and Ducted Fan, the Ducted Marine Propeller, the Azimuth Pod's mount, the Medium and Large jets, the gyros, the Heavy Power Coupling, the Drive Coupling's Gearbox, the Pressure Sphere and the Bridge Console. (Converting an old save's lying jets still counts only blocks in the way, so a mob standing there at that moment does not leave a jet lying.)
+- A driver's keys reach the physics within their normal range: a client sending other values could push far past the top speed or corrupt the construct's motion.
+- In a region closed to constructs, steering with A and D no longer drives jets forward, and flaps keep their lift with no helm aboard.
+- Damage Control opened from a Bridge Console's right desk stays open while you stay near it.
+- The Engineer's Wrench and the Fuel Tank's screen are limited to a few asks a second, and the wrench checks its reach before it looks at the part.
+- A Built Jet, a Lift Fan or a Mobile Engine of several tiles is fed through any of its tiles: a fuel line or tank touching one tile feeds the whole part, as it did the old Medium and Large jets.
+- With `fuel.required` set to false, nothing burns fuel or draws the energy bus.
+- A tank no longer burns a whole millibucket for part of one each second: low throttles burn what they use.
+- A propeller with a Mobile Engine right behind it is turned by that engine before another propeller touching it from the side.
+- A Built Jet split into two jets by tiles added or removed keeps one Combustion Chamber, never one each.
+- A Pressure Sphere released or pasted turned or mirrored still breaks, bursts and fills as one sphere.
+- A Lift Rotor, Coaxial, Ducted Fan, Ducted Marine Propeller, Azimuth Pod, gyro, Bridge Console or old jet broken by damage through one of its blocks drops only when the damage's drop roll says so, as the Pressure Sphere and couplings already did.
+- The Drive Couplings' settings have their own `driveCoupling` section in the server config, apart from the helm's `drive` settings.
 
 ## [0.1.1] - 2026-11-24
 
