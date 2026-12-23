@@ -30,12 +30,12 @@ public class LiftRotorPartBlock extends Block {
 
     public LiftRotorPartBlock() {
         super(Properties.of().mapColor(MapColor.METAL).strength(5.0F, 6.0F).sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops().pushReaction(PushReaction.BLOCK).noLootTable());
-        registerDefaultState(stateDefinition.any().setValue(LiftRotorBlock.FACING, Direction.UP).setValue(LiftRotorBlock.ROLL, Direction.NORTH).setValue(SLICE, 1));
+        registerDefaultState(stateDefinition.any().setValue(LiftRotorBlock.FACING, Direction.UP).setValue(LiftRotorBlock.ROLL, Direction.NORTH).setValue(SLICE, 1).setValue(LiftRotorBlock.FLIP, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(LiftRotorBlock.FACING, LiftRotorBlock.ROLL, SLICE);
+        builder.add(LiftRotorBlock.FACING, LiftRotorBlock.ROLL, SLICE, LiftRotorBlock.FLIP);
     }
 
     public BlockState state(Direction facing, Direction roll, int slice) {
@@ -44,7 +44,7 @@ public class LiftRotorPartBlock extends Block {
 
     /** Where this filler's controller stands. */
     public static BlockPos controllerPos(BlockPos pos, BlockState state) {
-        Direction[] e = LiftRotorBlock.edges(state.getValue(LiftRotorBlock.FACING), state.getValue(LiftRotorBlock.ROLL));
+        Direction[] e = LiftRotorBlock.edges(state.getValue(LiftRotorBlock.FACING), state.getValue(LiftRotorBlock.ROLL), LiftRotorBlock.flipped(state));
         int s = state.getValue(SLICE);
         BlockPos p = pos;
         if (s == 1 || s == 3) {
@@ -101,8 +101,13 @@ public class LiftRotorPartBlock extends Block {
         return state.setValue(LiftRotorBlock.FACING, rotation.rotate(state.getValue(LiftRotorBlock.FACING))).setValue(LiftRotorBlock.ROLL, rotation.rotate(state.getValue(LiftRotorBlock.ROLL)));
     }
 
+    /** A mirror turns the base's handedness: {@link LiftRotorBlock#FLIP} toggles with it, as on the controller (MB-30k). */
     @Override
     public BlockState mirror(BlockState state, Mirror mirror) {
-        return state.setValue(LiftRotorBlock.FACING, mirror.mirror(state.getValue(LiftRotorBlock.FACING))).setValue(LiftRotorBlock.ROLL, mirror.mirror(state.getValue(LiftRotorBlock.ROLL)));
+        if (mirror == Mirror.NONE) {
+            return state;
+        }
+        return state.setValue(LiftRotorBlock.FACING, mirror.mirror(state.getValue(LiftRotorBlock.FACING))).setValue(LiftRotorBlock.ROLL, mirror.mirror(state.getValue(LiftRotorBlock.ROLL)))
+                .setValue(LiftRotorBlock.FLIP, !LiftRotorBlock.flipped(state));
     }
 }

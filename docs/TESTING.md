@@ -1510,3 +1510,16 @@ By route:
 In game:
 - [ ] Set a Dual Throttle's left lever to 7 on orange and its right to 2 on lime; save it with a structure block and load it mirrored (left-right and front-back): the orange plate and the lever at 7 are on the right, lime and 2 on the left; the right-hand half of the top and the screen's R fader work the lever at 7.
 - [ ] Load it turned: each plate and lever on its own side.
+
+## 2026-12-23: Stream P's loose ends (MB-30k to MB-30m)
+
+Headless: 261 required GameTests pass twice (255 at the start; `LiftRotorMirrorGameTests` 3, `FillerCellsGameTests` 3).
+- MB-30k: a Lift Rotor and a Coaxial, each in five facings, saved with a structure template and pasted mirrored either way, turned, and both: the controller's base is exactly the pasted blocks and whole, every filler finds the controller, the rotor lifts from the pasted base's middle, and removing the controller removes every filler. A placed rotor is unflipped, a second mirror undoes the first, a turn keeps it. The tests fail with the flip toggle taken out.
+- MB-30l: for thirteen families, the multiblock fits on open ground, not with a pig in a filler cell, and again once the pig is gone; a dropped item does not stop a filler; the Lift Rotor's item, aimed with a pig in a filler cell, places nothing and keeps the item, and places whole once the pig is gone.
+- B207: an old save's lying Medium jet, with a pig in one of the cells it takes standing up, still stands on its nozzle when the save is converted (262 required twice after this fix; the test fails with the people check put back).
+- MB-30m: the seven Stream P recipe tests fail plainly when BSP-Core's ingot is not registered (an unknown id gives air), instead of a guard that never fired.
+
+In game:
+- [ ] Save a Lift Rotor and a Coaxial with a structure block and load them mirrored: dye and wrench on every filler reach the controller; it lifts; mining a filler breaks the whole and drops one.
+- [ ] Try to place a Lift Rotor, a Medium jet and a Pressure Sphere where a friend or a mob stands in one of the other cells: it is refused, as a single block is.
+- [ ] Aboard a construct, the same with someone standing where a filler would go (the cell is checked at its place in the world, unturned: on a tilted construct the check is close, not exact).

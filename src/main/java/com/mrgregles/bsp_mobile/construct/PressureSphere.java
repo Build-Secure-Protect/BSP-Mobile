@@ -62,7 +62,7 @@ public final class PressureSphere {
     public static boolean fits(LevelReader level, BlockPos controller) {
         List<BlockPos> cells = cells(controller);
         for (int i = 0; i < CELLS; i++) {
-            if (i != CONTROLLER && (level.isOutsideBuildHeight(cells.get(i)) || !level.getBlockState(cells.get(i)).canBeReplaced())) {
+            if (i != CONTROLLER && !FillerCells.free(level, cells.get(i))) { // nobody standing there either (MB-30l)
                 return false;
             }
         }

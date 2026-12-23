@@ -272,10 +272,14 @@ public class AzimuthPodGameTests {
         List<Ingredient> in = r.getIngredients();
         ItemStack out = r.getResultItem(level.registryAccess());
         Item magnatite = ForgeRegistries.ITEMS.getValue(new ResourceLocation("bsp_core", "magnatite_ingot"));
+        if (magnatite == null || magnatite == net.minecraft.world.item.Items.AIR) { // an unknown id gives air, not null (MB-30m)
+            h.fail("BSP-Core's magnatite_ingot is registered: the recipe needs it");
+            return;
+        }
         boolean shape = in.size() == 9 && in.get(4).test(new ItemStack(ModBlocks.MOBILE_MARINE_PROPELLER_LARGE_ITEM.get())) && in.get(1).test(new ItemStack(Items.PISTON));
         for (int i = 0; shape && i < 9; i++) {
             if (i != 1 && i != 4) {
-                shape = magnatite == null || in.get(i).test(new ItemStack(magnatite)); // BSP-Core is optional at runtime
+                shape = in.get(i).test(new ItemStack(magnatite));
             }
         }
         if (!out.is(ModBlocks.MOBILE_AZIMUTH_POD_ITEM.get()) || out.getCount() != 1 || !shape) {

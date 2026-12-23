@@ -80,7 +80,7 @@ public class AzimuthPodBlock extends MarinePropellerBlock {
     /** True when the mount's cell, above the pod, is free. */
     public boolean fits(LevelReader level, BlockPos pod, BlockState state) {
         BlockPos m = pod.above();
-        return !level.isOutsideBuildHeight(m) && level.getBlockState(m).canBeReplaced();
+        return FillerCells.free(level, m); // nobody standing there either (MB-30l)
     }
 
     @Override

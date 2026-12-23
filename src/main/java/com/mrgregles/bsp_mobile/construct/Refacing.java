@@ -109,6 +109,8 @@ public final class Refacing {
         List<BlockPos> cells = new ArrayList<>();
         for (int i = 1; i < size.blocks(); i++) {
             BlockPos c = size.cell(controller, i, Direction.DOWN, was);
+            // blocks only, not people (B207): this converts an old save once, and nobody is placing a block; a mob standing
+            // here at that moment must not leave the jet lying for good, since the core is marked whatever happens
             if (!old.contains(c) && (level.isOutsideBuildHeight(c) || !level.getBlockState(c).canBeReplaced())) {
                 return false;
             }

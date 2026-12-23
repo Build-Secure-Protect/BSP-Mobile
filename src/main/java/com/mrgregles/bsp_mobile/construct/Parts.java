@@ -54,7 +54,7 @@ public record Parts(int engines, int floaters, int balloons, int wings, int jets
                 // a lift rotor (MB-20e) or a Coaxial (MB-30g): it lifts from the middle of its base along its facing
                 Direction facing = state.getValue(LiftRotorBlock.FACING);
                 boolean own = claim(LiftRotorBlock.engine(level, p, state), turning);
-                double[] mid = rotor.centre(p, facing, state.getValue(LiftRotorBlock.ROLL)); // the Ducted Fan's hub (MB-30j)
+                double[] mid = rotor.centre(p, state); // the Ducted Fan's hub (MB-30j); a mirrored base (MB-30k)
                 push.add(new Drive.Part(Drive.Kind.ROTOR, mid[0], mid[1], mid[2], facing.getStepX(), facing.getStepY(), facing.getStepZ(),
                         own ? rotor.lift() * LiftRotorBlock.share(level, p, state) : 0, Channels.of(state), false, false, p.asLong()));
             } else if (state.getBlock() instanceof PaddlewheelBlock wheel) {

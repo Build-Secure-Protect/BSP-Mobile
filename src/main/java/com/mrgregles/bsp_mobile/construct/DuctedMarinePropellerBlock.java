@@ -97,7 +97,7 @@ public class DuctedMarinePropellerBlock extends MarinePropellerBlock {
     /** True when the ring's eight cells are free. */
     public boolean fits(LevelReader level, BlockPos hub, BlockState state) {
         for (BlockPos c : ring(hub, state.getValue(FACING), state.getValue(ROLL))) {
-            if (level.isOutsideBuildHeight(c) || !level.getBlockState(c).canBeReplaced()) {
+            if (!FillerCells.free(level, c)) { // nobody standing there either (MB-30l)
                 return false;
             }
         }
