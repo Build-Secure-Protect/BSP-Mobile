@@ -224,7 +224,7 @@ public final class Fuel {
         return s.getBlock() instanceof FuelLineBlock || s.getBlock() instanceof FuelStore || s.getBlock() instanceof PressureSpherePartBlock;
     }
 
-    /** Every cell of the part at {@code at}: a jet's whole footprint, else the block. */
+    /** Every cell of the part at {@code at}: a jet's whole footprint, a grown part's box, else the block. */
     private static List<BlockPos> cells(Level level, BlockPos at) {
         BlockState s = level.getBlockState(at);
         if (s.getBlock() instanceof JetBlock jet) {
@@ -249,6 +249,11 @@ public final class Fuel {
             List<BlockPos> out = new ArrayList<>(AirPropellerBlock.engine(level, at, s));
             out.add(at);
             return out;
+        }
+        if (s.getBlock() instanceof BuiltJetBlock || s.getBlock() instanceof LiftFanBlock || s.getBlock() instanceof EngineBlock) {
+            // a grown jet, lift fan or engine is one machine: a line or tank touching any tile feeds every tile (B19), as a
+            // Medium jet's whole footprint was fed before it became a Built Jet
+            return Grown.box(level, at);
         }
         return List.of(at);
     }
@@ -276,10 +281,18 @@ public final class Fuel {
     /** Once a second: each network burns what its parts ask by their throttles; dry ones starve; damaged tanks leak. */
     /** Per construct: each part's throttle added up every tick since the last bill, and how many ticks (MB-16b). */
     private static final Map<Long, double[]> SUMS = new ConcurrentHashMap<>();
+    /** Per construct: the parts list the sums and the last bill were made for (B23). */
+    private static final Map<Long, List<Drive.Part>> BILLED_FOR = new ConcurrentHashMap<>();
 
     public static void tick(ServerLevel level, long id, ConstructCache.Entry e, MobileCoreBlockEntity core, double[] throttles) {
         int n = e.parts().thrusters().size();
         double[] sum = SUMS.get(id);
+        if (BILLED_FOR.put(id, e.parts().thrusters()) != e.parts().thrusters()) {
+            // gathered again: the parts may stand in another order, so the old indices mean other parts now; bill afresh
+            sum = null;
+            DRY.remove(id);
+            RATES.remove(id);
+        }
         if (sum == null || sum.length != n + 1) {
             sum = new double[n + 1];
             SUMS.put(id, sum);
@@ -313,9 +326,10 @@ public final class Fuel {
         // what it cannot; jets and lift fans burn their tanks only
         double[] share = new double[parts.size()];
         double need = 0;
+        boolean free = !MobileConfig.fuelRequired(); // B20: parts run for nothing, so nothing is billed
         for (int i = 0; i < parts.size(); i++) {
             share[i] = EnergyBus.engines(parts.get(i), rates[i]);
-            if (i < throttles.length) {
+            if (i < throttles.length && !free) {
                 need += Math.abs(throttles[i]) * share[i] * MobileConfig.busEngineDraw() * 20;
             }
         }
@@ -330,7 +344,7 @@ public final class Fuel {
             for (int i = 0; i < parts.size(); i++) {
                 if (n.partNet().length > i && n.partNet()[i] == k) {
                     flowFull[k] += rates[i];
-                    if (i < throttles.length) {
+                    if (i < throttles.length && !free) {
                         demand += Math.abs(throttles[i]) * rates[i] * (share[i] > 0 ? 1 - fromBus : 1);
                     }
                 }
@@ -356,7 +370,7 @@ public final class Fuel {
             for (int i = 0; i < parts.size(); i++) {
                 if (n.partNet().length > i && n.partNet()[i] == k) {
                     dry[i] = have <= 0 && (share[i] <= 0 || busEmpty); // an engine starves only when the bus is empty too
-                    if (i < throttles.length) {
+                    if (i < throttles.length && !free) {
                         burning += Math.abs(throttles[i]) * rates[i] * (share[i] > 0 ? 1 - fromBus : 1);
                     }
                 }
@@ -474,6 +488,7 @@ public final class Fuel {
     public static void forget(long id) {
         EnergyBus.forget(id);
         SUMS.remove(id);
+        BILLED_FOR.remove(id);
         DRY.remove(id);
         RATES.remove(id);
         STATE.remove(id);

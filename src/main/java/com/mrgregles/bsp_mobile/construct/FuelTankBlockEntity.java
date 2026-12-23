@@ -71,12 +71,25 @@ public class FuelTankBlockEntity extends BlockEntity {
         FluidStack f = tank.getFluid();
         double worth = f.isEmpty() ? 0 : Fuel.worth(f.getFluid());
         if (worth <= 0 || energy <= 0) {
+            paid = 0;
             return 0;
         }
-        int mb = (int) Math.min(f.getAmount(), Math.ceil(energy / worth));
+        // a tank gives whole millibuckets; what one gave past the bill is kept for the next, not lost (B21)
+        double fromPaid = Math.min(paid, energy);
+        paid -= fromPaid;
+        double left = energy - fromPaid;
+        if (left <= 1e-9) {
+            return fromPaid;
+        }
+        int mb = (int) Math.min(f.getAmount(), Math.ceil(left / worth - 1e-9));
         tank.drain(mb, IFluidHandler.FluidAction.EXECUTE);
-        return mb * worth;
+        double got = mb * worth, used = Math.min(got, left);
+        paid += got - used;
+        return fromPaid + used;
     }
+
+    /** Worth already taken from the tank and not yet used by a bill (B21); not saved, at most a millibucket's worth. */
+    private double paid;
 
     /**
      * The whole box as the tank's screen sees it (MB-19g): its fuel's id ("" when empty), millibuckets in it and its

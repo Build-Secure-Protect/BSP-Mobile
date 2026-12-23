@@ -40,7 +40,9 @@ public record Parts(int engines, int floaters, int balloons, int wings, int jets
                         -1, false, false, p.asLong()));
             }
         }
-        propulsors.sort(java.util.Comparator.comparingLong(BlockPos::asLong));
+        // D147: a propeller with an engine right behind it claims that engine before any propeller that only touches it from
+        // the side (B22); otherwise in packed-position order, as before
+        propulsors.sort(java.util.Comparator.<BlockPos>comparingInt(p -> behindEngine(level, p) ? 0 : 1).thenComparingLong(BlockPos::asLong));
         java.util.Map<BlockPos, Boolean> wheels = new java.util.HashMap<>(); // a paddlewheel (its least cell) to whether it has its engine
         for (BlockPos p : propulsors) {
             BlockState state = level.getBlockState(p);
@@ -174,6 +176,15 @@ public record Parts(int engines, int floaters, int balloons, int wings, int jets
     }
 
     /** Takes an engine for a propulsor (D162): true when it has one and no propulsor took any of its tiles first. */
+    /** True when the block is an Air Propeller (not a ducted screw or a pod) with a Mobile Engine directly behind it. */
+    private static boolean behindEngine(net.minecraft.world.level.Level level, BlockPos p) {
+        BlockState s = level.getBlockState(p);
+        if (!(s.getBlock() instanceof AirPropellerBlock) || s.getBlock() instanceof DuctedMarinePropellerBlock || s.getBlock() instanceof AzimuthPodBlock) {
+            return false;
+        }
+        return level.getBlockState(p.relative(s.getValue(AirPropellerBlock.FACING).getOpposite())).getBlock() instanceof EngineBlock;
+    }
+
     private static boolean claim(List<BlockPos> engine, java.util.Set<BlockPos> turning) {
         if (engine.isEmpty()) {
             return false;

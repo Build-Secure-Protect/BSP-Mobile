@@ -206,7 +206,7 @@ public final class MobileConfig {
         COUPLING_HEAVY_RATE = b.comment("The most a Heavy Power Coupling moves each way, FE a tick (shared by its four blocks).").defineInRange("heavyRate", 4000, 0, 10000000);
         COUPLING_RESERVE = b.comment("The share of the bus a coupling never gives out, kept for the engines.").defineInRange("reserve", 0.25, 0.0, 1.0);
         b.pop();
-        b.comment("The Drive Couplings: Create's rotation into the bus (IN), or the bus turning a shaft (OUT), each port (MB-60f; needs Create).").push("drive");
+        b.comment("The Drive Couplings: Create's rotation into the bus (IN), or the bus turning a shaft (OUT), each port (MB-60f; needs Create).").push("driveCoupling");
         DRIVE_RPM_PER_FE = b.comment("IN: the RPM for each FE a tick it gives the bus (2: 128 FE a tick at 256 RPM).").defineInRange("rpmPerFe", 2.0, 0.01, 10000.0);
         DRIVE_SU_PER_RPM = b.comment("IN: the stress it puts on the shaft, SU for each RPM. Keep IN's SU for each FE (this times rpmPerFe) above OUT's (outCapacity / outDraw), or OUT turning IN makes FE from nothing (B325).")
                 .defineInRange("suPerRpm", 16.0, 0.0, 10000.0);
@@ -419,9 +419,11 @@ public final class MobileConfig {
     public static boolean fuelRequired() { return boolOr(FUEL_REQUIRED, true); }
     public static List<? extends String> fuelFluids() {
         try {
-            return SPEC.isLoaded() ? FUEL_FLUIDS.get() : List.of("minecraft:lava=1");
+            return SPEC.isLoaded() ? FUEL_FLUIDS.get() : List.of("minecraft:lava=1", "createdieselgenerators:diesel=4", "createdieselgenerators:gasoline=4",
+                        "immersiveengineering:biodiesel=3", "thermal:refined_fuel=5", "mekanism:ethylene=3");
         } catch (IllegalStateException e) {
-            return List.of("minecraft:lava=1");
+            return List.of("minecraft:lava=1", "createdieselgenerators:diesel=4", "createdieselgenerators:gasoline=4",
+                        "immersiveengineering:biodiesel=3", "thermal:refined_fuel=5", "mekanism:ethylene=3");
         }
     }
     public static int fuelTankCapacity() { return intOr(FUEL_TANK_CAPACITY, 8000); }
