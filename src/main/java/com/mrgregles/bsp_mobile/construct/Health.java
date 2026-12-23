@@ -76,16 +76,30 @@ public final class Health {
         List<Drive.Part> out = null;
         for (int i = 0; i < parts.size(); i++) {
             Drive.Part p = parts.get(i);
-            if (p.block() == 0 || !lost.containsKey(core.key(BlockPos.of(p.block())))) {
+            if (p.block() == 0) {
+                continue;
+            }
+            BlockPos at = BlockPos.of(p.block());
+            boolean hurt = lost.containsKey(core.key(at));
+            // a propulsor gives no more than its most damaged engine tile allows (D175): the lower of the two counts
+            double engine = 1;
+            if (p.kind() == Drive.Kind.PROPELLER || p.kind() == Drive.Kind.MARINE || p.kind() == Drive.Kind.ROTOR || p.kind() == Drive.Kind.PADDLEWHEEL) {
+                for (BlockPos t : Parts.engineTiles(level, at)) {
+                    if (lost.containsKey(core.key(t))) {
+                        engine = Math.min(engine, fraction(level, core, t));
+                    }
+                }
+            }
+            if (!hurt && engine >= 1) {
                 continue;
             }
             if (out == null) {
                 out = new ArrayList<>(parts);
             }
-            BlockPos at = BlockPos.of(p.block());
-            double share = fraction(level, core, at);
+            double share = hurt ? fraction(level, core, at) : 1;
             // a rigid cell lifts fully until holed, then nothing (MB-40g, D364)
-            out.set(i, p.withOutput(level.getBlockState(at).getBlock() instanceof RigidCellBlock ? RigidCellBlock.output(share) : output(share, seconds, p.block())));
+            double own = level.getBlockState(at).getBlock() instanceof RigidCellBlock ? RigidCellBlock.output(share) : output(share, seconds, p.block());
+            out.set(i, p.withOutput(engine < 1 ? Math.min(own, output(engine, seconds, p.block())) : own));
         }
         return out == null ? parts : out;
     }

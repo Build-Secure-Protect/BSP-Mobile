@@ -258,6 +258,38 @@ public class AuditGameTests {
         });
     }
 
+    @GameTest(template = SetupGameTests.EMPTY)
+    public void a_propulsor_gives_no_more_than_its_engine_allows(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos core = new BlockPos(10, 3, 10), engine = new BlockPos(4, 4, 4), prop = new BlockPos(4, 4, 3);
+        h.setBlock(core, ModBlocks.MOBILE_CORE.get());
+        h.setBlock(engine, ModBlocks.MOBILE_ENGINE.get().defaultBlockState().setValue(EngineBlock.FACING, Direction.SOUTH));
+        h.setBlock(prop, ModBlocks.MOBILE_AIR_PROPELLER_LIGHT.get().defaultBlockState().setValue(AirPropellerBlock.FACING, Direction.NORTH));
+        MobileCoreBlockEntity be = (MobileCoreBlockEntity) level.getBlockEntity(h.absolutePos(core));
+        BlockPos e = h.absolutePos(engine), p = h.absolutePos(prop);
+        List<Drive.Part> parts = Parts.count(level, new HashSet<>(List.of(e, p))).thrusters();
+        if (!Parts.engineTiles(level, p).contains(e)) {
+            h.fail("the propeller's engine is the engine behind it");
+            return;
+        }
+        // the engine at half its health: the propeller gives half (D175)
+        be.healthLost().put(be.key(e), com.mrgregles.bsp_mobile.construct.Health.maxAt(level, be, e) / 2);
+        double out = com.mrgregles.bsp_mobile.construct.Health.apply(level, be, parts, 0).get(0).output();
+        if (Math.abs(out - 0.5) > 1e-6) {
+            h.fail("an engine at half health lets its propeller give half: " + out);
+            return;
+        }
+        // the propeller at 60% as well: the lower counts (0.5), never the two multiplied (0.3)
+        be.healthLost().put(be.key(p), com.mrgregles.bsp_mobile.construct.Health.maxAt(level, be, p) * 0.4f);
+        out = com.mrgregles.bsp_mobile.construct.Health.apply(level, be, parts, 0).get(0).output();
+        if (Math.abs(out - 0.5) > 1e-6) {
+            h.fail("the lower of the engine's and the propeller's outputs counts: " + out);
+            return;
+        }
+        be.healthLost().clear();
+        h.succeed();
+    }
+
     @GameTest(template = SetupGameTests.EMPTY, timeoutTicks = 1400)
     public void a_built_jet_is_fed_through_any_tile_and_nothing_burns_when_fuel_is_not_required(GameTestHelper h) {
         ServerLevel level = h.getLevel();

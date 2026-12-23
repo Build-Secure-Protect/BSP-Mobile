@@ -215,12 +215,21 @@ public class EnergyBusGameTests {
         if (Fuel.dry(id, fed) || Fuel.dry(id, alone) || EnergyBus.charge(be) != 0 || tank.tank().getFluidAmount() != lava) {
             return "a bill met in full leaves the bus empty and both engines fed: " + Fuel.dry(id, fed) + " " + Fuel.dry(id, alone) + " " + EnergyBus.charge(be);
         }
-        // the next second it has a quarter of what they ask: it empties, the tank gives the fed engine the other three quarters
+        // the next second it has a quarter of what they ask: it empties, the tank gives the fed engine the other three
+        // quarters, and the lone engine pushes on the quarter it got (D174), never starved while it gets anything
         EnergyBus.set(be, ask / 4);
         Fuel.burn(level, id, e, be, full);
         int drawn = lava - tank.tank().getFluidAmount();
-        if (EnergyBus.charge(be) != 0 || drawn != (int) Math.ceil(MobileConfig.fuelEngineRate() * 0.75) || Fuel.dry(id, fed) || !Fuel.dry(id, alone)) {
-            return "the bus runs dry: the tank gives the rest, the lone engine starves: " + EnergyBus.charge(be) + " " + drawn + " " + Fuel.dry(id, alone);
+        if (EnergyBus.charge(be) != 0 || drawn != (int) Math.ceil(MobileConfig.fuelEngineRate() * 0.75) || Fuel.dry(id, fed) || Fuel.dry(id, alone)
+                || Fuel.supply(id, fed) != 1 || Math.abs(Fuel.supply(id, alone) - 0.25) > 1e-9) {
+            return "the bus runs dry: the tank gives the fed engine the rest, the lone engine gets its quarter: " + EnergyBus.charge(be) + " " + drawn + " "
+                    + Fuel.supply(id, fed) + " " + Fuel.supply(id, alone);
+        }
+        // the bus empty and nothing coming in: the lone engine gets nothing from either and starves
+        EnergyBus.set(be, 0);
+        Fuel.burn(level, id, e, be, full);
+        if (!Fuel.dry(id, alone) || Fuel.supply(id, alone) != 0 || Fuel.dry(id, fed)) {
+            return "with nothing from the bus or a tank the lone engine starves; the fed one runs on its tank: " + Fuel.supply(id, alone);
         }
         // idle with the bus charged: nothing drawn, nobody starved
         EnergyBus.set(be, 1000);

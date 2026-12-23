@@ -152,6 +152,9 @@ public class FireboxBlock extends BaseEntityBlock implements Grown.Tile, EnergyB
         }
         if (!level.isClientSide && player instanceof ServerPlayer sp) {
             BlockPos at = controllerOf(level, pos);
+            if (Channels.lockedOut(level, at, sp)) {
+                return InteractionResult.CONSUME; // only those the lock admits feed it or take its fuel (D176)
+            }
             if (level.getBlockEntity(at) instanceof FireboxBlockEntity be) {
                 NetworkHooks.openScreen(sp, be, buf -> buf.writeBlockPos(at));
             }

@@ -176,6 +176,25 @@ public record Parts(int engines, int floaters, int balloons, int wings, int jets
     }
 
     /** Takes an engine for a propulsor (D162): true when it has one and no propulsor took any of its tiles first. */
+    /**
+     * The engine tiles that turn the propulsor whose part stands at {@code at} (its hub or controller), or none for any
+     * other part (D175): an Air or Marine Propeller, Contra, Ducted Marine or Azimuth Pod; a Lift Rotor, Coaxial or Ducted
+     * Fan; a Paddlewheel tile.
+     */
+    public static List<BlockPos> engineTiles(net.minecraft.world.level.Level level, BlockPos at) {
+        BlockState s = level.getBlockState(at);
+        if (s.getBlock() instanceof AirPropellerBlock) {
+            return AirPropellerBlock.engine(level, at, s);
+        }
+        if (s.getBlock() instanceof LiftRotorBlock) {
+            return LiftRotorBlock.engine(level, at, s);
+        }
+        if (s.getBlock() instanceof PaddlewheelBlock) {
+            return PaddlewheelBlock.engine(level, at);
+        }
+        return List.of();
+    }
+
     /** True when the block is an Air Propeller (not a ducted screw or a pod) with a Mobile Engine directly behind it. */
     private static boolean behindEngine(net.minecraft.world.level.Level level, BlockPos p) {
         BlockState s = level.getBlockState(p);

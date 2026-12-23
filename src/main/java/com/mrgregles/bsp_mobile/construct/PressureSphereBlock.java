@@ -91,6 +91,11 @@ public class PressureSphereBlock extends BaseEntityBlock implements FuelStore {
 
     /** Buckets fill and empty it from any of its blocks; an empty hand opens the tank's screen on its controller. */
     static InteractionResult use(Level level, BlockPos pos, BlockPos controller, Player player, InteractionHand hand, BlockHitResult hit) {
+        // a bucket or other container aboard a locked construct: only those the lock admits fill or empty it (D176); the
+        // screen stays open to anyone (D159), and pipes and hoppers are unchanged
+        if (net.minecraftforge.fluids.FluidUtil.getFluidHandler(player.getItemInHand(hand)).isPresent() && Channels.lockedOut(level, pos, player)) {
+            return InteractionResult.CONSUME;
+        }
         if (FluidUtil.interactWithFluidHandler(player, hand, level, pos, hit.getDirection())) {
             return InteractionResult.sidedSuccess(level.isClientSide);
         }

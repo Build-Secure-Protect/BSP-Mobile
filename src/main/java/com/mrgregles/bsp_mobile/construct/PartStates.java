@@ -75,7 +75,7 @@ public final class PartStates {
         boolean[] flowing = new boolean[nets.tanks().size()];
         for (int i = 0; i < parts.size(); i++) {
             Drive.Part p = parts.get(i);
-            double t = p.force() > 0 && i < throttles.length ? throttles[i] : 0; // a part that pushes nothing idles (MB-22c)
+            double t = p.force() > 0 && i < throttles.length ? throttles[i] * Math.max(0, Math.min(1, Fuel.supply(e.shipId(), i))) : 0; // a part that pushes nothing idles (MB-22c); a part given part of its power runs at that part (D174)
             boolean burns = Fuel.rateOf(e.shipId(), i, p, level) > 0;
             byte s = state(live, burns && Fuel.dry(e.shipId(), i), t);
             if (s == RUNNING && burns && i < nets.partNet().length && nets.partNet()[i] >= 0) {

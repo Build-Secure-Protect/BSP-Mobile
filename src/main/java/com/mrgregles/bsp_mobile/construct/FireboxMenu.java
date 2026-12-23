@@ -68,7 +68,8 @@ public class FireboxMenu extends AbstractContainerMenu {
     @Override
     public boolean stillValid(Player player) {
         if (player instanceof ServerPlayer sp) {
-            return sp.level().isLoaded(pos) && sp.level().getBlockState(pos).getBlock() instanceof FireboxBlock && Reach.within(sp, pos, Reach.TANK, true);
+            return sp.level().isLoaded(pos) && sp.level().getBlockState(pos).getBlock() instanceof FireboxBlock && Reach.within(sp, pos, Reach.TANK, true)
+                    && (!(sp.level() instanceof net.minecraft.server.level.ServerLevel server) || Access.mayWork(server, pos, sp)); // locked while open: it closes (D176)
         }
         return true;
     }

@@ -120,6 +120,11 @@ public class FuelTankBlock extends BaseEntityBlock implements Grown.Tile, FuelSt
 
     @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        // a bucket or other container aboard a locked construct: only those the lock admits fill or empty it (D176); the
+        // screen stays open to anyone (D159), and pipes and hoppers are unchanged
+        if (net.minecraftforge.fluids.FluidUtil.getFluidHandler(player.getItemInHand(hand)).isPresent() && Channels.lockedOut(level, pos, player)) {
+            return InteractionResult.CONSUME;
+        }
         if (FluidUtil.interactWithFluidHandler(player, hand, level, pos, hit.getDirection())) {
             return InteractionResult.sidedSuccess(level.isClientSide);
         }

@@ -208,15 +208,17 @@ public final class HelmService {
             return parts;
         }
         List<Drive.Part> outs = Health.apply(level, core.get(), parts.thrusters(), level.getGameTime() / 20.0);
-        // a part without fuel pushes nothing (MB-15h)
+        // a part without fuel pushes nothing (MB-15h); one given part of the power it asked for pushes that part (D174),
+        // never more than its health allows: the lower of the two counts
         if (MobileConfig.fuelRequired()) {
             long id = entry.get().shipId();
             for (int i = 0; i < outs.size(); i++) {
-                if (Fuel.dry(id, i) && Fuel.rateOf(id, i, outs.get(i), level) > 0) {
+                double got = Fuel.supply(id, i);
+                if (got < 1 && Fuel.rateOf(id, i, outs.get(i), level) > 0) {
                     if (outs == parts.thrusters()) {
                         outs = new ArrayList<>(outs);
                     }
-                    outs.set(i, outs.get(i).withOutput(0));
+                    outs.set(i, outs.get(i).withOutput(Math.min(outs.get(i).output(), Math.max(0, got))));
                 }
             }
         }
@@ -224,7 +226,10 @@ public final class HelmService {
                 parts.jetsLarge(), parts.wingPositions(), parts.blocks(), outs, parts.controls());
     }
 
-    /** Once a second, a running engine or jet wears by its throttle, down to a quarter of its health and no further (D91). */
+    /**
+     * Once a second, a running engine or jet wears by its throttle, down to a quarter of its health and no further (D91),
+     * and so do the engine tiles that turn a propulsor (D175). The wear follows the share of power the part got (D174).
+     */
     static void wear(ServerLevel level, long id, Parts parts) {
         if (level.getGameTime() % 20 != 0) {
             return;
@@ -236,12 +241,23 @@ public final class HelmService {
         }
         for (int i = 0; i < Math.min(t.length, parts.thrusters().size()); i++) {
             Drive.Part p = parts.thrusters().get(i);
-            if (t[i] == 0 || p.block() == 0 || (p.kind() != Drive.Kind.ENGINE && p.kind() != Drive.Kind.JET)) {
+            if (t[i] == 0 || p.block() == 0 || p.force() <= 0) {
+                continue;
+            }
+            float amount = (float) (Math.abs(t[i]) * Math.min(1, Fuel.supply(id, i)) * MobileConfig.damageEngineWear());
+            if (amount <= 0) {
                 continue;
             }
             BlockPos at = BlockPos.of(p.block());
-            if (Health.fraction(level, core.get(), at) > 0.25) {
-                Health.damage(level, id, at, (float) (Math.abs(t[i]) * MobileConfig.damageEngineWear()), false);
+            List<BlockPos> worn = switch (p.kind()) {
+                case ENGINE, JET -> List.of(at);
+                case PROPELLER, MARINE, ROTOR, PADDLEWHEEL -> Parts.engineTiles(level, at); // the engine turning it (D175)
+                default -> List.of();
+            };
+            for (BlockPos w : worn) {
+                if (Health.fraction(level, core.get(), w) > 0.25) {
+                    Health.damage(level, id, w, amount, false);
+                }
             }
         }
     }

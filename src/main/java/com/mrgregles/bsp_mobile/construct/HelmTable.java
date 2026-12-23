@@ -83,7 +83,7 @@ public final class HelmTable {
             if (g.channel == -2) {
                 g.channel = p.channel();
             }
-            double t = live && i < throttles.length ? Math.abs(throttles[i]) : 0;
+            double t = live && i < throttles.length ? Math.abs(throttles[i]) * Math.max(0, Math.min(1, Fuel.supply(core.shipId(), i))) : 0; // D174
             boolean passive = ((kind == BALLOON || kind == RIGID_CELL) && p.channel() < 0) || kind == PONTOON;
             g.output = Math.max(g.output, passive ? (live ? 1 : 0) : t);
             g.health = Math.min(g.health, least(level, core, cells));

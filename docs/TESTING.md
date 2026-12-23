@@ -1581,3 +1581,17 @@ In game:
 - [ ] Release a construct with a Pressure Sphere after turning it a quarter: mine one of the sphere's corner blocks: the whole sphere breaks as one.
 - [ ] Open `serverconfig/bsp_mobile-server.toml`: the helm's settings are under `[drive]`, the couplings' under `[driveCoupling]`.
 
+## 2026-12-23: MB-24c, the owner's answers to the audit (D174 to D176)
+
+Headless: 279 required GameTests pass twice; 280 twice with Create. New or changed:
+- `EnergyBusGameTests`: on a bus holding a quarter of what two engines ask, the engine fed by a tank gets all it asks and the lone engine its quarter, neither starved; with the bus empty and no tank, the lone engine starves (D174). B320's exact bill still feeds both.
+- `AuditGameTests`: an engine at half health lets the propeller it turns give half; the propeller at 60 % as well gives half, the lower of the two, not 30 % (D175).
+- `LockGameTests`: on a locked construct a stranger opens no Firebox screen, the screen is valid for the owner and not the stranger, a stranger's lava bucket neither fills a tank nor their empty bucket drains it, and the owner's fills it (D176).
+
+Not tested headlessly: engine wear (it reads the physics hook's throttles, which the headless server never runs).
+
+In game:
+- [ ] One Firebox and two engines with no fuel lines, both at full: the construct moves at about half its thrust, the HELM tab's parts table shows the engines near 50 %, and the BUS stays near empty rather than charging and draining.
+- [ ] Damage the engine behind a propeller to below half health: the propeller pulls less, by the engine's health. Run it for a few minutes: the engine's health falls, and stops at a quarter.
+- [ ] As a second player on a locked construct: the Firebox does not open ("locked"), and a lava bucket does nothing to a tank; the tank's screen still opens with an empty hand. With the Firebox's screen open, have the owner lock the core: it closes.
+

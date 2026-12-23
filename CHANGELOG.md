@@ -117,6 +117,9 @@ All notable changes to this project are documented in this file. The format is b
 ### Changed
 - Built and tested against BSP-Core 1.33.0 and BSP Region Guard 0.11.2. The supported ranges are unchanged (BSP-Core 1.4.5 or newer, Region Guard 0.5.0 or newer).
 - The network protocol is 19: the throttle screens' packet carries which lever of a Dual Throttle it means, the HUD and the HELM tab carry the energy bus's charge and FE in and out, and four machine screens are new. A client and server must both run this version.
+- An engine the energy bus covers only in part pushes in proportion to the share of power it gets (half the energy, half the push), and its tanks still give the rest while they have fuel; it stops only when it gets nothing from either. Its wear, its line on the HELM tab's parts table and its sound follow the same share.
+- An engine that turns a propeller, rotor, paddlewheel, marine screw or Azimuth Pod wears while it runs, as every running engine does (to a quarter of its health and no further), and the part it turns gives no more than its most damaged engine tile allows. The lower of the two counts, never both together.
+- The core lock covers a construct's fuel: a player the lock does not admit cannot open a Firebox aboard (an open Firebox screen closes when the core is locked) or fill or empty a Fuel Tank or Pressure Sphere aboard with a bucket. Anyone can still read a tank's screen; hoppers and pipes are unchanged.
 
 ### Fixed
 - A helm in a structure that is turned or mirrored (a structure block, a template) now turns with it; it used to keep its old facing.

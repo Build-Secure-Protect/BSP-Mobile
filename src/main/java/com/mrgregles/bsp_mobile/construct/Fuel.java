@@ -35,6 +35,8 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class Fuel {
     /** The parts without fuel, per construct, by their index in its parts' list. */
     private static final Map<Long, boolean[]> DRY = new ConcurrentHashMap<>();
+    /** Per construct: each part's share of the power it asked for at the last bill, 0 to 1 (D174). */
+    private static final Map<Long, double[]> SUPPLY = new ConcurrentHashMap<>();
     /** Per construct, per part: what it burns a second at full throttle, as worked out at the last bill. */
     private static final Map<Long, double[]> RATES = new ConcurrentHashMap<>();
     /** Per construct: the fuel aboard (worth), and what it burns a second now (worth). */
@@ -273,6 +275,19 @@ public final class Fuel {
         return d != null && index < d.length && d[index]; // unknown until the first bill: not shown as starved (MB-16e)
     }
 
+    /**
+     * The share of the power part {@code index} asked for that it got at the last bill, 0 to 1 (D174): an engine the bus
+     * covers in part, with dry tanks, gets that part and pushes in proportion. 1 when fuel is not required, before the
+     * first bill, and for parts that burn nothing.
+     */
+    public static double supply(long id, int index) {
+        if (!MobileConfig.fuelRequired()) {
+            return 1;
+        }
+        double[] s = SUPPLY.get(id);
+        return s != null && index < s.length ? s[index] : 1;
+    }
+
     /** The fuel aboard and what it burns a second now (worth), or zeros. */
     public static double[] state(long id) {
         return STATE.getOrDefault(id, new double[2]);
@@ -292,6 +307,7 @@ public final class Fuel {
             sum = null;
             DRY.remove(id);
             RATES.remove(id);
+            SUPPLY.remove(id);
         }
         if (sum == null || sum.length != n + 1) {
             sum = new double[n + 1];
@@ -318,6 +334,8 @@ public final class Fuel {
         List<Drive.Part> parts = e.parts().thrusters();
         Networks n = e.fuel();
         boolean[] dry = new boolean[parts.size()];
+        double[] supply = new double[parts.size()];
+        java.util.Arrays.fill(supply, 1);
         double[] rates = new double[parts.size()]; // once a bill, kept for the ticks between (MB-22d, audit D7)
         for (int i = 0; i < rates.length; i++) {
             rates[i] = rate(parts.get(i), level);
@@ -334,9 +352,6 @@ public final class Fuel {
             }
         }
         double fromBus = EnergyBus.bill(id, core, need, 20);
-        // short: the bus could not give all it was asked and has nothing left (B320: read after the bill, an empty bus
-        // alone also meant a bill it had just met in full, so engines fed exactly by the machines flickered dry)
-        boolean busEmpty = fromBus < 1 - 1e-9 && EnergyBus.charge(core) <= 0;
         double aboard = 0, burning = 0;
         double[] flowNow = new double[n.tanks().size()], flowFull = new double[n.tanks().size()];
         for (int k = 0; k < n.tanks().size(); k++) {
@@ -367,9 +382,13 @@ public final class Fuel {
                 }
             }
             aboard += have;
+            // the share of what this network's parts asked of its tanks that the tanks gave (all of it while fuel is left)
+            double tanksGave = flowNow[k] > 1e-9 ? Math.max(0, Math.min(1, (flowNow[k] - demand) / flowNow[k])) : have > 0 ? 1 : 0;
             for (int i = 0; i < parts.size(); i++) {
                 if (n.partNet().length > i && n.partNet()[i] == k) {
-                    dry[i] = have <= 0 && (share[i] <= 0 || busEmpty); // an engine starves only when the bus is empty too
+                    // an engine gets the bus's share and its tanks the rest while they have fuel (D174); a jet its tanks only
+                    supply[i] = free ? 1 : share[i] > 0 ? fromBus + (1 - fromBus) * Math.max(have > 0 ? 1 : 0, tanksGave) : have > 0 ? 1 : 0;
+                    dry[i] = supply[i] <= 1e-9; // starved only when it gets nothing from either (B320: a bus met exactly at 0 is a full share)
                     if (i < throttles.length && !free) {
                         burning += Math.abs(throttles[i]) * rates[i] * (share[i] > 0 ? 1 - fromBus : 1);
                     }
@@ -378,10 +397,13 @@ public final class Fuel {
         }
         for (int i = 0; i < parts.size(); i++) {
             if (n.partNet().length <= i || n.partNet()[i] < 0) {
-                dry[i] = rates[i] > 0 && (share[i] <= 0 || busEmpty); // joined to no tank: an engine runs on the bus alone
+                // joined to no tank: an engine runs on the bus's share alone (D174), anything else that burns starves
+                supply[i] = free || rates[i] <= 0 ? 1 : share[i] > 0 ? fromBus : 0;
+                dry[i] = supply[i] <= 1e-9;
             }
         }
         DRY.put(id, dry);
+        SUPPLY.put(id, supply);
         RATES.put(id, rates);
         STATE.put(id, new double[]{aboard, burning});
         // a network with no fuel left flows nothing, whatever its engines ask
@@ -490,6 +512,7 @@ public final class Fuel {
         SUMS.remove(id);
         BILLED_FOR.remove(id);
         DRY.remove(id);
+        SUPPLY.remove(id);
         RATES.remove(id);
         STATE.remove(id);
         FLOW.remove(id);

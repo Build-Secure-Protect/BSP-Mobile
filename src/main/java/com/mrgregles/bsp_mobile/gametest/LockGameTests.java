@@ -424,6 +424,80 @@ public class LockGameTests {
     }
 
     /**
+     * MB-24c (D176): the lock covers the construct's fuel. A stranger cannot open a locked construct's Firebox (no
+     * screen opens) and the Firebox's screen is not valid for them, while it is for the owner; a stranger's lava bucket
+     * neither fills nor empties a tank aboard, while the owner's fills it.
+     */
+    @GameTest(template = SetupGameTests.EMPTY, timeoutTicks = 1400)
+    public void a_locked_construct_keeps_its_fuel_from_strangers(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos pos = h.absolutePos(CORE);
+        core(h);
+        h.setBlock(CORE.south(), ModBlocks.MOBILE_FIREBOX.get());
+        h.setBlock(CORE.west(), ModBlocks.MOBILE_FUEL_TANK.get());
+        ServerPlayer owner = player(h, 1), stranger = player(h, 1);
+        if (!lockWith(h, owner)) {
+            h.fail("the core locks");
+            return;
+        }
+        Waits.afterTicking(h, 1, () -> {
+            CoreService.Outcome out = CoreService.assemble(level, pos, owner);
+            if (!out.ok()) {
+                h.fail("the owner assembles: " + out.reason());
+                return;
+            }
+            long id = out.shipId();
+            Waits.pollThen(h, 600, () -> CoreService.coreOf(level, id).map(be -> be.shipId() == id).orElse(false) && ValkyrienSkiesBridge.isLoaded(level.getServer(), id), () -> {
+                String fail = fuelKept(level, id, owner, stranger);
+                ValkyrienSkiesBridge.remove(level, id, true);
+                if (!fail.isEmpty()) {
+                    h.fail(fail);
+                    return;
+                }
+                h.succeed();
+            }, () -> {
+                ValkyrienSkiesBridge.remove(h.getLevel(), id, true);
+                h.fail("the construct never loaded");
+            });
+        });
+    }
+
+    private static String fuelKept(ServerLevel level, long id, ServerPlayer owner, ServerPlayer stranger) {
+        MobileCoreBlockEntity be = CoreService.coreOf(level, id).orElseThrow();
+        BlockPos firebox = be.getBlockPos().south(), tank = be.getBlockPos().west();
+        Vec3 near = ValkyrienSkiesBridge.toWorld(level, Vec3.atCenterOf(be.getBlockPos()));
+        stranger.setPos(near.x, near.y - 1, near.z);
+        owner.setPos(near.x, near.y - 1, near.z);
+        stranger.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        click(level, firebox, stranger);
+        if (stranger.containerMenu != stranger.inventoryMenu) {
+            return "a stranger opens no Firebox screen on a locked construct: " + stranger.containerMenu;
+        }
+        var menu = new com.mrgregles.bsp_mobile.construct.FireboxMenu(1, stranger.getInventory(), firebox, new net.minecraftforge.items.ItemStackHandler(1),
+                new net.minecraft.world.inventory.SimpleContainerData(com.mrgregles.bsp_mobile.construct.FireboxBlockEntity.DATA));
+        if (menu.stillValid(stranger) || !menu.stillValid(owner)) {
+            return "a Firebox screen stays valid for the owner and not for a stranger (it closes when the core is locked)";
+        }
+        var fuel = ((com.mrgregles.bsp_mobile.construct.FuelTankBlockEntity) level.getBlockEntity(tank)).tank();
+        stranger.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.LAVA_BUCKET));
+        click(level, tank, stranger);
+        if (fuel.getFluidAmount() != 0 || !stranger.getMainHandItem().is(Items.LAVA_BUCKET)) {
+            return "a stranger's lava bucket does not fill a locked construct's tank: " + fuel.getFluidAmount();
+        }
+        owner.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.LAVA_BUCKET));
+        click(level, tank, owner);
+        if (fuel.getFluidAmount() != 1000) {
+            return "the owner's lava bucket fills it: " + fuel.getFluidAmount();
+        }
+        stranger.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.BUCKET));
+        click(level, tank, stranger);
+        if (fuel.getFluidAmount() != 1000 || !stranger.getMainHandItem().is(Items.BUCKET)) {
+            return "a stranger's empty bucket takes nothing from it: " + fuel.getFluidAmount();
+        }
+        return "";
+    }
+
+    /**
      * MB-22b (D161): a locked core that is not on a construct is never broken by a blast, while an unlocked one beside
      * the same blast is; broken any other way (here set to air as a machine or an admin would), it leaves its lock.
      */
