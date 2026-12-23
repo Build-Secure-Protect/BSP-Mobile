@@ -53,8 +53,8 @@ public final class Where {
         java.util.List<Drive.Part> out = null;
         for (int i = 0; i < parts.size(); i++) {
             Drive.Part p = parts.get(i);
-            if (p.channel() < 0 || p.channel() >= 16 || p.force() <= 0) {
-                continue;
+            if (p.channel() < 0 || p.channel() >= 16 || p.force() <= 0 || surface(p.kind())) {
+                continue; // a control surface pushes nothing forward: flaps keep their lift (D164, B17)
             }
             Drive.Role r = forward == null ? p.role(0, 0) : p.role(forward.getStepX(), forward.getStepZ());
             boolean refused = forward == null ? r != Drive.Role.LIFT && r != Drive.Role.DOWN : r == Drive.Role.FORWARD;
@@ -65,6 +65,31 @@ public final class Where {
                 out.set(i, new Drive.Part(p.kind(), p.x(), p.y(), p.z(), p.dx(), p.dy(), p.dz(), 0, p.channel(), p.reversible(), p.worldUp(),
                         p.output(), p.block(), p.steer(), p.vector()));
             }
+        }
+        return out == null ? parts : java.util.List.copyOf(out);
+    }
+
+    private static boolean surface(Drive.Kind k) {
+        return k == Drive.Kind.RUDDER || k == Drive.Kind.ELEVATOR || k == Drive.Kind.AILERON || k == Drive.Kind.FLAP || k == Drive.Kind.SHIPS_RUDDER;
+    }
+
+    /**
+     * Inside a closed region, STEER (D143) adds no forward push (B12): a part that pushes the helm's way and cannot reverse
+     * (a jet, a Built Jet, a Lift Fan) would add half a throttle on one side only, which drives the construct forward. Such
+     * parts lose STEER there; reversible ones keep it, since their two sides cancel.
+     */
+    public static java.util.List<Drive.Part> closedSteer(java.util.List<Drive.Part> parts, net.minecraft.core.Direction forward) {
+        java.util.List<Drive.Part> out = null;
+        for (int i = 0; i < parts.size(); i++) {
+            Drive.Part p = parts.get(i);
+            if (!p.steer() || p.reversible() || p.role(forward.getStepX(), forward.getStepZ()) != Drive.Role.FORWARD) {
+                continue;
+            }
+            if (out == null) {
+                out = new java.util.ArrayList<>(parts);
+            }
+            out.set(i, new Drive.Part(p.kind(), p.x(), p.y(), p.z(), p.dx(), p.dy(), p.dz(), p.force(), p.channel(), p.reversible(), p.worldUp(),
+                    p.output(), p.block(), false, p.vector()));
         }
         return out == null ? parts : java.util.List.copyOf(out);
     }

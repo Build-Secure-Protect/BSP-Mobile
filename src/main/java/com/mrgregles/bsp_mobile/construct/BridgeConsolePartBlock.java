@@ -118,6 +118,11 @@ public class BridgeConsolePartBlock extends Block {
         OPENED.put(player.getUUID(), desk.immutable());
     }
 
+    /** The server stopped (B16). */
+    public static void clear() {
+        OPENED.clear();
+    }
+
     public static void forget(ServerPlayer player) {
         OPENED.remove(player.getUUID());
     }

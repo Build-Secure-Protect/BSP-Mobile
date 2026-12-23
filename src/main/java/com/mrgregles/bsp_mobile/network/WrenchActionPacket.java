@@ -24,7 +24,7 @@ public record WrenchActionPacket(BlockPos pos, Wrench.Action action, int value) 
     public void handle(Supplier<NetworkEvent.Context> ctx) {
         ctx.get().enqueueWork(() -> {
             ServerPlayer player = ctx.get().getSender();
-            if (player == null) {
+            if (player == null || !com.mrgregles.bsp_mobile.construct.RateLimit.WRENCH.allow(player, player.level().getGameTime())) {
                 return;
             }
             Component why = Wrench.apply(player, pos, action, value);

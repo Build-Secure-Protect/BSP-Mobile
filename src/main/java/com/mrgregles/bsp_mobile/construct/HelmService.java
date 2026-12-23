@@ -305,7 +305,7 @@ public final class HelmService {
     /** As above with the ground under each wheel (MB-15j). */
     public static Drive.Command command(Inputs in, Direction facing, Parts parts, ConstructRules rules, boolean closedRegion, double y, double ceilingY,
                                         ValkyrienSkiesBridge.Air air, Channels.Bus bus, float[] water, float[] ground) {
-        List<Drive.Part> push = closedRegion ? Where.closedChannels(parts.thrusters(), facing) : parts.thrusters(); // D164
+        List<Drive.Part> push = closedRegion ? Where.closedSteer(Where.closedChannels(parts.thrusters(), facing), facing) : parts.thrusters(); // D164, B12
         return new Drive.Command(push, parts.blocks(), Where.clampForward(in.forward(), closedRegion), in.left(), in.up(), in.sprint(),
                 facing.getStepX(), facing.getStepZ(), air.gravity(), Drive.airDensity(y, air.seaLevel(), air.maxY()), y, ceilingY,
                 rules.maxSpeed(), parts.buoyancy(), MobileConfig.driveTuning(), bus.values(), bus.holdMask(), bus.holdY(), water, parts.wings() > 0,

@@ -114,5 +114,14 @@ public final class Constructs {
         Losses.clear();
         BuildOverlay.clear();
         RateLimit.clearAll();
+        Surfaces.clear(); // B16
+        BridgeConsolePartBlock.clear();
+    }
+
+    /** A player left: the Bridge Console's desk they had the core's screen open from is forgotten (B16). */
+    public static void onLoggedOut(net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent event) {
+        if (event.getEntity() instanceof net.minecraft.server.level.ServerPlayer sp) {
+            BridgeConsolePartBlock.forget(sp);
+        }
     }
 }

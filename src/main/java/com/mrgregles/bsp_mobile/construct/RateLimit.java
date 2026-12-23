@@ -22,6 +22,10 @@ public final class RateLimit {
     public static final RateLimit CONSOLE = new RateLimit(30, 1);
     /** The throttle screen: up to 6 asks a tick (a drag of the bar sends one a frame). */
     public static final RateLimit THROTTLE = new RateLimit(1, 6);
+    /** The Engineer's Wrench pop-up: one action every 2 ticks (B14). */
+    public static final RateLimit WRENCH = new RateLimit(2, 1);
+    /** The Fuel Tank's screen: one ask every 5 ticks (it asks every 10; B14). */
+    public static final RateLimit TANK = new RateLimit(5, 1);
 
     private final int window, burst;
     private final Map<UUID, long[]> seen = new ConcurrentHashMap<>();

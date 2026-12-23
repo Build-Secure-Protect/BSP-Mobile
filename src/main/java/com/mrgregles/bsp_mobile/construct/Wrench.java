@@ -144,6 +144,11 @@ public final class Wrench {
         if (!level.isLoaded(pos)) {
             return Component.translatable("message.bsp_mobile.wrench.too_far");
         }
+        // far beyond the wrench's reach (and any multiblock's span) before anything of the part is read: reading it could
+        // touch the next chunk (B14)
+        if (player.position().add(0, player.getEyeHeight(), 0).distanceTo(ValkyrienSkiesBridge.toWorld(level, Vec3.atCenterOf(pos))) > item.reach() + 8) {
+            return Component.translatable("message.bsp_mobile.wrench.too_far");
+        }
         View v = view(level, pos);
         if (v == null) {
             return Component.translatable("message.bsp_mobile.wrench.not_a_part");

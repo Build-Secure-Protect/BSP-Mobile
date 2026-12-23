@@ -55,6 +55,11 @@ public final class Surfaces {
     /** Each construct's flaps, how far lowered per channel, and the tick they last moved (server thread). */
     private record Lowering(float[] lowered, long tick) {}
 
+    /** The server stopped: no construct's flaps are kept for the next world (B16). */
+    public static void clear() {
+        LOWERED.clear();
+    }
+
     private static final java.util.Map<Long, Lowering> LOWERED = new java.util.concurrent.ConcurrentHashMap<>();
 
     /**

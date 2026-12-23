@@ -20,11 +20,18 @@ public record ConsoleRequestPacket(BlockPos pos) {
         return new ConsoleRequestPacket(buf.readBlockPos());
     }
 
+    /** A Damage Control console, or a Bridge Console's right desk, which opens the same view (MB-50f, B13). */
+    public static boolean console(net.minecraft.world.level.block.state.BlockState s) {
+        return s.getBlock() instanceof com.mrgregles.bsp_mobile.construct.ConsoleBlock
+                || s.getBlock() instanceof com.mrgregles.bsp_mobile.construct.BridgeConsolePartBlock
+                && s.getValue(com.mrgregles.bsp_mobile.construct.BridgeConsolePartBlock.SLICE) == com.mrgregles.bsp_mobile.construct.BridgeConsolePartBlock.RIGHT;
+    }
+
     public void handle(Supplier<NetworkEvent.Context> ctx) {
         ctx.get().enqueueWork(() -> {
             ServerPlayer player = ctx.get().getSender();
             if (player == null || !(player.level() instanceof net.minecraft.server.level.ServerLevel level) || !level.isLoaded(pos)
-                    || !(level.getBlockState(pos).getBlock() instanceof com.mrgregles.bsp_mobile.construct.ConsoleBlock)) {
+                    || !console(level.getBlockState(pos))) {
                 return;
             }
             if (!com.mrgregles.bsp_mobile.construct.RateLimit.CONSOLE.allow(player, level.getGameTime())) {

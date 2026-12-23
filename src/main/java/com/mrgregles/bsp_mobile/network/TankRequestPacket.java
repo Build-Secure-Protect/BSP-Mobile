@@ -23,7 +23,8 @@ public record TankRequestPacket(BlockPos pos) {
     public void handle(Supplier<NetworkEvent.Context> ctx) {
         ctx.get().enqueueWork(() -> {
             ServerPlayer player = ctx.get().getSender();
-            if (player == null || !player.level().isLoaded(pos)) {
+            if (player == null || !player.level().isLoaded(pos)
+                    || !com.mrgregles.bsp_mobile.construct.RateLimit.TANK.allow(player, player.level().getGameTime())) {
                 return;
             }
             boolean near = com.mrgregles.bsp_mobile.construct.Reach.within(player, pos, com.mrgregles.bsp_mobile.construct.Reach.TANK, true);

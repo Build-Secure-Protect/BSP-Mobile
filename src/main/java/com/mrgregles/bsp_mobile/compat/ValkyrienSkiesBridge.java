@@ -223,8 +223,9 @@ public final class ValkyrienSkiesBridge {
             }
             if (ship != null) {
                 Control.physTick(ship, e.getValue().cmd());
-                if (COMMANDS.get(e.getKey()) != e.getValue()) {
-                    // the server thread stopped (or changed) the command while this tick ran: no stats put back for it (MB-22d, audit E1)
+                if (COMMANDS.get(e.getKey()) == null) {
+                    // the server thread stopped the command while this tick ran: no stats put back for it (MB-22d, audit E1); a
+                    // new command for the next tick (one comes every server tick) keeps them (B18)
                     STATS.remove(e.getKey());
                 }
             }
@@ -435,10 +436,15 @@ public final class ValkyrienSkiesBridge {
         try {
             LoadedServerShip ship = loadedShip(server, id);
             SeatedControllingPlayer s = ship == null ? null : ship.getAttachment(SeatedControllingPlayer.class);
-            return s == null ? Inputs.NONE : new Inputs(s.getForwardImpulse(), s.getLeftImpulse(), s.getUpImpulse(), s.getSprintOn());
+            return s == null ? Inputs.NONE : new Inputs(key(s.getForwardImpulse()), key(s.getLeftImpulse()), key(s.getUpImpulse()), s.getSprintOn());
         } catch (LinkageError | RuntimeException e) {
             return Inputs.NONE;
         }
+    }
+
+    /** A key's value as the client sent it, made safe: within -1 to 1, and 0 when it is not a number (B11). */
+    public static float key(float v) {
+        return Float.isFinite(v) ? Math.max(-1f, Math.min(1f, v)) : 0f;
     }
 
     /** Sets the driver's keys on the construct's seat (an autopilot, admin tools and tests; a real driver's keys come from the engine). */
