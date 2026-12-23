@@ -1559,3 +1559,12 @@ In game:
 - [ ] The Drive Coupling's items in Create's creative tab and JEI, and their recipes.
 - [ ] A Gearbox Coupling with four shafts.
 - [ ] Create's goggles over an IN and an OUT coupling (16 SU a RPM; 1,024 SU at 64 RPM).
+
+## 2026-12-23: MB-24a, the second merge (Streams C, P and F's loose ends) and B284
+
+Headless, on `main` after each step, each run twice: B284 alone 255 (the first run on a freshly generated test world, where it had failed in the streams); with Stream C 258; with Stream P 265; with Stream F 267. With Create loaded (`./gradlew runGameTestServer -PwithCreate`) 268, twice; the plain run once more afterwards, 267. The built jar holds no Create class. The protocol stays 19 (no packet changed).
+
+B284: the old-id tank and balloon tests checked three ticks after the area ticked; on a fresh world the stand-in's renewal can come later, as with B240. They now poll for up to 600 ticks and still check the block, the fuel, the joined drum and the channels.
+
+Nothing new to check in game for the merge itself: each stream's own section above stands.
+
