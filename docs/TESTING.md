@@ -1493,3 +1493,20 @@ In game (the test instance, with the merged jar):
 - [ ] One construct with a part from each stream (a Throttle Bank, a T2 Air Propeller, a Firebox feeding the bus, a Rudder): it assembles, the HELM tab lists every part, MAKE LIVE works, and each part does what its own section above says.
 - [ ] Then each stream's own sections above (MB-30a onward, MB-40a onward, MB-50a onward, MB-60b onward).
 
+## 2026-12-23: MB-50h, a mirrored Dual Throttle swaps its levers' settings (D306)
+
+Headless: 258 required GameTests pass on two runs in a row (255 before, three new in `DualThrottleMirrorGameTests`); the optional headless drive test fails as before. One earlier run failed once in `GrowGameTests.a_tank_saved_under_its_old_id_becomes_the_t1_tank_with_its_fuel` (B284, outside this change). The clean compile shows the same 71 warnings as `main`.
+
+The new tests, each through a vanilla structure template as a structure block, `/mobile paste` and a Create schematic place one:
+- Facing north and east, under each mirror: the left lever's level, HOLD, channel and target show on the right and the right's on the left; the facing follows the mirror and `mirrored` is set; the screen's left lever then moves the lever now on the left; copied again unmirrored, it keeps its sides.
+- Turned a quarter, a half and three quarters: each lever keeps its side and `mirrored` stays false; two mirrors cancel; no mirror and a turn change nothing.
+- An old save's Dual Throttle (no `mirrored`) reads unmirrored with its saved levers on their sides.
+
+By route:
+- Structure blocks, `StructureTemplate` and Create schematics: fixed (they mirror through `Block.mirror`).
+- `/mobile paste`: places with no mirror and no turn, so nothing changes; the fix is there if it ever gains a mirror.
+- WorldEdit: not fixed. A WorldEdit flip changes only the properties it knows (facings, axes) and copies block-entity data as it is; it never asks the block, so nothing in the mod runs during the flip and `mirrored` is not changed. A Dual Throttle facing across the flip does not change at all, so a flip cannot even be detected afterwards. (From how WorldEdit transforms blocks; not tried, WorldEdit is not in the dev runs.)
+
+In game:
+- [ ] Set a Dual Throttle's left lever to 7 on orange and its right to 2 on lime; save it with a structure block and load it mirrored (left-right and front-back): the orange plate and the lever at 7 are on the right, lime and 2 on the left; the right-hand half of the top and the screen's R fader work the lever at 7.
+- [ ] Load it turned: each plate and lever on its own side.

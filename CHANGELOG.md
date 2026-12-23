@@ -118,6 +118,7 @@ All notable changes to this project are documented in this file. The format is b
 
 ### Fixed
 - A helm in a structure that is turned or mirrored (a structure block, a template) now turns with it; it used to keep its old facing.
+- A Dual Throttle pasted mirrored (a structure block, a template, a Create schematic) shows each lever's level, HOLD, channel and target on the mirrored side; it used to keep them on their old sides. The blockstate gains `mirrored`, which only a mirror changes; turned pastes and existing saves are as before. A WorldEdit flip still keeps them on their old sides.
 - The Mobile Jet Engine's part card shows its tier, T3, instead of T1.
 
 ## [0.1.1] - 2026-11-24

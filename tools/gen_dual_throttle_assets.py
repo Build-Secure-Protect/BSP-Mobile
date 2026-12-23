@@ -75,7 +75,8 @@ def main():
         variants = {}
         for f in FACINGS:
             x, y = orientation(f)
-            variants[f"facing={f}"] = turned(f"{MOD}:block/{name}", x, y)
+            for mirrored in ("false", "true"):   # MB-50h, D306: only which slot each lever reads; the same look
+                variants[f"facing={f},mirrored={mirrored}"] = turned(f"{MOD}:block/{name}", x, y)
         write(ASSETS / "blockstates" / f"{name}.json", {"variants": variants})
         write(DATA / MOD / "loot_tables/blocks" / f"{name}.json", {"type": "minecraft:block", "pools": [{
             "rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{MOD}:{name}"}],
