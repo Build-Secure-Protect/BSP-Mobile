@@ -1635,3 +1635,14 @@ In game:
 - [ ] Park a construct in your claim. As a second player with no rights there, shoot it with a bow: Damage Control shows no change. Shoot your own: it does.
 - [ ] Park it across the edge of a region with `tnt deny` and light TNT outside: only the part outside is hurt.
 - [ ] Shoot and blow up a construct in open ground: it is hurt as before.
+
+## 2026-12-23: MB-25c, a blast hurts a construct once (B39, D183)
+
+Headless: 289 required GameTests pass twice; 290 twice with Create. The protocol stays 20. `BlastGameTests` compares two blocks of a deck, which must lose health apart by exactly their difference in distance:
+- One TNT by one construct counts once, and the glass it takes settles once. The code before counted it twice.
+- One TNT between two constructs counts once on each (it was three times). Two more in one tick, on the same spot, both count.
+
+Only read in the code: one cloud of smoke a blast.
+
+In game:
+- [ ] Light one TNT beside a construct, then judge the damage: it is half of what it was, or less, with `damage.blastPerRadius` still 12.

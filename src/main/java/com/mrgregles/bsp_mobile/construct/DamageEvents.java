@@ -7,6 +7,7 @@ import com.mrgregles.bsp_mobile.compat.ValkyrienSkiesBridge;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Explosion;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -16,6 +17,7 @@ import net.minecraftforge.event.level.ExplosionEvent;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -35,6 +37,13 @@ public final class DamageEvents {
     private record Hurt(ServerLevel level, long id, Vec3 centre, double radius, Set<BlockPos> skip, RegionGuard.BlastRule rule) {}
 
     private static final List<Hurt> HURTS = new ArrayList<>();
+    /**
+     * This tick's blasts: the constructs each has been counted for and the blocks it settles. The engine runs the same
+     * explosion again for every ship near it, and every run is announced as a blast of its own (B39, D183).
+     */
+    private record Blast(Set<Long> counted, Set<BlockPos> settling) {}
+
+    private static final Map<Explosion, Blast> BLASTS = new IdentityHashMap<>();
     /** The most positions the blasts' harm looks at in one tick (MB-22d, audit D4); at least one blast is always settled. */
     public static final int HURT_BUDGET = 100_000;
 
@@ -44,6 +53,7 @@ public final class DamageEvents {
      * harm itself is the same, only later.
      */
     public static void settleHurts() {
+        BLASTS.clear(); // an explosion's runs all come within its own call
         if (HURTS.isEmpty()) {
             return;
         }
@@ -85,6 +95,7 @@ public final class DamageEvents {
     /** The server stopped: nothing waits for the next world (MB-22d). */
     public static void clearHurts() {
         HURTS.clear();
+        BLASTS.clear();
     }
 
     public static void onDetonate(ExplosionEvent.Detonate event) {
@@ -93,6 +104,12 @@ public final class DamageEvents {
         }
         Vec3 centre = event.getExplosion().getPosition();
         RegionGuard.BlastRule rule = RegionGuard.blastRule(event.getExplosion());
+        Blast known = BLASTS.get(event.getExplosion());
+        boolean first = known == null;
+        Blast blast = first ? new Blast(new HashSet<>(), new HashSet<>()) : known;
+        if (first) {
+            BLASTS.put(event.getExplosion(), blast);
+        }
         // the blast's reach: as far as it breaks blocks in the world, at least 3
         double radius = 3;
         Map<Long, List<BlockPos>> aboard = new HashMap<>();
@@ -120,17 +137,23 @@ public final class DamageEvents {
         radius = Math.min(Math.max(radius, radiusOf(event.getExplosion())), 16);
         Set<BlockPos> settling = new HashSet<>();
         aboard.values().forEach(settling::addAll);
+        settling.removeAll(blast.settling()); // each block comes down once
+        blast.settling().addAll(settling); // the harm, done at the end of the tick, leaves out every run's
         Wreckage.queue(level, settling);
         // every block of a construct within reach loses health by its distance
         for (long id : ValkyrienSkiesBridge.constructsNear(level, centre, radius)) {
-            if (ConstructCache.coreFor(level, id).isEmpty()) {
+            if (blast.counted().contains(id) || ConstructCache.coreFor(level, id).isEmpty()) {
                 continue;
             }
             Vec3 local = ValkyrienSkiesBridge.toShip(level.getServer(), id, centre).orElse(null);
             if (local == null) {
                 continue;
             }
-            HURTS.add(new Hurt(level, id, local, radius, settling, rule));
+            blast.counted().add(id);
+            HURTS.add(new Hurt(level, id, local, radius, blast.settling(), rule));
+        }
+        if (!first) {
+            return; // one cloud a blast
         }
         level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, centre.x, centre.y, centre.z, 12, radius / 3, radius / 3, radius / 3, 0.01);
     }

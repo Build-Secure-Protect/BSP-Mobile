@@ -50,20 +50,23 @@ public class EnergyBusGameTests {
         level.setBlock(at, ModBlocks.MOBILE_CORE.get().defaultBlockState(), 3);
         MobileCoreBlockEntity core = (MobileCoreBlockEntity) level.getBlockEntity(at);
         long id = core.shipId();
-        EnergyBus.forget(id);
-        EnergyBus.bill(id, core, 0, 20);
-        EnergyBus.offer(core, 800, false);
-        // B324: the next bill comes 40 ticks later: 800 FE over 40 ticks is 20 a tick, not 40
-        Waits.afterTicking(h, 40, () -> {
-            EnergyBus.bill(id, core, 0, 20);
-            double in = EnergyBus.flow(id)[0];
+        // both bills once the area ticks, so the wait for that is not counted between them
+        Waits.afterTicking(h, 1, () -> {
             EnergyBus.forget(id);
-            level.setBlock(at, Blocks.AIR.defaultBlockState(), 3);
-            if (Math.abs(in - 20) > 1e-6) {
-                h.fail("800 FE in over the 40 ticks since the last bill reads 20 FE a tick: " + in);
-                return;
-            }
-            h.succeed();
+            EnergyBus.bill(id, core, 0, 20);
+            EnergyBus.offer(core, 800, false);
+            // B324: the next bill comes 40 ticks later: 800 FE over 40 ticks is 20 a tick, not 40
+            h.runAfterDelay(40, () -> {
+                EnergyBus.bill(id, core, 0, 20);
+                double in = EnergyBus.flow(id)[0];
+                EnergyBus.forget(id);
+                level.setBlock(at, Blocks.AIR.defaultBlockState(), 3);
+                if (Math.abs(in - 20) > 1e-6) {
+                    h.fail("800 FE in over the 40 ticks since the last bill reads 20 FE a tick: " + in);
+                    return;
+                }
+                h.succeed();
+            });
         });
     }
 
