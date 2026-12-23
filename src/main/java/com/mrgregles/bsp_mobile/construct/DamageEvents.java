@@ -1,6 +1,8 @@
 package com.mrgregles.bsp_mobile.construct;
 
 import com.mrgregles.bsp_mobile.MobileConfig;
+import com.mrgregles.bsp_mobile.api.MobilePositions;
+import com.mrgregles.bsp_mobile.compat.RegionGuard;
 import com.mrgregles.bsp_mobile.compat.ValkyrienSkiesBridge;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -23,13 +25,14 @@ import java.util.Set;
  * Weapons on constructs (MB-15f, D92). A blast's blocks aboard a construct are taken out of its one tick and settle
  * under a dust cloud ({@link Wreckage}); every block of a construct within the blast's reach loses health by its
  * distance from the centre; a projectile hitting a block aboard takes health from it. The engine still pushes the
- * construct from the blast.
+ * construct from the blast. A block standing, where it is drawn, in a region whose rules spare it from that weapon is not
+ * hurt (MB-25b, D178): Region Guard itself only sees the block's shipyard position, far from any region.
  */
 public final class DamageEvents {
     private DamageEvents() {}
 
     /** A blast's harm to a construct's blocks by distance, done at the end of the tick (MB-16e). */
-    private record Hurt(ServerLevel level, long id, Vec3 centre, double radius, Set<BlockPos> skip) {}
+    private record Hurt(ServerLevel level, long id, Vec3 centre, double radius, Set<BlockPos> skip, RegionGuard.BlastRule rule) {}
 
     private static final List<Hurt> HURTS = new ArrayList<>();
     /** The most positions the blasts' harm looks at in one tick (MB-22d, audit D4); at least one blast is always settled. */
@@ -48,7 +51,7 @@ public final class DamageEvents {
         HURTS.clear();
         int done = settledNow(now.stream().mapToDouble(Hurt::radius).toArray());
         for (Hurt h : now.subList(0, done)) {
-            hurtAround(h.level(), h.id(), h.centre(), h.radius(), h.skip());
+            hurtAround(h.level(), h.id(), h.centre(), h.radius(), h.skip(), h.rule());
         }
         HURTS.addAll(0, now.subList(done, now.size())); // still oldest first, before any added meanwhile
     }
@@ -89,9 +92,12 @@ public final class DamageEvents {
             return; // a blast that breaks no blocks (mobGriefing off, a wind charge) leaves the hull alone (MB-16b)
         }
         Vec3 centre = event.getExplosion().getPosition();
+        RegionGuard.BlastRule rule = RegionGuard.blastRule(event.getExplosion());
         // the blast's reach: as far as it breaks blocks in the world, at least 3
         double radius = 3;
         Map<Long, List<BlockPos>> aboard = new HashMap<>();
+        // whether each ship reached is a construct, its core looked for when nothing has gathered it yet: one without a helm (B38)
+        Map<Long, Boolean> ours = new HashMap<>();
         for (Iterator<BlockPos> it = event.getAffectedBlocks().iterator(); it.hasNext(); ) {
             BlockPos p = it.next();
             if (level.getBlockState(p).getBlock() instanceof MobileCoreBlock && level.getBlockEntity(p) instanceof MobileCoreBlockEntity locked && locked.locked()) {
@@ -100,9 +106,9 @@ public final class DamageEvents {
             }
             if (ValkyrienSkiesBridge.isInShipyard(level, p)) {
                 var c = ValkyrienSkiesBridge.constructAt(level, p);
-                if (c.isPresent() && ConstructCache.knownCore(level, c.get().id()).isPresent()) {
+                if (c.isPresent() && ours.computeIfAbsent(c.get().id(), id -> ConstructCache.coreFor(level, id).isPresent())) {
                     it.remove();
-                    if (!(level.getBlockEntity(p) instanceof MobileCoreBlockEntity)) {
+                    if (!(level.getBlockEntity(p) instanceof MobileCoreBlockEntity) && !spares(rule, level, p)) {
                         // the core is hurt by distance below, never broken by a blast; a helm comes down like any block
                         aboard.computeIfAbsent(c.get().id(), k -> new ArrayList<>()).add(p.immutable());
                     }
@@ -124,7 +130,7 @@ public final class DamageEvents {
             if (local == null) {
                 continue;
             }
-            HURTS.add(new Hurt(level, id, local, radius, settling));
+            HURTS.add(new Hurt(level, id, local, radius, settling, rule));
         }
         level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, centre.x, centre.y, centre.z, 12, radius / 3, radius / 3, radius / 3, 0.01);
     }
@@ -143,7 +149,7 @@ public final class DamageEvents {
      * Health off every block of the construct within {@code radius} of {@code centre} (shipyard), by distance, but those
      * already settling; only within the construct's own box, and without chips (the blast's smoke stands for them: MB-16d).
      */
-    static void hurtAround(ServerLevel level, long id, Vec3 centre, double radius, Set<BlockPos> skip) {
+    static void hurtAround(ServerLevel level, long id, Vec3 centre, double radius, Set<BlockPos> skip, RegionGuard.BlastRule rule) {
         var c = ValkyrienSkiesBridge.construct(level.getServer(), id).orElse(null);
         if (c == null || c.shipyardMin() == null || c.shipyardMax() == null) {
             return;
@@ -157,11 +163,16 @@ public final class DamageEvents {
         }
         for (BlockPos p : BlockPos.betweenClosed(lo, hi)) {
             double d = Vec3.atCenterOf(p).distanceTo(centre);
-            if (d >= radius || skip.contains(p) || level.getBlockState(p).isAir()) {
+            if (d >= radius || skip.contains(p) || level.getBlockState(p).isAir() || spares(rule, level, p)) {
                 continue;
             }
             Health.damage(level, id, p.immutable(), Health.blast(d, radius), false);
         }
+    }
+
+    /** True when the region a block aboard is drawn in keeps this blast off it. */
+    private static boolean spares(RegionGuard.BlastRule rule, ServerLevel level, BlockPos aboard) {
+        return rule != RegionGuard.ANYWHERE && !rule.allows(level, MobilePositions.toWorld(level, aboard));
     }
 
     /**
@@ -187,6 +198,10 @@ public final class DamageEvents {
         float dealt = projectileDamage(event.getProjectile());
         if (dealt <= 0 || !ValkyrienSkiesBridge.isInShipyard(level, p)) {
             return;
+        }
+        if (event.getImpactResult() == ProjectileImpactEvent.ImpactResult.STOP_AT_CURRENT_NO_DAMAGE
+                || !RegionGuard.allowsProjectile(level, MobilePositions.toWorld(level, p), event.getProjectile())) {
+            return; // another mod called the hit harmless, or the region spares the block (MB-25b)
         }
         ValkyrienSkiesBridge.constructAt(level, p).ifPresent(c -> Health.damage(level, c.id(), p, dealt));
     }

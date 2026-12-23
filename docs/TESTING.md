@@ -1621,3 +1621,17 @@ Headless: 284 required GameTests pass twice; 285 twice with Create. The protocol
 
 In game:
 - [ ] `/mobile paste` a construct in a region with `mobile-constructs deny`: the answer reads "... was not assembled. Constructs may not be assembled here. Its blocks are still standing at x, y, z.", and they are there.
+
+## 2026-12-23: MB-25b, regions spare constructs from arrows and blasts (MR-R1, D178), and B38
+
+Headless: 287 required GameTests pass twice; 288 twice with Create. The protocol stays 20. The three new ones (`RegionDamageGameTests`) stand a construct across the edge of a real Region Guard region:
+- Inside, a member's arrow wears a block, a stranger's and one nobody shot do nothing; outside, both wear it as before. A ghast's fireball wears the block inside until the region denies `ghast-fireball`; a stranger's never does.
+- With `tnt` denied, TNT going off just outside breaks the glass and hurts the obsidian on the outside, and leaves both alone inside; with `tnt` allowed the same blast reaches both.
+- B38: on a construct without a helm, the blast's blocks settle under dust and the core stands after a blast of 8 on top of it.
+
+The projectiles are tested through the game's impact event, not by an arrow in flight.
+
+In game:
+- [ ] Park a construct in your claim. As a second player with no rights there, shoot it with a bow: Damage Control shows no change. Shoot your own: it does.
+- [ ] Park it across the edge of a region with `tnt deny` and light TNT outside: only the part outside is hurt.
+- [ ] Shoot and blow up a construct in open ground: it is hurt as before.
