@@ -138,14 +138,14 @@ public class GrowGameTests {
         h.setBlock(new BlockPos(4, 3, 4), ModBlocks.MOBILE_FUEL_TANK.get());
         level.setBlock(old, read, 3);
         ((FuelTankBlockEntity) level.getBlockEntity(old)).tank().fill(new FluidStack(Fluids.LAVA, 5_000), IFluidHandler.FluidAction.EXECUTE);
-        Waits.afterTicking(h, 3, () -> {
-            if (!level.getBlockState(old).is(ModBlocks.MOBILE_FUEL_TANK.get()) || !(level.getBlockEntity(old) instanceof FuelTankBlockEntity t)
-                    || t.tank().getFluidAmount() != 5_000 || box(h, 4, 2, 4) != 2) {
-                h.fail("within a tick it is the T1 tank with its five buckets, joined with the tank above: " + level.getBlockState(old));
-                return;
-            }
-            h.succeed();
-        });
+        // its scheduled tick runs once the area's block ticks run, which on a fresh world can be late (B240, B284): wait for it,
+        // then the block, its five buckets and the joined drum must all hold, so a lost block or lost fuel still fails
+        Waits.pollThen(h, 600, () -> level.getBlockState(old).is(ModBlocks.MOBILE_FUEL_TANK.get())
+                        && level.getBlockEntity(old) instanceof FuelTankBlockEntity t && t.tank().getFluidAmount() == 5_000 && box(h, 4, 2, 4) == 2,
+                h::succeed,
+                () -> h.fail("on its first tick it is the T1 tank with its five buckets, joined with the tank above: " + level.getBlockState(old)
+                        + (level.getBlockEntity(old) instanceof FuelTankBlockEntity t ? " fuel " + t.tank().getFluidAmount() : " no tank entity")
+                        + " drum " + box(h, 4, 2, 4)));
     }
 
     /**

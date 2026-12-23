@@ -107,13 +107,12 @@ public class BalloonGameTests {
             h.fail("the chunk's scan renews it at once, lime kept: " + renewed + " " + level.getBlockState(loaded));
             return;
         }
-        Waits.afterTicking(h, 3, () -> {
-            if (!h.getBlockState(new BlockPos(4, 2, 5)).is(ModBlocks.MOBILE_BALLOON.get()) || channelAt(h, new BlockPos(4, 2, 5)) != ORANGE
-                    || channelAt(h, new BlockPos(4, 2, 4)) != ORANGE || Grown.box(level, h.absolutePos(new BlockPos(4, 2, 4))).size() != 2) {
-                h.fail("set down, it is the T1 balloon on orange within a tick, and the envelope it joined takes orange: " + h.getBlockState(new BlockPos(4, 2, 5)));
-                return;
-            }
-            h.succeed();
-        });
+        // its scheduled tick runs once the area's block ticks run, which on a fresh world can be late (B240, B284): wait for it
+        Waits.pollThen(h, 600, () -> h.getBlockState(new BlockPos(4, 2, 5)).is(ModBlocks.MOBILE_BALLOON.get()) && channelAt(h, new BlockPos(4, 2, 5)) == ORANGE
+                        && channelAt(h, new BlockPos(4, 2, 4)) == ORANGE && Grown.box(level, h.absolutePos(new BlockPos(4, 2, 4))).size() == 2,
+                h::succeed,
+                () -> h.fail("set down, it is the T1 balloon on orange on its first tick, and the envelope it joined takes orange: " + h.getBlockState(new BlockPos(4, 2, 5))
+                        + " channels " + channelAt(h, new BlockPos(4, 2, 5)) + "/" + channelAt(h, new BlockPos(4, 2, 4))
+                        + " envelope " + Grown.box(level, h.absolutePos(new BlockPos(4, 2, 4))).size()));
     }
 }
