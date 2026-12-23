@@ -98,6 +98,8 @@ public class FireboxBlockEntity extends BlockEntity implements MenuProvider {
     private int lit;
     private int tiles = 1, refresh;
     private Status status = Status.COLD;
+    /** The game time it last burnt a tick, for its sound (MB-60j; -1 never; saved, so a reload does not cut its sputter). */
+    private long lastBurnt = -1;
     @Nullable
     private MobileCoreBlockEntity core;
     private final ContainerData data = new ContainerData() {
@@ -165,6 +167,11 @@ public class FireboxBlockEntity extends BlockEntity implements MenuProvider {
         return status;
     }
 
+    /** The game time it last burnt a tick (-1 never). */
+    public long lastBurnt() {
+        return lastBurnt;
+    }
+
     public int burnLeft() {
         return burn;
     }
@@ -225,6 +232,7 @@ public class FireboxBlockEntity extends BlockEntity implements MenuProvider {
                 burn = Math.max(0, burn - tiles);
                 lit++;
                 status = Status.BURNING;
+                lastBurnt = level.getGameTime();
                 setChanged();
             } else {
                 status = burn > 0 || fuel(slot.getStackInSlot(0)) ? Status.HOLDING : Status.COLD;
@@ -309,6 +317,7 @@ public class FireboxBlockEntity extends BlockEntity implements MenuProvider {
         tag.putInt("Burn", burn);
         tag.putInt("BurnTotal", burnTotal);
         tag.putInt("Lit", lit);
+        tag.putLong("LastBurnt", lastBurnt);
     }
 
     @Override
@@ -320,6 +329,7 @@ public class FireboxBlockEntity extends BlockEntity implements MenuProvider {
         burn = Math.max(0, tag.getInt("Burn"));
         burnTotal = Math.max(burn, tag.getInt("BurnTotal"));
         lit = tag.getInt("Lit");
+        lastBurnt = tag.contains("LastBurnt") ? tag.getLong("LastBurnt") : -1;
     }
 
     @Override

@@ -35,3 +35,4 @@ libs/
 
 # local test server (jar, world, logs)
 server/
+run-create
