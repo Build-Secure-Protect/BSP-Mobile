@@ -37,9 +37,17 @@ import org.jetbrains.annotations.Nullable;
  * bank's left) and the right. The front of a half steps that lever up a tenth, the back down; sneak and right-click a half
  * switches its HOLD; a dye on a half sets its channel; a side opens the two-fader screen. Tiers 1 to 4 (D298) differ
  * only in look and toughness (D292).
+ *
+ * <p>Mirrored (MB-50h, D306): a mirror swaps left and right, but {@link #mirror} cannot reach the levers' settings in the
+ * block entity, so it flips {@link #MIRRORED} instead and the block entity reads each lever from the other side's slot
+ * while it is set ({@link DualThrottleBlockEntity}). A turn leaves it alone; two mirrors cancel; a placed block and an
+ * old save read false.
  */
 public class DualThrottleBlock extends BaseEntityBlock {
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
+    /** True when the block was mirrored an odd number of times: its left lever's settings are kept in the right slot. */
+    public static final net.minecraft.world.level.block.state.properties.BooleanProperty MIRRORED =
+            net.minecraft.world.level.block.state.properties.BooleanProperty.create("mirrored");
     public static final int LEFT = 0, RIGHT = 1;
     private static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, 8, 16);
     private final int tier;
@@ -48,7 +56,7 @@ public class DualThrottleBlock extends BaseEntityBlock {
         super(Properties.of().mapColor(MapColor.METAL).strength(ThrottleBlock.hardness(tier), ThrottleBlock.resistance(tier)).sound(SoundType.METAL)
                 .noOcclusion().requiresCorrectToolForDrops());
         this.tier = tier;
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(MIRRORED, false));
     }
 
     public int tier() {
@@ -57,7 +65,7 @@ public class DualThrottleBlock extends BaseEntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING);
+        builder.add(FACING, MIRRORED);
     }
 
     @Override
@@ -155,9 +163,13 @@ public class DualThrottleBlock extends BaseEntityBlock {
         return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
     }
 
+    /** A mirror swaps the levers' sides: the facing follows the mirror and {@link #MIRRORED} flips (D306). */
     @Override
     public BlockState mirror(BlockState state, Mirror mirror) {
-        return state.rotate(mirror.getRotation(state.getValue(FACING)));
+        if (mirror == Mirror.NONE) {
+            return state;
+        }
+        return state.rotate(mirror.getRotation(state.getValue(FACING))).setValue(MIRRORED, !state.getValue(MIRRORED));
     }
 
     @Nullable

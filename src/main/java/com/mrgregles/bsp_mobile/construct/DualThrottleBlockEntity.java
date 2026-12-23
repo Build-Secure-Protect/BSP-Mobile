@@ -30,8 +30,14 @@ public class DualThrottleBlockEntity extends BlockEntity {
         super(ModBlocks.MOBILE_DUAL_THROTTLE_ENTITY.get(), pos, state);
     }
 
-    private static int at(int lever) {
-        return lever == 1 ? 1 : 0;
+    /**
+     * The slot a lever's settings are kept in: its own, or the other side's while the block is mirrored (MB-50h, D306),
+     * so a mirrored paste shows each lever's settings on the mirrored side with the saved data untouched.
+     */
+    private int at(int lever) {
+        int i = lever == 1 ? 1 : 0;
+        BlockState s = getBlockState();
+        return s.hasProperty(DualThrottleBlock.MIRRORED) && s.getValue(DualThrottleBlock.MIRRORED) ? 1 - i : i;
     }
 
     public int level(int lever) {

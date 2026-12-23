@@ -1,17 +1,32 @@
 {
   "variants": {
-    "facing=north": {
+    "facing=north,mirrored=false": {
       "model": "bsp_mobile:block/mobile_dual_throttle_t3"
     },
-    "facing=east": {
+    "facing=north,mirrored=true": {
+      "model": "bsp_mobile:block/mobile_dual_throttle_t3"
+    },
+    "facing=east,mirrored=false": {
       "model": "bsp_mobile:block/mobile_dual_throttle_t3",
       "y": 90
     },
-    "facing=south": {
+    "facing=east,mirrored=true": {
+      "model": "bsp_mobile:block/mobile_dual_throttle_t3",
+      "y": 90
+    },
+    "facing=south,mirrored=false": {
       "model": "bsp_mobile:block/mobile_dual_throttle_t3",
       "y": 180
     },
-    "facing=west": {
+    "facing=south,mirrored=true": {
+      "model": "bsp_mobile:block/mobile_dual_throttle_t3",
+      "y": 180
+    },
+    "facing=west,mirrored=false": {
+      "model": "bsp_mobile:block/mobile_dual_throttle_t3",
+      "y": 270
+    },
+    "facing=west,mirrored=true": {
       "model": "bsp_mobile:block/mobile_dual_throttle_t3",
       "y": 270
     }
