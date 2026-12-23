@@ -73,6 +73,6 @@ public final class DamageConsole {
             kinds[i] = (byte) kind(level.getBlockState(p));
             health[i] = (byte) Math.round(Health.fraction(level, core.get(), p) * 100);
         }
-        return Optional.of(new ConsoleViewPacket(at, open, core.get().name(), xyz, kinds, health));
+        return Optional.of(new ConsoleViewPacket(at, open, core.get().name(), e.unloaded(), xyz, kinds, health));
     }
 }

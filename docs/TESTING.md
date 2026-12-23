@@ -1602,3 +1602,15 @@ Headless: 280 required GameTests pass twice; 281 twice with Create. The new one 
 In game:
 - [ ] A Paddlewheel three tiles wide on one engine, run for a few minutes: the engine's health falls no faster than with a one-tile wheel.
 
+## 2026-12-23: B29, a construct partly out of the loaded area (D177)
+
+Headless: 282 required GameTests pass twice; 283 twice with Create. The protocol is 20 (the core screen's and Damage Control's packets say when a part is not loaded). The two new ones (`UnloadedGameTests`) use chunks really loaded and unloaded, far from the other tests:
+- A core on a deck, with a Medium jet standing across a chunk's edge, and the chunk past the edge unloaded: the assembly is refused as not loaded, looking does not load the chunk, and nothing on the loaded side changes. With the chunk loaded again every block of the deck and the jet still stands, and the same construct assembles with all of them. Aboard, its gather reports nothing missing.
+- A core against the world's top, its bottom, or a world border with an unloaded chunk past it is not refused; the same core against that chunk with the border away is.
+
+Not tested headlessly: the line and the + on the screens, and an assembled construct whose own chunks are only partly loaded (the engine loads them all together near a player; until then the construct is gathered again each second, its wings are kept, and an old construct's engines are not turned until the whole is there).
+
+In game:
+- [ ] Build a construct longer than the server's view distance (or lower `view-distance` to 3), stand at the core and press ASSEMBLE: the note above the keys and the red line under the count read "Part of this construct isn't loaded yet. Wait, or have someone stand near its far end.", neither cut short, and the count has a +.
+- [ ] With a second player at the far end, the same core assembles the whole.
+- [ ] Fly away from a large construct and come back, or log out aboard and in again: its count has no + once it is drawn, and it drives as before.

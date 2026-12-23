@@ -842,6 +842,25 @@ public final class ValkyrienSkiesBridge {
     }
 
     /**
+     * True when the ship whose shipyard holds this position could have a block there, its chunk loaded or not (D177): within
+     * the ship's box, in a chunk the engine loads with the ship. The box alone is not enough and neither is the chunk: the
+     * engine also counts the empty chunks around the ship as the ship's.
+     */
+    public static boolean shipReaches(Level level, BlockPos pos) {
+        if (!isPresent()) {
+            return false;
+        }
+        try {
+            Ship ship = ValkyrienSkies.getShipManagingBlock(level, pos);
+            AABBic box = ship == null ? null : ship.getShipAABB(); // its upper corner lies one past the last block
+            return box != null && pos.getX() >= box.minX() && pos.getX() < box.maxX() && pos.getY() >= box.minY() && pos.getY() < box.maxY()
+                    && pos.getZ() >= box.minZ() && pos.getZ() < box.maxZ() && ship.getActiveChunksSet().contains(pos.getX() >> 4, pos.getZ() >> 4);
+        } catch (LinkageError | RuntimeException e) {
+            return false;
+        }
+    }
+
+    /**
      * Client or server: the world velocity (blocks a second) of the construct whose shipyard holds this block, from its
      * last two ticks' positions (MB-21b: particles leave a part moving with it); zero for a block of the world.
      */

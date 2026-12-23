@@ -21,8 +21,9 @@ public final class Constructs {
 
     /** One construct as the admins see it. */
     public record Entry(long id, ServerLevel level, MobileCoreBlockEntity core, Construct construct) {
-        public int blocks() {
-            return Gather.gather(level, core.getBlockPos(), Tiers.allowance(core.tier())).count();
+        /** How many blocks it has, "123+" while a part of it is not loaded (D177). */
+        public String blocks() {
+            return Gather.gather(level, core.getBlockPos(), Tiers.allowance(core.tier())).shownCount();
         }
     }
 

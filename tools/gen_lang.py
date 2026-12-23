@@ -474,6 +474,7 @@ GUI = {
     "note.fail.yours": "This core already admits you.",
     "note.fail.far": "Stand closer to the core.",
     "note.fail.too_many": "Too many blocks for this tier.",
+    "note.fail.not_loaded": "Part of this construct isn't loaded yet. Wait, or have someone stand near its far end.",
     "note.fail.alone": "Nothing touches the core.",
     "note.fail.moving": "Stop first.",
     "note.fail.engine": "The engine refused.",

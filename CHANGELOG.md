@@ -140,6 +140,7 @@ All notable changes to this project are documented in this file. The format is b
 - A Lift Rotor, Coaxial, Ducted Fan, Ducted Marine Propeller, Azimuth Pod, gyro, Bridge Console or old jet broken by damage through one of its blocks drops only when the damage's drop roll says so, as the Pressure Sphere and couplings already did.
 - The Drive Couplings' settings have their own `driveCoupling` section in the server config, apart from the helm's `drive` settings.
 - A Mobile Engine turning a Paddlewheel several tiles wide wears as fast as one turning a single-tile wheel: once a second, by the hardest-run tile.
+- A construct reaching into an area the server has not loaded is no longer assembled without the blocks there, which cut multiblocks at the edge in two. The core refuses, nothing is touched, and its screen says so: "Part of this construct isn't loaded yet. Wait, or have someone stand near its far end." Until the rest is loaded, the core screen, Damage Control and `/mobile list` show their block counts with a + ("123+").
 
 ## [0.1.1] - 2026-11-24
 

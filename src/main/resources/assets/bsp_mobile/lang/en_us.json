@@ -598,6 +598,7 @@
   "gui.bsp_mobile.note.fail.yours": "This core already admits you.",
   "gui.bsp_mobile.note.fail.far": "Stand closer to the core.",
   "gui.bsp_mobile.note.fail.too_many": "Too many blocks for this tier.",
+  "gui.bsp_mobile.note.fail.not_loaded": "Part of this construct isn't loaded yet. Wait, or have someone stand near its far end.",
   "gui.bsp_mobile.note.fail.alone": "Nothing touches the core.",
   "gui.bsp_mobile.note.fail.moving": "Stop first.",
   "gui.bsp_mobile.note.fail.engine": "The engine refused.",

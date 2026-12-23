@@ -24,9 +24,9 @@ public final class ConstructCache {
     /** Ticks between gathers while marked, and the longest an entry stands unchecked. */
     public static final int MIN_TICKS = 20, MAX_TICKS = 600;
 
-    /** {@code strength}: the blocks' average strength, plating counted (MB-15g); {@code blocks}: every block, packed (the strain's leading face). */
+    /** {@code strength}: the blocks' average strength, plating counted (MB-15g); {@code blocks}: every block, packed (the strain's leading face); {@code unloaded}: a part of it was not loaded, so all of this is only of the rest (D177). */
     public record Entry(long shipId, BlockPos corePos, CoreService.Aboard aboard, List<BlockPos> helmAt, double mass, long builtAt, boolean wingsSent,
-                        double strength, long[] blocks, Fuel.Networks fuel, net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dim) {
+                        double strength, long[] blocks, Fuel.Networks fuel, net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dim, boolean unloaded) {
         public int helms() {
             return helmAt.size();
         }
@@ -107,11 +107,15 @@ public final class ConstructCache {
         DIRTY.remove(id);
         Gather.Result gather = Gather.gather(level, core.getBlockPos(), Tiers.allowance(core.tier()));
         gathers++;
-        if (!core.faced() && Refacing.apply(level, core, gather.blocks()).changed()) {
+        // only the whole construct is turned, and marked as turned (D177)
+        if (!core.faced() && !gather.unloaded() && Refacing.apply(level, core, gather.blocks()).changed()) {
             // engines and jets built before the physics pass were turned (D113): a stood jet's cells moved
             DIRTY.remove(id);
             gather = Gather.gather(level, core.getBlockPos(), Tiers.allowance(core.tier()));
             gathers++;
+        }
+        if (gather.unloaded()) {
+            DIRTY.add(id); // a part of it is not loaded yet: gathered again in a second, not in thirty (D177)
         }
         CoreService.Aboard aboard = CoreService.aboard(level, gather);
         List<BlockPos> helms = new ArrayList<>();
@@ -134,6 +138,11 @@ public final class ConstructCache {
         for (BlockPos w : aboard.parts().wingPositions()) {
             now2.put(w, WingBlock.spec(level.getBlockState(w), camber));
         }
+        was.forEach((w, spec) -> {
+            if (Gather.notLoaded(level, w)) {
+                now2.putIfAbsent(w, spec); // out of sight, not gone: the engine keeps it (D177)
+            }
+        });
         boolean sent = e != null && e.wingsSent() && was.equals(now2);
         if (!sent) {
             List<BlockPos> gone = new ArrayList<>(was.keySet());
@@ -145,7 +154,7 @@ public final class ConstructCache {
             }
         }
         Entry n = new Entry(id, core.getBlockPos().immutable(), aboard, List.copyOf(helms), ValkyrienSkiesBridge.massOf(level.getServer(), id), now, sent, strength, all,
-                Fuel.networks(level, gather.blocks(), aboard.parts().thrusters()), level.dimension());
+                Fuel.networks(level, gather.blocks(), aboard.parts().thrusters()), level.dimension(), gather.unloaded());
         ENTRIES.put(id, n);
         return n;
     }

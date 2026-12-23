@@ -16,6 +16,7 @@ import java.util.function.Supplier;
 /**
  * Server to client: everything the core's screen shows. {@code state} is {@code ConstructState.ordinal()}; a refusal's
  * {@code reason} is {@code Gather.Reason.ordinal()}; block ids are registry names the client turns into names.
+ * {@code unloaded} says a part of the construct is not loaded, so {@code count} and every figure is only of the rest (D177).
  * {@code coins} says whether BSP-Core's coins can be used; {@code prices} is one entry per step up the ladder (Tier I
  * to II first); {@code worth} and {@code carried} are the viewer's coins, in copper units and as the fewest coins.
  * {@code locked} and {@code admitted} are the lock's state for the viewer (D30); while a steal runs {@code thiefName}
@@ -28,7 +29,7 @@ import java.util.function.Supplier;
  * The flight plan (D63): the waypoints as packed positions, the cruise height, the next waypoint, whether it runs, and
  * the distance to the next waypoint (-1 without one).
  */
-public record CoreViewPacket(BlockPos pos, boolean open, String name, int tier, int allowance, int count, boolean tooMany,
+public record CoreViewPacket(BlockPos pos, boolean open, String name, int tier, int allowance, int count, boolean tooMany, boolean unloaded,
                              int state, double speed, List<Refused> refused, List<Kind> kinds, int totems, int chests, int machines,
                              String ownerName, boolean owner, int nextAllowance, int tiers, boolean coins, List<Prices.Coins> prices,
                              int worth, List<Prices.Coins> carried, boolean locked, boolean admitted, String thiefName, int stealLeft,
@@ -97,6 +98,7 @@ public record CoreViewPacket(BlockPos pos, boolean open, String name, int tier, 
         buf.writeVarInt(allowance);
         buf.writeVarInt(count);
         buf.writeBoolean(tooMany);
+        buf.writeBoolean(unloaded);
         buf.writeVarInt(state);
         buf.writeDouble(speed);
         buf.writeVarInt(Math.min(refused.size(), MAX_KINDS));
@@ -196,7 +198,7 @@ public record CoreViewPacket(BlockPos pos, boolean open, String name, int tier, 
         boolean open = buf.readBoolean();
         String name = buf.readUtf(64);
         int tier = buf.readVarInt(), allowance = buf.readVarInt(), count = buf.readVarInt();
-        boolean tooMany = buf.readBoolean();
+        boolean tooMany = buf.readBoolean(), unloaded = buf.readBoolean();
         int state = buf.readVarInt();
         double speed = buf.readDouble();
         int n = Math.max(0, Math.min(buf.readVarInt(), MAX_KINDS));
@@ -246,7 +248,7 @@ public record CoreViewPacket(BlockPos pos, boolean open, String name, int tier, 
             checks.add(new Check(buf.readVarInt(), buf.readBoolean(), buf.readVarInt(), buf.readVarInt()));
         }
         String note = buf.readUtf(256);
-        return new CoreViewPacket(pos, open, name, tier, allowance, count, tooMany, state, speed, refused, kinds, totems, chests, machines,
+        return new CoreViewPacket(pos, open, name, tier, allowance, count, tooMany, unloaded, state, speed, refused, kinds, totems, chests, machines,
                 ownerName, owner, nextAllowance, tiers, coins, prices, worth, carried, locked, admitted, thiefName, stealLeft, stealTotal, stealOutside,
                 driverName, helms, heading, topSpeed, anchored, closedRegion, engines, floaters, balloons, wings, jets, liftCapacity, mass, height, ceiling,
                 plan, cruise, planNext, planRunning, planDistance, keys, flight, table, checks, note);

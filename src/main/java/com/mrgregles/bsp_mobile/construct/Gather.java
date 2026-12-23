@@ -2,6 +2,7 @@ package com.mrgregles.bsp_mobile.construct;
 
 import com.mrgregles.bsp_mobile.BSPMobile;
 import com.mrgregles.bsp_mobile.MobileConfig;
+import com.mrgregles.bsp_mobile.compat.ValkyrienSkiesBridge;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
@@ -26,6 +27,8 @@ import java.util.Set;
  * core refuses (R5) is reported with its reason and not crossed either: bedrock and anything else that cannot be mined,
  * another Mobile Core, the blocks in the tag {@code bsp_mobile:never_mobile} (BSP-Core's admin blocks) or the config's
  * list, and the blocks Valkyrien Skies lists as unmovable. Works the same in the world and in a construct's shipyard.
+ * A block touching an area the server has not loaded marks the result {@code unloaded} (D177): what lies there is not
+ * known, so the count is only of what is loaded, and nothing may be assembled from it. The area is never loaded to look.
  * No client classes here, so the GameTests can call it.
  */
 public final class Gather {
@@ -41,15 +44,25 @@ public final class Gather {
      * @param blocks   the blocks the core takes, the core among them
      * @param kinds    block id to count, most first
      * @param refused  the blocks touching the structure that the core refuses
+     * @param unloaded true when a block of the structure touches an area that is not loaded: {@code blocks} is then only a part (D177)
      * @param tooMany  true when more than {@code allowance} blocks touch the core (then {@code blocks} holds the first allowance + 1)
      */
-    public record Result(BlockPos core, Set<BlockPos> blocks, Map<ResourceLocation, Integer> kinds, List<Refusal> refused, boolean tooMany, int allowance) {
+    public record Result(BlockPos core, Set<BlockPos> blocks, Map<ResourceLocation, Integer> kinds, List<Refusal> refused, boolean tooMany, boolean unloaded, int allowance) {
         public int count() {
             return blocks.size();
         }
 
+        /** The count as it may be shown: "123+" when the rest is not loaded, so a part is never shown as the whole (D177). */
+        public String shownCount() {
+            return shownCount(count(), unloaded);
+        }
+
+        public static String shownCount(int count, boolean unloaded) {
+            return unloaded ? count + "+" : Integer.toString(count);
+        }
+
         public boolean ok() {
-            return !tooMany && !blocks.isEmpty();
+            return !tooMany && !unloaded && !blocks.isEmpty();
         }
     }
 
@@ -62,12 +75,13 @@ public final class Gather {
         Set<BlockPos> seen = new HashSet<>();
         ArrayDeque<BlockPos> queue = new ArrayDeque<>();
         List<? extends String> configured = configuredList();
-        boolean tooMany = false;
+        boolean tooMany = false, unloaded = false;
         queue.add(core);
         seen.add(core);
         while (!queue.isEmpty()) {
             BlockPos pos = queue.poll();
             if (!level.isLoaded(pos)) {
+                unloaded |= notLoaded(level, pos); // every cell here but the core touches a block of the structure
                 continue;
             }
             BlockState state = level.getBlockState(pos);
@@ -94,7 +108,22 @@ public final class Gather {
         }
         Map<ResourceLocation, Integer> kinds = new LinkedHashMap<>();
         counts.entrySet().stream().sorted((a, b) -> b.getValue() - a.getValue()).forEach(e -> kinds.put(e.getKey(), e.getValue()));
-        return new Result(core, blocks, kinds, refused, tooMany, allowance);
+        return new Result(core, blocks, kinds, refused, tooMany, unloaded, allowance);
+    }
+
+    /**
+     * True when the server has not loaded this cell and it could hold a block of the structure (D177). Not above or below
+     * the world, nor past the world border: nothing can be waiting there. In the shipyard only within its ship's
+     * box: the chunks around that are empty. Never loads anything.
+     */
+    public static boolean notLoaded(Level level, BlockPos pos) {
+        if (level.isOutsideBuildHeight(pos) || level.isLoaded(pos)) {
+            return false;
+        }
+        if (ValkyrienSkiesBridge.isInShipyard(level, pos)) {
+            return ValkyrienSkiesBridge.shipReaches(level, pos);
+        }
+        return level.getWorldBorder().isWithinBounds(pos);
     }
 
     /** Why the core refuses this block, or null when it takes it. */

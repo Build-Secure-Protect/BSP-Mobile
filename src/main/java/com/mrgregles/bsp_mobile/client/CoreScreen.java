@@ -316,17 +316,22 @@ public class CoreScreen extends Screen {
         int bx = x + PAD, by = y + 40, bw = 194, bh = 108;
         Ui.inset(g, bx, by, bw, bh);
         Ui.textTo(g, font, Tr.t("allowance", MobileCoreItem.roman(view.tier())).toUpperCase(Locale.ROOT), bx + 6, by + 6, Ui.MUTED, TINY, bw - 12);
-        String big = Integer.toString(view.count());
-        Ui.text(g, font, big, bx + 6, by + 15, view.tooMany() ? Ui.BAD : Ui.TEXT, 1.6f);
+        String big = Gather.Result.shownCount(view.count(), view.unloaded());
+        Ui.text(g, font, big, bx + 6, by + 15, view.tooMany() || view.unloaded() ? Ui.BAD : Ui.TEXT, 1.6f);
         Ui.text(g, font, Ui.fit(font, Tr.t("of_blocks", view.allowance()), bw - 12 - Ui.width(font, big, 1.6f) - 4, SMALL),
                 bx + 6 + Ui.width(font, big, 1.6f) + 4, by + 21, Ui.MUTED, SMALL);
         int barW = bw - 12;
         g.fill(bx + 6, by + 34, bx + 6 + barW, by + 39, Ui.DIM);
         float frac = view.allowance() == 0 ? 0 : Math.min(1f, view.count() / (float) view.allowance());
-        g.fill(bx + 6, by + 34, bx + 6 + Math.round(barW * frac), by + 39, view.tooMany() ? Ui.BAD : Ui.TEAL);
+        g.fill(bx + 6, by + 34, bx + 6 + Math.round(barW * frac), by + 39, view.tooMany() || view.unloaded() ? Ui.BAD : Ui.TEAL);
         int ly = by + 45;
         if (view.tooMany()) {
             for (String line : Ui.wrap(font, Tr.t("too_many", view.allowance()), bw - 12, SMALL)) {
+                Ui.text(g, font, line, bx + 6, ly, Ui.BAD, SMALL);
+                ly += 8;
+            }
+        } else if (view.unloaded()) {
+            for (String line : Ui.wrap(font, Tr.t("note.fail.not_loaded"), bw - 12, SMALL)) {
                 Ui.text(g, font, line, bx + 6, ly, Ui.BAD, SMALL);
                 ly += 8;
             }
@@ -465,7 +470,7 @@ public class CoreScreen extends Screen {
     }
 
     private void drawBlocks(GuiGraphics g, int x, int y) {
-        Ui.text(g, font, Ui.fit(font, Tr.t("blocks.header", view.count(), view.allowance(), view.kinds().size()).toUpperCase(Locale.ROOT), 220, TINY),
+        Ui.text(g, font, Ui.fit(font, Tr.t("blocks.header", Gather.Result.shownCount(view.count(), view.unloaded()), view.allowance(), view.kinds().size()).toUpperCase(Locale.ROOT), 220, TINY),
                 x + PAD, y + 24, Ui.MUTED, TINY);
         int refusedCount = view.refused().stream().mapToInt(CoreViewPacket.Refused::count).sum();
         if (refusedCount > 0) {
@@ -640,7 +645,10 @@ public class CoreScreen extends Screen {
         Ui.inset(g, bx, ly, lw, lh);
         List<String> lines = new ArrayList<>();
         List<Integer> colours = new ArrayList<>();
-        if (!assembled) {
+        if (view.unloaded()) {
+            lines.add(Tr.t("note.fail.not_loaded")); // the parts counted below are only those loaded (D177)
+            colours.add(Ui.BAD);
+        } else if (!assembled) {
             lines.add(Tr.t("helm.not_assembled"));
             colours.add(Ui.TEXT);
         }

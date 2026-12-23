@@ -200,7 +200,7 @@ public final class CoreService {
                     | (in.left() < 0 ? CoreViewPacket.KEY_D : 0) | (in.up() > 0 ? CoreViewPacket.KEY_SPACE : 0) | (in.sprint() ? CoreViewPacket.KEY_SPRINT : 0)
                     | (in.up() < 0 ? CoreViewPacket.KEY_DOWN : 0);
         }
-        CoreViewPacket view = new CoreViewPacket(pos, open, be.name(), tier, gather.allowance(), gather.count(), gather.tooMany(),
+        CoreViewPacket view = new CoreViewPacket(pos, open, be.name(), tier, gather.allowance(), gather.count(), gather.tooMany(), gather.unloaded(),
                 state.ordinal(), c == null ? 0 : c.speed(), refused, kinds, aboard.totems, aboard.chests, aboard.machines,
                 be.ownerName(), owner, nextAllowance, Tiers.count(), coins, Prices.ladder(), worth, coins ? Prices.breakdown(worth) : List.of(),
                 be.locked(), admitted, be.stealRunning() ? be.thiefName() : "", be.stealLeft(), be.stealTotal(), be.stealOutside(),
@@ -288,6 +288,9 @@ public final class CoreService {
         Gather.Result gather = Gather.gather(level, pos, Tiers.allowance(be.tier()));
         if (gather.tooMany()) {
             return Outcome.failed("too_many");
+        }
+        if (gather.unloaded()) {
+            return Outcome.failed("not_loaded"); // a part of it is out of sight: taking the rest would cut it in two (D177)
         }
         if (gather.blocks().size() < 2) {
             return Outcome.failed("alone");

@@ -9,6 +9,7 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.math.Axis;
 import com.mrgregles.bsp_mobile.construct.ConsoleSummary;
 import com.mrgregles.bsp_mobile.construct.DamageConsole;
+import com.mrgregles.bsp_mobile.construct.Gather;
 import com.mrgregles.bsp_mobile.network.ConsoleRequestPacket;
 import com.mrgregles.bsp_mobile.network.ConsoleViewPacket;
 import com.mrgregles.bsp_mobile.network.MobileNetwork;
@@ -169,7 +170,8 @@ public class DamageConsoleScreen extends Screen {
             boolean on = filter < 0 || filter == k;
             ConsoleSummary.Kind kd = kinds[k];
             Ui.text(g, font, Ui.fit(font, names[k].toUpperCase(Locale.ROOT), lw / 2, SMALL), lx, ry + 2, on ? Ui.TEXT : Ui.MUTED, SMALL);
-            String figures = kd.count() == 0 ? Tr.t("console.none") : kd.count() + " · " + String.format(Locale.ROOT, "%.0f%%", kd.average());
+            String figures = kd.count() == 0 ? data.unloaded() ? Gather.Result.shownCount(0, true) : Tr.t("console.none")
+                    : Gather.Result.shownCount(kd.count(), data.unloaded()) + " · " + String.format(Locale.ROOT, "%.0f%%", kd.average());
             Ui.text(g, font, Ui.fit(font, figures, lw / 2, TINY), lx + lw / 2, ry + 3, Ui.MUTED, TINY);
             g.fill(lx, ry + 13, lx + lw, ry + 17, Ui.DIM);
             if (kd.count() > 0) {
@@ -180,9 +182,10 @@ public class DamageConsoleScreen extends Screen {
         for (ConsoleSummary.Kind kd : kinds) {
             hurt += kd.damaged();
         }
-        String foot = hurt == 0 ? Tr.t("console.sound") : Tr.t("console.hurt", hurt);
-        for (String line : Ui.wrap(font, foot + " · " + Tr.t("console.hint"), W - 2 * PAD, TINY)) {
-            Ui.text(g, font, line, x + PAD, y + H - 14, hurt == 0 ? Ui.MUTED : Ui.GOLD, TINY);
+        // never "every block is sound" of a construct only partly loaded (D177)
+        String foot = data.unloaded() ? Tr.t("note.fail.not_loaded") : (hurt == 0 ? Tr.t("console.sound") : Tr.t("console.hurt", hurt)) + " · " + Tr.t("console.hint");
+        for (String line : Ui.wrap(font, foot, W - 2 * PAD, TINY)) {
+            Ui.text(g, font, line, x + PAD, y + H - 14, data.unloaded() ? Ui.BAD : hurt == 0 ? Ui.MUTED : Ui.GOLD, TINY);
             break;
         }
         super.render(g, mouseX, mouseY, partialTick);
