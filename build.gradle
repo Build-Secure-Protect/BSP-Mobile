@@ -125,6 +125,31 @@ dependencies {
     minecraftLibrary "net.luckperms:api:${luckperms_api_version}"
 }
 
+// MB-60k: the opt-in GameTest run with Create, `./gradlew runGameTestServer -PwithCreate`. Only with the option are Create
+// 6.0.8 and what its jar carries (Registrate, Ponder, Flywheel, MixinExtras) put on the dev runs, which then work in
+// run-create/ so the plain runs' world never holds Create's blocks; the Create GameTests (compat/create) register only
+// when Create is loaded. Without the option nothing here applies, and the built jar never holds or needs Create.
+if (project.hasProperty('withCreate')) {
+    repositories {
+        maven {
+            name = 'Registrate'
+            url = 'https://maven.tterrag.com/'
+            content { includeGroup 'com.tterrag.registrate' }
+        }
+        mavenCentral {
+            content { includeGroup 'io.github.llamalad7' }
+        }
+    }
+    dependencies {
+        runtimeOnly fg.deobf("com.simibubi.create:create-1.20.1:${create_version}:slim") { transitive = false }
+        runtimeOnly fg.deobf("com.tterrag.registrate:Registrate:${registrate_version}") { transitive = false }
+        runtimeOnly fg.deobf("net.createmod.ponder:Ponder-Forge-1.20.1:${ponder_version}") { transitive = false }
+        runtimeOnly fg.deobf("dev.engine-room.flywheel:flywheel-forge-1.20.1:${flywheel_version}") { transitive = false }
+        runtimeOnly "io.github.llamalad7:mixinextras-forge:${mixinextras_version}"
+    }
+    minecraft.runs.configureEach { workingDirectory project.file('run-create') }
+}
+
 tasks.named('processResources', ProcessResources).configure {
     var replaceProperties = [
             minecraft_version: minecraft_version, minecraft_version_range: minecraft_version_range,

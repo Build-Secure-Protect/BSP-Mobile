@@ -112,6 +112,7 @@ All notable changes to this project are documented in this file. The format is b
   - Each counts in its job's HELM tab row and parts table as the T1; a part card per tier. Recipes: the same surface of the tier below ringed by four iron and four copper ingots (T2), eight Tetrium ingots (T3), eight Magnatite ingots (T4), making one.
   - Config: `parts.rudderT2Force` … `rudderT4Force`, `elevatorT2Force` … `elevatorT4Force`, `aileronT2Force` … `aileronT4Force` (60, 80, 100 each) and `parts.flapT2Lift` … `flapT4Lift` (60, 80, 100).
 - The Firebox and the Combustors are heard: the Combustor's loop while they burn (louder the harder they burn, quieter while a full bus banks them), its start and stop as they light and go out, and a sputter as their fuel runs out. On the game's own stand-in sounds until the design's arrive, heard to 24 blocks, on a parked construct too.
+- An opt-in GameTest run with Create 6.0.8 loaded, `./gradlew runGameTestServer -PwithCreate` (working in `run-create/`), which tests the Drive Couplings with Create for real: IN from a Creative Motor feeding the bus, OUT turning a shaft into a second IN, the stress and capacity Create's network counts, OUT into IN losing FE, an OUT coupling still running after it is saved and loaded, and the wrench's flip. The plain runs and the built jar are as before; Create stays optional.
 
 ### Changed
 - Built and tested against BSP-Core 1.33.0 and BSP Region Guard 0.11.2. The supported ranges are unchanged (BSP-Core 1.4.5 or newer, Region Guard 0.5.0 or newer).

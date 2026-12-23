@@ -12,11 +12,11 @@ import java.util.function.BooleanSupplier;
  * late in a batch can wait hundreds of ticks before its chunk ticks, and Valkyrien Skies finishes an assembly a few
  * ticks after the call, on its own schedule. So a test polls for its condition with a generous timeout.
  */
-final class Waits {
+public final class Waits {
     private Waits() {}
 
     /** Runs {@code then} once {@code ok} holds, checking every tick for up to {@code ticks} ticks; else {@code fail}. */
-    static void pollThen(GameTestHelper h, int ticks, BooleanSupplier ok, Runnable then, Runnable fail) {
+    public static void pollThen(GameTestHelper h, int ticks, BooleanSupplier ok, Runnable then, Runnable fail) {
         if (ok.getAsBoolean()) {
             then.run();
         } else if (ticks <= 0) {
@@ -27,7 +27,7 @@ final class Waits {
     }
 
     /** Runs {@code then} {@code ticks} ticks after the test's area has started ticking blocks and entities. */
-    static void afterTicking(GameTestHelper h, int ticks, Runnable then) {
+    public static void afterTicking(GameTestHelper h, int ticks, Runnable then) {
         List<BlockPos> corners = List.of(h.absolutePos(new BlockPos(0, 1, 0)), h.absolutePos(new BlockPos(23, 1, 0)),
                 h.absolutePos(new BlockPos(0, 1, 23)), h.absolutePos(new BlockPos(23, 1, 23)));
         pollThen(h, 700, () -> corners.stream().allMatch(c ->

@@ -47,20 +47,21 @@ public class DriveCouplingGameTests {
                 return;
             }
         }
-        if (ModBlocks.CREATE || ModBlocks.MOBILE_DRIVE_COUPLING_ENTITY != null) {
-            h.fail("the dev runs have no Create: no kinetic block entity type");
+        // the plain runs have no Create; the opt-in run with Create (MB-60k) has it: each checks its own side
+        if (ModBlocks.CREATE != (ModBlocks.MOBILE_DRIVE_COUPLING_ENTITY != null)) {
+            h.fail("a kinetic block-entity type with Create, none without: " + ModBlocks.CREATE);
             return;
         }
         PartCards.Card card = PartCards.of(ModBlocks.MOBILE_DRIVE_COUPLING_ITEM.get());
-        if (card == null || !card.rule().equals("card.rule.needs_create") || card.stats().get(0).value() != 128
+        if (card == null || !card.rule().equals(ModBlocks.CREATE ? "card.rule.drive" : "card.rule.needs_create") || card.stats().get(0).value() != 128
                 || PartCards.of(ModBlocks.MOBILE_GEARBOX_COUPLING_ITEM.get()).stats().get(0).value() != 512) {
             h.fail("without Create the card says it needs Create; 128 FE a tick at 256 RPM, a Gearbox 512");
             return;
         }
         var recipes = h.getLevel().getRecipeManager();
-        if (recipes.byKey(new ResourceLocation(BSPMobile.MODID, "mobile_drive_coupling")).isPresent()
-                || recipes.byKey(new ResourceLocation(BSPMobile.MODID, "mobile_gearbox_coupling")).isPresent()) {
-            h.fail("their recipes need Create and are not there without it");
+        if (recipes.byKey(new ResourceLocation(BSPMobile.MODID, "mobile_drive_coupling")).isPresent() != ModBlocks.CREATE
+                || recipes.byKey(new ResourceLocation(BSPMobile.MODID, "mobile_gearbox_coupling")).isPresent() != ModBlocks.CREATE) {
+            h.fail("their recipes need Create: there with it, not without");
             return;
         }
         h.succeed();
@@ -71,8 +72,8 @@ public class DriveCouplingGameTests {
         ServerLevel level = h.getLevel();
         BlockPos at = h.absolutePos(new BlockPos(4, 2, 4));
         level.setBlock(at, ModBlocks.MOBILE_DRIVE_COUPLING.get().defaultBlockState().setValue(BlockStateProperties.FACING, Direction.UP), 3);
-        if (level.getBlockState(at).getValue(DriveCoupling.MODE) != DriveCoupling.Mode.IN || level.getBlockState(at).getBlock() instanceof EnergyBus.Machine) {
-            h.fail("it places, IN, and is no bus machine without Create");
+        if (level.getBlockState(at).getValue(DriveCoupling.MODE) != DriveCoupling.Mode.IN || (level.getBlockState(at).getBlock() instanceof EnergyBus.Machine) != ModBlocks.CREATE) {
+            h.fail("it places, IN, and is a bus machine only with Create");
             return;
         }
         Wrench.View v = Wrench.view(level, at);

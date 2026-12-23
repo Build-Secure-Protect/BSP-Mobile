@@ -1507,3 +1507,24 @@ Headless: 257 required GameTests pass, three times (255 at the baseline). The tw
 - [ ] A Combustor bank: the same, by how hard it burns; a dry tank sputters, then silence.
 - [ ] A parked construct with a burning Firebox is heard; walk 24 blocks away and it fades out.
 - [ ] A full bus with an engine drawing: no start and stop every second.
+
+## 2026-12-23: MB-60k, the GameTest run with Create (Stream F)
+
+`./gradlew runGameTestServer -PwithCreate` puts Create 6.0.8 and what its jar carries (Registrate MC1.20-1.3.3, Ponder 1.0.91, Flywheel 1.0.5, MixinExtras 0.4.1) on the dev runs and works in `run-create/`. The Create GameTests come from `gametest/CreateGameTests`, a generator that makes none without Create, with the tests themselves in `compat/create/CreateCouplingTests`. Without the option, the build, the plain runs (in `run/`) and the jar are unchanged, and the jar holds no Create class.
+
+- **Plain runs:** 257 required GameTests pass, twice.
+- **With Create:** 258 pass, twice (the same 257 plus one, with the two no-Create tests now checking whichever side is loaded).
+
+The new test, aboard an assembled construct with Create's block entities ticked by hand:
+- A Creative Motor at 256 RPM turns an IN coupling at 256 without overstress, giving 128 FE a tick.
+- An OUT coupling turns its shaft at 64 RPM with 1,024 SU, and the IN it drives uses exactly that (Create's network counts both).
+- Over a second, OUT into IN loses 160 FE (B325 holds).
+- An OUT coupling saved and loaded still turns its shaft (B328).
+- The wrench's flip of OUT to IN lets the pair stop, so only the motor's IN feeds the bus.
+
+**Not tested even with Create:** the Gearbox Coupling's four ports turning (its placing and breaking are tested), the screen, and a shaft from the world into a construct (VS and Create together, in game).
+
+In game:
+- [ ] The Drive Coupling's items in Create's creative tab and JEI, and their recipes.
+- [ ] A Gearbox Coupling with four shafts.
+- [ ] Create's goggles over an IN and an OUT coupling (16 SU a RPM; 1,024 SU at 64 RPM).
