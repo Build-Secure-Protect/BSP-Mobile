@@ -95,7 +95,7 @@ public class JetBlock extends BaseEntityBlock {
     public boolean fits(LevelReader level, BlockPos controller, Direction facing, Direction roll) {
         for (int i = 1; i < size.blocks(); i++) {
             BlockPos p = size.cell(controller, i, facing, roll);
-            if (level.isOutsideBuildHeight(p) || !level.getBlockState(p).canBeReplaced()) {
+            if (!FillerCells.free(level, p)) { // nobody standing there either (MB-30l)
                 return false;
             }
         }

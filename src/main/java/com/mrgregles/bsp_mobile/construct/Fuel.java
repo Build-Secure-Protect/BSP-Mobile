@@ -236,7 +236,7 @@ public final class Fuel {
         }
         if (s.getBlock() instanceof LiftRotorBlock) {
             List<BlockPos> out = new ArrayList<>(LiftRotorBlock.engine(level, at, s));
-            out.addAll(((LiftRotorBlock) s.getBlock()).cells(at, s.getValue(LiftRotorBlock.FACING), s.getValue(LiftRotorBlock.ROLL))); // the Ducted Fan's 5×5 (MB-30j)
+            out.addAll(((LiftRotorBlock) s.getBlock()).cells(at, s)); // the Ducted Fan's 5×5 (MB-30j)
             return out;
         }
         if (s.getBlock() instanceof PaddlewheelBlock) {

@@ -22,6 +22,7 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
@@ -43,6 +44,11 @@ import java.util.List;
  */
 public class LiftRotorBlock extends Block {
     public static final DirectionProperty FACING = BlockStateProperties.FACING, ROLL = DirectionProperty.create("roll", Direction.Plane.HORIZONTAL);
+    /**
+     * The base's handedness (MB-30k, B206's last gap): its second edge runs the other way. A mirrored paste flips a base
+     * built from a corner, which no choice of slice can undo; it toggles this. Placed rotors and old saves have it false.
+     */
+    public static final BooleanProperty FLIP = BooleanProperty.create("flip");
     public static final int DISC = 5, NEEDS = 4;
 
     public LiftRotorBlock() {
@@ -52,7 +58,7 @@ public class LiftRotorBlock extends Block {
     /** With its own properties: a later tier sets its own toughness (the Ducted Fan, MB-30j). */
     protected LiftRotorBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.UP).setValue(ROLL, Direction.NORTH).setValue(Channels.PART_CHANNEL, Channels.HELM));
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.UP).setValue(ROLL, Direction.NORTH).setValue(Channels.PART_CHANNEL, Channels.HELM).setValue(FLIP, false));
     }
 
     /** Full thrust at sea level, newtons. */
@@ -80,25 +86,30 @@ public class LiftRotorBlock extends Block {
         return ModBlocks.MOBILE_LIFT_ROTOR_PART.get();
     }
 
+    /** True when a state's base runs the other way (a mirrored paste: {@link #FLIP}). */
+    public static boolean flipped(BlockState state) {
+        return state.hasProperty(FLIP) && state.getValue(FLIP);
+    }
+
     /** All its blocks, the controller first: the 2×2 base here, the Ducted Fan's 5×5 (MB-30j). */
-    public List<BlockPos> cells(BlockPos controller, Direction facing, Direction roll) {
-        return base(controller, facing, roll);
+    public List<BlockPos> cells(BlockPos controller, BlockState state) {
+        return base(controller, state.getValue(FACING), state.getValue(ROLL), flipped(state));
     }
 
     /** Where it lifts from, shipyard coordinates: the middle of the base here. */
-    public double[] centre(BlockPos controller, Direction facing, Direction roll) {
-        return middle(controller, facing, roll);
+    public double[] centre(BlockPos controller, BlockState state) {
+        return middle(controller, state.getValue(FACING), state.getValue(ROLL), flipped(state));
     }
 
     /** The cells that must stay clear: the mast and its discs here; none for the Ducted Fan (D416). */
-    public List<BlockPos> swept(BlockPos controller, Direction facing, Direction roll) {
-        return sweep(controller, facing, roll, heads());
+    public List<BlockPos> swept(BlockPos controller, BlockState state) {
+        return sweep(controller, state.getValue(FACING), state.getValue(ROLL), heads(), flipped(state));
     }
 
     /** The Mobile Engine tile that turns it: here the first touching any cell of the base. */
     @Nullable
     public BlockPos driver(BlockGetter level, BlockPos controller, BlockState state) {
-        for (BlockPos c : base(controller, state.getValue(FACING), state.getValue(ROLL))) {
+        for (BlockPos c : cells(controller, state)) {
             for (Direction d : Direction.values()) {
                 BlockPos n = c.relative(d);
                 if (level.getBlockState(n).getBlock() instanceof EngineBlock) {
@@ -111,7 +122,7 @@ public class LiftRotorBlock extends Block {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, ROLL, Channels.PART_CHANNEL);
+        builder.add(FACING, ROLL, Channels.PART_CHANNEL, FLIP);
     }
 
     /** The base's two edges from the controller: {@code a} then {@code b}, square to the facing. */
@@ -122,9 +133,20 @@ public class LiftRotorBlock extends Block {
         return new Direction[]{Direction.UP, facing.getClockWise()};
     }
 
+    /** The edges of a base of either handedness: flipped, the second edge runs the other way (MB-30k). */
+    static Direction[] edges(Direction facing, Direction roll, boolean flip) {
+        Direction[] e = edges(facing, roll);
+        return flip ? new Direction[]{e[0], e[1].getOpposite()} : e;
+    }
+
     /** The base's cells: the controller (slice 0), then a, b, and the far corner (slices 1 to 3). */
     public static List<BlockPos> base(BlockPos controller, Direction facing, Direction roll) {
-        Direction[] e = edges(facing, roll);
+        return base(controller, facing, roll, false);
+    }
+
+    /** The base's cells, of either handedness (MB-30k). */
+    public static List<BlockPos> base(BlockPos controller, Direction facing, Direction roll, boolean flip) {
+        Direction[] e = edges(facing, roll, flip);
         return List.of(controller, controller.relative(e[0]), controller.relative(e[1]), controller.relative(e[0]).relative(e[1]));
     }
 
@@ -140,7 +162,7 @@ public class LiftRotorBlock extends Block {
     public boolean fits(LevelReader level, BlockPos controller, Direction facing, Direction roll) {
         List<BlockPos> cells = base(controller, facing, roll);
         for (int i = 1; i < cells.size(); i++) {
-            if (level.isOutsideBuildHeight(cells.get(i)) || !level.getBlockState(cells.get(i)).canBeReplaced()) {
+            if (!FillerCells.free(level, cells.get(i))) { // nobody standing there either (MB-30l)
                 return false;
             }
         }
@@ -185,7 +207,7 @@ public class LiftRotorBlock extends Block {
         if (state.getBlock() instanceof DuctedFanBlock) {
             return DuctedFanBlock.whole(level, controller, state); // its own 24 fillers, not a rotor's base (MB-30j)
         }
-        List<BlockPos> cells = base(controller, state.getValue(FACING), state.getValue(ROLL));
+        List<BlockPos> cells = base(controller, state.getValue(FACING), state.getValue(ROLL), flipped(state));
         Block part = ((LiftRotorBlock) state.getBlock()).part();
         for (int i = 1; i < cells.size(); i++) {
             if (!level.getBlockState(cells.get(i)).is(part)) {
@@ -206,7 +228,7 @@ public class LiftRotorBlock extends Block {
     @Override
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moving) {
         if (!state.is(newState.getBlock())) {
-            List<BlockPos> cells = base(pos, state.getValue(FACING), state.getValue(ROLL));
+            List<BlockPos> cells = base(pos, state.getValue(FACING), state.getValue(ROLL), flipped(state));
             for (int i = 1; i < cells.size(); i++) {
                 if (level.getBlockState(cells.get(i)).is(part())) {
                     level.removeBlock(cells.get(i), false);
@@ -226,9 +248,13 @@ public class LiftRotorBlock extends Block {
         return state.setValue(FACING, rotation.rotate(state.getValue(FACING))).setValue(ROLL, rotation.rotate(state.getValue(ROLL)));
     }
 
+    /** A mirror turns the base's handedness, so {@link #FLIP} toggles with it (MB-30k); a turn keeps it. */
     @Override
     public BlockState mirror(BlockState state, Mirror mirror) {
-        return state.setValue(FACING, mirror.mirror(state.getValue(FACING))).setValue(ROLL, mirror.mirror(state.getValue(ROLL)));
+        if (mirror == Mirror.NONE) {
+            return state;
+        }
+        return state.setValue(FACING, mirror.mirror(state.getValue(FACING))).setValue(ROLL, mirror.mirror(state.getValue(ROLL))).setValue(FLIP, !flipped(state));
     }
 
     /** The engine tiles that turn it: its {@link #driver}'s engine, whole. */
@@ -244,9 +270,14 @@ public class LiftRotorBlock extends Block {
 
     /** The cells a rotor of so many heads sweeps: the mast's, then a round disc for each head, the first one above the mast (D233). */
     public static List<BlockPos> sweep(BlockPos controller, Direction facing, Direction roll, int heads) {
-        Direction[] e = edges(facing, roll);
+        return sweep(controller, facing, roll, heads, false);
+    }
+
+    /** The same, for a base of either handedness (MB-30k). */
+    public static List<BlockPos> sweep(BlockPos controller, Direction facing, Direction roll, int heads, boolean flip) {
+        Direction[] e = edges(facing, roll, flip);
         List<BlockPos> out = new ArrayList<>();
-        for (BlockPos c : base(controller, facing, roll)) {
+        for (BlockPos c : base(controller, facing, roll, flip)) {
             out.add(c.relative(facing));
         }
         double r = DISC / 2.0;
@@ -268,7 +299,7 @@ public class LiftRotorBlock extends Block {
     public static boolean clear(BlockGetter level, BlockPos controller, BlockState state) {
         // the engine turning it does not count (D163)
         java.util.Set<BlockPos> own = level instanceof Level l ? new java.util.HashSet<>(engine(l, controller, state)) : java.util.Set.of();
-        for (BlockPos c : ((LiftRotorBlock) state.getBlock()).swept(controller, state.getValue(FACING), state.getValue(ROLL))) {
+        for (BlockPos c : ((LiftRotorBlock) state.getBlock()).swept(controller, state)) {
             BlockState s = level.getBlockState(c);
             if (!s.isAir() && !s.canBeReplaced() && !own.contains(c)) {
                 return false;
@@ -288,8 +319,13 @@ public class LiftRotorBlock extends Block {
 
     /** The middle of the base, where the mast stands: shipyard coordinates. */
     public static double[] middle(BlockPos controller, Direction facing, Direction roll) {
+        return middle(controller, facing, roll, false);
+    }
+
+    /** The same, for a base of either handedness (MB-30k). */
+    public static double[] middle(BlockPos controller, Direction facing, Direction roll, boolean flip) {
         double x = 0, y = 0, z = 0;
-        for (BlockPos c : base(controller, facing, roll)) {
+        for (BlockPos c : base(controller, facing, roll, flip)) {
             x += c.getX() + 0.5;
             y += c.getY() + 0.5;
             z += c.getZ() + 0.5;

@@ -115,8 +115,12 @@ public class VectoringNozzleT4GameTests {
         List<Ingredient> in = r.getIngredients();
         ItemStack out = r.getResultItem(level.registryAccess());
         Item magnatite = ForgeRegistries.ITEMS.getValue(new ResourceLocation("bsp_core", "magnatite_ingot"));
+        if (magnatite == null || magnatite == net.minecraft.world.item.Items.AIR) { // an unknown id gives air, not null (MB-30m)
+            h.fail("BSP-Core's magnatite_ingot is registered: the recipe needs it");
+            return;
+        }
         boolean shape = in.size() == 6 && in.get(1).test(new ItemStack(Items.PISTON)) && in.get(4).test(new ItemStack(ModBlocks.MOBILE_BUILT_JET_T4_ITEM.get()))
-                && (magnatite == null || (in.get(0).test(new ItemStack(magnatite)) && in.get(5).test(new ItemStack(magnatite)))); // BSP-Core is optional at runtime
+                && ((in.get(0).test(new ItemStack(magnatite)) && in.get(5).test(new ItemStack(magnatite))));
         if (!out.is(ModBlocks.MOBILE_VECTORING_NOZZLE_T4_ITEM.get()) || out.getCount() != 1 || !shape) {
             h.fail("one T4 nozzle from a Built Jet T4 tile, Magnatite and a piston: " + out);
             return;

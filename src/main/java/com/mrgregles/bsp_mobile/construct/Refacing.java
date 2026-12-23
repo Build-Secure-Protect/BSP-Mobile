@@ -109,7 +109,7 @@ public final class Refacing {
         List<BlockPos> cells = new ArrayList<>();
         for (int i = 1; i < size.blocks(); i++) {
             BlockPos c = size.cell(controller, i, Direction.DOWN, was);
-            if (!old.contains(c) && (level.isOutsideBuildHeight(c) || !level.getBlockState(c).canBeReplaced())) {
+            if (!old.contains(c) && !FillerCells.free(level, c)) { // nobody standing there either (MB-30l)
                 return false;
             }
             cells.add(c);

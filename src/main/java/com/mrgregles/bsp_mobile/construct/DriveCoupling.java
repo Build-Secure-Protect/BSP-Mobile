@@ -105,7 +105,7 @@ public final class DriveCoupling {
     public static boolean fits(LevelReader level, BlockPos controller, Direction facing) {
         List<BlockPos> cells = cells(controller, facing);
         for (int i = 1; i < cells.size(); i++) {
-            if (level.isOutsideBuildHeight(cells.get(i)) || !level.getBlockState(cells.get(i)).canBeReplaced()) {
+            if (!FillerCells.free(level, cells.get(i))) { // nobody standing there either (MB-30l)
                 return false;
             }
         }

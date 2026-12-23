@@ -176,9 +176,13 @@ public class LiftFanT4GameTests {
         List<Ingredient> in = r.getIngredients();
         ItemStack out = r.getResultItem(level.registryAccess());
         Item magnatite = ForgeRegistries.ITEMS.getValue(new ResourceLocation("bsp_core", "magnatite_ingot"));
+        if (magnatite == null || magnatite == net.minecraft.world.item.Items.AIR) { // an unknown id gives air, not null (MB-30m)
+            h.fail("BSP-Core's magnatite_ingot is registered: the recipe needs it");
+            return;
+        }
         boolean shape = in.size() == 9 && in.get(4).test(new ItemStack(ModBlocks.MOBILE_AIR_PROPELLER_HEAVY_T2_ITEM.get()))
                 && in.get(1).test(new ItemStack(Items.IRON_INGOT)) && in.get(3).test(new ItemStack(Items.IRON_INGOT))
-                && (magnatite == null || (in.get(0).test(new ItemStack(magnatite)) && in.get(8).test(new ItemStack(magnatite)))); // BSP-Core is optional at runtime
+                && ((in.get(0).test(new ItemStack(magnatite)) && in.get(8).test(new ItemStack(magnatite))));
         if (!out.is(ModBlocks.MOBILE_LIFT_FAN_T4_ITEM.get()) || out.getCount() != 4 || !shape) {
             h.fail("four T4 tiles from Magnatite and iron round a Heavy Air Propeller T2: " + out);
             return;

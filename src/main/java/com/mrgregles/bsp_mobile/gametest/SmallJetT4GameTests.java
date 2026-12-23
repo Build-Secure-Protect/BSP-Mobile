@@ -95,9 +95,13 @@ public class SmallJetT4GameTests {
         ItemStack out = r.getResultItem(level.registryAccess());
         boolean ring = in.size() == 9 && in.get(4).test(new ItemStack(ModBlocks.jetItem(com.mrgregles.bsp_mobile.construct.JetSize.SMALL)));
         Item magnatite = ForgeRegistries.ITEMS.getValue(new ResourceLocation("bsp_core", "magnatite_ingot"));
+        if (magnatite == null || magnatite == net.minecraft.world.item.Items.AIR) { // an unknown id gives air, not null (MB-30m)
+            h.fail("BSP-Core's magnatite_ingot is registered: the recipe needs it");
+            return;
+        }
         for (int i = 0; ring && i < 9; i++) {
             if (i != 4) {
-                ring = magnatite == null || in.get(i).test(new ItemStack(magnatite)); // BSP-Core is optional at runtime
+                ring = in.get(i).test(new ItemStack(magnatite));
             }
         }
         if (!out.is(ModBlocks.MOBILE_SMALL_JET_T4_ITEM.get()) || out.getCount() != 1 || !ring) {

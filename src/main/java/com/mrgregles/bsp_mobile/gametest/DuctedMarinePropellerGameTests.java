@@ -269,9 +269,13 @@ public class DuctedMarinePropellerGameTests {
         ItemStack out = r.getResultItem(level.registryAccess());
         boolean ring8 = in.size() == 9 && in.get(4).test(new ItemStack(ModBlocks.MOBILE_MARINE_PROPELLER_LARGE_ITEM.get()));
         Item tetrium = ForgeRegistries.ITEMS.getValue(new ResourceLocation("bsp_core", "tetrium_ingot"));
+        if (tetrium == null || tetrium == net.minecraft.world.item.Items.AIR) { // an unknown id gives air, not null (MB-30m)
+            h.fail("BSP-Core's tetrium_ingot is registered: the recipe needs it");
+            return;
+        }
         for (int i = 0; ring8 && i < 9; i++) {
             if (i != 4) {
-                ring8 = tetrium == null || in.get(i).test(new ItemStack(tetrium)); // BSP-Core is optional at runtime
+                ring8 = in.get(i).test(new ItemStack(tetrium));
             }
         }
         if (!out.is(ModBlocks.MOBILE_MARINE_PROPELLER_DUCTED_ITEM.get()) || out.getCount() != 1 || !ring8) {

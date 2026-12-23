@@ -72,6 +72,11 @@ public class DuctedFanBlock extends LiftRotorBlock {
 
     /** The hub, then its 24 fillers. */
     @Override
+    public List<BlockPos> cells(BlockPos controller, BlockState state) {
+        return cells(controller, state.getValue(FACING), state.getValue(ROLL));
+    }
+
+    /** The hub, then its 24 fillers, for a facing and roll. */
     public List<BlockPos> cells(BlockPos controller, Direction facing, Direction roll) {
         List<BlockPos> out = new ArrayList<>();
         out.add(controller);
@@ -81,14 +86,20 @@ public class DuctedFanBlock extends LiftRotorBlock {
 
     /** It lifts from its hub. */
     @Override
-    public double[] centre(BlockPos controller, Direction facing, Direction roll) {
+    public double[] centre(BlockPos controller, BlockState state) {
         return new double[]{controller.getX() + 0.5, controller.getY() + 0.5, controller.getZ() + 0.5};
     }
 
     /** Nothing beyond its own blocks: the duct holds its blades (D416). */
     @Override
-    public List<BlockPos> swept(BlockPos controller, Direction facing, Direction roll) {
+    public List<BlockPos> swept(BlockPos controller, BlockState state) {
         return List.of();
+    }
+
+    /** Its fillers carry their mirrored slices (B206), so the hub keeps {@link #FLIP} false: the fan has no handedness. */
+    @Override
+    public BlockState mirror(BlockState state, net.minecraft.world.level.block.Mirror mirror) {
+        return super.mirror(state, mirror).setValue(FLIP, false);
     }
 
     /** The engine tile that turns it (D417): the block behind the hub first, else any touching one of its 25 blocks but from its lifting side. */
@@ -114,7 +125,7 @@ public class DuctedFanBlock extends LiftRotorBlock {
     @Override
     public boolean fits(LevelReader level, BlockPos controller, Direction facing, Direction roll) {
         for (BlockPos c : square(controller, facing, roll)) {
-            if (level.isOutsideBuildHeight(c) || !level.getBlockState(c).canBeReplaced()) {
+            if (!FillerCells.free(level, c)) { // nobody standing there either (MB-30l)
                 return false;
             }
         }

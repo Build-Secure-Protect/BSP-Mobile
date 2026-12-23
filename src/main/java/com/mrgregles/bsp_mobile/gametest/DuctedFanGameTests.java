@@ -265,9 +265,13 @@ public class DuctedFanGameTests {
         ItemStack out = r.getResultItem(level.registryAccess());
         boolean ring8 = in.size() == 9 && in.get(4).test(new ItemStack(ModBlocks.MOBILE_LIFT_ROTOR_ITEM.get()));
         Item magnatite = ForgeRegistries.ITEMS.getValue(new ResourceLocation("bsp_core", "magnatite_ingot"));
+        if (magnatite == null || magnatite == net.minecraft.world.item.Items.AIR) { // an unknown id gives air, not null (MB-30m)
+            h.fail("BSP-Core's magnatite_ingot is registered: the recipe needs it");
+            return;
+        }
         for (int i = 0; ring8 && i < 9; i++) {
             if (i != 4) {
-                ring8 = magnatite == null || in.get(i).test(new ItemStack(magnatite)); // BSP-Core is optional at runtime
+                ring8 = in.get(i).test(new ItemStack(magnatite));
             }
         }
         if (!out.is(ModBlocks.MOBILE_DUCTED_FAN_ITEM.get()) || out.getCount() != 1 || !ring8) {
