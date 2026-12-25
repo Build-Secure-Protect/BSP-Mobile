@@ -8,9 +8,9 @@ import net.minecraft.server.level.ServerPlayer;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Who a Mobile Core admits (D30, D33): everyone while it is not locked; once locked, its owner, their teammates and
- * BSP-Core admins. A null actor is the server itself (commands, tests) and is always admitted. Totem friends are
- * admitted when BSP-Core offers a friends-list call (request M-R2).
+ * Who a Mobile Core admits (D30, D33): everyone while it is not locked; once locked, its owner, their teammates, their
+ * totem friends (on the access list of any totem the owner has placed, M-R2) and BSP-Core admins. A null actor is the
+ * server itself (commands, tests) and is always admitted.
  */
 public final class Access {
     private Access() {}
@@ -25,7 +25,7 @@ public final class Access {
         if (BspCore.isAdmin(actor)) {
             return true;
         }
-        return BspCore.sameTeam(level.getServer(), be.owner(), actor.getUUID());
+        return BspCore.sameTeam(level.getServer(), be.owner(), actor.getUUID()) || BspCore.isFriend(level.getServer(), be.owner(), actor.getUUID());
     }
 
     /**

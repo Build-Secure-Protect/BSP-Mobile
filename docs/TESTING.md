@@ -1680,3 +1680,14 @@ Headless: 306 required GameTests pass twice; 307 twice with Create. The protocol
 - `test_create`, only with Create: the motor, the fan and every shaft turn.
 
 Not tested: how any of them drives, floats or flies, and the schematics in WorldEdit itself. By the figures `test_winged_jet` should lift off at about 30 blocks a second.
+
+## 2026-12-25: MB-26, totem friends and Fortify aboard (M-R2, MR-B1, D186), and the totem aboard (M-R1)
+
+Needs a BSP-Core newer than 1.34.0 (`BspTotems.isFriend` and `blastProtection`). Headless: 309 required GameTests pass twice; 310 twice with Create, each time in a new world. The protocol stays 20.
+- `LockGameTests`: a friend on the access list of the owner's placed totem works the locked core, a stranger doesn't, and taken off the list the friend is refused.
+- `BlastGameTests`: with a totem aboard at Fortify 10, TNT between two decks hurts nothing on either and brings nothing down; with Fortify at 0 the same blast hurts both once and takes the glass. The same test finds the totem through `BspTotems.placedNear` where the construct is drawn, with the real `MobilePositions`.
+- `BlastGameTests`: a block a protection takes off a blast's list is not hurt by distance either, and stays saved when the same blast is announced again.
+
+The dev world in `run/` (and `run-create/`) is kept between runs, and every run puts its tests in the same places, so craters, items and blocks left by earlier runs can fail a test. When a test fails that the change doesn't touch, run again in a new world before looking further.
+
+Not tested: Fortify at a level between, and anything in a client. In game: L1 to L8 of the full in-game tests.

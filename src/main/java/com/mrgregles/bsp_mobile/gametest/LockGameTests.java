@@ -306,6 +306,44 @@ public class LockGameTests {
         h.succeed();
     }
 
+    /** M-R2: a friend on the owner's placed totem works the locked core; taken off the list they are refused again. */
+    @GameTest(template = SetupGameTests.EMPTY)
+    public void a_locked_core_admits_the_owners_totem_friends(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        MobileCoreBlockEntity be = core(h);
+        ServerPlayer owner = player(h, 1), friend = player(h, 1), stranger = player(h, 1);
+        lockWith(h, owner);
+        BlockPos at = CORE.offset(4, 0, 0);
+        h.setBlock(at, ForgeRegistries.BLOCKS.getValue(new ResourceLocation("bsp_core", "shatter_totem")));
+        if (!(level.getBlockEntity(h.absolutePos(at)) instanceof com.mrgregles.bsp_core.totem.ShatterTotemBlockEntity totem)) {
+            h.fail("no totem was placed");
+            return;
+        }
+        String wrong = "";
+        try {
+            totem.setOwner(new com.mrgregles.bsp_core.totem.TotemOwner(owner.getUUID(), "mb_owner"));
+            if (admitted(level, be, friend)) {
+                wrong = "nobody is on the list yet";
+            }
+            totem.addAccess(friend.getUUID(), "mb_friend");
+            if (wrong.isEmpty() && (!admitted(level, be, friend) || admitted(level, be, stranger))) {
+                wrong = "the lock must admit the friend (" + admitted(level, be, friend) + ") and still refuse a stranger";
+            }
+            totem.removeAccess(0);
+            if (wrong.isEmpty() && admitted(level, be, friend)) {
+                wrong = "taken off the list, the friend must be refused";
+            }
+        } finally {
+            totem.setOwner(null); // so it is not sent back to its made-up owner
+            h.setBlock(at, Blocks.AIR);
+        }
+        if (wrong.isEmpty()) {
+            h.succeed();
+        } else {
+            h.fail(wrong);
+        }
+    }
+
     private static boolean admitted(ServerLevel level, MobileCoreBlockEntity be, ServerPlayer p) {
         return com.mrgregles.bsp_mobile.construct.Access.admitted(level, be, p);
     }

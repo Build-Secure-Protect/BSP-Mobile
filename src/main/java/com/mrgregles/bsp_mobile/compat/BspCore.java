@@ -1,6 +1,8 @@
 package com.mrgregles.bsp_mobile.compat;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.fml.ModList;
@@ -44,6 +46,30 @@ public final class BspCore {
             return Impl.sameTeam(server, a, b);
         } catch (LinkageError | RuntimeException e) {
             return false;
+        }
+    }
+
+    /** True when {@code player} is a totem friend of {@code owner}: on the access list of any totem they have placed (M-R2). */
+    public static boolean isFriend(MinecraftServer server, UUID owner, UUID player) {
+        if (!isPresent() || owner == null || player == null) {
+            return false;
+        }
+        try {
+            return Impl.isFriend(server, owner, player);
+        } catch (LinkageError | RuntimeException e) {
+            return false;
+        }
+    }
+
+    /** The chance, 0 to 1, that a Fortify totem saves the block at {@code pos}, aboard or not, from a blast (MR-B1). */
+    public static double blastProtection(ServerLevel level, BlockPos pos) {
+        if (!isPresent()) {
+            return 0;
+        }
+        try {
+            return Impl.blastProtection(level, pos);
+        } catch (LinkageError | RuntimeException e) {
+            return 0;
         }
     }
 
@@ -165,6 +191,14 @@ public final class BspCore {
 
         static boolean sameTeam(MinecraftServer server, UUID a, UUID b) {
             return com.mrgregles.bsp_core.api.BspTeams.sameTeam(server, a, b);
+        }
+
+        static boolean isFriend(MinecraftServer server, UUID owner, UUID player) {
+            return com.mrgregles.bsp_core.api.BspTotems.isFriend(server, owner, player);
+        }
+
+        static double blastProtection(ServerLevel level, BlockPos pos) {
+            return com.mrgregles.bsp_core.api.BspTotems.blastProtection(level, pos);
         }
 
         static List<UUID> teammates(MinecraftServer server, UUID player) {

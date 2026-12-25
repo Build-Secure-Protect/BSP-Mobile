@@ -2,6 +2,7 @@ package com.mrgregles.bsp_mobile.construct;
 
 import com.mrgregles.bsp_mobile.MobileConfig;
 import com.mrgregles.bsp_mobile.api.MobilePositions;
+import com.mrgregles.bsp_mobile.compat.BspCore;
 import com.mrgregles.bsp_mobile.compat.RegionGuard;
 import com.mrgregles.bsp_mobile.compat.ValkyrienSkiesBridge;
 import net.minecraft.core.BlockPos;
@@ -28,22 +29,43 @@ import java.util.Set;
  * under a dust cloud ({@link Wreckage}); every block of a construct within the blast's reach loses health by its
  * distance from the centre; a projectile hitting a block aboard takes health from it. The engine still pushes the
  * construct from the blast. A block standing, where it is drawn, in a region whose rules spare it from that weapon is not
- * hurt (MB-25b, D178): Region Guard itself only sees the block's shipyard position, far from any region.
+ * hurt (MB-25b, D178): Region Guard itself only sees the block's shipyard position, far from any region. A block that
+ * BSP-Core's Fortify saves from a blast neither comes down nor loses health, by one roll a block a blast (MR-B1, D186).
  */
 public final class DamageEvents {
     private DamageEvents() {}
 
     /** A blast's harm to a construct's blocks by distance, done at the end of the tick (MB-16e). */
-    private record Hurt(ServerLevel level, long id, Vec3 centre, double radius, Set<BlockPos> skip, RegionGuard.BlastRule rule) {}
+    private record Hurt(ServerLevel level, long id, Vec3 centre, double radius, Blast blast, RegionGuard.BlastRule rule) {}
 
     private static final List<Hurt> HURTS = new ArrayList<>();
     /**
      * This tick's blasts: the constructs each has been counted for and the blocks it settles. The engine runs the same
-     * explosion again for every ship near it, and every run is announced as a blast of its own (B39, D183).
+     * explosion again for every ship near it, and every run is announced as a blast of its own (B39, D183). BSP-Core
+     * rolls Fortify for the blocks on a run's list, and that roll is the block's only one (D186): {@code judged} are
+     * the blocks aboard that were on a list, {@code saved} those of them a protection then took off it, and the first
+     * verdict stands for the whole blast. {@code listed} is the run under way, before any protection has seen it.
      */
-    private record Blast(Set<Long> counted, Set<BlockPos> settling) {}
+    private record Blast(Set<Long> counted, Set<BlockPos> settling, Set<BlockPos> judged, Set<BlockPos> saved, Set<BlockPos> listed) {
+        Blast() {
+            this(new HashSet<>(), new HashSet<>(), new HashSet<>(), new HashSet<>(), new HashSet<>());
+        }
+
+        /** The run's list has been through every protection: what each block seen for the first time came to. */
+        void judge(List<BlockPos> left) {
+            Set<BlockPos> still = new HashSet<>(left);
+            for (BlockPos p : listed) {
+                if (judged.add(p) && !still.contains(p)) {
+                    saved.add(p);
+                }
+            }
+            listed.clear();
+        }
+    }
 
     private static final Map<Explosion, Blast> BLASTS = new IdentityHashMap<>();
+    /** This tick's blasts that have had their one cloud of smoke. */
+    private static final Set<Explosion> CLOUDED = java.util.Collections.newSetFromMap(new IdentityHashMap<>());
     /** The most positions the blasts' harm looks at in one tick (MB-22d, audit D4); at least one blast is always settled. */
     public static final int HURT_BUDGET = 100_000;
 
@@ -54,6 +76,7 @@ public final class DamageEvents {
      */
     public static void settleHurts() {
         BLASTS.clear(); // an explosion's runs all come within its own call
+        CLOUDED.clear();
         if (HURTS.isEmpty()) {
             return;
         }
@@ -61,7 +84,7 @@ public final class DamageEvents {
         HURTS.clear();
         int done = settledNow(now.stream().mapToDouble(Hurt::radius).toArray());
         for (Hurt h : now.subList(0, done)) {
-            hurtAround(h.level(), h.id(), h.centre(), h.radius(), h.skip(), h.rule());
+            hurtAround(h.level(), h.id(), h.centre(), h.radius(), h.blast(), h.rule());
         }
         HURTS.addAll(0, now.subList(done, now.size())); // still oldest first, before any added meanwhile
     }
@@ -96,20 +119,35 @@ public final class DamageEvents {
     public static void clearHurts() {
         HURTS.clear();
         BLASTS.clear();
+        CLOUDED.clear();
     }
 
+    /** Before any protection: which blocks aboard this run of the blast would break. */
+    public static void onDetonateFirst(ExplosionEvent.Detonate event) {
+        if (!(event.getLevel() instanceof ServerLevel level) || !event.getExplosion().interactsWithBlocks()) {
+            return;
+        }
+        Set<BlockPos> listed = null;
+        for (BlockPos p : event.getAffectedBlocks()) {
+            if (ValkyrienSkiesBridge.isInShipyard(level, p)) {
+                if (listed == null) {
+                    listed = BLASTS.computeIfAbsent(event.getExplosion(), e -> new Blast()).listed();
+                }
+                listed.add(p.immutable());
+            }
+        }
+    }
+
+    /** After every protection: the blocks aboard that are left settle, and the harm by distance is put down. */
     public static void onDetonate(ExplosionEvent.Detonate event) {
         if (!(event.getLevel() instanceof ServerLevel level) || !event.getExplosion().interactsWithBlocks()) {
             return; // a blast that breaks no blocks (mobGriefing off, a wind charge) leaves the hull alone (MB-16b)
         }
         Vec3 centre = event.getExplosion().getPosition();
         RegionGuard.BlastRule rule = RegionGuard.blastRule(event.getExplosion());
-        Blast known = BLASTS.get(event.getExplosion());
-        boolean first = known == null;
-        Blast blast = first ? new Blast(new HashSet<>(), new HashSet<>()) : known;
-        if (first) {
-            BLASTS.put(event.getExplosion(), blast);
-        }
+        Blast blast = BLASTS.computeIfAbsent(event.getExplosion(), e -> new Blast());
+        boolean first = CLOUDED.add(event.getExplosion());
+        blast.judge(event.getAffectedBlocks());
         // the blast's reach: as far as it breaks blocks in the world, at least 3
         double radius = 3;
         Map<Long, List<BlockPos>> aboard = new HashMap<>();
@@ -125,6 +163,9 @@ public final class DamageEvents {
                 var c = ValkyrienSkiesBridge.constructAt(level, p);
                 if (c.isPresent() && ours.computeIfAbsent(c.get().id(), id -> ConstructCache.coreFor(level, id).isPresent())) {
                     it.remove();
+                    if (blast.saved().contains(p)) {
+                        continue; // Fortify saved it in an earlier run of this blast
+                    }
                     if (!(level.getBlockEntity(p) instanceof MobileCoreBlockEntity) && !spares(rule, level, p)) {
                         // the core is hurt by distance below, never broken by a blast; a helm comes down like any block
                         aboard.computeIfAbsent(c.get().id(), k -> new ArrayList<>()).add(p.immutable());
@@ -150,7 +191,7 @@ public final class DamageEvents {
                 continue;
             }
             blast.counted().add(id);
-            HURTS.add(new Hurt(level, id, local, radius, blast.settling(), rule));
+            HURTS.add(new Hurt(level, id, local, radius, blast, rule));
         }
         if (!first) {
             return; // one cloud a blast
@@ -170,9 +211,10 @@ public final class DamageEvents {
 
     /**
      * Health off every block of the construct within {@code radius} of {@code centre} (shipyard), by distance, but those
-     * already settling; only within the construct's own box, and without chips (the blast's smoke stands for them: MB-16d).
+     * already settling and those Fortify saves; only within the construct's own box, and without chips (the blast's
+     * smoke stands for them: MB-16d).
      */
-    static void hurtAround(ServerLevel level, long id, Vec3 centre, double radius, Set<BlockPos> skip, RegionGuard.BlastRule rule) {
+    private static void hurtAround(ServerLevel level, long id, Vec3 centre, double radius, Blast blast, RegionGuard.BlastRule rule) {
         var c = ValkyrienSkiesBridge.construct(level.getServer(), id).orElse(null);
         if (c == null || c.shipyardMin() == null || c.shipyardMax() == null) {
             return;
@@ -186,11 +228,20 @@ public final class DamageEvents {
         }
         for (BlockPos p : BlockPos.betweenClosed(lo, hi)) {
             double d = Vec3.atCenterOf(p).distanceTo(centre);
-            if (d >= radius || skip.contains(p) || level.getBlockState(p).isAir() || spares(rule, level, p)) {
+            if (d >= radius || blast.settling().contains(p) || level.getBlockState(p).isAir() || spares(rule, level, p) || fortified(blast, level, p)) {
                 continue;
             }
             Health.damage(level, id, p.immutable(), Health.blast(d, radius), false);
         }
+    }
+
+    /** True when Fortify keeps this blast off a block aboard: as its list was judged, else by a roll of its own (D186). */
+    private static boolean fortified(Blast blast, ServerLevel level, BlockPos aboard) {
+        if (blast.judged().contains(aboard)) {
+            return blast.saved().contains(aboard);
+        }
+        double chance = BspCore.blastProtection(level, aboard);
+        return chance > 0 && level.random.nextDouble() < chance;
     }
 
     /** True when the region a block aboard is drawn in keeps this blast off it. */

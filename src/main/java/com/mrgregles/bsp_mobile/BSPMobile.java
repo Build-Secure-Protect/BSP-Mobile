@@ -43,6 +43,8 @@ public class BSPMobile {
         MinecraftForge.EVENT_BUS.addListener(com.mrgregles.bsp_mobile.construct.Wreckage::onServerTick);
         MinecraftForge.EVENT_BUS.addListener(com.mrgregles.bsp_mobile.construct.Constructs::onServerStopped);
         MinecraftForge.EVENT_BUS.addListener(com.mrgregles.bsp_mobile.construct.Constructs::onLoggedOut);
+        // first, to see what a blast would break before any protection; it changes nothing (D186)
+        MinecraftForge.EVENT_BUS.addListener(net.minecraftforge.eventbus.api.EventPriority.HIGHEST, com.mrgregles.bsp_mobile.construct.DamageEvents::onDetonateFirst);
         // last, after every mod that protects blocks from a blast (BSP-Core's Fortify totems) has taken them out (MB-16b)
         MinecraftForge.EVENT_BUS.addListener(net.minecraftforge.eventbus.api.EventPriority.LOWEST, com.mrgregles.bsp_mobile.construct.DamageEvents::onDetonate);
         MinecraftForge.EVENT_BUS.addListener(com.mrgregles.bsp_mobile.construct.DamageEvents::onProjectile);
